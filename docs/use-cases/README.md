@@ -3,7 +3,32 @@
 Případy užití aplikace LogIt podle analýzy v bakalářské práci. Vymezují rozsah aplikace:
 každá specifikace v `specs/` odkazuje na případy užití, které pokrývá.
 
-![Diagram případů užití](use-case-diagram.png)
+```mermaid
+flowchart LR
+    K["Klient"]
+    T["Trenér"]
+    NR["Neregistrovaný uživatel"]
+    NP["Nepřihlášený uživatel"]
+
+    subgraph APP["Fitness aplikace"]
+        UC01(["UC01 Navázání spolupráce"])
+        UC02(["UC02 Vytvoření a úprava tréninkového plánu"])
+        UC03(["UC03 Zobrazení aktuálního tréninku"])
+        UC04(["UC04 Zaznamenání průběhu tréninku"])
+        UC05(["UC05 Předání zpětné vazby klientovi"])
+        UC06(["UC06 Prohlížení historie a vývoje výsledků"])
+        UC07(["UC07 Export tréninkových výsledků"])
+        UC08(["UC08 Nahrání videa ke cviku"])
+        UC09(["UC09 Přepnutí z trenérského módu do klientského"])
+        UC10(["UC10 Přihlášení uživatele"])
+        UC11(["UC11 Založení profilu"])
+    end
+
+    K --- UC01 & UC03 & UC04 & UC06 & UC08
+    T --- UC01 & UC02 & UC04 & UC05 & UC06 & UC07 & UC09
+    NR --- UC11
+    NP --- UC10
+```
 
 | ID | Název | Aktér |
 |----|-------|-------|

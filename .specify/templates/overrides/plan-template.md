@@ -21,12 +21,12 @@
 <!--
   The values below are fixed by the LogIt constitution ("Technická omezení").
   Keep them; only fill in the feature-specific parts and concrete versions.
-  If the repository already pins versions (Gradle version catalog), use those.
+  If the repository already pins versions (Gradle version catalogs in backend/ and mobile/), use those.
 -->
 
 **Language/Version**: Kotlin [version] (mobile + backend), JVM [version] (backend)
 
-**Primary Dependencies**: Kotlin Multiplatform + Compose Multiplatform (mobile); Spring Boot (backend); [feature-specific libraries]
+**Primary Dependencies**: Kotlin Multiplatform + Compose Multiplatform (mobile); Spring Boot (backend); both built with Gradle; [feature-specific libraries]
 
 **Storage**: PostgreSQL with versioned migrations (backend); [local storage on device, if the feature needs it]
 
@@ -107,13 +107,13 @@ specs/[###-feature]/
 -->
 
 ```text
-backend/                 # Kotlin + Spring Boot, own build and CI pipeline
+backend/                 # Kotlin + Spring Boot, Gradle (gradlew), own CI pipeline
 ├── src/main/kotlin/[base package]/
 │   └── [feature module: api/, domain/, persistence/]
 ├── src/main/resources/db/migration/
 └── src/test/kotlin/[base package]/
 
-mobile/                  # Kotlin Multiplatform + Compose Multiplatform, own build and CI pipeline
+mobile/                  # Kotlin Multiplatform + Compose Multiplatform, Gradle (gradlew), own CI pipeline
 ├── composeApp/src/commonMain/kotlin/[base package]/
 │   ├── designsystem/    # theme (Figma tokens) + shared components
 │   └── [feature]/       # screens, view models, data access

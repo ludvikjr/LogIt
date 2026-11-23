@@ -41,15 +41,15 @@ Rozsah aplikace je vymezen těmito případy užití. Jejich úplné znění vč
 
 | Část | Technologie |
 |------|-------------|
-| Mobilní aplikace (iOS, Android) | Kotlin Multiplatform, Compose Multiplatform |
-| Backend | Kotlin, Spring Boot, REST API |
+| Mobilní aplikace (iOS, Android) | Kotlin Multiplatform, Compose Multiplatform, Gradle |
+| Backend | Kotlin, Spring Boot, REST API, Gradle |
 | Databáze | PostgreSQL |
 
 ## Struktura repozitáře
 
 ```text
-backend/      backend (Kotlin, Spring Boot) – vlastní build a CI pipeline
-mobile/       mobilní aplikace (Kotlin Multiplatform) – vlastní build a CI pipeline
+backend/      backend (Kotlin, Spring Boot, Gradle) – vlastní CI pipeline
+mobile/       mobilní aplikace (Kotlin Multiplatform, Gradle) – vlastní CI pipeline
 docs/         návrhová dokumentace (případy užití, design)
 specs/        specifikace, plány a úkoly jednotlivých funkcí
 .specify/     konfigurace spec-kitu, šablony a constitution projektu
