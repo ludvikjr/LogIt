@@ -18,7 +18,7 @@ a komise. Piš je věcně a bez interních poznámek.
   Skilly na debugging, code review a ověření před dokončením použít můžeš.
 - Šablony spec, plánu a úkolů jsou upravené v `.specify/templates/overrides/`. Původní šablony
   v `.specify/templates/` neměň.
-- Rozsah vymezují use-casy UC01–UC11. Co v nich není, se neimplementuje.
+- Rozsah vymezují use-casy UC01–UC11 v `docs/use-cases/`. Co v nich není, se neimplementuje.
 - Když se chování změní během implementace, uprav nejdřív spec, potom kód.
 
 ## Figma

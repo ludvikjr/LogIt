@@ -12,6 +12,7 @@
 
 <!--
   LogIt (constitution principle I): every spec MUST name the use cases it covers.
+  Read their full text in docs/use-cases/UCxx.md and take scenarios from there.
   Write the spec content in Czech. Keep scope strictly within the listed use cases;
   anything outside the use-case analysis goes to "Out of Scope", never into requirements.
 -->
