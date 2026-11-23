@@ -1,0 +1,42 @@
+# Viz constitution, sekce „Obsah repozitáře“
+
+# IDE a operační systém
+.idea/
+*.iml
+.vscode/
+.fleet/
+.DS_Store
+Thumbs.db
+xcuserdata/
+*.xcuserstate
+
+# Build výstupy a cache
+build/
+out/
+.gradle/
+.kotlin/
+DerivedData/
+*.class
+*.log
+
+# Sestavené artefakty
+*.apk
+*.aab
+*.ipa
+*.dSYM/
+
+# Citlivé údaje
+.env
+.env.*
+!.env.example
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+application-local.*
+secrets.*

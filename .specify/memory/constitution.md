@@ -103,11 +103,32 @@ a jejich klienty“ (VŠE FIS).
   síťová vrstva i UI jsou sdílené. Kód specifický pro platformu jen tam, kde to jinak nejde
   (sdílení souborů, výběr videa, notifikace).
 - **Backend:** Kotlin, Spring Boot, PostgreSQL. Změny schématu jen přes verzované migrace.
+- **Build:** backend i mobilní aplikace používají Gradle s Gradle Wrapperem, každá část má
+  vlastní build. `gradle-wrapper.jar` je součástí repozitáře.
 - **Rozhraní:** REST API. Kontrakt každé feature se popíše v `contracts/` jejího plánu dřív,
   než se začne implementovat klient.
 - **Jazyk:** specifikace a plány česky; kód, identifikátory a commity anglicky; texty v UI
   anglicky jako ve Figmě a připravené na lokalizaci (Figma obsahuje volbu jazyka).
 - **Osobní data z výzkumu:** rozhovory s respondenty se NESMÍ kopírovat do repozitáře.
+
+## Obsah repozitáře
+
+Do gitu se za žádných okolností NESMÍ dostat a v historii nesmí zůstat:
+
+- **Citlivé údaje:** hesla, tokeny, API klíče, certifikáty a privátní klíče, keystory,
+  `.env` soubory, `local.properties`, konfigurace s produkčními přístupy a osobní údaje.
+- **Soubory s metadaty prostředí:** konfigurace IDE (`.idea/`, `*.iml`, `.vscode/`), soubory
+  operačního systému (`.DS_Store`), výstupy buildu a cache (`build/`, `.gradle/`, `.kotlin/`)
+  a sestavené artefakty (APK, AAB, IPA).
+
+Pravidla:
+
+- Vše výše uvedené MUSÍ být pokryto v `.gitignore`. Nový typ souboru se do `.gitignore` přidá
+  dřív, než vznikne.
+- Citlivé hodnoty se do aplikace dostávají jen přes proměnné prostředí nebo lokální soubory
+  mimo git. V repozitáři smí být jen šablona bez hodnot (např. `.env.example`).
+- Pokud se takový soubor do gitu dostane, MUSÍ se odstranit i z historie a uniklý přístupový
+  údaj se MUSÍ zneplatnit a vyměnit.
 
 ## Vývojový proces
 
@@ -126,4 +147,4 @@ a jejich klienty“ (VŠE FIS).
 - Verzování: MAJOR pro odebrání nebo předefinování principu, MINOR pro nový princip nebo
   sekci, PATCH pro upřesnění formulací.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-23
+**Version**: 1.1.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-23
