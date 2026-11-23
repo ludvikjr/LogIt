@@ -22,19 +22,20 @@ Role:
 
 | ID | Název | Aktér |
 |----|-------|-------|
-| UC01 | Navázání spolupráce | trenér, klient |
-| UC02 | Vytvoření a úprava tréninkového plánu | trenér |
-| UC03 | Zobrazení aktuálního tréninku | klient |
-| UC04 | Zaznamenání průběhu tréninku | klient, trenér |
-| UC05 | Předání zpětné vazby klientovi | trenér |
-| UC06 | Prohlížení historie a vývoje výsledků | klient, trenér |
-| UC07 | Export tréninkových výsledků | trenér |
-| UC08 | Nahrání videa ke cviku | klient |
-| UC09 | Přepnutí z trenérského módu do klientského | trenér |
-| UC10 | Přihlášení uživatele | nepřihlášený uživatel |
-| UC11 | Založení profilu | neregistrovaný uživatel (trenér) |
+| [UC01](docs/use-cases/UC01.md) | Navázání spolupráce | trenér, klient |
+| [UC02](docs/use-cases/UC02.md) | Vytvoření a úprava tréninkového plánu | trenér |
+| [UC03](docs/use-cases/UC03.md) | Zobrazení aktuálního tréninku | klient |
+| [UC04](docs/use-cases/UC04.md) | Zaznamenání průběhu tréninku | klient, trenér |
+| [UC05](docs/use-cases/UC05.md) | Předání zpětné vazby klientovi | trenér |
+| [UC06](docs/use-cases/UC06.md) | Prohlížení historie a vývoje výsledků | klient, trenér |
+| [UC07](docs/use-cases/UC07.md) | Export tréninkových výsledků | trenér |
+| [UC08](docs/use-cases/UC08.md) | Nahrání videa ke cviku | klient |
+| [UC09](docs/use-cases/UC09.md) | Přepnutí z trenérského módu do klientského | trenér |
+| [UC10](docs/use-cases/UC10.md) | Přihlášení uživatele | nepřihlášený uživatel |
+| [UC11](docs/use-cases/UC11.md) | Založení profilu | neregistrovaný uživatel (trenér) |
 
-Rozsah aplikace je vymezen těmito případy užití.
+Rozsah aplikace je vymezen těmito případy užití. Jejich úplné znění včetně diagramu je v
+[docs/use-cases/](docs/use-cases/README.md).
 
 ## Technologie
 
