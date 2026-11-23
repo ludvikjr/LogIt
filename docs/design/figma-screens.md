@@ -1,0 +1,116 @@
+# Figma – index obrazovek
+
+Zdroj: Figma soubor `R2OHWABmO6U76IdqiberzM` („BP fitness aplikace“), stránka **App design v2** (`125:9220`).
+Odkaz na frame: `https://www.figma.com/design/R2OHWABmO6U76IdqiberzM/?node-id=<node-id s pomlčkou místo dvojtečky>`.
+
+Přiřazení k use-casům je orientační. Závazné je to, co uvádí spec dané feature v sekci UI Reference.
+Když ve Figmě přibude nebo se změní frame, aktualizuj tento soubor.
+
+## Foundations a komponenty
+
+| Frame | node-id | Obsah |
+|-------|---------|-------|
+| Foundations / Semantic palette | 173:11771 | sémantické barvy a jejich role |
+| Foundations / Icons | 126:9223 | sada ikon `icon/*` |
+| Button | 126:9456 | Primary, Dark, Secondary, Destructive |
+| Tab bar | 126:9599 | varianty Role × Active |
+| Set row | 145:9927 | Logged, Empty |
+| Exercise – collapsed | 263:13383 | To do, In progress, Done |
+| Alternate toggle | 264:13341 | přepínač střídání cviků |
+
+Design tokeny: `accent/primary`, `accent/secondary`, `accent/tertiary` (+ `*-soft`), `status/warning`,
+`status/danger` (+ soft), `text/primary|secondary|tertiary`, `bg/canvas|surface|inset|hero`;
+typografie `Redesign/*` (Display L, Display Number, Title 1, Body, Body Strong, Caption,
+Caption Strong, Micro, Overline); stíny `Redesign/Card`, `Redesign/Float`.
+
+## Auth
+
+| Obrazovka | node-id | UC |
+|-----------|---------|----|
+| Log in | 180:11781 | UC10 |
+| Coach – Sign up | 180:11859 | UC11 |
+| Coach – Account created | 180:11948 | UC11 |
+
+## Client – Onboarding
+
+| Obrazovka | node-id | UC |
+|-----------|---------|----|
+| Client – Invite email | 144:9756 | UC01 |
+| Client – Accept invite | 144:9803 | UC01 |
+| Client – Your details | 144:9862 | UC01 |
+| Client – Account activated | 144:9973 | UC01 |
+| Client – Invite expired | 144:10011 | UC01 |
+| Client – New invite requested | 144:10044 | UC01 |
+
+## Client – App
+
+| Obrazovka | node-id | UC |
+|-----------|---------|----|
+| Home screen | 128:9299 | UC03 |
+| Workouts | 131:9538 | UC03 |
+| Block detail | 132:9538 | UC03 |
+| Block detail – past weeks expanded | 132:9719 | UC03, UC06 |
+| Block detail – past block | 132:9991 | UC06 |
+| Progress | 131:9679 | UC06 |
+| Profile | 129:9625 | UC09, UC10 |
+| Client – My training (coach) | 184:12152 | UC09 |
+
+## Client – Workout
+
+| Obrazovka | node-id | UC |
+|-----------|---------|----|
+| Workout preview | 261:12903 | UC03 |
+| Pre-workout check-in | 146:10494 | UC04 |
+| Workout detail | 259:12993 | UC04 |
+| Workout detail – 1a expanded | 269:13789 | UC04 |
+| Workout detail – 1b expanded | 265:13328 | UC04 |
+| Workout detail – exercise swapped | 269:14069 | UC04 |
+| Swap exercise sheet | 147:10802 | UC04 |
+| Swap exercise sheet – search results | 147:10852 | UC04 |
+| Swap exercise – filters | 225:12636 | UC04 |
+| Exercise feedback sheet | 147:10461 | UC04, UC08 |
+| Exercise feedback sheet – change requested | 147:10576 | UC04 |
+| Request change sheet | 147:10696 | UC04 |
+| Discard workout alert | 146:10576 | UC04 |
+| Workout summary | 261:13140 | UC04 |
+| Exercise progress sheet | 278:13038 | UC06 |
+| Client – Coach feedback | 195:12278 | UC05 |
+
+## Coach
+
+| Obrazovka | node-id | UC |
+|-----------|---------|----|
+| Coach – Home | 148:10660 | UC05, UC06 |
+| Coach – All activity | 148:10875 | UC05 |
+| Coach – Clients | 148:11061 | UC01, UC06 |
+| Coach – Client detail | 150:11041 | UC02, UC06 |
+| Coach – Invite client | 149:10835 | UC01 |
+| Coach – Invite sent | 149:10901 | UC01 |
+| Coach – Resend invite | 149:10956 | UC01 |
+| Coach – Resend invite sent | 149:11021 | UC01 |
+| Coach – New block sheet | 150:11426 | UC02 |
+| Coach – New block (empty) | 153:11358 | UC02 |
+| Coach – New block (copied) | 153:11194 | UC02 |
+| Coach – Adjust copied values | 154:11383 | UC02 |
+| Coach – Block builder | 153:11525 | UC02 |
+| Coach – Add workout | 153:11462 | UC02 |
+| Coach – Workout builder | 259:12579 | UC02 |
+| Coach – Workout builder – 1a expanded | 270:12954 | UC02 |
+| Coach – Workout builder – superset without alternation | 269:13383 | UC02 |
+| Coach – Add exercise | 149:11073 | UC02 |
+| Coach – Add exercise – search results | 149:11107 | UC02 |
+| Coach – Exercise filters | 225:12527 | UC02 |
+| Coach – Exercise menu | 255:12517 | UC02 |
+| Coach – Replace exercise | 255:12569 | UC02 |
+| Coach – Delete exercise dialog | 255:12549 | UC02 |
+| Coach – Unit menu | 149:11237 | UC02 |
+| Coach – RPE range | 271:13034 | UC02 |
+| Coach – Past block | 150:11230 | UC06 |
+| Coach – Log workout for client | 261:13316 | UC04 |
+| Coach – Workout review | 261:13761 | UC05 |
+| Coach – Feedback inbox | 195:12147 | UC05 |
+| Coach – Feedback inbox – Reviewed | 198:12206 | UC05 |
+| Coach – Video feedback | 190:12239 | UC05, UC08 |
+| Coach – Progress | 202:12288 | UC06 |
+| Coach – Export results sheet | 184:11927 | UC07 |
+| Coach – Profile | 202:12513 | UC09, UC10 |
