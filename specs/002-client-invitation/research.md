@@ -13,6 +13,10 @@ recorded here.
   of the new type `INVITE` in the existing `auth_token` table, valid 7 days. Activation sets the
   password and details and changes the state to `ACTIVE`. A resent invite revokes the previous
   `INVITE` token of the account and issues a new one.
+- **Expired invites** (FR-003): inviting an email whose account is `INVITED` with an expired
+  invite reuses that account: `coach_id` is set to the inviting coach, names are updated, the
+  previous `INVITE` token is revoked, `invite_requested_at` is cleared and a new token is issued.
+  For the same coach this is the same as resending. A pending invite still blocks the email.
 - **Rationale**: keeps one table for all tokens (decision of 001); the unique email of
   `user_account` enforces FR-003 for existing accounts and pending invites at once; the coach's
   client list is a single query on accounts with `coach_id` = coach (`INVITED` → "Invites",
