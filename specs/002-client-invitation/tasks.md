@@ -112,15 +112,15 @@ password; the coach sees the client as active (quickstart scenarios 5–10).
 
 ### Tests for User Story 2 (required by principle VII)
 
-- [ ] T025 [P] [US2] `be-test/invite/domain/ActivationServiceTest.kt`: detail ranges (age ≥ 15, height, weight, phone), password rules, outdated consent version, nothing stored after a validation error, single use of the token
-- [ ] T026 [P] [US2] `be-test/invite/api/InviteActivationIntegrationTest.kt`: `verify` for `VALID`, `USED`, `REPLACED`, `UNKNOWN`; `activate` 201 with a session that works on `/me`, login with the new password, consent row, `client_details` row, client listed as active for the coach and not for another coach; 410 and 422 cases
+- [X] T025 [P] [US2] `be-test/invite/domain/ActivationServiceTest.kt`: detail ranges (age ≥ 15, height, weight, phone), password rules, outdated consent version, nothing stored after a validation error, single use of the token
+- [X] T026 [P] [US2] `be-test/invite/api/InviteActivationIntegrationTest.kt`: `verify` for `VALID`, `USED`, `REPLACED`, `UNKNOWN`; `activate` 201 with a session that works on `/me`, login with the new password, consent row, `client_details` row, client listed as active for the coach and not for another coach; 410 and 422 cases
 - [ ] T027 [P] [US2] `app-test/invite/ActivationViewModelTest.kt`: link states to screens, password step blocks weak passwords, detail validation, values kept across steps and on network error, server password error returns to the password step, logout prompt when a session exists
 
 ### Backend for User Story 2
 
-- [ ] T028 [P] [US2] `be/invite/persistence/ClientDetailsRepository.kt` with the `ClientDetails` entity (data-model.md `client_details.user_id`, `client_details.date_of_birth`, `client_details.height_cm`, `client_details.weight_kg`, `client_details.phone`, `client_details.created_at`); `toString()` without values
-- [ ] T029 [US2] `be/invite/domain/ActivationService.kt` and `be/invite/domain/ClientDetailsValidator.kt`: verify the token state per data-model.md "What the client sees"; activate in one transaction (data-model.md `user_account.first_name` and `user_account.last_name` from the request, `user_account.password_hash`, `user_account.password_changed_at`, `user_account.activated_at`, `user_account.status` = `ACTIVE`, `auth_token.used_at`, `terms_consent.terms_version`), create a session
-- [ ] T030 [US2] `be/invite/api/InviteController.kt`: `POST /api/v1/invites/verify` and `/activate` per contracts/invites-api.yaml; request DTOs with masked `toString()`
+- [X] T028 [P] [US2] `be/invite/persistence/ClientDetailsRepository.kt` with the `ClientDetails` entity (data-model.md `client_details.user_id`, `client_details.date_of_birth`, `client_details.height_cm`, `client_details.weight_kg`, `client_details.phone`, `client_details.created_at`); `toString()` without values
+- [X] T029 [US2] `be/invite/domain/ActivationService.kt` and `be/invite/domain/ClientDetailsValidator.kt`: verify the token state per data-model.md "What the client sees"; activate in one transaction (data-model.md `user_account.first_name` and `user_account.last_name` from the request, `user_account.password_hash`, `user_account.password_changed_at`, `user_account.activated_at`, `user_account.status` = `ACTIVE`, `auth_token.used_at`, `terms_consent.terms_version`), create a session
+- [X] T030 [US2] `be/invite/api/InviteController.kt`: `POST /api/v1/invites/verify` and `/activate` per contracts/invites-api.yaml; request DTOs with masked `toString()`
 
 ### Mobile for User Story 2
 
