@@ -1,64 +1,64 @@
-# Požadavky systému
+# System Requirements
 
-Funkční a nefunkční požadavky aplikace LogIt podle analýzy v bakalářské práci. Spolu s případy
-užití v `docs/use-cases/` vymezují rozsah aplikace: každá specifikace v `specs/` uvádí požadavky,
-které pokrývá, a přiřazuje k nim své vlastní požadavky (FR) a kritéria úspěchu (SC).
+Functional and non-functional requirements of the LogIt application based on the analysis in the
+bachelor's thesis. Together with the use cases in `docs/use-cases/`, they define the scope of the
+application: each specification in `specs/` lists the requirements it covers and maps them to its
+own requirements (FR) and success criteria (SC).
 
-Sloupec „Zdroj“ odkazuje na kapitoly bakalářské práce, ze kterých požadavek vychází.
+The "Source" column refers to the chapters of the thesis the requirement is based on.
 
-## Funkční požadavky
+## Functional Requirements
 
-| ID | Požadavek | Zdroj | UC |
-|----|-----------|-------|----|
-| FP01 | Možnost založení účtu trenéra. Možnost získání účtu klienta pouze na základě pozvánky od trenéra. | kap. 4.2, rozhodnutí autora | UC01, UC11 |
-| FP02 | Možnost pozvání nového klienta trenérem. | kap. 1 | UC01 |
-| FP03 | Možnost přihlášení uživatele ke svému účtu a po přihlášení dostupnost funkcí své role. Možnost obnovení zapomenutého hesla. | kap. 5.2 (NP02) | UC10 |
-| FP04 | Trenérovi musí být umožněno vytvořit klientovi vícetýdenní tréninkový plán složený z tréninků s cviky a předepsanými hodnotami série (opakování nebo jiná hodnota, RPE, cílová nebo maximální váha, poznámka), včetně supersérií. | kap. 1, 2 | UC02 |
-| FP05 | Trenér musí mít možnost tréninkový plán kdykoli upravit a nový plán vytvořit úpravou kopie předchozího. | kap. 1, 2 | UC02 |
-| FP06 | Klient bude moci v mobilním zařízení zobrazit trénink, který má podle plánu absolvovat. | kap. 2 | UC03 |
-| FP07 | Klient má mít možnost zaznamenávání skutečně dosažených hodnot přímo k předepsanému tréninku. Zaznamenaný průběh nepřepisuje předepsaný plán. | kap. 2 | UC04 |
-| FP08 | Klient bude moci během tréninku vyměnit cvik za jiný nebo požádat trenéra o změnu cviku v plánu. | kap. 2, 3 | UC04, UC05 |
-| FP09 | Klientovi musí být umožněno před tréninkem vyplnit formulář (spánek, bolesti, další vlivy). Trenér má možnost vidět jeho odpovědi. | kap. 2, 3 | UC04, UC05 |
-| FP10 | Trenér má možnost zaznamenat trénink za klienta. | kap. 1, 2 | UC04 |
-| FP11 | Klient má možnost ke konkrétnímu cviku v tréninku připojit komentář, video a skutečné RPE. | kap. 2 | UC04, UC08 |
-| FP12 | Trenér má přehled tréninků čekajících na kontrolu a má možnost klientovi předat zpětnou vazbu ke cvikům, videím i celému tréninku. | kap. 1, 2 | UC05 |
-| FP13 | Klient i trenér musí mít umožněno zobrazit historii tréninků, plnění plánu a vývoj výsledků v jednotlivých cvicích. Trenér má možnost zobrazit si přehled nedávné aktivity svých klientů. | kap. 1, 2 | UC06 |
-| FP14 | Trenér má možnost exportu výsledků klientů do souboru pro další zpracování. | kap. 2 | UC07 |
-| FP15 | Trenér má umožněno aplikaci používat pro vlastní trénink podle vlastního plánu. | kap. 2, 4.2 (rozhodnutí autora) | UC09 |
+| ID | Requirement | Source | UC |
+|----|-------------|--------|----|
+| FP01 | A coach can create an account. A client can obtain an account only through an invite from a coach. | ch. 4.2, author's decision | UC01, UC11 |
+| FP02 | A coach can invite a new client. | ch. 1 | UC01 |
+| FP03 | A user can log in to their account, and after login the features of their role are available. A forgotten password can be reset. | ch. 5.2 (NP02) | UC10 |
+| FP04 | A coach MUST be able to create a multi-week training plan for a client, made of workouts with exercises and prescribed set values (repetitions or another amount, RPE, goal or maximum weight, note), including supersets. | ch. 1, 2 | UC02 |
+| FP05 | A coach MUST be able to change a training plan at any time and to create a new plan by adjusting a copy of the previous one. | ch. 1, 2 | UC02 |
+| FP06 | A client can view on their mobile device the workout they are to complete according to the plan. | ch. 2 | UC03 |
+| FP07 | A client can log the values actually achieved directly against the prescribed workout. The logged progress does not overwrite the prescribed plan. | ch. 2 | UC04 |
+| FP08 | During a workout, a client can swap an exercise for another one or ask the coach to change the exercise in the plan. | ch. 2, 3 | UC04, UC05 |
+| FP09 | A client MUST be able to fill in a form before a workout (sleep, pain, other factors). The coach can see the answers. | ch. 2, 3 | UC04, UC05 |
+| FP10 | A coach can log a workout on behalf of a client. | ch. 1, 2 | UC04 |
+| FP11 | A client can attach a comment, a video and the actual RPE to a specific exercise of a workout. | ch. 2 | UC04, UC08 |
+| FP12 | A coach has an overview of the workouts awaiting review and can give the client feedback on exercises, videos and the whole workout. | ch. 1, 2 | UC05 |
+| FP13 | Both the client and the coach MUST be able to view the workout history, the plan completion and the progress of results in individual exercises. The coach can view an overview of the recent activity of their clients. | ch. 1, 2 | UC06 |
+| FP14 | A coach can export the results of clients to a file for further processing. | ch. 2 | UC07 |
+| FP15 | A coach can use the application for their own training according to their own plan. | ch. 2, 4.2 (author's decision) | UC09 |
 
-## Nefunkční požadavky
+## Non-Functional Requirements
 
-Nefunkční požadavky jsou rozděleny podle charakteristik modelu kvality produktu ISO/IEC 25010:2023.
-Požadavky vyplývající z ochrany osobních údajů tvoří samostatnou kategorii, protože nejde
-o charakteristiku kvality produktu, ale o povinnosti stanovené nařízením GDPR.
+The non-functional requirements are grouped by the characteristics of the ISO/IEC 25010:2023 product
+quality model. The requirements resulting from the protection of personal data form a separate
+category, because they are not a product quality characteristic but obligations set by the GDPR.
 
-| ID | Charakteristika | Požadavek | Zdroj |
-|----|-----------------|-----------|-------|
-| NP01 | Flexibilita | Aplikace je dostupná pro platformy iOS i Android se stejným rozsahem funkcí. | Cíle práce |
-| NP02 | Zabezpečení | Klient má přístup pouze ke svým údajům. Trenér má přístup pouze k údajům klientů, se kterými spolupracuje. Oprávnění musí být ověřována na straně serveru, nikoli pouze v uživatelském rozhraní. | OWASP ASVS |
-| NP03 | Zabezpečení | Hesla musí splňovat pravidla OWASP ASVS 5.0 úrovně L1: nejméně 8 znaků, povolená délka alespoň 64 znaků, kontrola proti seznamu nejčastěji používaných hesel a žádné povinné typy znaků. | OWASP ASVS |
-| NP04 | Zabezpečení | Hesla se neukládají v čitelné podobě, ale pouze jako hash vytvořený algoritmem určeným pro ukládání hesel. Totéž platí pro přihlašovací tokeny a tokeny v odkazech. | OWASP Forgot Password Cheat Sheet; OWASP ASVS |
-| NP05 | Zabezpečení | Přihlášení, obnova hesla ani omezení pokusů nesmí prozradit, zda k zadanému e-mailu existuje účet. Výjimkou je registrace, kde systém na obsazený e-mail upozorní (UC11). | OWASP ASVS; hodnoty stanovil autor |
-| NP06 | Zabezpečení | Přihlášení vyprší po 30 dnech nečinnosti a končí odhlášením. Odkaz pro obnovení hesla platí 1 hodinu, pozvánka 7 dní. Oba jsou jednorázové a vydání nového odkazu zneplatní předchozí. | OWASP ASVS; NIST SP 800-63B-4; OWASP Forgot Password Cheat Sheet; hodnoty stanovil autor |
-| NP07 | Zabezpečení | Veškerá komunikace mezi aplikací a serverem probíhá šifrovaně (HTTPS). Odpovědi obsahující osobní údaje se neukládají do mezipaměti. Přihlašovací údaje jsou v zařízení uloženy v zabezpečeném úložišti operačního systému. | OWASP ASVS; OWASP MASVS-STORAGE-1 |
-| NP08 | Zabezpečení | Po pěti neúspěšných pokusech o přihlášení se stejným e-mailem během 15 minut systém další pokusy s tímto e-mailem na 15 minut odmítne, a to i se správným heslem. | OWASP ASVS; OWASP Forgot Password Cheat Sheet |
-| NP09 | Zabezpečení | Videa jsou dostupná pouze klientovi a jeho trenérovi a nikdy nejsou zpřístupněna veřejným odkazem. Odkazy pro přehrání videa jsou časově omezené. | OWASP ASVS |
-| NP10 | Ochrana osobních údajů | Údaje z předtréninkového formuláře, výška a váha jsou zdravotními údaji. Aplikace shromažďuje jen údaje nezbytné pro případy užití a zpracovává je pouze s výslovným souhlasem uživatele, který se uchovává spolu s verzí zásad ochrany osobních údajů. Zdravotní údaje se nesmí objevit v záznamech (v logu) aplikace. Nahraná videa neobsahují polohu ani jiná metadata záznamu. | GDPR; OWASP ASVS |
-| NP11 | Ochrana osobních údajů | Videa se mažou 90 dní po kontrole trenérem, nebo 90 dní po uložení tréninku, pokud kontrolou neprošla. Videa nedokončeného tréninku se mažou po 24 hodinách. Nepřijatá pozvánka se i se jménem a e-mailem klienta smaže 30 dní po vypršení, pokud trenér neodešle novou. Záznamy o odeslaných e-mailech neobsahují obsah e-mailu ani odkaz a mažou se po 90 dnech, záznamy o neúspěšných pokusech o přihlášení po jednom dni. | GDPR; OWASP ASVS; lhůty stanovil autor |
-| NP12 | Spolehlivost | Pokud se nepodaří uložit trénink nebo nahrát video, zadané hodnoty zůstanou zachovány a uživatel může akci zopakovat. | ISO/IEC 25010; rozhodnutí autora |
-| NP13 | Schopnost interakce | Zaznamenání série během tréninku musí vyžadovat co nejmenší počet úkonů, nejvýše dvě klepnutí na sérii. | kap. 2 (zápis mezi sériemi); hodnotu stanovil autor |
-| NP14 | Udržovatelnost | Doménová pravidla aplikace (validace tréninkového plánu, plnění týdnů a bloků, výpočet odhadovaného 1RM a osobních rekordů) a ověřování oprávnění u všech koncových bodů, které vracejí nebo mění údaje uživatelů, jsou pokryty automatickými testy. Hlavní průběh zaznamenání tréninku je ověřen testem uživatelského rozhraní. | rozhodnutí autora (navazuje na NP02) |
+| ID | Characteristic | Requirement | Source |
+|----|----------------|-------------|--------|
+| NP01 | Flexibility | The application is available for iOS and Android with the same scope of features. | Thesis objectives |
+| NP02 | Security | A client has access only to their own data. A coach has access only to the data of the clients they work with. Permissions MUST be verified on the server, not only in the user interface. | OWASP ASVS |
+| NP03 | Security | Passwords MUST meet the OWASP ASVS 5.0 level L1 rules: at least 8 characters, an allowed length of at least 64 characters, a check against a list of the most common passwords and no required character types. | OWASP ASVS |
+| NP04 | Security | Passwords are not stored in readable form, only as a hash created by an algorithm intended for storing passwords. The same applies to login tokens and tokens in links. | OWASP Forgot Password Cheat Sheet; OWASP ASVS |
+| NP05 | Security | Neither login, password reset nor the attempt limit may reveal whether an account exists for the entered email. The exception is signup, where the system points out an email that is already in use (UC11). | OWASP ASVS; values set by the author |
+| NP06 | Security | A login expires after 30 days of inactivity and ends with logout. A password reset link is valid for 1 hour, an invite for 7 days. Both are single use, and issuing a new link invalidates the previous one. | OWASP ASVS; NIST SP 800-63B-4; OWASP Forgot Password Cheat Sheet; values set by the author |
+| NP07 | Security | All communication between the application and the server is encrypted (HTTPS). Responses containing personal data are not cached. Login credentials are kept on the device in the secure storage of the operating system. | OWASP ASVS; OWASP MASVS-STORAGE-1 |
+| NP08 | Security | After five failed login attempts with the same email within 15 minutes, the system rejects further attempts with that email for 15 minutes, even with the correct password. | OWASP ASVS; OWASP Forgot Password Cheat Sheet |
+| NP09 | Security | Videos are available only to the client and their coach and are never accessible through a public link. Links for playing a video are time-limited. | OWASP ASVS |
+| NP10 | Privacy | The answers of the pre-workout check-in, height and weight are health data. The application collects only the data the use cases need and processes it only with the explicit consent of the user, which is stored together with the version of the Privacy Policy. Health data MUST NOT appear in the application logs. Uploaded videos contain no location or other recording metadata. | GDPR; OWASP ASVS |
+| NP11 | Privacy | Videos are deleted 90 days after the coach's review, or 90 days after the workout was saved when they were never reviewed. Videos of a workout that was not finished are deleted after 24 hours. An invite that was not accepted is deleted together with the client's name and email 30 days after it expired, unless the coach sends a new one. Records of sent emails contain neither the content of the email nor the link and are deleted after 90 days; records of failed login attempts after one day. | GDPR; OWASP ASVS; periods set by the author |
+| NP12 | Reliability | When saving a workout or uploading a video fails, the entered values are preserved and the user can retry the action. | ISO/IEC 25010; author's decision |
+| NP13 | Interaction capability | Logging a set during a workout MUST take as few actions as possible, at most two taps per set. | ch. 2 (logging between sets); value set by the author |
+| NP14 | Maintainability | The domain rules of the application (validation of the training plan, completion of weeks and blocks, calculation of the estimated 1RM and personal records) and the authorization checks of all endpoints that return or change user data are covered by automated tests. The main flow of logging a workout is verified by a user interface test. | author's decision (follows NP02) |
 
-### Poznámky ke stanoveným hodnotám
+### Notes on the chosen values
 
-- **NP05, NP08**: OWASP ASVS požaduje zdokumentovanou a implementovanou ochranu proti hádání hesel,
-  konkrétní počet pokusů ani dobu blokace však nestanovuje. Hodnoty zablokují automatizované
-  zkoušení hesel a uživatele, který se několikrát přepíše, omezí jen krátce. Blokace se počítá
-  k zadanému e-mailu bez ohledu na to, zda k němu existuje účet, aby hlášení o blokaci neprozradilo,
-  kdo aplikaci používá.
-- **NP06**: OWASP ASVS ani OWASP Forgot Password Cheat Sheet konkrétní doby platnosti nestanovují.
-  Hodnota 30 dní odpovídá horní hranici celkového limitu přihlášení, kterou pro nejnižší úroveň
-  ověření doporučuje NIST SP 800-63B-4. Platnost odkazu pro obnovení hesla je krátká, aby se omezilo
-  riziko jeho zneužití, ale ponechává uživateli dostatek času otevřít e-mail. Platnost pozvánky je
-  delší, protože klient na ni nemusí reagovat ihned; hodnota 7 dní byla převzata z návrhu
-  uživatelského rozhraní.
+- **NP05, NP08**: OWASP ASVS requires documented and implemented protection against password
+  guessing but sets neither the number of attempts nor the lockout period. The values block automated
+  password guessing while a user who mistypes a few times is limited only briefly. The lockout is
+  counted per entered email regardless of whether an account exists for it, so that the lockout
+  message does not reveal who uses the application.
+- **NP06**: Neither OWASP ASVS nor the OWASP Forgot Password Cheat Sheet sets specific validity
+  periods. 30 days corresponds to the upper bound of the overall login limit that NIST SP 800-63B-4
+  recommends for the lowest authentication level. The password reset link is short-lived to limit
+  the risk of misuse but leaves the user enough time to open the email. The invite is valid longer
+  because the client may not respond right away; the 7 days come from the user interface design.

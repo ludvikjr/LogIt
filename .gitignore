@@ -1,6 +1,6 @@
-# Viz constitution, sekce „Obsah repozitáře“
+# See the constitution, section "Repository Content"
 
-# IDE a operační systém
+# IDE and operating system
 .idea/
 *.iml
 .vscode/
@@ -10,7 +10,7 @@ Thumbs.db
 xcuserdata/
 *.xcuserstate
 
-# Build výstupy a cache
+# Build outputs and cache
 build/
 out/
 .gradle/
@@ -19,13 +19,13 @@ DerivedData/
 *.class
 *.log
 
-# Sestavené artefakty
+# Built artifacts
 *.apk
 *.aab
 *.ipa
 *.dSYM/
 
-# Citlivé údaje
+# Sensitive data
 .env
 .env.*
 !.env.example
