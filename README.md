@@ -72,6 +72,153 @@ English. The use cases are English versions of those in the thesis, which is wri
 The user interface is based on the design in Figma. An overview of screens, components and design tokens is
 in [docs/design/figma-screens.md](docs/design/figma-screens.md).
 
+## Development Environment
+
+### Prerequisites
+
+| Tool | Used for |
+|------|----------|
+| JDK 21 | backend and Gradle builds (Gradle Wrapper is included, no Gradle install needed) |
+| Docker (Docker Desktop) | PostgreSQL and Mailpit; Testcontainers in backend tests |
+| Android Studio with Android SDK and an emulator (API 26+) | Android app |
+| Xcode with an iOS simulator runtime (macOS only) | iOS app |
+
+Android Studio installs the SDK to `~/Library/Android/sdk` but does not add its tools to `PATH`.
+Add them to `~/.zshrc` so that `adb` works in the terminal:
+
+```bash
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator"
+```
+
+### 1. One-time setup
+
+```bash
+cp .env.example .env
+```
+
+Fill in the two values marked *required* in `.env`: `POSTGRES_PASSWORD` (any local password) and
+`DEV_CLIENT_PASSWORD` (password of the prepared client test account, at least 8 characters).
+The other values are ready for local development. `.env` is git-ignored and must never be
+committed.
+
+Android Studio creates `mobile/local.properties` with the SDK path when the `mobile/` project is
+opened; alternatively create it with `sdk.dir=/Users/<you>/Library/Android/sdk`.
+
+### 2. Start the database and the email catcher
+
+```bash
+docker compose up -d
+```
+
+- PostgreSQL listens on `localhost:5432`.
+- Mailpit catches every email the backend sends; open http://localhost:8025 to read them.
+
+### 3. Start the backend
+
+```bash
+cd backend
+./gradlew bootRun --args='--spring.profiles.active=dev'
+```
+
+The API runs on http://localhost:8080. Liquibase creates the schema on start. The `dev` profile
+creates the client test account from `DEV_CLIENT_EMAIL` / `DEV_CLIENT_PASSWORD`. In IntelliJ IDEA,
+run `LogItApplication` with the active profile `dev` and the working directory `backend/`.
+
+Check: `curl http://localhost:8080/api/v1/legal` returns the current terms version.
+
+### 4. Run the Android app
+
+Start an emulator in Android Studio (Device Manager), then:
+
+```bash
+adb reverse tcp:8080 tcp:8080
+cd mobile
+./gradlew :androidApp:installDebug
+```
+
+`adb reverse` lets the app reach the backend as `localhost:8080`; it has to be repeated after
+every emulator restart. Debug builds use `http://localhost:8080` (`logit.apiBaseUrl` in
+`mobile/gradle.properties`). Alternatively open `mobile/` in Android Studio and run the
+`androidApp` configuration.
+
+### 5. Run the iOS app
+
+```bash
+open mobile/iosApp/iosApp.xcodeproj
+```
+
+Select an iPhone simulator and press Run. The first build compiles the shared Kotlin code through
+Gradle and takes a few minutes. The simulator reaches the backend as `localhost` directly
+(`API_BASE_URL` in `mobile/iosApp/Configuration/Config.xcconfig`).
+
+### Trying it out
+
+| Scenario | How |
+|----------|-----|
+| Coach signup | "I'm a coach" on the login screen; any new email |
+| Client login | `DEV_CLIENT_EMAIL` / `DEV_CLIENT_PASSWORD` from `.env` |
+| Password reset | "Forgot password?" → open the email in Mailpit → open its link in the emulator's or simulator's browser → "Open in LogIt" |
+| Open a reset link directly | Android: `adb shell am start -a android.intent.action.VIEW -d "'logit://reset-password#token=<token>'"`; iOS: `xcrun simctl openurl booted "logit://reset-password#token=<token>"` |
+| Logout | Profile tab → "Log out" |
+
+### Physical devices
+
+- **Android phone over USB**: enable USB debugging, then `adb reverse tcp:8080 tcp:8080` and
+  `./gradlew :androidApp:installDebug` as for the emulator.
+- **iPhone or a phone without USB**: the backend must be reachable over HTTPS. Start the
+  Cloudflare Tunnel (`CLOUDFLARE_TUNNEL_TOKEN` in `.env`, then
+  `docker compose --profile tunnel up -d`), set `PUBLIC_BASE_URL` in `.env` to the tunnel URL and
+  point the app to it: `-Plogit.apiBaseUrl=https://<host>` for Android, `API_BASE_URL` in
+  `Config.xcconfig` for iOS (written as `https:/$()/<host>`). Running on an iPhone also requires
+  `TEAM_ID` and `BUNDLE_ID` of the Apple Developer account in `Config.xcconfig`.
+
+### Tests
+
+```bash
+cd backend && ./gradlew test            # unit, authorization and integration tests (needs Docker)
+cd mobile && ./gradlew :shared:allTests # shared tests on the Android host and the iOS simulator
+```
+
+### Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `adb: command not found` | Add the Android SDK tools to `PATH` (see Prerequisites) and open a new terminal |
+| App shows "Can't connect" on the emulator | Run `adb reverse tcp:8080 tcp:8080` again and check that the backend is running |
+| Backend cannot connect to PostgreSQL after changing `POSTGRES_PASSWORD` | The database keeps the first password; reset it with `docker compose down -v` (deletes local data) |
+| Port 5432 or 8080 already in use | Stop the other PostgreSQL or application using it |
+| No email in Mailpit | Check the backend log; password reset emails are sent only for existing accounts |
+
+More validation scenarios are in
+[specs/001-login-coach-signup/quickstart.md](specs/001-login-coach-signup/quickstart.md).
+
+## CI and Build Artifacts
+
+The backend and the mobile app have separate GitHub Actions pipelines
+(`.github/workflows/backend.yml`, `.github/workflows/mobile.yml`) that run on pull requests and on
+`main`.
+
+| Artifact | Where | Tags / name |
+|----------|-------|-------------|
+| Backend Docker image | GitHub Container Registry, `ghcr.io/<owner>/logit-backend` | `pr-<number>` for pull requests, `latest` for `main`, `sha-<commit>` for every build |
+| Android debug APK | Actions → workflow run → Artifacts (kept for 14 days) | `logit-android-debug-<pr-number or branch>-<commit>` |
+
+The image is built only after the backend tests pass. It contains no configuration; run it with
+the environment variables from `.env.example`:
+
+```bash
+docker login ghcr.io            # GitHub username + personal access token with read:packages
+docker run -p 8080:8080 --env-file .env -e DATABASE_URL=jdbc:postgresql://<db-host>:5432/logit \
+  ghcr.io/<owner>/logit-backend:latest
+```
+
+To build the image locally: `docker build -f backend/Dockerfile -t logit-backend .` (from the
+repository root). The debug APK points to `localhost:8080` unless the repository variables
+`LOGIT_API_BASE_URL` and `LOGIT_APP_LINK_HOST` (Settings → Secrets and variables → Actions →
+Variables) are set, e.g. to the Cloudflare Tunnel host. iOS builds are distributed through
+TestFlight once the Apple Developer team is configured.
+
 ## Status
 
 The application is under development.

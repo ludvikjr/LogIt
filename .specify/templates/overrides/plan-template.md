@@ -115,16 +115,19 @@ specs/[###-feature]/
 backend/                 # Kotlin + Spring Boot, Gradle (gradlew), own CI pipeline
 ├── src/main/kotlin/[base package]/
 │   └── [feature module: api/, domain/, persistence/]
-├── src/main/resources/db/migration/
+├── src/main/resources/db/changelog/
+│   ├── db.changelog-master.yaml   # includeAll of sql/ (do not edit per feature)
+│   └── sql/[###-feature-name].sql  # this feature's Liquibase formatted SQL changelog
 └── src/test/kotlin/[base package]/
 
 mobile/                  # Kotlin Multiplatform + Compose Multiplatform, Gradle (gradlew), own CI pipeline
-├── composeApp/src/commonMain/kotlin/[base package]/
+├── shared/src/commonMain/kotlin/[base package]/
 │   ├── designsystem/    # theme (Figma tokens) + shared components
 │   └── [feature]/       # screens, view models, data access
-├── composeApp/src/commonTest/kotlin/[base package]/
-├── composeApp/src/androidMain/
-├── composeApp/src/iosMain/
+├── shared/src/commonTest/kotlin/[base package]/
+├── shared/src/androidMain/
+├── shared/src/iosMain/
+├── androidApp/              # Android application module
 └── iosApp/
 ```
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-23
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User login and coach profile creation according to use cases UC10 (User login) and UC11 (Creating a profile). The full text is in `docs/use-cases/UC10.md` and `docs/use-cases/UC11.md`; the screens are in the Auth section in Figma (`docs/design/figma-screens.md`). This is the first feature of the project, so it also establishes the foundation of the application (backend, mobile app, design system); the specification, however, describes only the behavior from the user's perspective.
 
@@ -168,6 +168,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
 
 - **FR-020**: The user MUST be able to request a password reset from the login screen by entering their email.
 - **FR-021**: The system MUST send a link for setting a new password to the email of an existing account and display the same confirmation to the user regardless of whether the account exists.
+- **FR-021a**: The system MUST record every email it sends: recipient, email type, the account it belongs to, the time it was requested and sent, and whether sending succeeded or failed with the reason. The record MUST NOT contain the link or any other part of the email content. Records are deleted after 90 days.
 - **FR-022**: The link MUST be valid for 1 hour and usable only once. Sending a new link MUST invalidate previous links.
 - **FR-022a**: When an invalid link (expired or already used) is opened, the system MUST report that the link is not valid and offer to send a new link to the email for which the original link was issued.
 - **FR-023**: The link from the email MUST open the mobile app directly on the screen for setting a new password. The new password MUST meet the same rules as during signup (FR-011, FR-011a). After the password is set, the system displays the login screen with the email prefilled.
@@ -179,20 +180,19 @@ A logged-in coach or client logs out in their profile and the app returns to the
 
 ### Key Entities
 
-- **User account**: a person with access to the app. Email (unique), password (only in unreadable form), first name, last name, role (coach, client; one account can have both), creation date.
-- **Coach profile**: an extension of the account with the coach role. Contains a flag indicating whether the coach also wants the own training mode.
+- **User account**: a person with access to the app. Email (unique), password (only in unreadable form), first name, last name, role (coach or client), coach, creation date. For a client, the coach is the coach they train with; a coach who turned on own training is their own coach.
 - **Consent to terms**: when and to which version of the Terms of Use and Privacy Policy the user consented.
-- **Password reset request**: belongs to an account, has a validity period and a used flag.
-- **Device login**: a record that the user is logged in on a device. It ends on logout or expiration.
+- **Email record**: a record of an email sent by the system. Recipient, type, account, time of request and sending, result. Contains no link or message content.
+- **Token**: a secret issued to an account, either a device login or a password reset link. It has a type, a validity period and a state (valid, used, revoked). A device login ends on logout or expiration; a password reset link is single use.
 
 ## UI Reference *(mandatory if the feature has UI)*
 
 | Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
 |----------------|-------------------------|-------|-----------------------|
 | Login | 180:11781 | US2, US3, US1 | "Log in" button, "Forgot password?" link, "I'm a coach" card, information for clients with an invite |
-| Login – invalid credentials | [MISSING DESIGN: login error state] | US2 | message according to FR-003, email remains filled in |
+| Login – invalid credentials | derived from 180:11781 (plan, research R12) | US2 | message according to FR-003, email remains filled in |
 | Coach signup | 180:11859 | US1 | password strength indicator, "I also train myself" switch, consent, "Create account" button, "Log in" link |
-| Signup – email error | [MISSING DESIGN: email field error state] | US1 | UC11 5a |
+| Signup – email error | derived from 180:11859 (plan, research R12) | US1 | UC11 5a |
 | Account created | 180:11948 | US1 | greeting by name, three first steps, "Go to dashboard" button |
 | Password reset – email entry | 298:13130 | US3 | "Forgot password?" heading, email field, "Send reset link" button, "Log in" link |
 | Password reset – confirmation | 298:13200 | US3 | "Check your email" heading, text according to FR-021, "Back to log in" button |
