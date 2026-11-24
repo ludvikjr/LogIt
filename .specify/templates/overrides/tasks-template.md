@@ -36,8 +36,10 @@ tested independently.
 
 ## Path Conventions
 
-- **Backend**: `backend/src/main/kotlin/`, tests in `backend/src/test/kotlin/`, migrations in
-  `backend/src/main/resources/db/migration/`
+- **Backend**: `backend/src/main/kotlin/`, tests in `backend/src/test/kotlin/`
+- **Database**: one Liquibase formatted SQL changelog per feature in
+  `backend/src/main/resources/db/changelog/sql/[###-feature-name].sql`, picked up by the master
+  changelog automatically
 - **Mobile (shared code)**: `mobile/composeApp/src/commonMain/kotlin/`, tests in
   `mobile/composeApp/src/commonTest/kotlin/`
 - **Design system**: `mobile/composeApp/src/commonMain/kotlin/[base package]/designsystem/`
@@ -104,7 +106,7 @@ Examples of foundational tasks (adjust to the project):
 
 ### Backend for User Story 1
 
-- [ ] T013 [P] [US1] Migration for [entity] in backend/src/main/resources/db/migration/[V__name].sql
+- [ ] T013 [P] [US1] Changeset for [entity] in backend/src/main/resources/db/changelog/sql/[###-feature-name].sql
 - [ ] T014 [US1] Implement [service] in backend/src/main/kotlin/[...]/[Service].kt (depends on T013)
 - [ ] T015 [US1] Implement [endpoint] per contracts/[file] in backend/src/main/kotlin/[...]/[Controller].kt
 

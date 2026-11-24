@@ -35,6 +35,16 @@ free of internal notes.
 - Compare a finished screen with the frame screenshot (`get_screenshot`).
 - When a frame is added or changed in Figma, update `docs/design/figma-screens.md`.
 
+## Database
+
+- Schema changes go through Liquibase formatted SQL changelogs, never XML/YAML changesets.
+- The master changelog `backend/src/main/resources/db/changelog/db.changelog-master.yaml` runs
+  all files in `db/changelog/sql/` (`includeAll`); it is not edited per feature.
+- Each feature has one changelog named `[001-999]-feature-name.sql` after its feature ID (e.g.
+  `001-login-coach-signup.sql`), starting with `--liquibase formatted sql`, with
+  `--changeset logit:<file>-<n>` blocks and `--rollback` statements.
+- Never edit a changeset that has been applied; add a new changeset instead.
+
 ## Language
 
 - Everything in the repository is in English: constitution, specs, clarifications, checklists,

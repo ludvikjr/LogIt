@@ -1,0 +1,312 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – authentication (feature 001-login-coach-signup)
+  version: 1.0.0
+  description: |
+    Endpoints for coach signup, login, logout, current user and password reset (UC10, UC11).
+    All request and response bodies are JSON. Errors use RFC 9457 problem details with a
+    machine-readable `code`. Passwords and tokens are never logged.
+servers:
+  - url: /api/v1
+tags:
+  - name: auth
+  - name: password-reset
+  - name: legal
+
+paths:
+  /auth/signup:
+    post:
+      tags: [auth]
+      summary: Create a coach account and log in (UC11, FR-010 – FR-018)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignupRequest' }
+      responses:
+        '201':
+          description: Account created; the user is logged in on this device.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '409':
+          description: Email already belongs to an account (UC11 5a). Code `EMAIL_TAKEN`.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: |
+            Validation failed (UC11 5a, 5b). `errors` lists every failing field with one of the codes
+            `EMAIL_INVALID`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`,
+            `NAME_REQUIRED`, `NAME_TOO_LONG`, `CONSENT_REQUIRED`, `CONSENT_VERSION_OUTDATED`.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Log in with email and password (UC10 main flow, FR-001 – FR-008)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Logged in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '401':
+          description: |
+            Email or password is incorrect (UC10 4a). Code `INVALID_CREDENTIALS`. The same
+            response is returned whether or not the account exists (SC-004).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429':
+          description: |
+            Too many failed attempts for this email (FR-007). Code `TOO_MANY_ATTEMPTS`.
+            Returned regardless of account existence and of the submitted password.
+          headers:
+            Retry-After:
+              description: Seconds until login attempts are accepted again.
+              schema: { type: integer }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: End the login on this device (UC10 5a, FR-024)
+      responses:
+        '204': { description: Session deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me:
+    get:
+      tags: [auth]
+      summary: Current user; validates the stored session on app start (FR-004, FR-005)
+      responses:
+        '200':
+          description: The user the session belongs to.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CurrentUser' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/password-reset:
+    post:
+      tags: [password-reset]
+      summary: Request a password reset link (UC10 3a.2, FR-020, FR-021)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, maxLength: 254 }
+      responses:
+        '202':
+          description: |
+            Always returned for a syntactically valid email, whether or not an account exists.
+            The email is sent asynchronously.
+        '422':
+          description: Email format is invalid. Code `EMAIL_INVALID`.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /auth/password-reset/verify:
+    post:
+      tags: [password-reset]
+      summary: Check a reset token when the app opens the link (UC10 3a.4, FR-023)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetTokenRequest' }
+      responses:
+        '200':
+          description: Token is valid.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email]
+                properties:
+                  email:
+                    type: string
+                    description: Email of the account, shown read-only on the new-password screen.
+        '410': { $ref: '#/components/responses/ResetLinkInvalid' }
+
+  /auth/password-reset/complete:
+    post:
+      tags: [password-reset]
+      summary: Set a new password with a valid token (UC10 3a.5 – 3a.6, FR-022, FR-023)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, newPassword]
+              properties:
+                token: { type: string }
+                newPassword: { type: string, maxLength: 128 }
+      responses:
+        '200':
+          description: |
+            Password changed; the token is marked used and all sessions of the account are ended.
+            The app shows the login screen with the returned email prefilled.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email]
+                properties:
+                  email: { type: string }
+        '410': { $ref: '#/components/responses/ResetLinkInvalid' }
+        '422':
+          description: |
+            New password does not meet the rules (UC10 3a.5a). Codes `PASSWORD_TOO_SHORT`,
+            `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`. The token stays valid.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /auth/password-reset/resend:
+    post:
+      tags: [password-reset]
+      summary: Send a new link for the account of an expired or used token (UC10 3a.4a, FR-022a)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetTokenRequest' }
+      responses:
+        '202':
+          description: |
+            Always returned for a non-empty token. If the token is known, a new link is sent to
+            its account's email and all previous tokens are superseded.
+
+  /legal:
+    get:
+      tags: [legal]
+      summary: Current version and URLs of the Terms of Use and Privacy Policy (FR-010, FR-012)
+      security: []
+      responses:
+        '200':
+          description: Current legal documents.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, termsUrl, privacyUrl]
+                properties:
+                  version: { type: string, example: '2026-11-v1' }
+                  termsUrl: { type: string, format: uri }
+                  privacyUrl: { type: string, format: uri }
+
+components:
+  securitySchemes:
+    sessionToken:
+      type: http
+      scheme: bearer
+      description: Opaque session token returned by signup or login (research R2).
+
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session. Code `UNAUTHENTICATED`.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ResetLinkInvalid:
+      description: Token is expired, used, superseded or unknown. Code `RESET_LINK_INVALID`.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    SignupRequest:
+      type: object
+      required: [firstName, lastName, email, password, ownTrainingEnabled, consentVersion]
+      properties:
+        firstName: { type: string, maxLength: 100 }
+        lastName: { type: string, maxLength: 100 }
+        email: { type: string, maxLength: 254 }
+        password: { type: string, maxLength: 128 }
+        ownTrainingEnabled: { type: boolean }
+        consentVersion:
+          type: [string, 'null']
+          description: Version from `GET /legal` the user consented to; null when not consented.
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, maxLength: 254 }
+        password: { type: string, maxLength: 128 }
+
+    ResetTokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+
+    SessionResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+          description: Session token; returned only here, store it in secure device storage.
+        user: { $ref: '#/components/schemas/CurrentUser' }
+
+    CurrentUser:
+      type: object
+      required: [id, email, firstName, lastName, role, ownTrainingEnabled]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        role:
+          type: string
+          enum: [COACH, CLIENT]
+          description: Decides the home screen after login (FR-004).
+        ownTrainingEnabled:
+          type: boolean
+          description: True for a coach who is their own coach (coach_id = id); always false for a client.
+
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        errors:
+          type: array
+          description: Field-level errors for 422 responses.
+          items:
+            type: object
+            required: [field, code]
+            properties:
+              field: { type: string }
+              code: { type: string }
+
+security:
+  - sessionToken: []
