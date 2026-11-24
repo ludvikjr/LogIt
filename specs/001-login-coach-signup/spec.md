@@ -61,6 +61,7 @@ fulfil them.
 | NP07 | HTTPS, no caching, secure storage on the device | implementation plan (`research.md`) |
 | NP08 | Limit of failed login attempts | FR-007 |
 | NP10 | Health data, explicit consent, no health data in logs | FR-010, FR-012 |
+| NP11 | Retention periods | FR-021a |
 | NP14 | Automated tests of domain rules and authorization | SC-005, SC-007 |
 
 ## User Scenarios & Testing *(mandatory)*
@@ -189,6 +190,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
 
 - **FR-020**: The user MUST be able to request a password reset from the login screen by entering their email.
 - **FR-021**: The system MUST send a link for setting a new password to the email of an existing account and display the same confirmation to the user regardless of whether the account exists.
+- **FR-021a**: The system MUST record every email it sends: recipient, email type, the account it belongs to, the time it was requested and sent, and whether sending succeeded or failed with the reason. The record MUST NOT contain the link or any other part of the email content. Records are deleted after 90 days.
 - **FR-022**: The link MUST be valid for 1 hour and usable only once. Sending a new link MUST invalidate previous links.
 - **FR-022a**: When an invalid link (expired or already used) is opened, the system MUST report that the link is not valid and offer to send a new link to the email for which the original link was issued.
 - **FR-023**: The link from the email MUST open the mobile app directly on the screen for setting a new password. The new password MUST meet the same rules as during signup (FR-011, FR-011a). After the password is set, the system displays the login screen with the email prefilled.
@@ -200,11 +202,10 @@ A logged-in coach or client logs out in their profile and the app returns to the
 
 ### Key Entities
 
-- **User account**: a person with access to the app. Email (unique), password (only in unreadable form), first name, last name, role (coach, client; one account can have both), creation date.
-- **Coach profile**: an extension of the account with the coach role. Contains a flag indicating whether the coach also wants the own training mode.
+- **User account**: a person with access to the app. Email (unique), password (only in unreadable form), first name, last name, role (coach or client), coach, creation date. For a client, the coach is the coach they train with; a coach who turned on own training is their own coach.
 - **Consent to terms**: when and to which version of the Terms of Use and Privacy Policy the user consented.
-- **Password reset request**: belongs to an account, has a validity period and a used flag.
-- **Device login**: a record that the user is logged in on a device. It ends on logout or expiration.
+- **Email record**: a record of an email sent by the system. Recipient, type, account, time of request and sending, result. Contains no link or message content.
+- **Token**: a secret issued to an account, either a device login or a password reset link. It has a type, a validity period and a state (valid, used, revoked). A device login ends on logout or expiration; a password reset link is single use.
 
 ## UI Reference *(mandatory if the feature has UI)*
 
