@@ -25,12 +25,12 @@ asynchronously.
 
 ## Technical Context
 
-**Language/Version**: Kotlin 2.2.x (mobile app and backend), JVM 21 (backend, Android build)
+**Language/Version**: Kotlin 2.4 (mobile app and backend), JVM 21 (backend, Android build)
 
-**Primary Dependencies**: Kotlin Multiplatform + Compose Multiplatform 1.9.x, JetBrains
+**Primary Dependencies**: Kotlin Multiplatform + Compose Multiplatform 1.12, JetBrains
 navigation-compose and lifecycle-viewmodel-compose, Ktor client, kotlinx.serialization (mobile);
-Spring Boot 4.0.x with Spring Web MVC, Spring Security, Spring Data JDBC, Spring Mail,
-Validation, Liquibase, Bouncy Castle for Argon2 (backend); both built with Gradle 9.x and the Gradle
+Spring Boot 4.2 with Spring Web MVC, Spring Security, Spring Data JPA (Hibernate 7), Spring Mail,
+Validation, Liquibase, Bouncy Castle for Argon2 (backend); both built with Gradle 9.6 and the Gradle
 Wrapper; exact versions pinned in each part's `gradle/libs.versions.toml` (research R1)
 
 **Storage**: PostgreSQL 17 with Liquibase SQL changelogs (backend; research R14); iOS Keychain and Android

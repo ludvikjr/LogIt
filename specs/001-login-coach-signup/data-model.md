@@ -34,6 +34,8 @@ A person with access to the app (spec: "User account").
 | created_at | timestamptz | NOT NULL |
 | password_changed_at | timestamptz | NOT NULL; set on signup and on password reset |
 
+- An account without a role (`role_id IS NULL`, e.g. after a role row was deleted) has no
+  access: login answers like invalid credentials and its sessions are not accepted.
 - Each account has one role. Self-service signup always creates `COACH` (FR-015); `CLIENT`
   accounts are created by UC01 (out of scope), in this feature only by the development seed.
 - `coach_id` is the coach the account trains with. For a client it is their coach (set in UC01).
