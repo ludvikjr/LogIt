@@ -1,0 +1,8 @@
+# Master changelog: runs every SQL changelog in sql/ in alphabetical order.
+# Each feature adds one file named [001-999]-feature-name.sql (see CLAUDE.md, Database).
+# Do not add per-feature entries here.
+databaseChangeLog:
+  - includeAll:
+      path: sql/
+      relativeToChangelogFile: true
+      errorIfMissingOrEmpty: true

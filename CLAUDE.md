@@ -35,6 +35,21 @@ free of internal notes.
 - Compare a finished screen with the frame screenshot (`get_screenshot`).
 - When a frame is added or changed in Figma, update `docs/design/figma-screens.md`.
 
+## Database
+
+- Schema changes go through Liquibase formatted SQL changelogs, never XML/YAML changesets.
+- The master changelog `backend/src/main/resources/db/changelog/db.changelog-master.yaml` runs
+  all files in `db/changelog/sql/` (`includeAll`); it is not edited per feature.
+- Each feature has one changelog named `[001-999]-feature-name.sql` after its feature ID (e.g.
+  `001-login-coach-signup.sql`), starting with `--liquibase formatted sql`, with
+  `--changeset logit:<file>-<n>` blocks and `--rollback` statements.
+- Never edit a changeset that has been applied; add a new changeset instead.
+- Data access goes through Spring Data JPA (Hibernate); rules are in
+  `specs/001-login-coach-signup/research.md` (R18). In short: `ddl-auto: validate`,
+  `open-in-view: false`, entities extend `AssignedIdEntity` and are never data classes, new rows
+  via `insert()` (not `save()`), plain UUID columns instead of associations unless the data is
+  always needed together, bulk queries with `@Modifying(flushAutomatically = true)`.
+
 ## Language
 
 - Everything in the repository is in English: constitution, specs, clarifications, checklists,
@@ -47,6 +62,8 @@ free of internal notes.
 
 ## Git
 
+- Commit messages contain no AI attribution: no `Co-Authored-By` trailer, no "Generated with"
+  line, no mention of Claude or other AI tools. The same applies to pull request descriptions.
 - Ask the author before every commit, merge, rebase and tag.
 - NEVER push without the author's explicit consent. Ask before every push, even if a previous push
   was approved; consent applies to that one push only.
