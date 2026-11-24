@@ -18,7 +18,8 @@ How to run the feature locally and verify it end to end. API details are in
 ```bash
 docker compose up -d                              # PostgreSQL + Mailpit (UI: http://localhost:8025)
 cd backend && ./gradlew bootRun --args='--spring.profiles.active=dev'
-cd mobile && ./gradlew :composeApp:installDebug   # Android; iOS: open mobile/iosApp in Xcode and run
+adb reverse tcp:8080 tcp:8080                     # emulator / USB phone reaches the backend as localhost
+cd mobile && ./gradlew :androidApp:installDebug   # Android; iOS: open mobile/iosApp in Xcode and run
 ```
 
 To open reset links on a physical phone, expose the backend through the tunnel and set
@@ -35,7 +36,7 @@ The `dev` profile creates the prepared client test account from `DEV_CLIENT_EMAI
 
 ```bash
 cd backend && ./gradlew test                      # unit + authorization tests (Testcontainers)
-cd mobile && ./gradlew :composeApp:allTests       # shared tests (password policy, view models)
+cd mobile && ./gradlew :shared:allTests          # shared tests on Android host and iOS simulator
 ```
 
 Both must pass before a story is considered done (constitution VII).

@@ -33,8 +33,8 @@ tested independently.
   `backend/src/test/kotlin/com/logit/backend/` (abbreviated below as `be/` and `be-test/`)
 - Changelog: `backend/src/main/resources/db/changelog/sql/001-login-coach-signup.sql`
   (abbreviated as `changelog 001`)
-- Mobile shared code: `mobile/composeApp/src/commonMain/kotlin/com/logit/app/`, tests:
-  `mobile/composeApp/src/commonTest/kotlin/com/logit/app/` (abbreviated as `app/` and
+- Mobile shared code: `mobile/shared/src/commonMain/kotlin/com/logit/app/`, tests:
+  `mobile/shared/src/commonTest/kotlin/com/logit/app/` (abbreviated as `app/` and
   `app-test/`)
 
 ---
@@ -47,9 +47,9 @@ R4, R14, R16)
 - [X] T001 Create `docker-compose.yml` (PostgreSQL 17, Mailpit, `cloudflared` under the `tunnel` profile; all values from `.env`) and `.env.example` listing every variable without values (database, SMTP, `PUBLIC_BASE_URL`, `IOS_DOWNLOAD_URL`, `ANDROID_DOWNLOAD_URL`, Android/Apple association values, `CLOUDFLARE_TUNNEL_TOKEN`, `DEV_CLIENT_EMAIL`, `DEV_CLIENT_PASSWORD`); confirm `.gitignore` covers `.env`
 - [X] T002 [P] Add `shared/common-passwords.txt` (SecLists `10k-most-common.txt`) and `shared/README.md` stating its source, license (MIT) and that both builds copy it (research R4)
 - [X] T003 Create the backend Gradle build: `backend/settings.gradle.kts`, `backend/build.gradle.kts`, `backend/gradle/libs.versions.toml`, Gradle Wrapper, `be/LogItApplication.kt`; dependencies per plan Technical Context (Spring Boot 4 web, security, data-jdbc, mail, validation, liquibase, Bouncy Castle, Testcontainers); JVM toolchain 21; a task copying `shared/common-passwords.txt` into the build's resources
-- [ ] T004 [P] Create the mobile Gradle build: `mobile/settings.gradle.kts`, `mobile/build.gradle.kts`, `mobile/gradle/libs.versions.toml`, Gradle Wrapper, `mobile/composeApp/build.gradle.kts` (Android minSdk 26, iOS targets, Compose Multiplatform, navigation, lifecycle-viewmodel, Ktor, kotlinx.serialization, base URL as build config), `mobile/iosApp/` Xcode project (iOS 16), `app/App.kt` placeholder; a task copying `shared/common-passwords.txt` into `composeResources/files/`
+- [X] T004 [P] Create the mobile Gradle build: `mobile/settings.gradle.kts`, `mobile/build.gradle.kts`, `mobile/gradle/libs.versions.toml`, Gradle Wrapper, `mobile/shared/build.gradle.kts` (Android minSdk 26, iOS targets, Compose Multiplatform, navigation, lifecycle-viewmodel, Ktor, kotlinx.serialization, base URL as build config), `mobile/iosApp/` Xcode project (iOS 16), `app/App.kt` placeholder; a task copying `shared/common-passwords.txt` into `composeResources/files/`
 - [X] T005 [P] Add `.github/workflows/backend.yml` (paths `backend/**`, `shared/**`; `./gradlew build` in `backend/`, Testcontainers on the runner)
-- [ ] T006 [P] Add `.github/workflows/mobile.yml` (paths `mobile/**`, `shared/**`; shared tests and Android debug build on Linux, iOS framework build on macOS)
+- [X] T006 [P] Add `.github/workflows/mobile.yml` (paths `mobile/**`, `shared/**`; shared tests and Android debug build on Linux, iOS framework build on macOS)
 - [X] T007 Add `backend/src/main/resources/application.yml` (datasource, mail and Liquibase from environment variables; `dev` profile) and `be/common/config/LogItProperties.kt` (`publicBaseUrl`, `iosDownloadUrl`, `androidDownloadUrl`, `legal.version`, `legal` URLs, Android package and certificate fingerprint, Apple app ID)
 
 **Checkpoint**: both builds compile, `docker compose up -d` starts the database and Mailpit
@@ -78,17 +78,17 @@ R4, R14, R16)
 
 ### Mobile
 
-- [ ] T019 [P] Theme in `app/designsystem/theme/` (`LogItColors`, `LogItTypography`, `LogItShadows`, `LogItTheme`) with every token listed in plan Design Mapping → Tokens and the full semantic palette, system font with `Redesign/*` sizes (TODO(FONT)) [Figma: 173:11771]
-- [ ] T020 [P] Icons: export the `icon/*` vectors used by this feature into `mobile/composeApp/src/commonMain/composeResources/drawable/` and expose them in `app/designsystem/icons/LogItIcons.kt` [Figma: 126:9223]
-- [ ] T021 [P] `app/designsystem/components/LogItButton.kt` (Primary, Dark, Secondary, Destructive; optional icon; loading and disabled states) [Figma: 126:9456]
-- [ ] T022 [P] `app/designsystem/components/LogItTextField.kt` (label, leading icon, error message in `status/danger`, read-only variant on `bg/inset` with lock icon) and `app/designsystem/components/PasswordField.kt` + `PasswordStrengthIndicator.kt` (4 segments, hint text, "Show"/"Hide", paste allowed) [Figma: 180:11889]
-- [ ] T023 [P] `app/designsystem/components/LogItTopBar.kt`, `ToggleCard.kt`, `ConsentCheckbox.kt` (linked "Terms of use" and "Privacy policy"), `StatusBadge.kt` [Figma: 180:11859, 298:13200]
-- [ ] T024 [P] `app/designsystem/components/LogItTabBar.kt` (Role × Active variants) [Figma: 126:9599]
-- [ ] T025 [P] Shared domain in `app/domain/PasswordPolicy.kt` (same rules as T012, common list from compose resources, advice texts from research R4) and `app/domain/EmailValidator.kt`, with `app-test/domain/PasswordPolicyTest.kt` and `app-test/domain/EmailValidatorTest.kt`
-- [ ] T026 [P] Networking in `app/core/network/`: `ApiClient.kt` (Ktor, JSON, base URL, bearer token from `SessionStore`), `ApiResult.kt` (success, `ApiError` with problem `code` and field errors, `NetworkError`), DTOs matching contracts/auth-api.yaml
-- [ ] T027 [P] `app/core/session/SessionStore.kt` (`expect`: token + cached `CurrentUser`), `mobile/composeApp/src/androidMain/kotlin/com/logit/app/core/session/SessionStore.android.kt` (Keystore AES-GCM over SharedPreferences) and `mobile/composeApp/src/iosMain/kotlin/com/logit/app/core/session/SessionStore.ios.kt` (Keychain, after first unlock) per research R10
-- [ ] T028 App shell: `app/AppContainer.kt` (manual wiring), `app/navigation/Routes.kt` (type-safe routes from plan Design Mapping), `app/App.kt` (`LogItTheme` + `NavHost`), `mobile/composeApp/src/androidMain/kotlin/com/logit/app/MainActivity.kt`, `mobile/composeApp/src/iosMain/kotlin/com/logit/app/MainViewController.kt`
-- [ ] T029 Role shells `app/home/CoachShell.kt` and `app/home/ClientShell.kt`: Tab bar for the role and the Home tab header only (content belongs to UC03, UC05, UC06) [Figma: 148:10660, 128:9299]
+- [X] T019 [P] Theme in `app/designsystem/theme/` (`LogItColors`, `LogItTypography`, `LogItShadows`, `LogItTheme`) with every token listed in plan Design Mapping → Tokens and the full semantic palette, system font with `Redesign/*` sizes (TODO(FONT)) [Figma: 173:11771]
+- [X] T020 [P] Icons: export the `icon/*` vectors used by this feature into `mobile/shared/src/commonMain/composeResources/drawable/` and expose them in `app/designsystem/icons/LogItIcons.kt` [Figma: 126:9223]
+- [X] T021 [P] `app/designsystem/components/LogItButton.kt` (Primary, Dark, Secondary, Destructive; optional icon; loading and disabled states) [Figma: 126:9456]
+- [X] T022 [P] `app/designsystem/components/LogItTextField.kt` (label, leading icon, error message in `status/danger`, read-only variant on `bg/inset` with lock icon) and `app/designsystem/components/PasswordField.kt` + `PasswordStrengthIndicator.kt` (4 segments, hint text, "Show"/"Hide", paste allowed) [Figma: 180:11889]
+- [X] T023 [P] `app/designsystem/components/LogItTopBar.kt`, `ToggleCard.kt`, `ConsentCheckbox.kt` (linked "Terms of use" and "Privacy policy"), `StatusBadge.kt` [Figma: 180:11859, 298:13200]
+- [X] T024 [P] `app/designsystem/components/LogItTabBar.kt` (Role × Active variants) [Figma: 126:9599]
+- [X] T025 [P] Shared domain in `app/domain/PasswordPolicy.kt` (same rules as T012, common list from compose resources, advice texts from research R4) and `app/domain/EmailValidator.kt`, with `app-test/domain/PasswordPolicyTest.kt` and `app-test/domain/EmailValidatorTest.kt`
+- [X] T026 [P] Networking in `app/core/network/`: `ApiClient.kt` (Ktor, JSON, base URL, bearer token from `SessionStore`), `ApiResult.kt` (success, `ApiError` with problem `code` and field errors, `NetworkError`), DTOs matching contracts/auth-api.yaml
+- [X] T027 [P] `app/core/session/SessionStore.kt` (`expect`: token + cached `CurrentUser`), `mobile/shared/src/androidMain/kotlin/com/logit/app/core/session/SessionStore.android.kt` (Keystore AES-GCM over SharedPreferences) and `mobile/shared/src/iosMain/kotlin/com/logit/app/core/session/SessionStore.ios.kt` (Keychain, after first unlock) per research R10
+- [X] T028 App shell: `app/AppContainer.kt` (manual wiring), `app/navigation/Routes.kt` (type-safe routes from plan Design Mapping), `app/App.kt` (`LogItTheme` + `NavHost`), `mobile/androidApp/src/main/kotlin/com/logit/app/MainActivity.kt`, `mobile/shared/src/iosMain/kotlin/com/logit/app/MainViewController.kt`
+- [X] T029 Role shells `app/home/CoachShell.kt` and `app/home/ClientShell.kt`: Tab bar for the role and the Home tab header only (content belongs to UC03, UC05, UC06) [Figma: 148:10660, 128:9299]
 
 **Checkpoint**: backend starts with the schema applied, `/me` is protected; the app launches with the theme and an empty navigation host
 
@@ -105,7 +105,7 @@ R4, R14, R16)
 ### Tests for User Story 1 (required by principle VII)
 
 - [X] T030 [P] [US1] `be-test/auth/api/SignupIntegrationTest.kt`: `201` with session and `role = COACH`; `409 EMAIL_TAKEN` also for different case/spaces and for an email of a client; `422` codes `EMAIL_INVALID`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_COMMON`, `NAME_REQUIRED`, `CONSENT_REQUIRED`, `CONSENT_VERSION_OUTDATED`; consent row stored with version; own training sets `coach_id = id`, otherwise `NULL`; the returned token works on `/me`
-- [ ] T031 [P] [US1] `app-test/auth/signup/SignupViewModelTest.kt` with a fake API: live strength level, button disabled while Weak or consent missing, `EMAIL_TAKEN`/`EMAIL_INVALID` mapped to the email field, password cleared and other values kept after a server error, all values kept after a network error
+- [X] T031 [P] [US1] `app-test/auth/signup/SignupViewModelTest.kt` with a fake API: live strength level, button disabled while Weak or consent missing, `EMAIL_TAKEN`/`EMAIL_INVALID` mapped to the email field, password cleared and other values kept after a server error, all values kept after a network error
 
 ### Backend for User Story 1
 
@@ -116,11 +116,11 @@ R4, R14, R16)
 
 ### Mobile for User Story 1
 
-- [ ] T036 [P] [US1] `app/auth/AuthApi.kt`: `signup()` and `legal()` on `ApiClient`
-- [ ] T037 [US1] Login screen layout with navigation only in `app/auth/login/LoginScreen.kt`: hero, email and password fields, "Forgot password?" link, "Log in" button, "I'm a coach" card navigating to signup, client invite note (login action comes in US2) [Figma: 180:11781]
-- [ ] T038 [US1] `app/auth/signup/SignupViewModel.kt` and `app/auth/signup/SignupScreen.kt`: form, live strength indicator, own-training toggle, consent with links opened in the browser, "Log in" link back, email error state derived per research R12 with a "Log in" action in the `EMAIL_TAKEN` message (spec edge case), network error with "Try again"; on success store the session and navigate to Account created [Figma: 180:11859]
-- [ ] T039 [US1] `app/auth/signup/AccountCreatedScreen.kt`: greeting by first name, three first steps (all lead to the coach home until UC01, UC02, UC09 exist, FR-016), "Go to dashboard" → `CoachShell` [Figma: 180:11948]
-- [ ] T040 [US1] Design check: compare Login layout, Signup (including the email error state) and Account created with the frame screenshots and fix differences [Figma: 180:11781, 180:11859, 180:11948]
+- [X] T036 [P] [US1] `app/auth/AuthApi.kt`: `signup()` and `legal()` on `ApiClient`
+- [X] T037 [US1] Login screen layout with navigation only in `app/auth/login/LoginScreen.kt`: hero, email and password fields, "Forgot password?" link, "Log in" button, "I'm a coach" card navigating to signup, client invite note (login action comes in US2) [Figma: 180:11781]
+- [X] T038 [US1] `app/auth/signup/SignupViewModel.kt` and `app/auth/signup/SignupScreen.kt`: form, live strength indicator, own-training toggle, consent with links opened in the browser, "Log in" link back, email error state derived per research R12 with a "Log in" action in the `EMAIL_TAKEN` message (spec edge case), network error with "Try again"; on success store the session and navigate to Account created [Figma: 180:11859]
+- [X] T039 [US1] `app/auth/signup/AccountCreatedScreen.kt`: greeting by first name, three first steps (all lead to the coach home until UC01, UC02, UC09 exist, FR-016), "Go to dashboard" → `CoachShell` [Figma: 180:11948]
+- [X] T040 [US1] Design check: compare Login layout, Signup (including the email error state) and Account created with the frame screenshots and fix differences [Figma: 180:11781, 180:11859, 180:11948]
 
 **Checkpoint**: User Story 1 is fully functional and independently tested
 
@@ -139,7 +139,7 @@ scenarios 5–8).
 
 - [X] T041 [P] [US2] `be-test/auth/domain/LoginThrottleTest.kt`: counting within the 15-minute window, lock on the 5th failure, unlock after `locked_until`, new window after expiry, reset on success
 - [X] T042 [P] [US2] `be-test/auth/api/LoginIntegrationTest.kt`: `200` for coach and client with the correct `role`; identical `401 INVALID_CREDENTIALS` for a wrong password and an unknown email; email matched case-insensitively with spaces; `429 TOO_MANY_ATTEMPTS` with `Retry-After` after 5 failures, also for the correct password and for an unknown email
-- [ ] T043 [P] [US2] `app-test/auth/login/LoginViewModelTest.kt` and `app-test/startup/StartupRouterTest.kt`: invalid credentials and lockout messages, values kept on network error; startup with a stored session routes by cached role, `401` from `/me` clears the session, offline keeps the cached route
+- [X] T043 [P] [US2] `app-test/auth/login/LoginViewModelTest.kt` and `app-test/startup/StartupRouterTest.kt`: invalid credentials and lockout messages, values kept on network error; startup with a stored session routes by cached role, `401` from `/me` clears the session, offline keeps the cached route
 
 ### Backend for User Story 2
 
@@ -150,10 +150,10 @@ scenarios 5–8).
 
 ### Mobile for User Story 2
 
-- [ ] T048 [P] [US2] Extend `app/auth/AuthApi.kt` with `login()` and `me()`
-- [ ] T049 [US2] `app/auth/login/LoginViewModel.kt` and the login action in `app/auth/login/LoginScreen.kt`: show/hide password, `INVALID_CREDENTIALS` and `TOO_MANY_ATTEMPTS` messages below the password field per research R12, network error with "Try again", email kept; on success store the session and open the role's shell (FR-004) [Figma: 180:11781]
-- [ ] T050 [US2] Startup routing in `app/startup/StartupRouter.kt` used by `app/App.kt` per research R11
-- [ ] T051 [US2] Design check: Login including the error states against the frame and research R12 [Figma: 180:11781]
+- [X] T048 [P] [US2] Extend `app/auth/AuthApi.kt` with `login()` and `me()`
+- [X] T049 [US2] `app/auth/login/LoginViewModel.kt` and the login action in `app/auth/login/LoginScreen.kt`: show/hide password, `INVALID_CREDENTIALS` and `TOO_MANY_ATTEMPTS` messages below the password field per research R12, network error with "Try again", email kept; on success store the session and open the role's shell (FR-004) [Figma: 180:11781]
+- [X] T050 [US2] Startup routing in `app/startup/StartupRouter.kt` used by `app/App.kt` per research R11
+- [X] T051 [US2] Design check: Login including the error states against the frame and research R12 [Figma: 180:11781]
 
 **Checkpoint**: User Stories 1 and 2 work independently
 
@@ -172,7 +172,7 @@ expired link offers a new one (quickstart scenarios 9–13).
 
 - [X] T052 [P] [US3] `be-test/auth/domain/PasswordResetServiceTest.kt`: issuing revokes earlier valid reset tokens; validity 1 hour; single use; completing sets `used_at`, revokes all sessions and updates `password_changed_at`; a policy error keeps the token valid; resend works for expired and used tokens; an unknown email creates no token and no `email_log` row
 - [X] T053 [P] [US3] `be-test/auth/api/PasswordResetIntegrationTest.kt`: `202` identical for existing and unknown emails; `verify` `200` with email / `410 RESET_LINK_INVALID`; `complete` `200`, `410`, `422`; `resend` `202`; exactly one email captured with a link whose fragment token works; `email_log` row `SENT` without link or token
-- [ ] T054 [P] [US3] `app-test/auth/reset/DeepLinkParserTest.kt` and `app-test/auth/reset/SetNewPasswordViewModelTest.kt`: token parsed from the HTTPS and custom-scheme fragment; valid → form with read-only email, `410` → expired route; policy errors shown; success → login with prefilled email
+- [X] T054 [P] [US3] `app-test/auth/reset/DeepLinkParserTest.kt` and `app-test/auth/reset/SetNewPasswordViewModelTest.kt`: token parsed from the HTTPS and custom-scheme fragment; valid → form with read-only email, `410` → expired route; policy errors shown; success → login with prefilled email
 
 ### Backend for User Story 3
 
@@ -185,14 +185,14 @@ expired link offers a new one (quickstart scenarios 9–13).
 
 ### Mobile for User Story 3
 
-- [ ] T061 [P] [US3] Extend `app/auth/AuthApi.kt` with `requestPasswordReset()`, `verifyResetToken()`, `completePasswordReset()`, `resendResetLink()`
-- [ ] T062 [US3] Deep links: `app/auth/reset/DeepLinkParser.kt`; Android App Link (`autoVerify`) and `logit` scheme intent filters in `mobile/composeApp/src/androidMain/AndroidManifest.xml` handled in `MainActivity.kt`; iOS Associated Domains entitlement (`applinks:` host from `Config.xcconfig`), URL scheme and bundle identifier placeholder in `mobile/iosApp/Configuration/Config.xcconfig` (research R17), forwarded to the shared navigation
-- [ ] T063 [US3] `app/auth/reset/ForgotPasswordViewModel.kt` and `ForgotPasswordScreen.kt` (email prefilled from the login screen, "Send reset link", "Log in" link) [Figma: 298:13130]
-- [ ] T064 [P] [US3] `app/auth/reset/ResetLinkSentScreen.kt` ("Check your email", "Back to log in") [Figma: 298:13200]
-- [ ] T065 [US3] `app/auth/reset/SetNewPasswordViewModel.kt` and `SetNewPasswordScreen.kt` (verify on open, read-only email, password with strength indicator, "Save password", then login with the email prefilled) [Figma: 298:13245]
-- [ ] T066 [P] [US3] `app/auth/reset/ResetLinkExpiredScreen.kt` ("Request new link" → resend → Reset link sent) [Figma: 298:13309]
-- [ ] T067 [US3] Wire "Forgot password?" in `app/auth/login/LoginScreen.kt` and the email prefill after a completed reset
-- [ ] T068 [US3] Design check: all four reset screens against their frames [Figma: 298:13130, 298:13200, 298:13245, 298:13309]
+- [X] T061 [P] [US3] Extend `app/auth/AuthApi.kt` with `requestPasswordReset()`, `verifyResetToken()`, `completePasswordReset()`, `resendResetLink()`
+- [X] T062 [US3] Deep links: `app/auth/reset/DeepLinkParser.kt`; Android App Link (`autoVerify`) and `logit` scheme intent filters in `mobile/androidApp/src/main/AndroidManifest.xml` handled in `MainActivity.kt`; iOS Associated Domains entitlement (`applinks:` host from `Config.xcconfig`), URL scheme and bundle identifier placeholder in `mobile/iosApp/Configuration/Config.xcconfig` (research R17), forwarded to the shared navigation
+- [X] T063 [US3] `app/auth/reset/ForgotPasswordViewModel.kt` and `ForgotPasswordScreen.kt` (email prefilled from the login screen, "Send reset link", "Log in" link) [Figma: 298:13130]
+- [X] T064 [P] [US3] `app/auth/reset/ResetLinkSentScreen.kt` ("Check your email", "Back to log in") [Figma: 298:13200]
+- [X] T065 [US3] `app/auth/reset/SetNewPasswordViewModel.kt` and `SetNewPasswordScreen.kt` (verify on open, read-only email, password with strength indicator, "Save password", then login with the email prefilled) [Figma: 298:13245]
+- [X] T066 [P] [US3] `app/auth/reset/ResetLinkExpiredScreen.kt` ("Request new link" → resend → Reset link sent) [Figma: 298:13309]
+- [X] T067 [US3] Wire "Forgot password?" in `app/auth/login/LoginScreen.kt` and the email prefill after a completed reset
+- [X] T068 [US3] Design check: all four reset screens against their frames [Figma: 298:13130, 298:13200, 298:13245, 298:13309]
 
 **Checkpoint**: User Stories 1–3 work independently
 
@@ -208,13 +208,13 @@ still shown (quickstart scenario 14).
 ### Tests for User Story 4 (required by principle VII)
 
 - [X] T069 [P] [US4] `be-test/auth/api/LogoutAuthorizationTest.kt`: without a token `401`; logout revokes only the caller's session (`auth_token.revoked_at`), another session of the same user and sessions of other users stay valid
-- [ ] T070 [P] [US4] `app-test/home/ProfileViewModelTest.kt`: logout clears the stored session and routes to login, also when the API call fails offline
+- [X] T070 [P] [US4] `app-test/home/ProfileViewModelTest.kt`: logout clears the stored session and routes to login, also when the API call fails offline
 
 ### Implementation for User Story 4
 
 - [X] T071 [US4] `POST /api/v1/auth/logout` in `be/auth/api/AuthController.kt` revoking the current session per contracts/auth-api.yaml
-- [ ] T072 [US4] Extend `app/auth/AuthApi.kt` with `logout()`; `app/home/ProfileViewModel.kt` and `app/home/ProfileScreen.kt` (header and "Log out" only) added as the Profile tab of both shells [Figma: 202:12513, 129:9625]
-- [ ] T073 [US4] Design check: both profile screens (the implemented part) against their frames [Figma: 202:12513, 129:9625]
+- [X] T072 [US4] Extend `app/auth/AuthApi.kt` with `logout()`; `app/home/ProfileViewModel.kt` and `app/home/ProfileScreen.kt` (header and "Log out" only) added as the Profile tab of both shells [Figma: 202:12513, 129:9625]
+- [X] T073 [US4] Design check: both profile screens (the implemented part) against their frames [Figma: 202:12513, 129:9625]
 
 **Checkpoint**: all four stories work independently
 
@@ -227,8 +227,8 @@ still shown (quickstart scenario 14).
 - [X] T074 [P] `be/auth/domain/CleanupJob.kt`: daily deletion of `auth_token` rows expired, used or revoked more than 30 days ago and `email_log` rows older than 90 days (data-model.md `auth_token`, `email_log` retention rules), with a test in `be-test/auth/domain/CleanupJobTest.kt`
 - [X] T075 [P] `be-test/common/LogSafetyTest.kt`: run signup, login and the full reset flow with captured logs and assert no password, session token or reset token appears (FR-019)
 - [X] T076 [P] `be-test/common/CacheControlTest.kt`: every `/api/**` response has `Cache-Control: no-store` (research R16)
-- [ ] T077 [P] Update `README.md` (how to run: link to quickstart, required environment variables) and `docs/design/figma-screens.md` if frames changed during implementation
-- [ ] T078 Security review: `.gitignore` covers all new file types, no secrets in `application.yml`, `docker-compose.yml` or the iOS/Android projects, `.env.example` has no values
+- [X] T077 [P] Update `README.md` (how to run: link to quickstart, required environment variables) and `docs/design/figma-screens.md` if frames changed during implementation
+- [X] T078 Security review: `.gitignore` covers all new file types, no secrets in `application.yml`, `docker-compose.yml` or the iOS/Android projects, `.env.example` has no values
 - [ ] T079 Run [quickstart.md](quickstart.md) end to end on Android and iOS, including the security spot checks
 
 ---

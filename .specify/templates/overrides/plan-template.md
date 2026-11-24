@@ -121,12 +121,13 @@ backend/                 # Kotlin + Spring Boot, Gradle (gradlew), own CI pipeli
 └── src/test/kotlin/[base package]/
 
 mobile/                  # Kotlin Multiplatform + Compose Multiplatform, Gradle (gradlew), own CI pipeline
-├── composeApp/src/commonMain/kotlin/[base package]/
+├── shared/src/commonMain/kotlin/[base package]/
 │   ├── designsystem/    # theme (Figma tokens) + shared components
 │   └── [feature]/       # screens, view models, data access
-├── composeApp/src/commonTest/kotlin/[base package]/
-├── composeApp/src/androidMain/
-├── composeApp/src/iosMain/
+├── shared/src/commonTest/kotlin/[base package]/
+├── shared/src/androidMain/
+├── shared/src/iosMain/
+├── androidApp/              # Android application module
 └── iosApp/
 ```
 

@@ -196,18 +196,21 @@ mobile/                          # Kotlin Multiplatform + Compose Multiplatform,
 ├── settings.gradle.kts
 ├── build.gradle.kts
 ├── gradle/libs.versions.toml
-├── composeApp/src/commonMain/kotlin/com/logit/app/
-│   ├── App.kt                   # theme, navigation host, startup routing
-│   ├── AppContainer.kt          # manual dependency wiring
-│   ├── designsystem/            # LogItTheme (tokens), components, icons
-│   ├── core/                    # ApiClient, SessionStore (expect), result/error types
-│   ├── auth/                    # screens + view models: login, signup, account created, password reset
-│   ├── home/                    # CoachShell, ClientShell, ProfileScreen (log out)
-│   └── domain/                  # PasswordPolicy, EmailValidator
-├── composeApp/src/commonMain/composeResources/  # icons, common-passwords.txt (copied at build)
-├── composeApp/src/commonTest/kotlin/com/logit/app/
-├── composeApp/src/androidMain/  # MainActivity, App Link intent filter, Keystore SessionStore
-├── composeApp/src/iosMain/      # MainViewController, Keychain SessionStore
+├── shared/                      # KMP library with all shared code (research R9)
+│   ├── src/commonMain/kotlin/com/logit/app/
+│   │   ├── App.kt               # theme, navigation host, session routing
+│   │   ├── AppContainer.kt      # manual dependency wiring
+│   │   ├── designsystem/        # LogItTheme (tokens), components
+│   │   ├── core/                # ApiClient, SessionManager, SessionStore interface
+│   │   ├── auth/                # screens + view models: login, signup, account created, password reset
+│   │   ├── home/                # RoleShell (tab bar, home header, profile with log out)
+│   │   ├── navigation/          # routes, deep-link parsing
+│   │   └── domain/              # PasswordPolicy, EmailValidator
+│   ├── src/commonMain/composeResources/drawable/   # Figma icons as vector drawables
+│   ├── src/commonTest/kotlin/com/logit/app/
+│   ├── src/androidMain/         # Keystore-encrypted SessionStore
+│   └── src/iosMain/             # MainViewController, Keychain SessionStore, deep-link entry
+├── androidApp/                  # Android application: Application, MainActivity, manifest (App Links)
 └── iosApp/                      # Xcode project, Associated Domains entitlement, URL scheme
 ```
 
