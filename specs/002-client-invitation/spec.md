@@ -109,7 +109,7 @@ A client who did not activate the account within 7 days opens the link and learn
 - The client changes the prefilled name during activation. The account uses the changed name; the invite email stays as it was.
 - The email of the invite is entered with uppercase letters or spaces. It is compared and stored the same way as in signup (001, FR-008).
 - The connection drops during activation. The app reports it, offers a retry and keeps all entered values except that nothing is saved on the server until activation succeeds.
-- Two coaches invite the same email. The second invite is rejected while the first one is pending; after the client's account is active, the email belongs to an account and cannot be invited again.
+- Two coaches invite the same email. The second invite is rejected while the first one is pending; after it has expired, the second invite replaces it and the first coach no longer sees it. After the client's account is active, the email cannot be invited again.
 
 ## Requirements *(mandatory)*
 
@@ -119,7 +119,7 @@ A client who did not activate the account within 7 days opens the link and learn
 
 - **FR-001**: A logged-in coach MUST be able to open the invite form from the client list and from the first step "Invite your first client" on the signup confirmation.
 - **FR-002**: The invite form MUST contain first name, last name and email, with the same validation as coach signup (names 1–100 characters, valid email format).
-- **FR-003**: The system MUST reject an invite whose email belongs to an existing account or has a pending invite, showing an error at the email field.
+- **FR-003**: The system MUST reject an invite whose email belongs to an active account or has a pending invite, showing an error at the email field. An expired invite does not block the email: a new invite replaces it, the new coach becomes the inviting coach, the old link stops working and an open request for a new invite is cleared.
 - **FR-004**: Every invite MUST be valid for 7 days from sending and MUST be usable for one activation only.
 - **FR-005**: After sending, the system MUST send the client an email with the coach's first name, the client's first name, an activation link and the expiry date, and MUST record it in the email log (001, FR-021a).
 - **FR-006**: After sending, the coach MUST see a confirmation with the client's name, email and expiry date, and the invite MUST be listed in the coach's client list with the sent date, expiry date and status (pending, expired, new invite requested).

@@ -86,6 +86,8 @@ What the client sees when opening a link (FR-017):
 INVITED ──(7 days pass)─────────────────────────▶ INVITED, token expired
 INVITED, token expired ──(client requests)───────▶ invite_requested_at set (once)
 INVITED ──(coach resends)───────────────────────▶ old token revoked, new token, invite_requested_at cleared
+INVITED, token expired ──(any coach invites the email)──▶ coach_id = new coach, names updated, old token
+                                                         revoked, new token, invite_requested_at cleared
 INVITED ──(client activates with valid token)───▶ ACTIVE, token used, client_details + terms_consent created
 ```
 
@@ -94,7 +96,7 @@ INVITED ──(client activates with valid token)───▶ ACTIVE, token used
 | Rule | Source | Where enforced |
 |------|--------|----------------|
 | Invite names 1–100 characters, email format and normalization | FR-002 | backend (authoritative), app |
-| Email not used by any account (`INVITED` or `ACTIVE`) | FR-003 | backend (unique email) |
+| Email not used by an `ACTIVE` account or an `INVITED` account with a pending invite; an expired invite is replaced | FR-003 | backend |
 | Resend only for an expired invite of the caller's own client | FR-021, FR-023 | backend |
 | Password rules of 001 (FR-011, FR-011a) | FR-009 | backend, app |
 | Details ranges (age ≥ 15, height 100–250 cm, weight 30–300 kg, phone E.164) | FR-011 | backend, app, database checks |
