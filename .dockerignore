@@ -1,0 +1,10 @@
+# Only the backend sources and the shared resources go into the backend image build context.
+*
+!backend/
+!shared/
+backend/build/
+backend/.gradle/
+backend/.kotlin/
+**/.DS_Store
+**/.env
+**/.env.*

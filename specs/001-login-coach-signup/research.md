@@ -210,6 +210,10 @@ Each section records a decision, the rationale and the alternatives considered. 
   Two GitHub Actions workflows with path filters: `backend.yml` (`backend/**`, `shared/**`:
   build + tests with Testcontainers) and `mobile.yml` (`mobile/**`, `shared/**`: shared tests and
   Android build; iOS framework build on a macOS runner).
+- **Build artifacts**: after the tests pass, the backend pipeline publishes a Docker image
+  (`backend/Dockerfile`, JRE 21, non-root user, no configuration baked in) to GitHub Container
+  Registry as `ghcr.io/<owner>/logit-backend` with the tags `pr-<number>`, `sha-<commit>` and
+  `latest` (from `main`). The mobile pipeline attaches the Android debug APK to every run.
 - **Rationale**: satisfies the constitution (separate builds and pipelines, secrets only via
   environment variables) with a one-command local setup.
 - **Alternatives considered**: H2 for tests (behaves differently from PostgreSQL); Flyway

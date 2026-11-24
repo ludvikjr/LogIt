@@ -70,3 +70,8 @@ tasks.withType<Test> {
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
     workingDir = projectDir
 }
+
+// Fixed name of the executable jar, used by backend/Dockerfile.
+tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
+    archiveFileName.set("logit-backend.jar")
+}
