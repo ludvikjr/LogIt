@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>LogIt – Reset password</title>
+  <title>LogIt – {{title}}</title>
   <style>
     :root { --accent: #5b4cf5; --text: #15161c; --muted: #6b6a72; --canvas: #f5f3ef; --surface: #ffffff; }
     * { box-sizing: border-box; }
@@ -23,9 +23,9 @@
 </head>
 <body>
 <main>
-  <h1>Reset your password</h1>
-  <p>Open the link in the LogIt app to set a new password.</p>
-  <a id="open" class="button" href="logit://reset-password">Open in LogIt</a>
+  <h1>{{heading}}</h1>
+  <p>{{text}}</p>
+  <a id="open" class="button" href="logit://{{kind}}" data-scheme="logit://{{kind}}">Open in LogIt</a>
 
   <section class="install">
     <p>Don't have LogIt yet? Install it first, then open the link from the email again.</p>
@@ -34,9 +34,9 @@
   </section>
 </main>
 <script>
-  // The reset token is in the URL fragment; copy it to the app link without sending it anywhere.
+  // The token is in the URL fragment; copy it to the app link without sending it anywhere.
   var open = document.getElementById("open");
-  open.href = "logit://reset-password" + window.location.hash;
+  open.href = open.getAttribute("data-scheme") + window.location.hash;
 
   var ua = navigator.userAgent;
   var isIos = /iPhone|iPad|iPod/.test(ua);

@@ -1,0 +1,8 @@
+Hi {{clientFirstName}},
+
+{{coachFirstName}} wants to coach you in LogIt. Accept the invite to activate your account, see your training plan, log workouts and share feedback with {{coachFirstName}}.
+
+Accept invite:
+{{link}}
+
+This link expires on {{expiresOn}}. If you weren't expecting this email, you can ignore it.

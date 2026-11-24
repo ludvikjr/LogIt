@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -24,10 +25,19 @@ import com.logit.app.auth.reset.SetNewPasswordViewModel
 import com.logit.app.auth.signup.AccountCreatedScreen
 import com.logit.app.auth.signup.SignupScreen
 import com.logit.app.auth.signup.SignupViewModel
+import com.logit.app.coach.ClientsScreen
+import com.logit.app.coach.ClientsViewModel
+import com.logit.app.coach.InviteClientSheet
+import com.logit.app.coach.InviteClientViewModel
+import com.logit.app.coach.InviteRequest
+import com.logit.app.coach.InviteSentScreen
+import com.logit.app.coach.InviteStatus
+import com.logit.app.coach.InvitedClient
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.home.ProfileViewModel
 import com.logit.app.home.RoleShell
 import com.logit.app.navigation.DeepLinks
+import com.logit.app.navigation.PendingLink
 import com.logit.app.navigation.Route
 
 /**
@@ -44,15 +54,19 @@ fun App(container: AppContainer) {
 
         LaunchedEffect(Unit) { container.sessions.validate() }
         LaunchedEffect(session == null) {
-            if (session == null && nav.currentBackStackEntry?.destination?.hasRoute<Route.Home>() == true) {
+            if (session == null && nav.currentBackStackEntry?.destination?.requiresSession() == true) {
                 nav.resetTo(Route.Login())
             }
         }
-        val resetToken by DeepLinks.resetToken.collectAsStateWithLifecycle()
-        LaunchedEffect(resetToken) {
-            resetToken?.let {
-                DeepLinks.consume()
-                nav.navigate(Route.SetNewPassword(it))
+        val pendingLink by DeepLinks.pending.collectAsStateWithLifecycle()
+        LaunchedEffect(pendingLink) {
+            when (val link = pendingLink) {
+                is PendingLink.ResetPassword -> {
+                    DeepLinks.consume()
+                    nav.navigate(Route.SetNewPassword(link.token))
+                }
+                is PendingLink.Invite -> Unit // handled from US2 on
+                null -> Unit
             }
         }
 
@@ -75,7 +89,14 @@ fun App(container: AppContainer) {
                 )
             }
             composable<Route.AccountCreated> { entry ->
-                AccountCreatedScreen(entry.toRoute<Route.AccountCreated>().firstName, onContinue = { nav.resetTo(Route.Home) })
+                AccountCreatedScreen(
+                    entry.toRoute<Route.AccountCreated>().firstName,
+                    onContinue = { nav.resetTo(Route.Home) },
+                    onInviteClient = {
+                        nav.resetTo(Route.Home)
+                        nav.navigate(Route.InviteClient)
+                    },
+                )
             }
             composable<Route.ForgotPassword> { entry ->
                 val route = entry.toRoute<Route.ForgotPassword>()
@@ -107,12 +128,54 @@ fun App(container: AppContainer) {
             composable<Route.Home> {
                 val user = session?.user
                 if (user != null) {
-                    RoleShell(user, viewModel { ProfileViewModel(container.sessions) })
+                    val clients = viewModel { ClientsViewModel(container.coachApi) }
+                    RoleShell(
+                        user,
+                        viewModel { ProfileViewModel(container.sessions) },
+                        clientsTab = {
+                            ClientsScreen(
+                                clients,
+                                onInvite = { nav.navigate(Route.InviteClient) },
+                                onResend = { nav.navigate(Route.ResendInvite(it.clientId, it.firstName, it.lastName, it.email)) },
+                            )
+                        },
+                    )
                 }
+            }
+            composable<Route.InviteClient> {
+                InviteClientSheet(
+                    viewModel = viewModel { InviteClientViewModel(container.coachApi) },
+                    onClose = { nav.popBackStack() },
+                    onSent = { nav.navigate(it.toSentRoute(resent = false)) { popUpTo<Route.InviteClient> { inclusive = true } } },
+                )
+            }
+            composable<Route.ResendInvite> { entry ->
+                val route = entry.toRoute<Route.ResendInvite>()
+                InviteClientSheet(
+                    viewModel = viewModel {
+                        InviteClientViewModel(container.coachApi, route.clientId, InviteRequest(route.firstName, route.lastName, route.email))
+                    },
+                    onClose = { nav.popBackStack() },
+                    onSent = { nav.navigate(it.toSentRoute(resent = true)) { popUpTo<Route.ResendInvite> { inclusive = true } } },
+                )
+            }
+            composable<Route.InviteSent> { entry ->
+                val route = entry.toRoute<Route.InviteSent>()
+                InviteSentScreen(
+                    InvitedClient("", route.firstName, route.lastName, route.email, "", route.expiresAt, InviteStatus.PENDING),
+                    resent = route.resent,
+                    onDone = { nav.popBackStack() },
+                )
             }
         }
     }
 }
+
+private fun InvitedClient.toSentRoute(resent: Boolean) = Route.InviteSent(firstName, lastName, email, expiresAt, resent)
+
+/** Destinations of a logged-in user; when the session ends there, the login screen is shown. */
+private fun NavDestination.requiresSession(): Boolean =
+    hasRoute<Route.Home>() || hasRoute<Route.InviteClient>() || hasRoute<Route.ResendInvite>() || hasRoute<Route.InviteSent>()
 
 /** Replaces the whole back stack with [route]. */
 private fun NavHostController.resetTo(route: Route) {

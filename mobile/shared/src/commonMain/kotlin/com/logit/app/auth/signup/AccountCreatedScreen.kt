@@ -26,11 +26,11 @@ import com.logit.app.resources.ic_sparkle_22
 import com.logit.app.resources.ic_zap_18
 
 /**
- * Signup confirmation, Figma 180:11948 (US1, FR-016). The three first steps lead to the coach
- * home until UC01, UC02 and UC09 are implemented.
+ * Signup confirmation, Figma 180:11948 (US1, FR-016). "Invite your first client" opens the invite
+ * form (002 FR-001); the other two steps lead to the coach home until UC02 and UC09 are implemented.
  */
 @Composable
-fun AccountCreatedScreen(firstName: String, onContinue: () -> Unit) {
+fun AccountCreatedScreen(firstName: String, onContinue: () -> Unit, onInviteClient: () -> Unit) {
     val colors = LogItTheme.colors
     LogItScreen(
         spacing = 20.dp,
@@ -59,7 +59,7 @@ fun AccountCreatedScreen(firstName: String, onContinue: () -> Unit) {
         LogItCard {
             NavigationRow(
                 "Invite your first client", "They get an email with a link to join",
-                Res.drawable.ic_send_20, colors.accentPrimary, colors.accentPrimarySoft, onContinue,
+                Res.drawable.ic_send_20, colors.accentPrimary, colors.accentPrimarySoft, onInviteClient,
                 tileSize = 40.dp, iconSize = 20.dp, tileRadius = 12.dp,
             )
             LogItDivider()

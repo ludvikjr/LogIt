@@ -17,4 +17,19 @@ sealed interface Route {
         override fun toString() = "ResetLinkExpired(token=***)"
     }
     @Serializable data object Home : Route
+
+    /** Invite form of the coach (002 US1). */
+    @Serializable data object InviteClient : Route
+
+    /** Resend form prefilled from the client list (002 US3). */
+    @Serializable data class ResendInvite(val clientId: String, val firstName: String, val lastName: String, val email: String) : Route
+
+    /** Confirmation after an invite was sent or resent. */
+    @Serializable data class InviteSent(
+        val firstName: String,
+        val lastName: String,
+        val email: String,
+        val expiresAt: String,
+        val resent: Boolean,
+    ) : Route
 }

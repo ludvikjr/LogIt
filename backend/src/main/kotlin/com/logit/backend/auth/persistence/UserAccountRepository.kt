@@ -4,6 +4,8 @@ import com.logit.backend.common.persistence.AssignedIdEntity
 import com.logit.backend.common.persistence.InsertRepository
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
@@ -14,6 +16,9 @@ import java.util.UUID
 
 enum class Role { COACH, CLIENT }
 
+/** `INVITED` accounts have no password and cannot log in (002 research R2). */
+enum class AccountStatus { INVITED, ACTIVE }
+
 /** `user_account` (data-model.md `user_account`). */
 @Entity
 @Table(name = "user_account")
@@ -23,8 +28,9 @@ class UserAccount(
     @Column(name = "email", nullable = false, unique = true, length = 254)
     var email: String,
 
-    @Column(name = "password_hash", nullable = false)
-    var passwordHash: String,
+    /** Null only while the account is `INVITED`. */
+    @Column(name = "password_hash")
+    var passwordHash: String?,
 
     @Column(name = "first_name", nullable = false, length = 100)
     var firstName: String,
@@ -44,9 +50,23 @@ class UserAccount(
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant,
 
-    @Column(name = "password_changed_at", nullable = false)
-    var passwordChangedAt: Instant,
+    @Column(name = "password_changed_at")
+    var passwordChangedAt: Instant?,
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 16)
+    var status: AccountStatus = AccountStatus.ACTIVE,
+
+    /** When the client of an expired invite asked for a new one (002 FR-018). */
+    @Column(name = "invite_requested_at")
+    var inviteRequestedAt: Instant? = null,
+
+    @Column(name = "activated_at")
+    var activatedAt: Instant? = null,
 ) : AssignedIdEntity(id) {
+
+    /** Only active accounts with a role can log in, hold sessions and reset the password. */
+    val canSignIn: Boolean get() = status == AccountStatus.ACTIVE && role != null
 
     /** Null for an account whose role was removed; such an account has no access. */
     val role: Role? get() = roleRef?.let { Role.valueOf(it.name) }
@@ -59,4 +79,8 @@ interface UserAccountRepository : JpaRepository<UserAccount, UUID>, InsertReposi
     fun findByEmail(email: String): UserAccount?
 
     fun existsByEmail(email: String): Boolean
+
+    fun findByCoachIdAndStatus(coachId: UUID, status: AccountStatus): List<UserAccount>
+
+    fun findByIdAndCoachId(id: UUID, coachId: UUID): UserAccount?
 }

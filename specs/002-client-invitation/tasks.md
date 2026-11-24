@@ -39,7 +39,7 @@ tested independently.
 
 **Purpose**: CI change requested for this feature and the icons of the new screens
 
-- [ ] T001 [P] Publish artifacts only from `main` (research R12): in `.github/workflows/backend.yml` run the `image` job only for `push` to `main` with the tags `latest` and `sha-<commit>`; in `.github/workflows/mobile.yml` upload the APK artifact only for `push` to `main`; pull requests keep running tests and builds
+- [X] T001 [P] Publish artifacts only from `main` (research R12): in `.github/workflows/backend.yml` run the `image` job only for `push` to `main` with the tags `latest` and `sha-<commit>`; in `.github/workflows/mobile.yml` upload the APK artifact only for `push` to `main`; pull requests keep running tests and builds
 - [ ] T002 [P] Export the icons used by the new frames (`icon/plus`, `icon/x`, `icon/alert`, `icon/calendar`, `icon/cake`, `icon/ruler`, `icon/weight`, `icon/phone`, `icon/clock`, `icon/users`, `icon/check` in the sizes used) from the Figma nodes of plan Design Mapping into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 149:10835, 144:9862, 148:11061, 144:9973]
 
 ---
@@ -52,19 +52,19 @@ tested independently.
 
 ### Backend
 
-- [ ] T003 Create `changelog 002` with formatted-SQL changesets and rollbacks: add data-model.md `user_account.status` (default `ACTIVE`, CHECK), `user_account.invite_requested_at`, `user_account.activated_at`; make data-model.md `user_account.password_hash` and `user_account.password_changed_at` nullable with the check "NOT NULL when ACTIVE"; extend the CHECK of data-model.md `auth_token.type` with `INVITE` and of data-model.md `email_log.type` with `CLIENT_INVITE`; create `client_details` (data-model.md `client_details.user_id`, `client_details.date_of_birth`, `client_details.height_cm`, `client_details.weight_kg`, `client_details.phone`, `client_details.created_at`)
-- [ ] T004 Update the entities in `be/auth/persistence/UserAccountRepository.kt` (`status` enum, nullable `passwordHash`/`passwordChangedAt`, `inviteRequestedAt`, `activatedAt`), `be/auth/persistence/AuthTokenRepository.kt` (`TokenType.INVITE`) and `be/mail/EmailLogRepository.kt` (`EmailType.CLIENT_INVITE`) so that Hibernate validation passes against `changelog 002`
-- [ ] T005 Accept only `ACTIVE` accounts (research R2, data-model.md `user_account.status`) in `be/auth/domain/LoginService.kt`, `be/auth/domain/SessionService.kt` and `be/auth/domain/PasswordResetService.kt`; extend `be-test/auth/api/LoginIntegrationTest.kt` and `be-test/auth/domain/PasswordResetServiceTest.kt` with an invited account that cannot log in and gets no reset email
-- [ ] T006 [P] Multipart emails in `be/mail/MailService.kt` (`OutgoingEmail` with optional HTML body, `MimeMessageHelper` with text alternative); keep `be-test/support/TestBeans.kt` capturing both kinds
-- [ ] T007 [P] Generalize the landing page to `GET /r/{kind}` for `reset-password` and `invite` in `be/web/ResetLandingController.kt` (rename to `LandingController.kt`) with the custom scheme `logit://<kind>`; extend `be-test/auth/api/PasswordResetIntegrationTest.kt` landing test with `/r/invite`
-- [ ] T008 [P] Security for the new routes in `be/common/security/SecurityConfig.kt`: `/api/v1/coach/**` requires role `COACH` (403 problem code `FORBIDDEN`), `POST /api/v1/invites/**` public (research R11)
+- [X] T003 Create `changelog 002` with formatted-SQL changesets and rollbacks: add data-model.md `user_account.status` (default `ACTIVE`, CHECK), `user_account.invite_requested_at`, `user_account.activated_at`; make data-model.md `user_account.password_hash` and `user_account.password_changed_at` nullable with the check "NOT NULL when ACTIVE"; extend the CHECK of data-model.md `auth_token.type` with `INVITE` and of data-model.md `email_log.type` with `CLIENT_INVITE`; create `client_details` (data-model.md `client_details.user_id`, `client_details.date_of_birth`, `client_details.height_cm`, `client_details.weight_kg`, `client_details.phone`, `client_details.created_at`)
+- [X] T004 Update the entities in `be/auth/persistence/UserAccountRepository.kt` (`status` enum, nullable `passwordHash`/`passwordChangedAt`, `inviteRequestedAt`, `activatedAt`), `be/auth/persistence/AuthTokenRepository.kt` (`TokenType.INVITE`) and `be/mail/EmailLogRepository.kt` (`EmailType.CLIENT_INVITE`) so that Hibernate validation passes against `changelog 002`
+- [X] T005 Accept only `ACTIVE` accounts (research R2, data-model.md `user_account.status`) in `be/auth/domain/LoginService.kt`, `be/auth/domain/SessionService.kt` and `be/auth/domain/PasswordResetService.kt`; extend `be-test/auth/api/LoginIntegrationTest.kt` and `be-test/auth/domain/PasswordResetServiceTest.kt` with an invited account that cannot log in and gets no reset email
+- [X] T006 [P] Multipart emails in `be/mail/MailService.kt` (`OutgoingEmail` with optional HTML body, `MimeMessageHelper` with text alternative); keep `be-test/support/TestBeans.kt` capturing both kinds
+- [X] T007 [P] Generalize the landing page to `GET /r/{kind}` for `reset-password` and `invite` in `be/web/ResetLandingController.kt` (rename to `LandingController.kt`) with the custom scheme `logit://<kind>`; extend `be-test/auth/api/PasswordResetIntegrationTest.kt` landing test with `/r/invite`
+- [X] T008 [P] Security for the new routes in `be/common/security/SecurityConfig.kt`: `/api/v1/coach/**` requires role `COACH` (403 problem code `FORBIDDEN`), `POST /api/v1/invites/**` public (research R11)
 
 ### Mobile
 
-- [ ] T009 [P] Invite links in `app/navigation/DeepLinks.kt` (`https://<host>/r/invite#token=…`, `logit://invite#token=…`, a typed pending link instead of the reset-only token) with cases in `app-test/auth/reset/PasswordResetTest.kt` or a new `app-test/navigation/DeepLinkParserTest.kt`; Android intent filters for `/r/invite` and `logit://invite` in `mobile/androidApp/src/main/AndroidManifest.xml`
-- [ ] T010 [P] Components `LogItSheet` (handle, close button), `TileTextField`, `InfoBanner` (primary and secondary tone), `ListSection`, `Avatar` (initials), `StatusChip` and `InviteRow` in `app/designsystem/components/` [Figma: 149:10835, 149:10956, 148:11061]
-- [ ] T011 [P] `DetailsRow` (text, number, date variants) in `app/designsystem/components/DetailsRow.kt` and `PlatformDatePicker` as `expect` in `app/designsystem/components/PlatformDatePicker.kt` with `actual` in `mobile/shared/src/androidMain/kotlin/com/logit/app/designsystem/components/PlatformDatePicker.android.kt` (DatePickerDialog) and `mobile/shared/src/iosMain/kotlin/com/logit/app/designsystem/components/PlatformDatePicker.ios.kt` (UIDatePicker) per research R9 [Figma: 144:9862]
-- [ ] T012 Enable the Clients tab for coaches in `app/home/RoleShell.kt` (tab content provided by US1)
+- [X] T009 [P] Invite links in `app/navigation/DeepLinks.kt` (`https://<host>/r/invite#token=…`, `logit://invite#token=…`, a typed pending link instead of the reset-only token) with cases in `app-test/auth/reset/PasswordResetTest.kt` or a new `app-test/navigation/DeepLinkParserTest.kt`; Android intent filters for `/r/invite` and `logit://invite` in `mobile/androidApp/src/main/AndroidManifest.xml`
+- [X] T010 [P] Components `LogItSheet` (handle, close button), `TileTextField`, `InfoBanner` (primary and secondary tone), `ListSection`, `Avatar` (initials), `StatusChip` and `InviteRow` in `app/designsystem/components/` [Figma: 149:10835, 149:10956, 148:11061]
+- [X] T011 [P] `DetailsRow` (text, number, date variants) in `app/designsystem/components/DetailsRow.kt` and `PlatformDatePicker` as `expect` in `app/designsystem/components/PlatformDatePicker.kt` with `actual` in `mobile/shared/src/androidMain/kotlin/com/logit/app/designsystem/components/PlatformDatePicker.android.kt` (DatePickerDialog) and `mobile/shared/src/iosMain/kotlin/com/logit/app/designsystem/components/PlatformDatePicker.ios.kt` (UIDatePicker) per research R9 [Figma: 144:9862]
+- [X] T012 Enable the Clients tab for coaches in `app/home/RoleShell.kt` (tab content provided by US1)
 
 **Checkpoint**: backend starts with the new schema and all 001 tests pass; the app builds with the new components
 
@@ -79,24 +79,24 @@ in Mailpit and the invite is listed as pending (quickstart scenarios 1–4).
 
 ### Tests for User Story 1 (required by principle VII)
 
-- [ ] T013 [P] [US1] `be-test/invite/domain/InviteServiceTest.kt`: validation of names and email, `EMAIL_TAKEN` for an active account and for a pending invite, token expiry 7 days, invited account created with role `CLIENT` and the caller as coach
-- [ ] T014 [P] [US1] `be-test/invite/api/CoachInviteAuthorizationTest.kt`: `POST /coach/invites` and `GET /coach/clients` – no token 401, client token 403, another coach does not see the invite in the list
-- [ ] T015 [P] [US1] `be-test/invite/api/CoachInviteIntegrationTest.kt`: 201 with `expiresAt`; one email with the `/r/invite#token=` link, HTML and text parts, `email_log` row `CLIENT_INVITE` without link; client list shows the invite as `PENDING`; 409 and 422 cases
-- [ ] T016 [P] [US1] `app-test/coach/InviteClientViewModelTest.kt` and `app-test/coach/ClientsViewModelTest.kt`: validation, `EMAIL_TAKEN` at the email field, values kept on network error, list sections
+- [X] T013 [P] [US1] `be-test/invite/domain/InviteServiceTest.kt`: validation of names and email, `EMAIL_TAKEN` for an active account and for a pending invite, an expired invite replaced by a new one from the same or another coach (old token revoked, request cleared, coach changed), token expiry 7 days, invited account created with role `CLIENT` and the caller as coach
+- [X] T014 [P] [US1] `be-test/invite/api/CoachInviteAuthorizationTest.kt`: `POST /coach/invites` and `GET /coach/clients` – no token 401, client token 403, another coach does not see the invite in the list
+- [X] T015 [P] [US1] `be-test/invite/api/CoachInviteIntegrationTest.kt`: 201 with `expiresAt`; one email with the `/r/invite#token=` link, HTML and text parts, `email_log` row `CLIENT_INVITE` without link; client list shows the invite as `PENDING`; 409 and 422 cases
+- [X] T016 [P] [US1] `app-test/coach/InviteClientViewModelTest.kt` and `app-test/coach/ClientsViewModelTest.kt`: validation, `EMAIL_TAKEN` at the email field, values kept on network error, list sections
 
 ### Backend for User Story 1
 
-- [ ] T017 [US1] `be/invite/domain/InviteService.kt`: create the invited account (data-model.md `user_account.status` = `INVITED`, `user_account.coach_id` = caller, no `user_account.password_hash`) and an `INVITE` token (data-model.md `auth_token.type`, `auth_token.expires_at` = now + 7 days), send the email; `be/invite/mail/ClientInviteEmail.kt` with `backend/src/main/resources/templates/mail/client-invite.html` and `client-invite.txt` per contracts/invite-link.md [Figma: 144:9756]
-- [ ] T018 [US1] `be/invite/api/CoachInviteController.kt` (`POST /api/v1/coach/invites`) and `be/invite/api/CoachClientsController.kt` (`GET /api/v1/coach/clients` with invites in the derived states of data-model.md "Derived invite state" and active clients) per contracts/invites-api.yaml
+- [X] T017 [US1] `be/invite/domain/InviteService.kt`: create the invited account (data-model.md `user_account.status` = `INVITED`, `user_account.coach_id` = caller, no `user_account.password_hash`) or take over an `INVITED` account with an expired invite (research R1, FR-003), and an `INVITE` token (data-model.md `auth_token.type`, `auth_token.expires_at` = now + 7 days), send the email; `be/invite/mail/ClientInviteEmail.kt` with `backend/src/main/resources/templates/mail/client-invite.html` and `client-invite.txt` per contracts/invite-link.md [Figma: 144:9756]
+- [X] T018 [US1] `be/invite/api/CoachInviteController.kt` (`POST /api/v1/coach/invites`) and `be/invite/api/CoachClientsController.kt` (`GET /api/v1/coach/clients` with invites in the derived states of data-model.md "Derived invite state" and active clients) per contracts/invites-api.yaml
 
 ### Mobile for User Story 1
 
-- [ ] T019 [P] [US1] `app/coach/CoachApi.kt`: `invite()`, `clients()` on `ApiClient`
-- [ ] T020 [US1] `app/coach/ClientsViewModel.kt` and `app/coach/ClientsScreen.kt` with the "+" button, "Invites" and "Active" sections and the note about 7 days [Figma: 148:11061]
-- [ ] T021 [US1] `app/coach/InviteClientViewModel.kt` and `app/coach/InviteClientSheet.kt` (invite mode, email error derived per 001 research R12) [Figma: 149:10835]
-- [ ] T022 [US1] `app/coach/InviteSentScreen.kt` with name, email and expiry date [Figma: 149:10901]
-- [ ] T023 [US1] Routes `Route.InviteClient` and `Route.InviteSent` in `app/navigation/Route.kt` and `app/App.kt`; "Invite your first client" in `app/auth/signup/AccountCreatedScreen.kt` opens the invite form (FR-001)
-- [ ] T024 [US1] Design check: Clients, Invite client (including the email error) and Invite sent against the frames [Figma: 148:11061, 149:10835, 149:10901]
+- [X] T019 [P] [US1] `app/coach/CoachApi.kt`: `invite()`, `clients()` on `ApiClient`
+- [X] T020 [US1] `app/coach/ClientsViewModel.kt` and `app/coach/ClientsScreen.kt` with the "+" button, "Invites" and "Active" sections and the note about 7 days [Figma: 148:11061]
+- [X] T021 [US1] `app/coach/InviteClientViewModel.kt` and `app/coach/InviteClientSheet.kt` (invite mode, email error derived per 001 research R12) [Figma: 149:10835]
+- [X] T022 [US1] `app/coach/InviteSentScreen.kt` with name, email and expiry date [Figma: 149:10901]
+- [X] T023 [US1] Routes `Route.InviteClient` and `Route.InviteSent` in `app/navigation/Route.kt` and `app/App.kt`; "Invite your first client" in `app/auth/signup/AccountCreatedScreen.kt` opens the invite form (FR-001)
+- [X] T024 [US1] Design check: Clients, Invite client (including the email error) and Invite sent against the frames [Figma: 148:11061, 149:10835, 149:10901]
 
 **Checkpoint**: User Story 1 works on its own
 
@@ -119,7 +119,7 @@ password; the coach sees the client as active (quickstart scenarios 5–10).
 ### Backend for User Story 2
 
 - [ ] T028 [P] [US2] `be/invite/persistence/ClientDetailsRepository.kt` with the `ClientDetails` entity (data-model.md `client_details.user_id`, `client_details.date_of_birth`, `client_details.height_cm`, `client_details.weight_kg`, `client_details.phone`, `client_details.created_at`); `toString()` without values
-- [ ] T029 [US2] `be/invite/domain/ActivationService.kt` and `be/invite/domain/ClientDetailsValidator.kt`: verify the token state per data-model.md "What the client sees"; activate in one transaction (data-model.md `user_account.password_hash`, `user_account.password_changed_at`, `user_account.activated_at`, `user_account.status` = `ACTIVE`, `auth_token.used_at`, `terms_consent.terms_version`), create a session
+- [ ] T029 [US2] `be/invite/domain/ActivationService.kt` and `be/invite/domain/ClientDetailsValidator.kt`: verify the token state per data-model.md "What the client sees"; activate in one transaction (data-model.md `user_account.first_name` and `user_account.last_name` from the request, `user_account.password_hash`, `user_account.password_changed_at`, `user_account.activated_at`, `user_account.status` = `ACTIVE`, `auth_token.used_at`, `terms_consent.terms_version`), create a session
 - [ ] T030 [US2] `be/invite/api/InviteController.kt`: `POST /api/v1/invites/verify` and `/activate` per contracts/invites-api.yaml; request DTOs with masked `toString()`
 
 ### Mobile for User Story 2
@@ -147,7 +147,7 @@ coach's home and in the client list, resend, open the new link (quickstart scena
 ### Tests for User Story 3 (required by principle VII)
 
 - [ ] T038 [P] [US3] `be-test/invite/domain/InviteResendTest.kt`: request recorded once (data-model.md `user_account.invite_requested_at`), only for expired invites; resend only for an expired invite of the caller, revokes the old token, clears the request, edits names and email
-- [ ] T039 [P] [US3] `be-test/invite/api/InviteResendIntegrationTest.kt` and authorization cases: `request-new` 202 in every case, `resend` 201 / 404 for another coach's client / 403 for a client / 409 `INVITE_STILL_PENDING`; old link `REPLACED`, new email sent, client list status `NEW_INVITE_REQUESTED` before and gone after
+- [ ] T039 [P] [US3] `be-test/invite/api/InviteResendIntegrationTest.kt` and authorization cases: `verify` of an expired link returns only `coachFirstName` (FR-019), `request-new` 202 in every case, `resend` 201 / 404 for another coach's client / 403 for a client / 409 `INVITE_STILL_PENDING`; old link `REPLACED`, new email sent, client list status `NEW_INVITE_REQUESTED` before and gone after
 - [ ] T040 [P] [US3] `app-test/invite/InviteExpiredViewModelTest.kt` and resend cases in `app-test/coach/InviteClientViewModelTest.kt`
 
 ### Backend for User Story 3

@@ -43,8 +43,8 @@ class PasswordResetIntegrationTest : IntegrationTest() {
         createUser(email = "coach@example.com", password = DEFAULT_PASSWORD)
         post("", """{"email":"coach@example.com"}""")
         val message = awaitMails(1).single()
-        assertEquals("coach@example.com", message.to!!.single())
-        assertTrue(message.text!!.contains("/r/reset-password#token="))
+        assertEquals("coach@example.com", message.to)
+        assertTrue(message.text.contains("/r/reset-password#token="))
         val token = tokenFrom(message)
 
         post("/verify", """{"token":"$token"}""").andExpect {
@@ -135,7 +135,13 @@ class PasswordResetIntegrationTest : IntegrationTest() {
         mockMvc.get("/r/reset-password").andExpect {
             status { isOk() }
             content { string(containsString("Open in LogIt")) }
+            content { string(containsString("logit://reset-password")) }
         }
+        mockMvc.get("/r/invite").andExpect {
+            status { isOk() }
+            content { string(containsString("logit://invite")) }
+        }
+        mockMvc.get("/r/unknown").andExpect { status { isNotFound() } }
         mockMvc.get("/.well-known/assetlinks.json").andExpect { status { isOk() } }
         mockMvc.get("/.well-known/apple-app-site-association").andExpect {
             status { isOk() }

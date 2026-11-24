@@ -45,10 +45,10 @@ class LoginService(
             )
         }
 
-        val user = users.findByEmail(email)
+        // Invited accounts and accounts without a role answer like unknown emails (002 research R2).
+        val user = users.findByEmail(email)?.takeIf { it.canSignIn }
         val passwordMatches = passwordEncoder.matches(password, user?.passwordHash ?: dummyHash)
-        // An account without a role answers like invalid credentials (data-model.md user_account.role_id).
-        if (user == null || !passwordMatches || user.role == null) {
+        if (user == null || !passwordMatches) {
             throttles.saveState(LoginThrottle.afterFailure(state, email, now))
             throw ApiException(HttpStatus.UNAUTHORIZED, ProblemCode.INVALID_CREDENTIALS)
         }

@@ -101,6 +101,15 @@ class PasswordResetServiceTest : IntegrationTest() {
     }
 
     @Test
+    fun `invited account gets no reset email`() {
+        createInvitedClient(email = "invited@example.com")
+        resets.request("invited@example.com")
+        Thread.sleep(200)
+        assertTrue(mail.sent.isEmpty())
+        assertEquals(0L, jdbc.sql("SELECT count(*) FROM auth_token").query(Long::class.javaObjectType).single())
+    }
+
+    @Test
     fun `unknown token for resend does nothing`() {
         resets.resend(SecureTokens.generate())
         Thread.sleep(200)

@@ -20,12 +20,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Password reset link from the email (contracts/deep-links.md, research R8). -->
+            <!-- Password reset and invite links from emails (001 contracts/deep-links.md, 002 contracts/invite-link.md). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${appLinkHost}" android:path="/r/reset-password" />
+                <data android:scheme="https" android:host="${appLinkHost}" android:path="/r/invite" />
             </intent-filter>
 
             <!-- Fallback from the landing page's "Open in LogIt" button. -->
@@ -34,6 +35,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="logit" android:host="reset-password" />
+                <data android:scheme="logit" android:host="invite" />
             </intent-filter>
         </activity>
     </application>

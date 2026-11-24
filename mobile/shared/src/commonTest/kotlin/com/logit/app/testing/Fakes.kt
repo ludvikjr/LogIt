@@ -6,6 +6,11 @@ import com.logit.app.auth.EmailResponse
 import com.logit.app.auth.LegalInfo
 import com.logit.app.auth.SessionResponse
 import com.logit.app.auth.SignupRequest
+import com.logit.app.coach.CoachApi
+import com.logit.app.coach.CoachClients
+import com.logit.app.coach.InviteRequest
+import com.logit.app.coach.InviteStatus
+import com.logit.app.coach.InvitedClient
 import com.logit.app.core.network.ApiResult
 import com.logit.app.core.session.SessionStore
 import com.logit.app.core.session.StoredSession
@@ -43,4 +48,26 @@ class FakeAuthApi : AuthApi {
     override suspend fun verifyResetToken(token: String) = verifyResult.also { calls += "verify" }
     override suspend fun completePasswordReset(token: String, newPassword: String) = completeResult.also { calls += "complete" }
     override suspend fun resendResetLink(token: String) = resendResult.also { calls += "resend" }
+}
+
+val pendingInvite = InvitedClient(
+    clientId = "i1", firstName = "Jana", lastName = "Nova", email = "jana@example.com",
+    sentAt = "2026-11-24T10:00:00Z", expiresAt = "2026-12-01T10:00:00Z", status = InviteStatus.PENDING,
+)
+
+/** Configurable fake of the coach endpoints; every call is recorded. */
+class FakeCoachApi : CoachApi {
+    val calls = mutableListOf<String>()
+    var lastRequest: InviteRequest? = null
+    var inviteResult: ApiResult<InvitedClient> = ApiResult.Success(pendingInvite)
+    var resendResult: ApiResult<InvitedClient> = ApiResult.Success(pendingInvite)
+    var clientsResult: ApiResult<CoachClients> = ApiResult.Success(CoachClients())
+
+    override suspend fun invite(request: InviteRequest) =
+        inviteResult.also { calls += "invite"; lastRequest = request }
+
+    override suspend fun resend(clientId: String, request: InviteRequest) =
+        resendResult.also { calls += "resend:$clientId"; lastRequest = request }
+
+    override suspend fun clients() = clientsResult.also { calls += "clients" }
 }
