@@ -77,4 +77,33 @@ class InviteClientViewModelTest : MainDispatcherTest() {
         assertEquals(AuthMessages.NAME_TOO_LONG, vm.state.value.lastNameError)
         assertNotNull(vm.state.value.lastNameError)
     }
+
+    @Test
+    fun resendIsPrefilledAndSentForTheClient() {
+        val resend = InviteClientViewModel(api, "i1", InviteRequest("Karel", "Svoboda", "karel@example.com"))
+        assertTrue(resend.isResend)
+        assertEquals("Karel", resend.state.value.firstName)
+        resend.onEmailChange("karel.svoboda@example.com")
+        resend.submit()
+        assertEquals(listOf("resend:i1"), api.calls)
+        assertEquals("karel.svoboda@example.com", api.lastRequest?.email)
+        assertEquals(pendingInvite, resend.state.value.sent)
+    }
+
+    @Test
+    fun resendConflictsAreShown() {
+        val resend = InviteClientViewModel(api, "i1", InviteRequest("Karel", "Svoboda", "karel@example.com"))
+        api.resendResult = ApiResult.Failure(409, "INVITE_STILL_PENDING")
+        resend.submit()
+        assertEquals(CoachMessages.INVITE_STILL_PENDING, resend.state.value.generalError)
+        api.resendResult = ApiResult.Failure(404, "NOT_FOUND")
+        resend.submit()
+        assertEquals(CoachMessages.INVITE_GONE, resend.state.value.generalError)
+    }
+
+    @Test
+    fun resendIntroDependsOnTheRequest() {
+        assertTrue(CoachMessages.resendIntro("Karel", "2026-11-10T10:00:00Z", requested = true).contains("a new link was requested"))
+        assertFalse(CoachMessages.resendIntro("Karel", "2026-11-10T10:00:00Z", requested = false).contains("requested"))
+    }
 }

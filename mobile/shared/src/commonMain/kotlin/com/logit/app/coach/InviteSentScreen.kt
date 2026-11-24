@@ -18,6 +18,7 @@ import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.StatusBadge
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.resources.ic_check_18
 import com.logit.app.resources.ic_send_44
 import com.logit.app.resources.ic_sparkle_16
 import com.logit.app.resources.ic_sparkle_22
@@ -25,10 +26,10 @@ import com.logit.app.resources.ic_users_18
 
 /** Invite sent confirmation, Figma 149:10901 (invite) and 149:11021 (resend, US3). */
 @Composable
-fun InviteSentScreen(invite: InvitedClient, resent: Boolean, onDone: () -> Unit) {
+fun InviteSentScreen(invite: InvitedClient, resent: Boolean, onDone: () -> Unit, requestCleared: Boolean = false) {
     val colors = LogItTheme.colors
     LogItSheet(
-        title = if (resent) "Resend invite" else "Invite client",
+        title = if (resent) "New invite sent" else "Invite client",
         onClose = onDone,
         footer = { LogItButton("Done", onDone) },
     ) {
@@ -45,14 +46,18 @@ fun InviteSentScreen(invite: InvitedClient, resent: Boolean, onDone: () -> Unit)
                     BadgeDecoration(Res.drawable.ic_sparkle_16, 16.dp, 114.dp, 104.dp, colors.accentPrimary),
                 ),
             )
+            LogItText("Invite sent", LogItTheme.typography.displayL, colors.textPrimary, textAlign = TextAlign.Center)
             LogItText(
-                if (resent) "New invite sent" else "Invite sent",
-                LogItTheme.typography.displayL,
-                colors.textPrimary,
-                textAlign = TextAlign.Center,
+                if (resent) CoachMessages.newInviteSent(invite) else CoachMessages.inviteSent(invite),
+                LogItTheme.typography.body,
+                colors.textSecondary,
+                Modifier.fillMaxWidth(),
+                TextAlign.Center,
             )
-            LogItText(CoachMessages.inviteSent(invite), LogItTheme.typography.body, colors.textSecondary, Modifier.fillMaxWidth(), TextAlign.Center)
         }
-        InfoBanner(CoachMessages.underInvites(invite.firstName), Res.drawable.ic_users_18)
+        when {
+            !resent -> InfoBanner(CoachMessages.underInvites(invite.firstName), Res.drawable.ic_users_18)
+            requestCleared -> InfoBanner(CoachMessages.REQUEST_REMOVED, Res.drawable.ic_check_18)
+        }
     }
 }

@@ -78,14 +78,17 @@ fun StatusChip(text: String, background: Color, contentColor: Color, icon: Drawa
     }
 }
 
-/** Small filled action pill (Figma `Action`, e.g. "Resend"): `accent/secondary` with white content. */
+/**
+ * Small filled action pill (Figma `Action`, e.g. "Resend"): `accent/secondary` in the client list,
+ * `accent/primary` on the coach home ([primary]), always with white content.
+ */
 @Composable
-fun ActionChip(text: String, icon: DrawableResource, onClick: () -> Unit) {
+fun ActionChip(text: String, icon: DrawableResource, onClick: () -> Unit, primary: Boolean = false) {
     val colors = LogItTheme.colors
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(colors.accentSecondary)
+            .background(if (primary) colors.accentPrimary else colors.accentSecondary)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp),

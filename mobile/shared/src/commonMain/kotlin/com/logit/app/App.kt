@@ -26,6 +26,8 @@ import com.logit.app.auth.signup.AccountCreatedScreen
 import com.logit.app.auth.signup.SignupScreen
 import com.logit.app.auth.signup.SignupViewModel
 import com.logit.app.coach.ClientsScreen
+import com.logit.app.coach.CoachMessages
+import com.logit.app.coach.InviteRequests
 import com.logit.app.coach.ClientsViewModel
 import com.logit.app.coach.InviteClientSheet
 import com.logit.app.coach.InviteClientViewModel
@@ -166,9 +168,10 @@ fun App(container: AppContainer) {
                             ClientsScreen(
                                 clients,
                                 onInvite = { nav.navigate(Route.InviteClient) },
-                                onResend = { nav.navigate(Route.ResendInvite(it.clientId, it.firstName, it.lastName, it.email)) },
+                                onResend = { nav.navigate(it.toResendRoute()) },
                             )
                         },
+                        coachHome = { InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) }) },
                     )
                 }
             }
@@ -186,7 +189,12 @@ fun App(container: AppContainer) {
                         InviteClientViewModel(container.coachApi, route.clientId, InviteRequest(route.firstName, route.lastName, route.email))
                     },
                     onClose = { nav.popBackStack() },
-                    onSent = { nav.navigate(it.toSentRoute(resent = true)) { popUpTo<Route.ResendInvite> { inclusive = true } } },
+                    onSent = {
+                        nav.navigate(it.toSentRoute(resent = true, requestCleared = route.requested)) {
+                            popUpTo<Route.ResendInvite> { inclusive = true }
+                        }
+                    },
+                    resendIntro = CoachMessages.resendIntro(route.firstName, route.expiredAt, route.requested),
                 )
             }
             composable<Route.Invite> { entry ->
@@ -228,13 +236,18 @@ fun App(container: AppContainer) {
                     InvitedClient("", route.firstName, route.lastName, route.email, "", route.expiresAt, InviteStatus.PENDING),
                     resent = route.resent,
                     onDone = { nav.popBackStack() },
+                    requestCleared = route.requestCleared,
                 )
             }
         }
     }
 }
 
-private fun InvitedClient.toSentRoute(resent: Boolean) = Route.InviteSent(firstName, lastName, email, expiresAt, resent)
+private fun InvitedClient.toSentRoute(resent: Boolean, requestCleared: Boolean = false) =
+    Route.InviteSent(firstName, lastName, email, expiresAt, resent, requestCleared)
+
+private fun InvitedClient.toResendRoute() =
+    Route.ResendInvite(clientId, firstName, lastName, email, expiresAt, status == InviteStatus.NEW_INVITE_REQUESTED)
 
 /** The activation view model owned by the [Route.Invite] entry, shared by the following steps. */
 @Composable
