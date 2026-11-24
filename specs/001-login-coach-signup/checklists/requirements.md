@@ -32,9 +32,8 @@
 ## Notes
 
 - Questions Q1 (logout → UC10 extended with 5a) and Q2 (new password set in the app) are resolved; see the Clarifications section of the specification.
-- Missing Figma designs (`[MISSING DESIGN]`): the login error state and the email error state
-  during signup. Before the UI is implemented, they need to be designed, or the plan needs to
-  decide that they will be derived from the existing screens.
+- The login error state and the email error state during signup have no own Figma frames; the
+  plan (research R12) derives them from the existing screens.
 - The password reset flow (UC10 3a) has four screens in Figma: `298:13130`, `298:13200`,
   `298:13245`, `298:13309`.
 - The password rules (FR-011, FR-011a) are based on OWASP ASVS 5.0, level L1.

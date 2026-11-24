@@ -29,7 +29,7 @@ The app reads the token from the fragment, then calls `POST /auth/password-reset
 
 | Route | Response |
 |-------|----------|
-| `GET /r/reset-password` | Static HTML landing page: "Open in LogIt" button (custom scheme with the fragment copied by inline script) and install instructions with the link from `APP_DOWNLOAD_URL` (FR-023a). No token handling on the server. |
+| `GET /r/reset-password` | HTML landing page rendered by the backend: "Open in LogIt" button (custom scheme with the fragment copied by inline script) and install instructions with the TestFlight link on iOS (`IOS_DOWNLOAD_URL`) and the APK link on Android (`ANDROID_DOWNLOAD_URL`) (FR-023a, research R17). No token handling on the server. |
 | `GET /.well-known/assetlinks.json` | Android Digital Asset Links for the app's package name and signing certificate fingerprint (from environment variables). |
 | `GET /.well-known/apple-app-site-association` | iOS association for the app ID (`TEAMID.bundleId`, from environment variables) and the path `/r/*`. |
 | `GET /legal/terms`, `GET /legal/privacy` | Static HTML pages with the current Terms of Use and Privacy Policy (research R13). |

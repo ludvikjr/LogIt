@@ -7,8 +7,8 @@ Each section records a decision, the rationale and the alternatives considered. 
 
 ## R1. Versions and toolchain
 
-- **Decision**: Kotlin 2.2.x, Compose Multiplatform 1.9.x, Spring Boot 4.0.x, JVM toolchain 21
-  (LTS) for the backend and the Android build, Gradle 9.x with the Gradle Wrapper in both
+- **Decision**: Kotlin 2.4, Compose Multiplatform 1.12, Spring Boot 4.2, Liquibase 5, JVM
+  toolchain 21 (LTS) for the backend and the Android build, Gradle 9.6 with the Gradle Wrapper in both
   `backend/` and `mobile/`. The exact patch versions are the latest stable ones at project setup
   and are pinned in each part's `gradle/libs.versions.toml`.
 - **Rationale**: current stable lines with official support for Kotlin Multiplatform and
@@ -95,6 +95,9 @@ Each section records a decision, the rationale and the alternatives considered. 
   metadata. Requests for emails without an account create no row, so the log contains no data of
   people who do not use the app. A failed email is not retried automatically: the token cannot be
   recovered from its hash, and the user can simply request a new link.
+- **Provider for real delivery**: Mailpit is used until the author chooses an SMTP service for
+  delivery to real mailboxes (needed for testing on phones and for SC-006); switching needs only
+  environment variables.
 - **Alternatives considered**: a provider SDK (e.g., SendGrid; ties the code to one vendor);
   synchronous sending (leaks account existence through response time); a transactional outbox
   with automatic retries (would require storing the reset link or token in readable form until
@@ -245,7 +248,50 @@ Each section records a decision, the rationale and the alternatives considered. 
   Access in front of the API (requires interactive login or service tokens, unsuitable for a
   public mobile app).
 
-## R17. Testing approach (constitution VII)
+## R17. App distribution and iOS app identity (FR-023a)
+
+- **Decision**: The author joins the paid Apple Developer Program. iOS builds are distributed
+  through TestFlight, which also enables the Associated Domains entitlement for Universal Links.
+  Android builds are distributed as a signed APK download link. The landing page shows the
+  TestFlight link on iOS and the APK link on Android (`IOS_DOWNLOAD_URL`,
+  `ANDROID_DOWNLOAD_URL`).
+  - The iOS bundle identifier is chosen when registering the App ID (it must be globally unique,
+    so `com.logit.app` may not be available) and is set in
+    `mobile/iosApp/Configuration/Config.xcconfig`; the Kotlin package names do not depend on it.
+- **Rationale**: TestFlight is needed for usability testing with participants who use iPhones
+  (SC-003); Universal Links then come at no extra cost.
+- **Alternatives considered**: a free Apple account (installs only from Xcode to the author's own
+  devices, expiring after 7 days; no Associated Domains); Google Play internal testing (adds a
+  one-time fee and review steps not needed for an APK shared with testers).
+
+## R18. Persistence with Hibernate (JPA)
+
+- **Decision**: Spring Data JPA with Hibernate for all data access. Liquibase owns the schema;
+  Hibernate maps it. Rules that avoid the usual JPA pitfalls:
+  - `spring.jpa.hibernate.ddl-auto: validate`: the application does not start when entities and
+    the Liquibase schema disagree.
+  - `spring.jpa.open-in-view: false`: no lazy loading while rendering responses; all data
+    access happens inside service transactions.
+  - Entities are regular classes (opened by the Kotlin all-open plugin, with the no-arg
+    constructor from the kotlin-jpa plugin), never data classes. Equality is based on the
+    application-generated UUID; `toString()` prints only the id, so no personal data or hashes
+    reach logs.
+  - New rows are stored with `InsertRepository.insert` (`EntityManager.persist`); `save` would
+    issue an extra SELECT for an assigned id.
+  - Associations only where the data is always needed together (`user_account.role_id` →
+    `user_role`, eager); other foreign keys are plain UUID columns, so loading an account never
+    loads a graph.
+  - Bulk `update`/`delete` queries are `@Modifying(flushAutomatically = true)`; code does not
+    rely on entities loaded before a bulk query in the same transaction.
+  - Changes to loaded entities are written by dirty checking only inside `@Transactional`
+    service methods, and only where the code changes them on purpose.
+- **Rationale**: the author's choice for the whole project; it keeps the mapping of the deeper
+  training-plan model (UC02) consistent with this feature.
+- **Alternatives considered**: `JdbcClient` with explicit SQL (used in the first version of the
+  backend; no hidden behavior, but more mapping code for nested aggregates); Spring Data JDBC
+  (aggregate mapping without lazy loading, but less familiar).
+
+## R19. Testing approach (constitution VII)
 
 - **Decision**:
   - Backend: JUnit 5 + Spring Boot Test + Testcontainers PostgreSQL; unit tests for the password

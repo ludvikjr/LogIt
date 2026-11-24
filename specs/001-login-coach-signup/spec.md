@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-23
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User login and coach profile creation according to use cases UC10 (User login) and UC11 (Creating a profile). The full text is in `docs/use-cases/UC10.md` and `docs/use-cases/UC11.md`; the screens are in the Auth section in Figma (`docs/design/figma-screens.md`). This is the first feature of the project, so it also establishes the foundation of the application (backend, mobile app, design system); the specification, however, describes only the behavior from the user's perspective.
 
@@ -190,9 +190,9 @@ A logged-in coach or client logs out in their profile and the app returns to the
 | Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
 |----------------|-------------------------|-------|-----------------------|
 | Login | 180:11781 | US2, US3, US1 | "Log in" button, "Forgot password?" link, "I'm a coach" card, information for clients with an invite |
-| Login – invalid credentials | [MISSING DESIGN: login error state] | US2 | message according to FR-003, email remains filled in |
+| Login – invalid credentials | derived from 180:11781 (plan, research R12) | US2 | message according to FR-003, email remains filled in |
 | Coach signup | 180:11859 | US1 | password strength indicator, "I also train myself" switch, consent, "Create account" button, "Log in" link |
-| Signup – email error | [MISSING DESIGN: email field error state] | US1 | UC11 5a |
+| Signup – email error | derived from 180:11859 (plan, research R12) | US1 | UC11 5a |
 | Account created | 180:11948 | US1 | greeting by name, three first steps, "Go to dashboard" button |
 | Password reset – email entry | 298:13130 | US3 | "Forgot password?" heading, email field, "Send reset link" button, "Log in" link |
 | Password reset – confirmation | 298:13200 | US3 | "Check your email" heading, text according to FR-021, "Back to log in" button |
