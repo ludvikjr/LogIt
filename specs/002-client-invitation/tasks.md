@@ -168,8 +168,8 @@ coach's home and in the client list, resend, open the new link (quickstart scena
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 - [X] T046 [P] Extend `be-test/common/LogSafetyTest.kt` with the invite and activation flow: no password, token, date of birth, height or weight in the logs
-- [ ] T047 [P] Update `README.md` (Trying it out: inviting a client) and `docs/design/figma-screens.md` if frames changed
-- [ ] T048 Security review: new endpoints scoped by the caller, no secrets in templates or configuration, no new file types missing from `.gitignore`
+- [X] T047 [P] Update `README.md` (Trying it out: inviting a client) and `docs/design/figma-screens.md` if frames changed
+- [X] T048 Security review: new endpoints scoped by the caller, no secrets in templates or configuration, no new file types missing from `.gitignore`
 - [ ] T049 Run [quickstart.md](quickstart.md) on Android and iOS, including the security spot checks
 
 ---

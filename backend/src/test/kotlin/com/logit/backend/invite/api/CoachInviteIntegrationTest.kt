@@ -87,4 +87,15 @@ class CoachInviteIntegrationTest : IntegrationTest() {
     fun `email assets are public`() {
         mockMvc.get("/email/logit-icon.png").andExpect { status { isOk() } }
     }
+
+    @Test
+    fun `control characters in the coach name cannot add email headers`() {
+        val coach = createUser()
+        jdbc.sql("UPDATE user_account SET first_name = ? WHERE id = ?").param("David\r\nBcc: evil@example.com").param(coach.id).update()
+        invite(createSession(coach.id), """{"firstName":"Jana","lastName":"Nová","email":"jana@example.com"}""").andExpect { status { isCreated() } }
+        val message = awaitMails(1).single()
+        assertFalse(message.subject.contains('\n') || message.subject.contains('\r'))
+        assertFalse(message.fromName.orEmpty().contains('\n'))
+        assertEquals("jana@example.com", message.to)
+    }
 }
