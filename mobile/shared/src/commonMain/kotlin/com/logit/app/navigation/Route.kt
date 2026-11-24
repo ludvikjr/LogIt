@@ -24,6 +24,14 @@ sealed interface Route {
     /** Resend form prefilled from the client list (002 US3). */
     @Serializable data class ResendInvite(val clientId: String, val firstName: String, val lastName: String, val email: String) : Route
 
+    /** Opened invite link; the activation steps below share its view model (002 US2). */
+    @Serializable data class Invite(val token: String) : Route {
+        override fun toString() = "Invite(token=***)"
+    }
+    @Serializable data object InvitePassword : Route
+    @Serializable data object InviteDetails : Route
+    @Serializable data class InviteActivated(val firstName: String, val coachFirstName: String) : Route
+
     /** Confirmation after an invite was sent or resent. */
     @Serializable data class InviteSent(
         val firstName: String,

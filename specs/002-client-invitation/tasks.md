@@ -114,7 +114,7 @@ password; the coach sees the client as active (quickstart scenarios 5–10).
 
 - [X] T025 [P] [US2] `be-test/invite/domain/ActivationServiceTest.kt`: detail ranges (age ≥ 15, height, weight, phone), password rules, outdated consent version, nothing stored after a validation error, single use of the token
 - [X] T026 [P] [US2] `be-test/invite/api/InviteActivationIntegrationTest.kt`: `verify` for `VALID`, `USED`, `REPLACED`, `UNKNOWN`; `activate` 201 with a session that works on `/me`, login with the new password, consent row, `client_details` row, client listed as active for the coach and not for another coach; 410 and 422 cases
-- [ ] T027 [P] [US2] `app-test/invite/ActivationViewModelTest.kt`: link states to screens, password step blocks weak passwords, detail validation, values kept across steps and on network error, server password error returns to the password step, logout prompt when a session exists
+- [X] T027 [P] [US2] `app-test/invite/ActivationViewModelTest.kt`: link states to screens, password step blocks weak passwords, detail validation, values kept across steps and on network error, server password error returns to the password step, logout prompt when a session exists
 
 ### Backend for User Story 2
 
@@ -124,13 +124,13 @@ password; the coach sees the client as active (quickstart scenarios 5–10).
 
 ### Mobile for User Story 2
 
-- [ ] T031 [P] [US2] `app/invite/InviteApi.kt`: `verify()`, `activate()`
-- [ ] T032 [US2] Invite routing in `app/App.kt`: `Route.Invite(token)` from the deep link, the logout prompt `LogoutForInviteDialog` when a session exists (research R10), `app/invite/ActivationViewModel.kt` shared by the activation steps
-- [ ] T033 [US2] `app/invite/AcceptInviteScreen.kt` with the coach's name, benefits, "Accept invite" and the consent sentence with links (FR-013) [Figma: 144:9803]
-- [ ] T034 [US2] `app/invite/InvitePasswordScreen.kt` reusing `PasswordField` and the read-only email [Figma: 294:13106]
-- [ ] T035 [US2] `app/invite/InviteDetailsScreen.kt` with `DetailsRow` fields, the privacy note and "Activate account" [Figma: 144:9862]
-- [ ] T036 [US2] `app/invite/AccountActivatedScreen.kt` ("You're all set, <name>", "Go to home") and `app/invite/InviteLinkStateScreen.kt` for used and replaced links [Figma: 144:9973, 144:10011]
-- [ ] T037 [US2] Design check: Accept invite, Create password, Your details, Account activated against the frames [Figma: 144:9803, 294:13106, 144:9862, 144:9973]
+- [X] T031 [P] [US2] `app/invite/InviteApi.kt`: `verify()`, `activate()`
+- [X] T032 [US2] Invite routing in `app/App.kt`: `Route.Invite(token)` from the deep link, the logout prompt `LogoutForInviteDialog` when a session exists (research R10), `app/invite/ActivationViewModel.kt` shared by the activation steps
+- [X] T033 [US2] `app/invite/AcceptInviteScreen.kt` with the coach's name, benefits, "Accept invite" and the consent sentence with links (FR-013) [Figma: 144:9803]
+- [X] T034 [US2] `app/invite/InvitePasswordScreen.kt` reusing `PasswordField` and the read-only email [Figma: 294:13106]
+- [X] T035 [US2] `app/invite/InviteDetailsScreen.kt` with `DetailsRow` fields, the privacy note and "Activate account" [Figma: 144:9862]
+- [X] T036 [US2] `app/invite/AccountActivatedScreen.kt` ("You're all set, <name>", "Go to home") and `app/invite/InviteLinkStateScreen.kt` for used and replaced links [Figma: 144:9973, 144:10011]
+- [X] T037 [US2] Design check: Accept invite, Create password, Your details, Account activated against the frames [Figma: 144:9803, 294:13106, 144:9862, 144:9973]
 
 **Checkpoint**: User Stories 1 and 2 work independently
 
