@@ -12,6 +12,11 @@ import com.logit.app.coach.InviteRequest
 import com.logit.app.coach.InviteStatus
 import com.logit.app.coach.InvitedClient
 import com.logit.app.core.network.ApiResult
+import com.logit.app.invite.ActivationRequest
+import com.logit.app.invite.InviteApi
+import com.logit.app.invite.InviteInfo
+import com.logit.app.invite.LinkState
+import com.logit.app.invite.VerifyResponse
 import com.logit.app.core.session.SessionStore
 import com.logit.app.core.session.StoredSession
 
@@ -70,4 +75,23 @@ class FakeCoachApi : CoachApi {
         resendResult.also { calls += "resend:$clientId"; lastRequest = request }
 
     override suspend fun clients() = clientsResult.also { calls += "clients" }
+}
+
+val validInvite = VerifyResponse(
+    status = LinkState.VALID,
+    coachFirstName = "David",
+    invite = InviteInfo("David", "Jana", "Nova", "jana@example.com", "2026-12-01T10:00:00Z"),
+)
+
+/** Configurable fake of the public invite endpoints; every call is recorded. */
+class FakeInviteApi : InviteApi {
+    val calls = mutableListOf<String>()
+    var lastActivation: ActivationRequest? = null
+    var verifyResult: ApiResult<VerifyResponse> = ApiResult.Success(validInvite)
+    var activateResult: ApiResult<SessionResponse> = ApiResult.Success(SessionResponse("token-2", client))
+    var requestNewResult: ApiResult<Unit> = ApiResult.Success(Unit)
+
+    override suspend fun verify(token: String) = verifyResult.also { calls += "verify" }
+    override suspend fun activate(request: ActivationRequest) = activateResult.also { calls += "activate"; lastActivation = request }
+    override suspend fun requestNew(token: String) = requestNewResult.also { calls += "requestNew" }
 }

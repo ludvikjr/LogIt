@@ -34,6 +34,18 @@ import com.logit.app.coach.InviteSentScreen
 import com.logit.app.coach.InviteStatus
 import com.logit.app.coach.InvitedClient
 import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.invite.AccountActivatedScreen
+import com.logit.app.invite.ActivationViewModel
+import com.logit.app.invite.InviteDetailsScreen
+import com.logit.app.invite.InviteEntryScreen
+import com.logit.app.invite.InviteLinkGate
+import com.logit.app.invite.InvitePasswordScreen
+import com.logit.app.invite.LinkState
+import com.logit.app.invite.LogoutForInviteDialog
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.navigation.NavBackStackEntry
+import kotlinx.coroutines.launch
 import com.logit.app.home.ProfileViewModel
 import com.logit.app.home.RoleShell
 import com.logit.app.navigation.DeepLinks
@@ -58,6 +70,21 @@ fun App(container: AppContainer) {
                 nav.resetTo(Route.Login())
             }
         }
+        val inviteGate = remember { InviteLinkGate() }
+        val invitePrompt by inviteGate.prompt.collectAsStateWithLifecycle()
+        val scope = rememberCoroutineScope()
+        val uriHandler = LocalUriHandler.current
+        if (invitePrompt != null) {
+            LogoutForInviteDialog(
+                onConfirm = {
+                    inviteGate.confirm()?.let { token ->
+                        nav.resetTo(Route.Invite(token))
+                        scope.launch { container.sessions.logout() }
+                    }
+                },
+                onDismiss = inviteGate::cancel,
+            )
+        }
         val pendingLink by DeepLinks.pending.collectAsStateWithLifecycle()
         LaunchedEffect(pendingLink) {
             when (val link = pendingLink) {
@@ -65,7 +92,10 @@ fun App(container: AppContainer) {
                     DeepLinks.consume()
                     nav.navigate(Route.SetNewPassword(link.token))
                 }
-                is PendingLink.Invite -> Unit // handled from US2 on
+                is PendingLink.Invite -> {
+                    DeepLinks.consume()
+                    inviteGate.open(link.token, container.sessions.session.value != null)?.let { nav.navigate(Route.Invite(it)) }
+                }
                 null -> Unit
             }
         }
@@ -159,6 +189,39 @@ fun App(container: AppContainer) {
                     onSent = { nav.navigate(it.toSentRoute(resent = true)) { popUpTo<Route.ResendInvite> { inclusive = true } } },
                 )
             }
+            composable<Route.Invite> { entry ->
+                val token = entry.toRoute<Route.Invite>().token
+                val activation = viewModel { ActivationViewModel(token, container.inviteApi, container.authApi, container.sessions) }
+                InviteEntryScreen(
+                    activation,
+                    onAccept = { nav.navigate(Route.InvitePassword) },
+                    onLogIn = { nav.backToLogin(null) },
+                    onOpenTerms = { activation.termsUrl?.let(uriHandler::openUri) },
+                    onOpenPrivacy = { activation.privacyUrl?.let(uriHandler::openUri) },
+                )
+            }
+            composable<Route.InvitePassword> { entry ->
+                val activation = nav.activationViewModel(entry, container) ?: return@composable
+                InvitePasswordScreen(activation, onBack = { nav.popBackStack() }, onContinue = { nav.navigate(Route.InviteDetails) })
+            }
+            composable<Route.InviteDetails> { entry ->
+                val activation = nav.activationViewModel(entry, container) ?: return@composable
+                val state by activation.state.collectAsStateWithLifecycle()
+                LaunchedEffect(state.link) {
+                    // The link stopped working while the client filled in the steps (FR-017).
+                    if (state.link != null && state.link != LinkState.VALID) nav.popBackStack<Route.Invite>(inclusive = false)
+                }
+                InviteDetailsScreen(
+                    activation,
+                    onBack = { nav.popBackStack() },
+                    onActivated = { nav.resetTo(Route.InviteActivated(state.firstName, state.coachFirstName)) },
+                    onPasswordRejected = { nav.popBackStack() },
+                )
+            }
+            composable<Route.InviteActivated> { entry ->
+                val route = entry.toRoute<Route.InviteActivated>()
+                AccountActivatedScreen(route.firstName, route.coachFirstName, onGoHome = { nav.resetTo(Route.Home) })
+            }
             composable<Route.InviteSent> { entry ->
                 val route = entry.toRoute<Route.InviteSent>()
                 InviteSentScreen(
@@ -172,6 +235,14 @@ fun App(container: AppContainer) {
 }
 
 private fun InvitedClient.toSentRoute(resent: Boolean) = Route.InviteSent(firstName, lastName, email, expiresAt, resent)
+
+/** The activation view model owned by the [Route.Invite] entry, shared by the following steps. */
+@Composable
+private fun NavHostController.activationViewModel(entry: NavBackStackEntry, container: AppContainer): ActivationViewModel? {
+    val parent = remember(entry) { runCatching { getBackStackEntry<Route.Invite>() }.getOrNull() } ?: return null
+    val token = parent.toRoute<Route.Invite>().token
+    return viewModel(parent) { ActivationViewModel(token, container.inviteApi, container.authApi, container.sessions) }
+}
 
 /** Destinations of a logged-in user; when the session ends there, the login screen is shown. */
 private fun NavDestination.requiresSession(): Boolean =
