@@ -1,27 +1,8 @@
 package com.logit.app.designsystem.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.UIKitView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import com.logit.app.designsystem.theme.LogItTheme
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.datetime.LocalDate
@@ -33,13 +14,29 @@ import platform.Foundation.NSTimeZone
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.timeZoneForSecondsFromGMT
+import platform.UIKit.NSLayoutConstraint
+import platform.UIKit.UIAction
+import platform.UIKit.UIApplication
+import platform.UIKit.UIBarButtonItem
+import platform.UIKit.UIBarButtonItemStyle
 import platform.UIKit.UIColor
 import platform.UIKit.UIDatePicker
 import platform.UIKit.UIDatePickerMode
 import platform.UIKit.UIDatePickerStyle
+import platform.UIKit.UINavigationController
+import platform.UIKit.UISheetPresentationControllerDetent
+import platform.UIKit.UIViewController
+import platform.UIKit.modalInPresentation
+import platform.UIKit.navigationItem
+import platform.UIKit.sheetPresentationController
+import platform.UIKit.systemBackgroundColor
 import kotlin.time.Instant
 
-/** `UIDatePicker` (wheels) in a bottom panel with "Cancel" and "Done". Dates are handled in UTC. */
+/**
+ * Native `UIDatePicker` (wheels) in a half-height iOS sheet with "Cancel" and "Done" (research R9).
+ * It is presented by UIKit above the Compose UI, so nothing of the screen below shows through.
+ * Dates are handled in UTC so the chosen day never shifts with the time zone.
+ */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 actual fun PlatformDatePicker(
@@ -48,49 +45,58 @@ actual fun PlatformDatePicker(
     onPicked: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val colors = LogItTheme.colors
-    val surface = colors.bgSurface
-    val picker = remember {
-        UIDatePicker().apply {
-            // The picker is transparent by default; without a background the screen below shows through.
-            backgroundColor = UIColor.colorWithRed(surface.red.toDouble(), surface.green.toDouble(), surface.blue.toDouble(), 1.0)
-            opaque = true
+    val picked = rememberUpdatedState(onPicked)
+    val dismissed = rememberUpdatedState(onDismiss)
+    val accent = LogItTheme.colors.accentPrimary
+
+    DisposableEffect(initial, maxDate) {
+        val picker = UIDatePicker().apply {
             datePickerMode = UIDatePickerMode.UIDatePickerModeDate
             preferredDatePickerStyle = UIDatePickerStyle.UIDatePickerStyleWheels
             timeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)
             maximumDate = maxDate.toNSDate()
             setDate(initial.toNSDate(), animated = false)
+            translatesAutoresizingMaskIntoConstraints = false
+        }
+        val content = UIViewController().apply {
+            view.backgroundColor = UIColor.systemBackgroundColor
+            view.addSubview(picker)
+            NSLayoutConstraint.activateConstraints(
+                listOf(
+                    picker.topAnchor.constraintEqualToAnchor(view.safeAreaLayoutGuide.topAnchor),
+                    picker.leadingAnchor.constraintEqualToAnchor(view.safeAreaLayoutGuide.leadingAnchor),
+                    picker.trailingAnchor.constraintEqualToAnchor(view.safeAreaLayoutGuide.trailingAnchor),
+                ),
+            )
+            navigationItem.leftBarButtonItem = UIBarButtonItem(
+                primaryAction = UIAction.actionWithTitle("Cancel", null, null) { _ -> dismissed.value() },
+            )
+            navigationItem.rightBarButtonItem = UIBarButtonItem(
+                primaryAction = UIAction.actionWithTitle("Done", null, null) { _ -> picked.value(picker.date.toLocalDate()) },
+            ).apply { style = UIBarButtonItemStyle.UIBarButtonItemStyleDone }
+        }
+        val sheet = UINavigationController(rootViewController = content).apply {
+            navigationBar.tintColor = UIColor.colorWithRed(
+                accent.red.toDouble(), accent.green.toDouble(), accent.blue.toDouble(), 1.0,
+            )
+            sheetPresentationController?.detents = listOf(UISheetPresentationControllerDetent.mediumDetent())
+            // Closing goes only through Cancel or Done, so the Compose state always follows.
+            modalInPresentation = true
+        }
+        topViewController()?.presentViewController(sheet, animated = true, completion = null)
+
+        onDispose {
+            if (sheet.presentingViewController != null) sheet.dismissViewControllerAnimated(true, completion = null)
         }
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().clickable(onClick = onDismiss), contentAlignment = Alignment.BottomCenter) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(colors.bgSurface)
-                    .clickable(enabled = false) {}
-                    .navigationBarsPadding()
-                    .padding(16.dp),
-            ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    LogItText(
-                        "Cancel",
-                        LogItTheme.typography.bodyStrong,
-                        colors.textSecondary,
-                        Modifier.clickable(role = Role.Button, onClick = onDismiss),
-                    )
-                    LogItText(
-                        "Done",
-                        LogItTheme.typography.bodyStrong,
-                        colors.accentPrimary,
-                        Modifier.clickable(role = Role.Button) { onPicked(picker.date.toLocalDate()) },
-                    )
-                }
-                UIKitView(factory = { picker }, modifier = Modifier.fillMaxWidth().height(216.dp))
-            }
-        }
-    }
+}
+
+/** The view controller currently on top, from which the sheet is presented. */
+private fun topViewController(): UIViewController? {
+    @Suppress("DEPRECATION")
+    var top = UIApplication.sharedApplication.keyWindow?.rootViewController
+    while (top?.presentedViewController != null) top = top.presentedViewController
+    return top
 }
 
 private fun LocalDate.toNSDate(): NSDate =
