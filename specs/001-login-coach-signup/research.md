@@ -130,8 +130,14 @@ Each section records a decision, the rationale and the alternatives considered. 
 ## R9. Mobile architecture
 
 - **Decision**:
-  - Single `composeApp` module with `commonMain` holding UI, view models, navigation, API client
-    and domain rules; `androidMain`/`iosMain` only for secure storage and deep-link entry.
+  - A `shared` KMP library module with `commonMain` holding UI, view models, navigation, API
+    client and domain rules; `androidMain`/`iosMain` only for secure storage and deep-link entry.
+    A separate `androidApp` module is the Android application, because Android Gradle Plugin 9
+    no longer combines the Kotlin Multiplatform plugin with `com.android.application` in one
+    module. The Xcode project in `iosApp` is based on the Kotlin/KMP-App-Template (Apache 2.0).
+  - Debug builds call the local backend at `http://localhost:8080` through
+    `adb reverse tcp:8080 tcp:8080`; on current emulator images apps cannot reach the host alias
+    `10.0.2.2` over the virtual Wi-Fi network.
   - Navigation: JetBrains `navigation-compose` (multiplatform) with type-safe routes.
   - View models: JetBrains `lifecycle-viewmodel-compose`; UI state as immutable data classes
     exposed via `StateFlow`.

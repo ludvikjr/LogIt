@@ -23,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :composeApp:allTests :androidApp:assembleDebug
+      - run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
 
   ios:
     runs-on: macos-latest
@@ -37,4 +37,4 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
+      - run: ./gradlew :shared:iosSimulatorArm64Test :shared:linkDebugFrameworkIosSimulatorArm64

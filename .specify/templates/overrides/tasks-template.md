@@ -40,10 +40,10 @@ tested independently.
 - **Database**: one Liquibase formatted SQL changelog per feature in
   `backend/src/main/resources/db/changelog/sql/[###-feature-name].sql`, picked up by the master
   changelog automatically
-- **Mobile (shared code)**: `mobile/composeApp/src/commonMain/kotlin/`, tests in
-  `mobile/composeApp/src/commonTest/kotlin/`
-- **Design system**: `mobile/composeApp/src/commonMain/kotlin/[base package]/designsystem/`
-- **Platform-specific code**: `mobile/composeApp/src/androidMain/`, `mobile/composeApp/src/iosMain/`, `mobile/iosApp/`
+- **Mobile (shared code)**: `mobile/shared/src/commonMain/kotlin/`, tests in
+  `mobile/shared/src/commonTest/kotlin/`
+- **Design system**: `mobile/shared/src/commonMain/kotlin/[base package]/designsystem/`
+- **Platform-specific code**: `mobile/shared/src/androidMain/`, `mobile/shared/src/iosMain/`, `mobile/androidApp/`, `mobile/iosApp/`
 - The exact structure from plan.md applies; the paths above are defaults.
 
 <!--
@@ -112,8 +112,8 @@ Examples of foundational tasks (adjust to the project):
 
 ### Mobile for User Story 1
 
-- [ ] T016 [P] [US1] API client for [endpoint] in mobile/composeApp/src/commonMain/kotlin/[...]/[Name]Api.kt
-- [ ] T017 [US1] [Name] screen in mobile/composeApp/src/commonMain/kotlin/[...]/[Name]Screen.kt [Figma: 180:11781]
+- [ ] T016 [P] [US1] API client for [endpoint] in mobile/shared/src/commonMain/kotlin/[...]/[Name]Api.kt
+- [ ] T017 [US1] [Name] screen in mobile/shared/src/commonMain/kotlin/[...]/[Name]Screen.kt [Figma: 180:11781]
 - [ ] T018 [US1] Error and retry states for [screen] (principle IV) [Figma: node-id of the error state]
 - [ ] T019 [US1] Design check: compare [screen] with the screenshot of each frame above and fix differences
 
@@ -135,7 +135,7 @@ Examples of foundational tasks (adjust to the project):
 ### Implementation for User Story 2
 
 - [ ] T022 [US2] Implement [service] in backend/src/main/kotlin/[...]/[Service].kt
-- [ ] T023 [US2] [Name] screen in mobile/composeApp/src/commonMain/kotlin/[...]/[Name]Screen.kt [Figma: node-id]
+- [ ] T023 [US2] [Name] screen in mobile/shared/src/commonMain/kotlin/[...]/[Name]Screen.kt [Figma: node-id]
 - [ ] T024 [US2] Integrate with User Story 1 components (if needed)
 
 **Checkpoint**: User Stories 1 and 2 both work independently
