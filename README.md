@@ -196,13 +196,13 @@ More validation scenarios are in
 ## CI and Build Artifacts
 
 The backend and the mobile app have separate GitHub Actions pipelines
-(`.github/workflows/backend.yml`, `.github/workflows/mobile.yml`) that run on pull requests and on
-`main`.
+(`.github/workflows/backend.yml`, `.github/workflows/mobile.yml`). Both run the tests and builds
+on pull requests and on `main`; artifacts are published only from `main`.
 
 | Artifact | Where | Tags / name |
 |----------|-------|-------------|
-| Backend Docker image | GitHub Container Registry, `ghcr.io/<owner>/logit-backend` | `pr-<number>` for pull requests, `latest` for `main`, `sha-<commit>` for every build |
-| Android debug APK | Actions → workflow run → Artifacts (kept for 14 days) | `logit-android-debug-<pr-number or branch>-<commit>` |
+| Backend Docker image | GitHub Container Registry, `ghcr.io/<owner>/logit-backend` | `latest` and `sha-<commit>` |
+| Android debug APK | Actions → workflow run on `main` → Artifacts (kept for 14 days) | `logit-android-debug-main-<commit>` |
 
 The image is built only after the backend tests pass. It contains no configuration; run it with
 the environment variables from `.env.example`:
