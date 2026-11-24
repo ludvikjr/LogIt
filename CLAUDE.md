@@ -62,6 +62,8 @@ free of internal notes.
 
 ## Git
 
+- Commit messages contain no AI attribution: no `Co-Authored-By` trailer, no "Generated with"
+  line, no mention of Claude or other AI tools. The same applies to pull request descriptions.
 - Ask the author before every commit, merge, rebase and tag.
 - NEVER push without the author's explicit consent. Ask before every push, even if a previous push
   was approved; consent applies to that one push only.
