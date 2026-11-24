@@ -94,12 +94,17 @@ recorded here.
 
 ## R9. Date of birth input
 
-- **Decision**: A platform-native date picker behind an `expect`/`actual` composable
-  (Android `DatePickerDialog`, iOS `UIDatePicker` in wheels style), opened from the "Date of
-  birth" row; height and weight are numeric fields in the rows of the details card.
-- **Rationale**: native pickers are familiar and accessible; Compose Multiplatform foundation has
-  no date picker and Material 3 would bring a second design language next to the Figma tokens.
-- **Alternatives considered**: Material 3 `DatePicker` (heavy dependency, styling conflicts);
+- **Decision**: A date picker behind an `expect`/`actual` composable, opened from the "Date of
+  birth" row: on iOS the native `UIDatePicker` in wheels style in a half-height sheet, on Android
+  a design-system wheel picker (day, month, year) in a bottom panel with the same layout
+  ("Cancel", title, "Done") built from the Figma tokens. Height and weight are numeric fields in
+  the rows of the details card.
+- **Rationale**: Figma has no frame for the picker itself, so it follows the app's tokens and the
+  iOS pattern the design is based on. The iOS picker matches the platform and the design; the
+  Android `DatePickerDialog` brings the Material look (its own accent color, header and calendar)
+  that does not match the app. Compose Multiplatform foundation has no date picker.
+- **Alternatives considered**: Android `DatePickerDialog` (used first; replaced because it does
+  not match the design); Material 3 `DatePicker` (second design language, heavy dependency);
   free text date entry (error-prone).
 
 ## R10. Logged-in user opening an invite link
