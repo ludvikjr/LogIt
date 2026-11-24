@@ -5,6 +5,7 @@ import com.logit.app.core.network.ApiResult
 import com.logit.app.core.network.FieldError
 import com.logit.app.navigation.DeepLinkParser
 import com.logit.app.navigation.DeepLinks
+import com.logit.app.navigation.PendingLink
 import com.logit.app.testing.FakeAuthApi
 import com.logit.app.testing.MainDispatcherTest
 import kotlin.test.Test
@@ -26,9 +27,9 @@ class PasswordResetTest : MainDispatcherTest() {
         assertNull(DeepLinkParser.resetToken("https://evil.example/other#token=$token"))
         assertNull(DeepLinkParser.resetToken("logit://reset-password#token=short"))
         assertTrue(DeepLinks.handle("logit://reset-password#token=$token"))
-        assertEquals(token, DeepLinks.resetToken.value)
+        assertEquals(PendingLink.ResetPassword(token), DeepLinks.pending.value)
         DeepLinks.consume()
-        assertNull(DeepLinks.resetToken.value)
+        assertNull(DeepLinks.pending.value)
     }
 
     @Test

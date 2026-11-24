@@ -1,0 +1,133 @@
+package com.logit.app.coach
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.logit.app.designsystem.components.ActionChip
+import com.logit.app.designsystem.components.Avatar
+import com.logit.app.designsystem.components.DividedItems
+import com.logit.app.designsystem.components.FieldMessage
+import com.logit.app.designsystem.components.ListSection
+import com.logit.app.designsystem.components.LogItCard
+import com.logit.app.designsystem.components.LogItIcon
+import com.logit.app.designsystem.components.LogItText
+import com.logit.app.designsystem.components.PersonRow
+import com.logit.app.designsystem.components.StatusChip
+import com.logit.app.designsystem.components.initialsOf
+import com.logit.app.designsystem.theme.LogItEffects.glowShadow
+import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.resources.Res
+import com.logit.app.resources.ic_clock_14
+import com.logit.app.resources.ic_plus_20
+import com.logit.app.resources.ic_send_14
+
+/**
+ * Clients tab of the coach, Figma 148:11061: header with the "+" button, "Invites" and "Active"
+ * sections. The search field and the "Your own training" and "Needs attention" sections belong to
+ * UC02, UC05 and UC06 and are not shown (spec, Out of Scope).
+ */
+@Composable
+fun ClientsScreen(viewModel: ClientsViewModel, onInvite: () -> Unit, onResend: (InvitedClient) -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val colors = LogItTheme.colors
+    LaunchedEffect(Unit) { viewModel.refresh() }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LogItText(CoachMessages.clientCount(state.active.size).uppercase(), LogItTheme.typography.overline, colors.accentPrimary)
+                LogItText("Clients", LogItTheme.typography.displayL, colors.textPrimary)
+            }
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .glowShadow(CircleShape)
+                    .clip(CircleShape)
+                    .background(colors.accentPrimary)
+                    .clickable(role = Role.Button, onClick = onInvite)
+                    .semantics { contentDescription = "Invite client" },
+                contentAlignment = Alignment.Center,
+            ) {
+                LogItIcon(Res.drawable.ic_plus_20, colors.textOnAccent, Modifier.size(20.dp))
+            }
+        }
+
+        if (state.loadFailed) FieldMessage(CoachMessages.LOAD_FAILED, isError = true)
+        if (state.isEmpty) {
+            LogItCard(verticalPadding = 16.dp) {
+                LogItText(CoachMessages.NO_CLIENTS, LogItTheme.typography.body, colors.textSecondary)
+            }
+        }
+        if (state.invites.isNotEmpty()) {
+            ListSection("Invites", footnote = CoachMessages.INVITES_FOOTNOTE) {
+                DividedItems(state.invites) { invite -> InviteRow(invite, onResend = { onResend(invite) }) }
+            }
+        }
+        if (state.active.isNotEmpty()) {
+            ListSection("Active") {
+                DividedItems(state.active) { client ->
+                    PersonRow(
+                        name = "${client.firstName} ${client.lastName}",
+                        avatar = { Avatar(initialsOf(client.firstName, client.lastName), colors.accentPrimary, colors.textOnAccent) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Invite row (Figma 148:11137 pending, 148:11142 asked for a new link): a pending invite has a
+ * grey avatar and the "Pending" chip; an expired one has a secondary avatar and "Resend".
+ */
+@Composable
+fun InviteRow(invite: InvitedClient, onResend: () -> Unit) {
+    val colors = LogItTheme.colors
+    val initials = initialsOf(invite.firstName, invite.lastName)
+    PersonRow(
+        name = "${invite.firstName} ${invite.lastName}",
+        caption = CoachMessages.inviteCaption(invite),
+        avatar = {
+            if (invite.canResend) {
+                Avatar(initials, colors.accentSecondarySoft, colors.accentSecondary)
+            } else {
+                Avatar(initials, colors.bgInset, colors.textSecondary)
+            }
+        },
+        onClick = if (invite.canResend) onResend else null,
+    ) {
+        if (invite.canResend) {
+            ActionChip("Resend", Res.drawable.ic_send_14, onResend)
+        } else {
+            StatusChip("Pending", colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_clock_14)
+        }
+    }
+}

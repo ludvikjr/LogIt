@@ -44,15 +44,15 @@ class SessionService(
     }
 
     /**
-     * Resolves a bearer token to a session if it is valid and the account has a role
-     * (data-model.md `user_account.role_id`). Moves the expiry forward at most once per hour.
+     * Resolves a bearer token to a session if it is valid and the account is active with a role
+     * (data-model.md `user_account.role_id`, 002 `user_account.status`). Moves the expiry forward at most once per hour.
      */
     @Transactional
     fun authenticate(token: String): AuthenticatedSession? {
         val now = clock.instant()
         val session = tokens.findByTokenHashAndType(SecureTokens.hash(token), TokenType.SESSION) ?: return null
         if (!session.isValidAt(now)) return null
-        val user = users.findByIdOrNull(session.userId)?.takeIf { it.role != null } ?: return null
+        val user = users.findByIdOrNull(session.userId)?.takeIf { it.canSignIn } ?: return null
         if (Duration.between(now, session.expiresAt) < LIFETIME.minus(REFRESH_INTERVAL)) {
             session.expiresAt = now.plus(LIFETIME) // managed entity, flushed on commit
         }
