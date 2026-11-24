@@ -17,13 +17,25 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
+      - uses: gradle/actions/setup-gradle@v6
+      # Repository variables LOGIT_API_BASE_URL and LOGIT_APP_LINK_HOST point the debug APK to a
+      # reachable backend (e.g. the Cloudflare Tunnel); without them it uses localhost (adb reverse).
+      - run: >
+          ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
+          -Plogit.apiBaseUrl=${{ vars.LOGIT_API_BASE_URL || 'http://localhost:8080' }}
+          -Plogit.appLinkHost=${{ vars.LOGIT_APP_LINK_HOST || 'logit.example' }}
+      # Debug APK attached to the workflow run (Actions → run → Artifacts).
+      - uses: actions/upload-artifact@v7
+        with:
+          name: logit-android-debug-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref_name }}-${{ github.sha }}
+          path: mobile/androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
 
   ios:
     runs-on: macos-latest
@@ -31,10 +43,10 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew :shared:iosSimulatorArm64Test :shared:linkDebugFrameworkIosSimulatorArm64

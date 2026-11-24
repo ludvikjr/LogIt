@@ -193,6 +193,32 @@ cd mobile && ./gradlew :shared:allTests # shared tests on the Android host and t
 More validation scenarios are in
 [specs/001-login-coach-signup/quickstart.md](specs/001-login-coach-signup/quickstart.md).
 
+## CI and Build Artifacts
+
+The backend and the mobile app have separate GitHub Actions pipelines
+(`.github/workflows/backend.yml`, `.github/workflows/mobile.yml`) that run on pull requests and on
+`main`.
+
+| Artifact | Where | Tags / name |
+|----------|-------|-------------|
+| Backend Docker image | GitHub Container Registry, `ghcr.io/<owner>/logit-backend` | `pr-<number>` for pull requests, `latest` for `main`, `sha-<commit>` for every build |
+| Android debug APK | Actions → workflow run → Artifacts (kept for 14 days) | `logit-android-debug-<pr-number or branch>-<commit>` |
+
+The image is built only after the backend tests pass. It contains no configuration; run it with
+the environment variables from `.env.example`:
+
+```bash
+docker login ghcr.io            # GitHub username + personal access token with read:packages
+docker run -p 8080:8080 --env-file .env -e DATABASE_URL=jdbc:postgresql://<db-host>:5432/logit \
+  ghcr.io/<owner>/logit-backend:latest
+```
+
+To build the image locally: `docker build -f backend/Dockerfile -t logit-backend .` (from the
+repository root). The debug APK points to `localhost:8080` unless the repository variables
+`LOGIT_API_BASE_URL` and `LOGIT_APP_LINK_HOST` (Settings → Secrets and variables → Actions →
+Variables) are set, e.g. to the Cloudflare Tunnel host. iOS builds are distributed through
+TestFlight once the Apple Developer team is configured.
+
 ## Status
 
 The application is under development.
