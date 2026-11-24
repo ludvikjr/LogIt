@@ -1,42 +1,47 @@
-# Figma – index obrazovek
+# Figma – Screen Index
 
-Zdroj: Figma soubor `R2OHWABmO6U76IdqiberzM` („BP fitness aplikace“), stránka **App design v2** (`125:9220`).
-Odkaz na frame: `https://www.figma.com/design/R2OHWABmO6U76IdqiberzM/?node-id=<node-id s pomlčkou místo dvojtečky>`.
+Source: Figma file `R2OHWABmO6U76IdqiberzM` ("BP fitness aplikace"), page **App design v2** (`125:9220`).
+Frame link: `https://www.figma.com/design/R2OHWABmO6U76IdqiberzM/?node-id=<node-id with a hyphen instead of a colon>`.
 
-Přiřazení k use-casům je orientační. Závazné je to, co uvádí spec dané feature v sekci UI Reference.
-Když ve Figmě přibude nebo se změní frame, aktualizuj tento soubor.
+The mapping to use cases is indicative. What is binding is the content of the UI Reference section in the spec of the given feature.
+When a frame is added or changed in Figma, update this file.
 
-## Foundations a komponenty
+## Foundations and Components
 
-| Frame | node-id | Obsah |
+| Frame | node-id | Content |
 |-------|---------|-------|
-| Foundations / Semantic palette | 173:11771 | sémantické barvy a jejich role |
-| Foundations / Icons | 126:9223 | sada ikon `icon/*` |
+| Foundations / Semantic palette | 173:11771 | semantic colors and their roles |
+| Foundations / Icons | 126:9223 | `icon/*` icon set |
 | Button | 126:9456 | Primary, Dark, Secondary, Destructive |
-| Tab bar | 126:9599 | varianty Role × Active |
+| Tab bar | 126:9599 | Role × Active variants |
 | Set row | 145:9927 | Logged, Empty |
 | Exercise – collapsed | 263:13383 | To do, In progress, Done |
-| Alternate toggle | 264:13341 | přepínač střídání cviků |
+| Alternate toggle | 264:13341 | exercise alternation toggle |
 
-Design tokeny: `accent/primary`, `accent/secondary`, `accent/tertiary` (+ `*-soft`), `status/warning`,
+Design tokens: `accent/primary`, `accent/secondary`, `accent/tertiary` (+ `*-soft`), `status/warning`,
 `status/danger` (+ soft), `text/primary|secondary|tertiary`, `bg/canvas|surface|inset|hero`;
-typografie `Redesign/*` (Display L, Display Number, Title 1, Body, Body Strong, Caption,
-Caption Strong, Micro, Overline); stíny `Redesign/Card`, `Redesign/Float`.
+typography `Redesign/*` (Display L, Display Number, Title 1, Body, Body Strong, Caption,
+Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 
 ## Auth
 
-| Obrazovka | node-id | UC |
+| Screen | node-id | UC |
 |-----------|---------|----|
 | Log in | 180:11781 | UC10 |
 | Coach – Sign up | 180:11859 | UC11 |
 | Coach – Account created | 180:11948 | UC11 |
+| Forgot password | 298:13130 | UC10 |
+| Reset link sent | 298:13200 | UC10 |
+| Set new password | 298:13245 | UC10 |
+| Reset link expired | 298:13309 | UC10 |
 
 ## Client – Onboarding
 
-| Obrazovka | node-id | UC |
+| Screen | node-id | UC |
 |-----------|---------|----|
 | Client – Invite email | 144:9756 | UC01 |
 | Client – Accept invite | 144:9803 | UC01 |
+| Client – Create password | 294:13106 | UC01, UC10 |
 | Client – Your details | 144:9862 | UC01 |
 | Client – Account activated | 144:9973 | UC01 |
 | Client – Invite expired | 144:10011 | UC01 |
@@ -44,7 +49,7 @@ Caption Strong, Micro, Overline); stíny `Redesign/Card`, `Redesign/Float`.
 
 ## Client – App
 
-| Obrazovka | node-id | UC |
+| Screen | node-id | UC |
 |-----------|---------|----|
 | Home screen | 128:9299 | UC03 |
 | Workouts | 131:9538 | UC03 |
@@ -57,7 +62,7 @@ Caption Strong, Micro, Overline); stíny `Redesign/Card`, `Redesign/Float`.
 
 ## Client – Workout
 
-| Obrazovka | node-id | UC |
+| Screen | node-id | UC |
 |-----------|---------|----|
 | Workout preview | 261:12903 | UC03 |
 | Pre-workout check-in | 146:10494 | UC04 |
@@ -78,7 +83,7 @@ Caption Strong, Micro, Overline); stíny `Redesign/Card`, `Redesign/Float`.
 
 ## Coach
 
-| Obrazovka | node-id | UC |
+| Screen | node-id | UC |
 |-----------|---------|----|
 | Coach – Home | 148:10660 | UC05, UC06 |
 | Coach – All activity | 148:10875 | UC05 |

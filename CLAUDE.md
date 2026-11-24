@@ -1,48 +1,56 @@
 # CLAUDE.md
 
-Pokyny pro Claude Code v repozitáři LogIt.
+Guidance for Claude Code in the LogIt repository.
 
-## Projekt
+## Project
 
-LogIt je mobilní aplikace (iOS + Android) pro osobní trenéry a jejich klienty, praktická část
-bakalářské práce. Závazná pravidla projektu jsou v `.specify/memory/constitution.md`.
-Dokumenty v repozitáři (constitution, spec, plány, úkoly) mohou číst vedoucí práce, oponent
-a komise. Piš je věcně a bez interních poznámek.
+LogIt is a mobile application (iOS + Android) for personal coaches and their clients, the
+practical part of a bachelor's thesis. The binding project rules are in
+`.specify/memory/constitution.md`. Repository documents (constitution, specs, plans, tasks) may be
+read by the thesis supervisor, the opponent and the examination committee. Keep them factual and
+free of internal notes.
 
-## Jak se pracuje na features
+## Working on features
 
-- Každá feature jde přes spec-kit: `/speckit-specify` → (`/speckit-clarify`) → `/speckit-plan`
-  → `/speckit-tasks` → `/speckit-implement`. Výstupy jsou v `specs/NNN-nazev/`.
-- Pro návrh a plánování features NEPOUŽÍVEJ superpowers skilly `brainstorming`, `writing-plans`,
-  `executing-plans` a `subagent-driven-development`; jejich roli tady plní spec-kit.
-  Skilly na debugging, code review a ověření před dokončením použít můžeš.
-- Šablony spec, plánu a úkolů jsou upravené v `.specify/templates/overrides/`. Původní šablony
-  v `.specify/templates/` neměň.
-- Rozsah vymezují use-casy UC01–UC11 v `docs/use-cases/`. Co v nich není, se neimplementuje.
-- Když se chování změní během implementace, uprav nejdřív spec, potom kód.
+- Every feature goes through spec-kit: `/speckit-specify` → (`/speckit-clarify`) → `/speckit-plan`
+  → `/speckit-tasks` → `/speckit-implement`. Outputs live in `specs/NNN-name/`.
+- Do NOT use the superpowers skills `brainstorming`, `writing-plans`, `executing-plans` and
+  `subagent-driven-development` for designing and planning features; spec-kit fills that role
+  here. Skills for debugging, code review and verification before completion may be used.
+- The spec, plan and tasks templates are customized in `.specify/templates/overrides/`. Do not
+  change the original templates in `.specify/templates/`.
+- The scope is defined by use cases UC01–UC11 in `docs/use-cases/`. Anything not in them is not
+  implemented.
+- When behavior changes during implementation, update the spec first, then the code.
 
 ## Figma
 
-- Soubor `R2OHWABmO6U76IdqiberzM`, stránka **App design v2** (`125:9220`).
-- Seznam obrazovek, komponent a tokenů s `node-id`: `docs/design/figma-screens.md`.
-- Před `get_design_context` načti skill `figma-design-to-code`. Výstup z Figmy je referenční
-  (React/Tailwind) a převádí se do Compose Multiplatform přes sdílené téma a komponenty
-  v `designsystem/`, nikdy se nekopíruje.
-- Barvy, typografie a stíny jen z tokenů. Když token nebo komponenta v kódu chybí, nejdřív
-  ji přidej do design systému.
-- Hotovou obrazovku porovnej se screenshotem frame (`get_screenshot`).
+- File `R2OHWABmO6U76IdqiberzM`, page **App design v2** (`125:9220`).
+- List of screens, components and tokens with `node-id`: `docs/design/figma-screens.md`.
+- Load the `figma-design-to-code` skill before `get_design_context`. Figma output is a reference
+  (React/Tailwind) and is translated into Compose Multiplatform through the shared theme and
+  components in `designsystem/`, never copied.
+- Colors, typography and shadows only from tokens. If a token or component is missing in code,
+  add it to the design system first.
+- Compare a finished screen with the frame screenshot (`get_screenshot`).
+- When a frame is added or changed in Figma, update `docs/design/figma-screens.md`.
 
-## Jazyk
+## Language
 
-- Spec, plány a úkoly česky; kód, identifikátory a commit zprávy anglicky.
-- Texty v UI anglicky jako ve Figmě, připravené na lokalizaci.
+- Everything in the repository is in English: constitution, specs, clarifications, checklists,
+  plans, research, data models, quickstarts, contracts, tasks, documentation including use cases,
+  code, identifiers, commit messages and UI texts (as in Figma, prepared for localization).
+- The thesis text is written in Czech outside the repository. Use cases in `docs/use-cases/` are
+  English versions of the use cases in the thesis; when a use case changes here, remind the
+  author to update the thesis as well.
+- Communicate with the author in Czech.
 
 ## Git
 
-- Před každým commitem, merge, rebase a tagem se zeptej autora.
-- NIKDY nepushuj bez výslovného souhlasu autora. Před každým pushem se zeptej, i když předchozí
-  push schválil; souhlas platí jen pro ten jeden push.
+- Ask the author before every commit, merge, rebase and tag.
+- NEVER push without the author's explicit consent. Ask before every push, even if a previous push
+  was approved; consent applies to that one push only.
 
 ## Data
 
-Rozhovory s respondenty z výzkumu obsahují osobní údaje. Nikdy je nekopíruj do repozitáře.
+Interviews with research respondents contain personal data. Never copy them into the repository.

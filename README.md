@@ -1,73 +1,77 @@
 # LogIt
 
-Mobilní aplikace pro osobní trenéry a jejich klienty. Vzniká jako praktická část bakalářské práce
-„Návrh a vývoj fitness aplikace pro trenéry a jejich klienty“ na Fakultě informatiky a statistiky
-VŠE v Praze. Návrh vychází z přístupu Human-Centered Design (ISO 9241-210), z rozhovorů s trenéry
-a klienty a z rešerše existujících řešení.
+A mobile application for personal coaches and their clients. It is being developed as the practical part
+of the bachelor's thesis "Design and Development of a Fitness Application for Coaches and Their Clients"
+at the Faculty of Informatics and Statistics, Prague University of Economics and Business. The design
+is based on the Human-Centered Design approach (ISO 9241-210), on interviews with coaches and clients
+and on research of existing solutions.
 
-## O aplikaci
+## About the Application
 
-Trenér v aplikaci sestavuje vícetýdenní tréninkové bloky a přiřazuje je klientům. Klient podle
-plánu cvičí, zapisuje skutečně odcvičené hodnoty a ke cvikům přidává komentáře a videa. Trenér
-záznamy kontroluje, dává zpětnou vazbu a sleduje vývoj výsledků. Aplikace přitom drží odděleně
-předepsaný plán a skutečný průběh tréninku.
+In the application, the coach builds multi-week training blocks and assigns them to clients. The client
+trains according to the plan, logs the values actually achieved and adds comments and videos to the
+exercises. The coach reviews the log entries, gives feedback and tracks the progress of results. The
+application keeps the prescribed plan and the actual course of the workout separate.
 
-Role:
+Roles:
 
-- **Trenér** se registruje sám, zve klienty, tvoří plány, dává zpětnou vazbu a exportuje výsledky.
-- **Klient** získá účet jen na pozvánku od trenéra a vidí pouze svá data.
-- Trenér může aplikaci používat i jako klient pro vlastní trénink.
+- **Coach** registers on their own, invites clients, creates plans, gives feedback and exports results.
+- **Client** gets an account only by an invite from a coach and sees only their own data.
+- The coach can also use the application as a client for their own training.
 
-## Případy užití
+## Use Cases
 
-| ID | Název | Aktér |
-|----|-------|-------|
-| [UC01](docs/use-cases/UC01.md) | Navázání spolupráce | trenér, klient |
-| [UC02](docs/use-cases/UC02.md) | Vytvoření a úprava tréninkového plánu | trenér |
-| [UC03](docs/use-cases/UC03.md) | Zobrazení aktuálního tréninku | klient |
-| [UC04](docs/use-cases/UC04.md) | Zaznamenání průběhu tréninku | klient, trenér |
-| [UC05](docs/use-cases/UC05.md) | Předání zpětné vazby klientovi | trenér |
-| [UC06](docs/use-cases/UC06.md) | Prohlížení historie a vývoje výsledků | klient, trenér |
-| [UC07](docs/use-cases/UC07.md) | Export tréninkových výsledků | trenér |
-| [UC08](docs/use-cases/UC08.md) | Nahrání videa ke cviku | klient |
-| [UC09](docs/use-cases/UC09.md) | Přepnutí z trenérského módu do klientského | trenér |
-| [UC10](docs/use-cases/UC10.md) | Přihlášení uživatele | nepřihlášený uživatel |
-| [UC11](docs/use-cases/UC11.md) | Založení profilu | neregistrovaný uživatel (trenér) |
+| ID | Name | Actor |
+|----|------|-------|
+| [UC01](docs/use-cases/UC01.md) | Establishing collaboration | coach, client |
+| [UC02](docs/use-cases/UC02.md) | Creating and editing a training plan | coach |
+| [UC03](docs/use-cases/UC03.md) | Viewing the current workout | client |
+| [UC04](docs/use-cases/UC04.md) | Logging workout progress | client, coach |
+| [UC05](docs/use-cases/UC05.md) | Providing feedback to the client | coach |
+| [UC06](docs/use-cases/UC06.md) | Viewing history and progress of results | client, coach |
+| [UC07](docs/use-cases/UC07.md) | Exporting workout results | coach |
+| [UC08](docs/use-cases/UC08.md) | Uploading an exercise video | client |
+| [UC09](docs/use-cases/UC09.md) | Switching from coach mode to client mode | coach |
+| [UC10](docs/use-cases/UC10.md) | User login | unauthenticated user |
+| [UC11](docs/use-cases/UC11.md) | Creating a profile | unregistered user (coach) |
 
-Rozsah aplikace je vymezen těmito případy užití. Jejich úplné znění včetně diagramu je v
+The scope of the application is defined by these use cases. Their full text, including the diagram, is in
 [docs/use-cases/](docs/use-cases/README.md).
 
-## Technologie
+## Technologies
 
-| Část | Technologie |
-|------|-------------|
-| Mobilní aplikace (iOS, Android) | Kotlin Multiplatform, Compose Multiplatform, Gradle |
+| Part | Technology |
+|------|------------|
+| Mobile application (iOS, Android) | Kotlin Multiplatform, Compose Multiplatform, Gradle |
 | Backend | Kotlin, Spring Boot, REST API, Gradle |
-| Databáze | PostgreSQL |
+| Database | PostgreSQL |
 
-## Struktura repozitáře
+## Repository Structure
 
 ```text
-backend/      backend (Kotlin, Spring Boot, Gradle) – vlastní CI pipeline
-mobile/       mobilní aplikace (Kotlin Multiplatform, Gradle) – vlastní CI pipeline
-docs/         návrhová dokumentace (případy užití, design)
-specs/        specifikace, plány a úkoly jednotlivých funkcí
-.specify/     konfigurace spec-kitu, šablony a constitution projektu
+backend/      backend (Kotlin, Spring Boot, Gradle) – own CI pipeline
+mobile/       mobile application (Kotlin Multiplatform, Gradle) – own CI pipeline
+docs/         design documentation (use cases, design)
+specs/        specifications, plans and tasks of individual features
+.specify/     spec-kit configuration, templates and the project constitution
 ```
 
-Adresáře `backend/`, `mobile/` a `specs/` vznikají postupně s implementací jednotlivých funkcí.
+The `backend/`, `mobile/` and `specs/` directories are created gradually as individual features are implemented.
 
-## Vývojový proces
+## Development Process
 
-Vývoj probíhá metodou spec-driven development s nástrojem
-[spec-kit](https://github.com/github/spec-kit). Každá funkce má v `specs/` specifikaci navázanou
-na případy užití, technický plán a seznam úkolů, ze kterých se teprve píše kód. Závazná pravidla
-projektu (oddělení plánu od skutečnosti, ochrana osobních údajů, testování, rozsah) popisuje
-[constitution](.specify/memory/constitution.md).
+Development follows the spec-driven development method using the
+[spec-kit](https://github.com/github/spec-kit) tool. In `specs/`, each feature has a specification linked
+to the use cases, a technical plan and a task list, and only then is the code written. The binding rules
+of the project (separation of the plan from the actual data, personal data protection, testing, scope) are
+described in the [constitution](.specify/memory/constitution.md).
 
-Uživatelské rozhraní vychází z návrhu ve Figmě. Přehled obrazovek, komponent a design tokenů je
-v [docs/design/figma-screens.md](docs/design/figma-screens.md).
+All repository content (documentation, use cases, specifications, plans, tasks and code) is in
+English. The use cases are English versions of those in the thesis, which is written in Czech.
 
-## Stav
+The user interface is based on the design in Figma. An overview of screens, components and design tokens is
+in [docs/design/figma-screens.md](docs/design/figma-screens.md).
 
-Aplikace je ve vývoji.
+## Status
+
+The application is under development.
