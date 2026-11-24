@@ -1,150 +1,163 @@
 # LogIt Constitution
 
-LogIt je mobilní aplikace (iOS + Android) pro osobní trenéry a jejich klienty: trenér sestavuje
-vícetýdenní tréninkové bloky, klient zapisuje odcvičené tréninky, trenér dává zpětnou vazbu a
-sleduje pokrok. Je praktickou částí bakalářské práce „Návrh a vývoj fitness aplikace pro trenéry
-a jejich klienty“ (VŠE FIS).
+LogIt is a mobile application (iOS + Android) for personal coaches and their clients: the coach
+builds multi-week training blocks, the client logs completed workouts, and the coach gives
+feedback and tracks progress. It is the practical part of the bachelor's thesis "Design and
+Development of a Fitness Application for Coaches and Their Clients" (Czech title: „Návrh a vývoj
+fitness aplikace pro trenéry a jejich klienty“), Prague University of Economics and Business,
+Faculty of Informatics and Statistics.
 
 ## Core Principles
 
-### I. Use-casy jsou zdroj pravdy
+### I. Use Cases Are the Source of Truth
 
-- Každá spec MUSÍ v úvodu uvést UC, které pokrývá (UC01–UC11), a převzít z nich hlavní,
-  alternativní i chybové scénáře jako akceptační kritéria.
-- Funkce, která nemá oporu v žádném UC, se NESMÍ specifikovat ani implementovat, dokud se UC
-  nedoplní nebo neupraví.
-- Pokud se při implementaci zjistí rozpor s UC, MUSÍ se opravit spec (případně UC), ne jen kód.
+- Every spec MUST state up front which use cases it covers (UC01–UC11) and take their main,
+  alternative and error flows as acceptance criteria.
+- A feature that is not backed by any use case MUST NOT be specified or implemented until the
+  use cases are extended or changed.
+- If implementation reveals a conflict with a use case, the spec (and the use case if needed)
+  MUST be corrected, not just the code.
 
-*Proč:* bakalářská práce potřebuje dohledatelnost požadavek → spec → kód → test.
+*Rationale:* the bachelor's thesis requires traceability from requirement → spec → code → test.
 
-### II. Plán a skutečnost jsou oddělená data
+### II. Plan and Actual Are Separate Data
 
-- Předepsaný plán (blok → týden → trénink → cvik → série, včetně supersérií, střídání, RPE
-  a cílové váhy) a skutečně odcvičené hodnoty MUSÍ být v datovém modelu oddělené.
-  Zápis tréninku NIKDY nepřepisuje plán.
-- Výměna cviku, zápis trenérem za klienta a zahozený trénink MUSÍ být v datech explicitně
-  označené.
-- Minulé týdny a ukončené bloky jsou jen pro čtení (UC04).
+- The prescribed plan (block → week → workout → exercise → set, including supersets,
+  alternation, RPE and target weight) and the values actually performed MUST be separate in the
+  data model. Logging a workout NEVER overwrites the plan.
+- An exercise swap, a workout logged by the coach on the client's behalf and a discarded workout
+  MUST be explicitly marked in the data.
+- Past weeks and finished blocks are read-only (UC04).
 
-*Proč:* porovnání plánu se skutečností je jádro hodnoty pro trenéra (UC04, UC05, UC06).
+*Rationale:* comparing the plan with the actual results is the core value for the coach (UC04,
+UC05, UC06).
 
-### III. Soukromí a oprávnění od návrhu
+### III. Privacy and Authorization by Design
 
-- Klient smí číst a měnit jen svá data. Trenér smí přistupovat jen k datům klientů,
-  se kterými aktivně spolupracuje.
-- Oprávnění se MUSÍ vynucovat na backendu u každého endpointu. Kontrola jen v UI nestačí.
-- Každý endpoint, který vrací nebo mění uživatelská data, MUSÍ mít test, který ověří,
-  že cizí uživatel přístup nedostane.
-- Údaje z předtréninkového formuláře (spánek, bolest, stres, nemoc, alkohol, výživa) jsou
-  zdravotní údaje (zvláštní kategorie podle GDPR). Sbírá se jen to, co je v UC, a tyto
-  hodnoty se NESMÍ objevit v logách.
-- Registrace trenéra vyžaduje souhlas s podmínkami a zpracováním osobních údajů (UC11).
+- A client may read and change only their own data. A coach may access only the data of clients
+  they actively work with.
+- Authorization MUST be enforced on the backend for every endpoint. A check in the UI alone is
+  not enough.
+- Every endpoint that returns or changes user data MUST have a test verifying that another user
+  is denied access.
+- Data from the pre-workout check-in (sleep, pain, stress, illness, alcohol, nutrition) is health
+  data (a special category under the GDPR). Only what the use cases require is collected, and
+  these values MUST NOT appear in logs.
+- Coach sign-up requires consent to the Terms of Use and the processing of personal data (UC11).
 
-### IV. Zapsaná data se neztratí
+### IV. Logged Data Is Never Lost
 
-- Když selže uložení tréninku nebo nahrání videa, zadané hodnoty MUSÍ zůstat zachované
-  a uživatel MUSÍ mít možnost akci zopakovat (UC04 8a, UC08 4a).
-- Zápis série během tréninku MUSÍ jít jednou rukou; cílem je nejvýše dvě ťuknutí na sérii.
+- When saving a workout or uploading a video fails, the entered values MUST be preserved and the
+  user MUST be able to retry the action (UC04 8a, UC08 4a).
+- Logging a set during a workout MUST be possible one-handed; the goal is at most two taps per
+  set.
 
-*Proč:* klient zapisuje v posilovně, často se slabým signálem a s činkou v ruce.
+*Rationale:* clients log in the gym, often with a weak signal and a dumbbell in hand.
 
-### V. UI podle Figmy
+### V. UI Follows Figma
 
-- Zdrojem designu je Figma soubor `R2OHWABmO6U76IdqiberzM`, stránka „App design v2“ (`125:9220`).
-- Barvy, typografie a stíny MUSÍ pocházet z Figma tokenů (`accent/*`, `bg/*`, `text/*`,
-  `status/*`, typografické styly `Redesign/*`, stíny `Redesign/Card`, `Redesign/Float`)
-  převedených do jednoho Compose tématu. Hardcodované barvy a velikosti v obrazovkách jsou
-  zakázané.
-- Sémantika barev se dodržuje: Primary = pokrok, hotovo, hlavní akce; Secondary = teď, nové;
-  Tertiary = méně důležitá metadata; Warning = brzy vyžaduje pozornost; Danger = destruktivní
-  akce, prošlé.
-- Komponenty v kódu odpovídají komponentám ve Figmě (Button, Tab bar, Set row,
-  Exercise – collapsed, Alternate toggle, `icon/*`) a mají stejné varianty.
-- Každá spec s UI MUSÍ odkazovat na konkrétní Figma frame (`node-id`). Hotová obrazovka se
-  porovná se screenshotem frame.
-- TODO(FONT): Figma používá SF Pro, který na Androidu nelze použít. Do rozhodnutí se použije
-  systémové písmo platformy a velikosti podle stylů `Redesign/*`.
+- The design source is the Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2"
+  (`125:9220`).
+- Colors, typography and shadows MUST come from the Figma tokens (`accent/*`, `bg/*`, `text/*`,
+  `status/*`, the `Redesign/*` text styles, the `Redesign/Card` and `Redesign/Float` shadows)
+  translated into a single Compose theme. Hardcoded colors and sizes in screens are forbidden.
+- Color semantics are respected: Primary = progress, done, main action; Secondary = now, new;
+  Tertiary = less important metadata; Warning = needs attention soon; Danger = destructive
+  action, overdue.
+- Components in code correspond to the Figma components (Button, Tab bar, Set row,
+  Exercise – collapsed, Alternate toggle, `icon/*`) and have the same variants.
+- Every spec with UI MUST reference a specific Figma frame (`node-id`). A finished screen is
+  compared with a screenshot of its frame.
+- TODO(FONT): Figma uses SF Pro, which cannot be used on Android. Until decided, the platform
+  system font is used with sizes from the `Redesign/*` styles.
 
-### VI. Jednoduché základy, detaily na vyžádání
+### VI. Simple Basics, Details on Demand
 
-- Výchozí obrazovka ukazuje jen informace potřebné pro aktuální krok (co dnes cvičit, co
-  zapsat, na co odpovědět).
-- Statistiky, historie a pokročilé volby jsou o úroveň níž (detail, rozbalení, další obrazovka).
+- The default screen shows only the information needed for the current step (what to train
+  today, what to log, what to answer).
+- Statistics, history and advanced options are one level deeper (detail, expansion, another
+  screen).
 
-*Proč:* vyplývá to přímo z vyhodnocení rozhovorů s trenéry a klienty.
+*Rationale:* this follows directly from the evaluation of interviews with coaches and clients.
 
-### VII. Testy tam, kde se láme logika
+### VII. Tests Where the Logic Can Break
 
-- Povinné unit testy: validace bloku a supersérií (UC02 9a, 9b), střídání cviků v lichých
-  a sudých kolech, výpočet plnění týdne a bloku, výpočet 1RM a osobních rekordů.
-- Povinné autorizační testy podle principu III.
-- UI test stačí pro hlavní průchod zápisu tréninku (UC04).
-- Plné TDD se nevyžaduje. Testy se píšou spolu s kódem v rámci stejného úkolu.
+- Required unit tests: block and superset validation (UC02 9a, 9b), exercise alternation in odd
+  and even rounds, week and block completion, 1RM and personal record calculation.
+- Required authorization tests per principle III.
+- A UI test is sufficient for the main flow of logging a workout (UC04).
+- Full TDD is not required. Tests are written together with the code within the same task.
 
-*Proč:* testy míří tam, kde má chyba největší dopad: na doménová pravidla a ochranu dat.
+*Rationale:* tests target where a bug has the greatest impact: domain rules and data protection.
 
-### VIII. Nejdřív to, co se dá dodat
+### VIII. Deliverable First
 
-- Rozsah aplikace vymezuje use-case analýza (UC01–UC11). Implementovat cokoli nad její rámec
-  je zakázané, i když to vypadá jako drobnost.
-- Každá feature MUSÍ jít samostatně dodat a předvést od backendu po obrazovku.
-- Pořadí: UC10/UC11 (přihlášení, registrace) → UC01 (pozvánka) → UC02 (tvorba bloku)
-  → UC03/UC04 (zobrazení a zápis tréninku) → UC05/UC06 (zpětná vazba, pokrok)
-  → UC07/UC08/UC09 (export, video, přepínání rolí).
-- Hotová feature splňuje všechny principy této constitution. Další feature se nezačíná
-  na úkor kvality té předchozí.
+- The application scope is defined by the use-case analysis (UC01–UC11). Implementing anything
+  beyond it is forbidden, even if it looks like a small thing.
+- Every feature MUST be deliverable and demonstrable on its own, from the backend to the screen.
+- Order: UC10/UC11 (login, sign-up) → UC01 (invite) → UC02 (block creation) → UC03/UC04
+  (viewing and logging workouts) → UC05/UC06 (feedback, progress) → UC07/UC08/UC09 (export,
+  video, role switching).
+- A finished feature satisfies all principles of this constitution. The next feature is not
+  started at the expense of the quality of the previous one.
 
-## Technická omezení
+## Technical Constraints
 
-- **Repozitář:** monorepo `logit` s mobilní aplikací a backendem, každá část v samostatném
-  adresáři (např. `mobile/`, `backend/`) s vlastním buildem a vlastní CI pipeline spouštěnou
-  jen změnami v dané části.
-- **Mobilní aplikace:** Kotlin Multiplatform a Compose Multiplatform. Doménová logika,
-  síťová vrstva i UI jsou sdílené. Kód specifický pro platformu jen tam, kde to jinak nejde
-  (sdílení souborů, výběr videa, notifikace).
-- **Backend:** Kotlin, Spring Boot, PostgreSQL. Změny schématu jen přes verzované migrace.
-- **Build:** backend i mobilní aplikace používají Gradle s Gradle Wrapperem, každá část má
-  vlastní build. `gradle-wrapper.jar` je součástí repozitáře.
-- **Rozhraní:** REST API. Kontrakt každé feature se popíše v `contracts/` jejího plánu dřív,
-  než se začne implementovat klient.
-- **Jazyk:** specifikace a plány česky; kód, identifikátory a commity anglicky; texty v UI
-  anglicky jako ve Figmě a připravené na lokalizaci (Figma obsahuje volbu jazyka).
-- **Osobní data z výzkumu:** rozhovory s respondenty se NESMÍ kopírovat do repozitáře.
+- **Repository:** the `logit` monorepo with the mobile app and the backend, each in its own
+  directory (e.g., `mobile/`, `backend/`) with its own build and its own CI pipeline triggered
+  only by changes in that part.
+- **Mobile app:** Kotlin Multiplatform and Compose Multiplatform. Domain logic, the network layer
+  and the UI are shared. Platform-specific code only where unavoidable (file sharing, video
+  picking, notifications).
+- **Backend:** Kotlin, Spring Boot, PostgreSQL. Schema changes only through versioned migrations.
+- **Build:** both the backend and the mobile app use Gradle with the Gradle Wrapper; each part has
+  its own build. `gradle-wrapper.jar` is part of the repository.
+- **Interface:** REST API. The contract of each feature is described in `contracts/` of its plan
+  before client implementation starts.
+- **Language:** the whole repository is in English: constitution, specs, plans, tasks,
+  documentation including use cases, code, identifiers, commit messages and UI texts (as in
+  Figma, prepared for localization; Figma includes a language setting). The thesis text itself is
+  written in Czech outside the repository.
+- **Personal data from research:** interviews with respondents MUST NOT be copied into the
+  repository.
 
-## Obsah repozitáře
+## Repository Content
 
-Do gitu se za žádných okolností NESMÍ dostat a v historii nesmí zůstat:
+Under no circumstances may the following get into git or remain in its history:
 
-- **Citlivé údaje:** hesla, tokeny, API klíče, certifikáty a privátní klíče, keystory,
-  `.env` soubory, `local.properties`, konfigurace s produkčními přístupy a osobní údaje.
-- **Soubory s metadaty prostředí:** konfigurace IDE (`.idea/`, `*.iml`, `.vscode/`), soubory
-  operačního systému (`.DS_Store`), výstupy buildu a cache (`build/`, `.gradle/`, `.kotlin/`)
-  a sestavené artefakty (APK, AAB, IPA).
+- **Sensitive data:** passwords, tokens, API keys, certificates and private keys, keystores,
+  `.env` files, `local.properties`, configurations with production credentials, and personal
+  data.
+- **Environment metadata files:** IDE configuration (`.idea/`, `*.iml`, `.vscode/`), operating
+  system files (`.DS_Store`), build outputs and caches (`build/`, `.gradle/`, `.kotlin/`) and
+  built artifacts (APK, AAB, IPA).
 
-Pravidla:
+Rules:
 
-- Vše výše uvedené MUSÍ být pokryto v `.gitignore`. Nový typ souboru se do `.gitignore` přidá
-  dřív, než vznikne.
-- Citlivé hodnoty se do aplikace dostávají jen přes proměnné prostředí nebo lokální soubory
-  mimo git. V repozitáři smí být jen šablona bez hodnot (např. `.env.example`).
-- Pokud se takový soubor do gitu dostane, MUSÍ se odstranit i z historie a uniklý přístupový
-  údaj se MUSÍ zneplatnit a vyměnit.
+- Everything listed above MUST be covered by `.gitignore`. A new file type is added to
+  `.gitignore` before it is created.
+- Sensitive values reach the application only through environment variables or local files
+  outside git. The repository may contain only a template without values (e.g., `.env.example`).
+- If such a file gets into git, it MUST be removed from the history as well, and the leaked
+  credential MUST be revoked and replaced.
 
-## Vývojový proces
+## Development Workflow
 
-- Každá feature prochází spec-kit cyklem: `specify` → (`clarify`) → `plan` → `tasks`
-  → `implement`. Spec a plán schvaluje autor práce před pokračováním.
-- Plán MUSÍ obsahovat Constitution Check, který projde principy I–VIII. Odchylka se zapíše
-  do tabulky Complexity Tracking s odůvodněním.
-- Změna chování se nejdřív propíše do spec, potom do kódu.
-- Commit, merge i push dělá jen autor práce, nebo AI s jeho výslovným souhlasem.
+- Every feature goes through the spec-kit cycle: `specify` → (`clarify`) → `plan` → `tasks`
+  → `implement`. The thesis author approves the spec and the plan before continuing.
+- The plan MUST contain a Constitution Check that goes through principles I–VIII. A deviation is
+  recorded in the Complexity Tracking table with a justification.
+- A change in behavior is reflected in the spec first, then in the code.
+- Commits, merges and pushes are made only by the thesis author, or by AI with their explicit
+  consent.
 
 ## Governance
 
-- Constitution má přednost před ostatními postupy v projektu. Spec, plán i úkoly s ní MUSÍ
-  být v souladu; `/speckit-analyze` hlásí rozpor jako kritický.
-- Změnu provádí autor práce příkazem `/speckit-constitution` a zapíše ji do Sync Impact Report.
-- Verzování: MAJOR pro odebrání nebo předefinování principu, MINOR pro nový princip nebo
-  sekci, PATCH pro upřesnění formulací.
+- This constitution takes precedence over all other practices in the project. Specs, plans and
+  tasks MUST comply with it; `/speckit-analyze` reports a conflict as critical.
+- Amendments are made by the thesis author with `/speckit-constitution` and recorded in a Sync
+  Impact Report.
+- Versioning: MAJOR for removing or redefining a principle, MINOR for a new principle or section
+  or a materially changed rule, PATCH for wording clarifications.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-23
+**Version**: 1.2.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-24
