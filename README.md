@@ -161,6 +161,9 @@ Gradle and takes a few minutes. The simulator reaches the backend as `localhost`
 | Password reset | "Forgot password?" → open the email in Mailpit → open its link in the emulator's or simulator's browser → "Open in LogIt" |
 | Open a reset link directly | Android: `adb shell am start -a android.intent.action.VIEW -d "'logit://reset-password#token=<token>'"`; iOS: `xcrun simctl openurl booted "logit://reset-password#token=<token>"` |
 | Logout | Profile tab → "Log out" |
+| Invite a client | Log in as a coach → Clients tab → "+" → name and a new email → open the email in Mailpit |
+| Activate an invited account | Open the invite link from Mailpit in the emulator's or simulator's browser → "Open in LogIt", or directly: `logit://invite#token=<token>` with the commands above; log out first or confirm the logout prompt |
+| Expired invite | Expire open invites (SQL in [specs/002-client-invitation/quickstart.md](specs/002-client-invitation/quickstart.md)) → open the link → "Request new invite" → as the coach, "Resend" on Home or in Clients |
 
 ### Physical devices
 
@@ -188,10 +191,12 @@ cd mobile && ./gradlew :shared:allTests # shared tests on the Android host and t
 | App shows "Can't connect" on the emulator | Run `adb reverse tcp:8080 tcp:8080` again and check that the backend is running |
 | Backend cannot connect to PostgreSQL after changing `POSTGRES_PASSWORD` | The database keeps the first password; reset it with `docker compose down -v` (deletes local data) |
 | Port 5432 or 8080 already in use | Stop the other PostgreSQL or application using it |
-| No email in Mailpit | Check the backend log; password reset emails are sent only for existing accounts |
+| No email in Mailpit | Check the backend log; password reset emails are sent only for active accounts |
+| An invite link shows "Can't open your invite" | The backend is not reachable or runs an older build; restart it |
 
 More validation scenarios are in
-[specs/001-login-coach-signup/quickstart.md](specs/001-login-coach-signup/quickstart.md).
+[specs/001-login-coach-signup/quickstart.md](specs/001-login-coach-signup/quickstart.md) and
+[specs/002-client-invitation/quickstart.md](specs/002-client-invitation/quickstart.md).
 
 ## CI and Build Artifacts
 
