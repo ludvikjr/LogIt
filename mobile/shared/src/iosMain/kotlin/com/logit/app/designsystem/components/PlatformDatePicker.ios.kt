@@ -33,6 +33,7 @@ import platform.Foundation.NSTimeZone
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.timeZoneForSecondsFromGMT
+import platform.UIKit.UIColor
 import platform.UIKit.UIDatePicker
 import platform.UIKit.UIDatePickerMode
 import platform.UIKit.UIDatePickerStyle
@@ -48,8 +49,12 @@ actual fun PlatformDatePicker(
     onDismiss: () -> Unit,
 ) {
     val colors = LogItTheme.colors
+    val surface = colors.bgSurface
     val picker = remember {
         UIDatePicker().apply {
+            // The picker is transparent by default; without a background the screen below shows through.
+            backgroundColor = UIColor.colorWithRed(surface.red.toDouble(), surface.green.toDouble(), surface.blue.toDouble(), 1.0)
+            opaque = true
             datePickerMode = UIDatePickerMode.UIDatePickerModeDate
             preferredDatePickerStyle = UIDatePickerStyle.UIDatePickerStyleWheels
             timeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)

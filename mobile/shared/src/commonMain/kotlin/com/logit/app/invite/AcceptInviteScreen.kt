@@ -6,7 +6,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -63,10 +66,11 @@ fun AcceptInviteScreen(coachFirstName: String, onAccept: () -> Unit, onOpenTerms
             Modifier.fillMaxWidth(),
             TextAlign.Center,
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FeatureCard(Res.drawable.ic_clipboard_20, "Training plans", Modifier.weight(1f))
-            FeatureCard(Res.drawable.ic_dumbbell_20, "Log workouts", Modifier.weight(1f))
-            FeatureCard(Res.drawable.ic_message_20, "Share feedback", Modifier.weight(1f))
+        // The cards share the height of the tallest one (titles wrap differently).
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FeatureCard(Res.drawable.ic_clipboard_20, "Training plans", Modifier.weight(1f).fillMaxHeight())
+            FeatureCard(Res.drawable.ic_dumbbell_20, "Log workouts", Modifier.weight(1f).fillMaxHeight())
+            FeatureCard(Res.drawable.ic_message_20, "Share feedback", Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
