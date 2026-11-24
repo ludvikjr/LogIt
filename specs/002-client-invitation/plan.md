@@ -100,7 +100,7 @@ Source: Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2". Fetch each no
 | List section with overline title | `ListSection` | no – create |
 | Invite row with avatar initials and status chip (Pending / Resend) | `InviteRow`, `Avatar`, `StatusChip` | no – create |
 | Details card rows with icon tile and editable value (144:9862) | `DetailsRow` (text, number, date) | no – create |
-| Date picker | `PlatformDatePicker` (`expect`/`actual`) | no – create |
+| Date picker (no Figma frame; research R9) | `PlatformDatePicker` (`expect`/`actual`): iOS `UIDatePicker` sheet, Android `WheelDatePickerSheet` | no – create |
 | Status badge with decorations | `StatusBadge` | yes |
 | Password field with strength indicator | `PasswordField` | yes |
 
@@ -164,7 +164,7 @@ mobile/shared/src/
 │   │                                 # Avatar, StatusChip, DetailsRow, PlatformDatePicker (expect)
 │   ├── home/                         # Clients tab enabled, invite request rows on the coach home
 │   └── navigation/                   # Route.Invite*, DeepLinkParser for /r/invite and logit://invite
-├── androidMain/                      # PlatformDatePicker (DatePickerDialog)
+├── androidMain/                      # PlatformDatePicker (design-system wheel picker)
 └── iosMain/                          # PlatformDatePicker (UIDatePicker)
 
 mobile/androidApp/src/main/AndroidManifest.xml      # intent filters for /r/invite and logit://invite
