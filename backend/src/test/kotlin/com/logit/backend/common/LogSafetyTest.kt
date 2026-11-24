@@ -67,4 +67,26 @@ class LogSafetyTest : IntegrationTest() {
             assertFalse(logs.contains(secret), "A secret value appeared in the logs")
         }
     }
+
+    @Test
+    fun `invite and activation never log secrets or health data`(output: CapturedOutput) {
+        val coachToken = createSession(createUser().id)
+        post("/api/v1/coach/invites", """{"firstName":"Jana","lastName":"Nova","email":"jana@example.com"}""", coachToken)
+        val inviteToken = tokenFrom(awaitMails(1).single())
+        awaitEmailLogSettled()
+        post("/api/v1/invites/verify", """{"token":"$inviteToken"}""")
+        val password = "client secret passphrase"
+        val sessionToken = post(
+            "/api/v1/invites/activate",
+            """{"token":"$inviteToken","password":"$password","firstName":"Jana","lastName":"Nova",
+               "dateOfBirth":"1987-06-13","heightCm":173,"weightKg":71.3,"phone":"+420777888999",
+               "consentVersion":"${properties.legal.version}"}""",
+        ).andReturn().response.contentAsString.let { Regex("\"token\":\"([^\"]+)\"").find(it)!!.groupValues[1] }
+
+        val logs = output.all
+        listOf(password, inviteToken, sessionToken, "1987-06-13", "71.3", "+420777888999").forEach { secret ->
+            assertFalse(logs.contains(secret), "A secret or health value appeared in the logs: ${secret.take(4)}…")
+        }
+        assertFalse(Regex("\\b173\\b").containsMatchIn(logs.replace(Regex("\\d{4}-\\d{2}-\\d{2}T[\\d:.+]+"), "")), "Height appeared in the logs")
+    }
 }
