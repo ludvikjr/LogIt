@@ -23,4 +23,22 @@ object CoachMessages {
         "${invite.firstName} ${invite.lastName} will get an email at ${invite.email}. The link expires on ${Dates.shortIso(invite.expiresAt)}."
 
     fun underInvites(firstName: String) = "You'll see $firstName under Invites until the account is activated."
+
+    fun newInviteSent(invite: InvitedClient) =
+        "${invite.firstName} ${invite.lastName} will get a new email at ${invite.email}. The link expires on ${Dates.shortIso(invite.expiresAt)}."
+
+    const val REQUEST_REMOVED = "The request is removed from your home screen."
+
+    fun resendIntro(firstName: String, expiredAt: String, requested: Boolean): String {
+        val expired = Dates.shortIso(expiredAt).let { if (it.isEmpty()) "$firstName's invite expired" else "$firstName's invite expired on $it" }
+        return if (requested) {
+            "$expired and a new link was requested. Check the details and send a fresh invite."
+        } else {
+            "$expired. Check the details and send a fresh invite."
+        }
+    }
+
+    const val REQUESTS_TITLE = "Invite requests"
+    const val REQUESTS_FOOTNOTE = "Expired invites your clients asked to resend."
+    const val REQUEST_CAPTION = "Invite expired · asked for a new link"
 }

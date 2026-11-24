@@ -26,6 +26,7 @@ import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.TileTextField
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.resources.ic_alert_18
 import com.logit.app.resources.ic_clock_18
 import com.logit.app.resources.ic_mail_15
 import com.logit.app.resources.ic_mail_24
@@ -37,7 +38,12 @@ import com.logit.app.resources.ic_user_15
  * derived state (001 research R12): red field border with the message below.
  */
 @Composable
-fun InviteClientSheet(viewModel: InviteClientViewModel, onClose: () -> Unit, onSent: (InvitedClient) -> Unit) {
+fun InviteClientSheet(
+    viewModel: InviteClientViewModel,
+    onClose: () -> Unit,
+    onSent: (InvitedClient) -> Unit,
+    resendIntro: String? = null,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
     LaunchedEffect(state.sent) { state.sent?.let(onSent) }
@@ -60,8 +66,8 @@ fun InviteClientSheet(viewModel: InviteClientViewModel, onClose: () -> Unit, onS
             )
         },
     ) {
-        if (viewModel.isResend) {
-            ResendIntro()
+        if (resendIntro != null) {
+            InfoBanner(resendIntro, Res.drawable.ic_alert_18, tone = BannerTone.SECONDARY)
         } else {
             Row(
                 Modifier.fillMaxWidth().padding(4.dp),
@@ -106,18 +112,6 @@ fun InviteClientSheet(viewModel: InviteClientViewModel, onClose: () -> Unit, onS
             onImeAction = viewModel::submit,
             contentType = ContentType.EmailAddress,
         )
-        if (!viewModel.isResend) {
-            InfoBanner("The invite link is valid for 7 days. If it expires, you can send a new one.", Res.drawable.ic_clock_18)
-        }
+        InfoBanner("The invite link is valid for 7 days. If it expires, you can send a new one.", Res.drawable.ic_clock_18)
     }
-}
-
-/** Intro of the resend mode; completed from Figma 149:10956 in US3. */
-@Composable
-private fun ResendIntro() {
-    InfoBanner(
-        "The previous invite expired. Check the details and send a new link.",
-        Res.drawable.ic_clock_18,
-        tone = BannerTone.SECONDARY,
-    )
 }

@@ -22,7 +22,14 @@ sealed interface Route {
     @Serializable data object InviteClient : Route
 
     /** Resend form prefilled from the client list (002 US3). */
-    @Serializable data class ResendInvite(val clientId: String, val firstName: String, val lastName: String, val email: String) : Route
+    @Serializable data class ResendInvite(
+        val clientId: String,
+        val firstName: String,
+        val lastName: String,
+        val email: String,
+        val expiredAt: String,
+        val requested: Boolean,
+    ) : Route
 
     /** Opened invite link; the activation steps below share its view model (002 US2). */
     @Serializable data class Invite(val token: String) : Route {
@@ -39,5 +46,6 @@ sealed interface Route {
         val email: String,
         val expiresAt: String,
         val resent: Boolean,
+        val requestCleared: Boolean = false,
     ) : Route
 }

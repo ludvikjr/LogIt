@@ -40,7 +40,7 @@ tested independently.
 **Purpose**: CI change requested for this feature and the icons of the new screens
 
 - [X] T001 [P] Publish artifacts only from `main` (research R12): in `.github/workflows/backend.yml` run the `image` job only for `push` to `main` with the tags `latest` and `sha-<commit>`; in `.github/workflows/mobile.yml` upload the APK artifact only for `push` to `main`; pull requests keep running tests and builds
-- [ ] T002 [P] Export the icons used by the new frames (`icon/plus`, `icon/x`, `icon/alert`, `icon/calendar`, `icon/cake`, `icon/ruler`, `icon/weight`, `icon/phone`, `icon/clock`, `icon/users`, `icon/check` in the sizes used) from the Figma nodes of plan Design Mapping into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 149:10835, 144:9862, 148:11061, 144:9973]
+- [X] T002 [P] Export the icons used by the new frames (`icon/plus`, `icon/x`, `icon/alert`, `icon/calendar`, `icon/cake`, `icon/ruler`, `icon/weight`, `icon/phone`, `icon/clock`, `icon/users`, `icon/check` in the sizes used) from the Figma nodes of plan Design Mapping into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 149:10835, 144:9862, 148:11061, 144:9973]
 
 ---
 
@@ -148,7 +148,7 @@ coach's home and in the client list, resend, open the new link (quickstart scena
 
 - [X] T038 [P] [US3] `be-test/invite/domain/InviteResendTest.kt`: request recorded once (data-model.md `user_account.invite_requested_at`), only for expired invites; resend only for an expired invite of the caller, revokes the old token, clears the request, edits names and email
 - [X] T039 [P] [US3] `be-test/invite/api/InviteResendIntegrationTest.kt` and authorization cases: `verify` of an expired link returns only `coachFirstName` (FR-019), `request-new` 202 in every case, `resend` 201 / 404 for another coach's client / 403 for a client / 409 `INVITE_STILL_PENDING`; old link `REPLACED`, new email sent, client list status `NEW_INVITE_REQUESTED` before and gone after
-- [ ] T040 [P] [US3] `app-test/invite/InviteExpiredViewModelTest.kt` and resend cases in `app-test/coach/InviteClientViewModelTest.kt`
+- [X] T040 [P] [US3] `app-test/invite/InviteExpiredViewModelTest.kt` and resend cases in `app-test/coach/InviteClientViewModelTest.kt`
 
 ### Backend for User Story 3
 
@@ -157,9 +157,9 @@ coach's home and in the client list, resend, open the new link (quickstart scena
 ### Mobile for User Story 3
 
 - [X] T042 [US3] `app/invite/InviteExpiredScreen.kt` ("Request new invite") and `app/invite/NewInviteRequestedScreen.kt` [Figma: 144:10011, 144:10044]
-- [ ] T043 [US3] Resend mode of `app/coach/InviteClientSheet.kt` with the warning banner and prefilled values, and of `app/coach/InviteSentScreen.kt` with the "request removed" note; `Route.ResendInvite(clientId)` [Figma: 149:10956, 149:11021]
-- [ ] T044 [US3] Invite request rows with "Resend" on the coach home in `app/home/RoleShell.kt` (only this part of the Figma home) [Figma: 148:10660]
-- [ ] T045 [US3] Design check: Invite expired, Request sent, Resend invite, New invite sent and the home request row [Figma: 144:10011, 144:10044, 149:10956, 149:11021, 148:10660]
+- [X] T043 [US3] Resend mode of `app/coach/InviteClientSheet.kt` with the warning banner and prefilled values, and of `app/coach/InviteSentScreen.kt` with the "request removed" note; `Route.ResendInvite(clientId)` [Figma: 149:10956, 149:11021]
+- [X] T044 [US3] Invite request rows with "Resend" on the coach home in `app/home/RoleShell.kt` (only this part of the Figma home) [Figma: 148:10660]
+- [X] T045 [US3] Design check: Invite expired, Request sent, Resend invite, New invite sent and the home request row [Figma: 144:10011, 144:10044, 149:10956, 149:11021, 148:10660]
 
 **Checkpoint**: all three stories work independently
 
