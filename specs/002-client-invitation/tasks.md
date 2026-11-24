@@ -146,17 +146,17 @@ coach's home and in the client list, resend, open the new link (quickstart scena
 
 ### Tests for User Story 3 (required by principle VII)
 
-- [ ] T038 [P] [US3] `be-test/invite/domain/InviteResendTest.kt`: request recorded once (data-model.md `user_account.invite_requested_at`), only for expired invites; resend only for an expired invite of the caller, revokes the old token, clears the request, edits names and email
-- [ ] T039 [P] [US3] `be-test/invite/api/InviteResendIntegrationTest.kt` and authorization cases: `verify` of an expired link returns only `coachFirstName` (FR-019), `request-new` 202 in every case, `resend` 201 / 404 for another coach's client / 403 for a client / 409 `INVITE_STILL_PENDING`; old link `REPLACED`, new email sent, client list status `NEW_INVITE_REQUESTED` before and gone after
+- [X] T038 [P] [US3] `be-test/invite/domain/InviteResendTest.kt`: request recorded once (data-model.md `user_account.invite_requested_at`), only for expired invites; resend only for an expired invite of the caller, revokes the old token, clears the request, edits names and email
+- [X] T039 [P] [US3] `be-test/invite/api/InviteResendIntegrationTest.kt` and authorization cases: `verify` of an expired link returns only `coachFirstName` (FR-019), `request-new` 202 in every case, `resend` 201 / 404 for another coach's client / 403 for a client / 409 `INVITE_STILL_PENDING`; old link `REPLACED`, new email sent, client list status `NEW_INVITE_REQUESTED` before and gone after
 - [ ] T040 [P] [US3] `app-test/invite/InviteExpiredViewModelTest.kt` and resend cases in `app-test/coach/InviteClientViewModelTest.kt`
 
 ### Backend for User Story 3
 
-- [ ] T041 [US3] `POST /api/v1/invites/request-new` in `be/invite/api/InviteController.kt` and `POST /api/v1/coach/invites/{clientId}/resend` in `be/invite/api/CoachInviteController.kt` with the logic in `be/invite/domain/InviteService.kt` (data-model.md `user_account.invite_requested_at`, `auth_token.revoked_at`)
+- [X] T041 [US3] `POST /api/v1/invites/request-new` in `be/invite/api/InviteController.kt` and `POST /api/v1/coach/invites/{clientId}/resend` in `be/invite/api/CoachInviteController.kt` with the logic in `be/invite/domain/InviteService.kt` (data-model.md `user_account.invite_requested_at`, `auth_token.revoked_at`)
 
 ### Mobile for User Story 3
 
-- [ ] T042 [US3] `app/invite/InviteExpiredScreen.kt` ("Request new invite") and `app/invite/NewInviteRequestedScreen.kt` [Figma: 144:10011, 144:10044]
+- [X] T042 [US3] `app/invite/InviteExpiredScreen.kt` ("Request new invite") and `app/invite/NewInviteRequestedScreen.kt` [Figma: 144:10011, 144:10044]
 - [ ] T043 [US3] Resend mode of `app/coach/InviteClientSheet.kt` with the warning banner and prefilled values, and of `app/coach/InviteSentScreen.kt` with the "request removed" note; `Route.ResendInvite(clientId)` [Figma: 149:10956, 149:11021]
 - [ ] T044 [US3] Invite request rows with "Resend" on the coach home in `app/home/RoleShell.kt` (only this part of the Figma home) [Figma: 148:10660]
 - [ ] T045 [US3] Design check: Invite expired, Request sent, Resend invite, New invite sent and the home request row [Figma: 144:10011, 144:10044, 149:10956, 149:11021, 148:10660]
