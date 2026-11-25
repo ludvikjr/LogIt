@@ -44,5 +44,7 @@ flowchart LR
 | [UC10](UC10.md) | User login | unauthenticated user |
 | [UC11](UC11.md) | Creating a profile | unregistered user (coach) |
 
+Functionality moved to a later version is described in [deferred.md](deferred.md).
+
 The source documents are in DOCX format outside the repository. When they change, these files must
 be updated as well.
