@@ -17,6 +17,8 @@
 - Q: Where does the content of the exercise library come from? → A: A curated list of exercises prepared for the application, matching the types and muscle groups in Figma. It is a data insert kept apart from the schema scripts and run only when explicitly enabled (the `dev` profile); constitution 1.5.0, Technical Constraints.
 - Q: From where does a coach with own training open their own client detail, given that the "(you)" item switches to client mode (UC09 1a)? → A: The "(you)" row gets a "Plan" action that opens the coach's own client detail; tapping the row itself keeps switching to client mode.
 - Q: How are the states missing in Figma handled? → A: They are designed in Figma from the existing components and tokens and referenced in the UI Reference.
+- Q: What happens when the coach leaves the new block form or the block editor with unsaved changes? → A: A confirmation dialog asks whether to discard the changes (in the style of the discard workout alert, Figma 146:10576); without changes the coach leaves directly.
+- Q: What happens to the sets of superset exercises when the coach changes the number of rounds? → A: All exercises of the superset get the new number of sets; a mismatch (9b) can only arise when the coach changes the sets of a single exercise or in the adjustment overview of a copy.
 
 ## Use Case Coverage *(mandatory)*
 
@@ -89,7 +91,7 @@ In a workout, the coach links adjacent exercises into a superset with a number o
 1. **Given** two adjacent exercises, **When** the coach chooses "Link as superset" between them, **Then** they form one superset labeled "Superset · N rounds" and are numbered 1a, 1b; the following exercises are renumbered.
 2. **Given** a superset, **When** the coach adds the next adjacent exercise to it, **Then** it becomes 1c of the same superset.
 3. **Given** a workout opened in the editor, **When** it contains supersets, **Then** the superset exercises are collapsed and the other exercises are expanded.
-4. **Given** a superset with 4 rounds, **When** the coach changes the number of rounds to 3, **Then** the label shows "Superset · 3 rounds".
+4. **Given** a superset with 4 rounds, **When** the coach changes the number of rounds to 3, **Then** the label shows "Superset · 3 rounds" and every exercise of the superset has 3 sets.
 5. **Given** a superset with 4 rounds and an exercise in it with 3 sets, **When** the coach confirms the block, **Then** the block is not saved and the exercise is pointed out with the mismatch (9b).
 6. **Given** a superset, **When** the coach chooses "Unlink", **Then** its exercises become separate exercises with their values unchanged.
 
@@ -107,7 +109,7 @@ From the client detail, the coach opens the client's current or upcoming block. 
 
 1. **Given** a client with a current block, **When** the coach opens it from the client detail, **Then** the editor shows the name, client, start date, length, the workouts with their exercise and superset counts, and one row per week with its dates and "done of planned" workouts; weeks after the current one are marked "Upcoming".
 2. **Given** the editor, **When** the coach opens a workout, changes values and confirms the workout and then the block, **Then** the changes are saved.
-3. **Given** the editor, **When** the coach leaves it without confirming, **Then** the block stays unchanged.
+3. **Given** the editor with unsaved changes, **When** the coach leaves it, **Then** a dialog asks whether to discard the changes; after discarding, the block stays unchanged, after cancelling the coach stays in the editor.
 4. **Given** a current block in week 3, **When** the coach tries to shorten it to 2 weeks or to change its start date, **Then** this is not possible.
 5. **Given** an upcoming block that has not started, **When** the coach changes its start date to a later day that does not overlap another block, **Then** the change is saved.
 6. **Given** saving the changes fails, **When** the coach confirms, **Then** the block stays as it was before, the changes stay in the editor and the coach can try again.
@@ -222,8 +224,8 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 
 **Supersets**
 
-- **FR-021**: The coach MUST be able to link adjacent exercises into a superset and add the next adjacent exercise to an existing superset; exercises of a superset are numbered with the same number and letters (1a, 1b, …), other exercises with numbers.
-- **FR-022**: A superset MUST have a number of rounds (1–20) that the coach can change; when created, it MUST default to the number of sets of its first exercise.
+- **FR-021**: The coach MUST be able to link adjacent exercises into a superset and add the next adjacent exercise to an existing superset; an exercise joining a superset gets one set per round. Exercises of a superset are numbered with the same number and letters (1a, 1b, …), other exercises with numbers.
+- **FR-022**: A superset MUST have a number of rounds (1–20) that the coach can change; when created, it MUST default to the number of sets of its first exercise. Changing the number of rounds MUST set the number of sets of every exercise of the superset to the new number of rounds.
 - **FR-023**: Superset exercises MUST be collapsed by default; "Unlink" MUST turn the superset back into separate exercises with unchanged values.
 - **FR-024**: A block MUST NOT be saved while any exercise of a superset has a number of sets different from the superset's rounds; the system MUST point out the exercise and the superset (9b).
 
@@ -240,6 +242,7 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 - **FR-030**: The coach MUST be able to add workouts and change the exercises of existing workouts (add, change values, supersets, replace, delete).
 - **FR-031**: Changes to a block MUST apply to its current and later weeks; what a client logged in earlier weeks MUST NOT change.
 - **FR-032**: Changes MUST be saved only when the coach confirms them; leaving the editor without confirming, or a failed save, MUST leave the block unchanged.
+- **FR-032a**: Leaving the new block form, the block editor or the workout editor with unsaved changes MUST ask for confirmation to discard them; cancelling keeps the coach in the form with the changes. Without changes, the coach leaves directly.
 
 **Replacing and deleting exercises**
 
@@ -300,6 +303,7 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 | Coach – New block (copied) | 153:11194 | US5 | Note "Copied from {block}. Change anything before creating the block."; block rows; copied workouts; "ADJUST COPIED VALUES": "Adjust exercises" / "Change values, replace, remove or add exercises" with the "N changes" chip; "Shift weight, RPE, sets or reps for individual exercises. Everything else stays as copied."; "Create block". |
 | Coach – Adjust copied values | 154:11383 | US5 | "Adjust exercises"; workout switch; "{workout} · N exercises"; exercise cards with "Replace", delete, expand; steppers "Weight kg", "RPE", "Sets", "Reps"; "New: …" or "No change"; "Replaces {exercise}"; "NEW IN THIS BLOCK" with "New" chip; "Add exercise"; "Replace, remove or add exercises, or shift their values. Changes only apply to the new block." The "Last: …" lines and progress chips belong to UC06. |
 | Coach – Clients – own training with Plan | 334:14425 | US1 | "(you)" row with the "Self" chip and the "Plan" action (opens the coach's own client detail); tapping the row switches to client mode (`003`). |
+| Coach – Discard changes dialog | 336:13674 | US1, US3 | "Discard changes?"; "Your changes to this block won't be saved."; "Discard changes" (Destructive), "Keep editing" (Secondary). |
 | Coach – Home, "Needs attention" | 148:10660 | US6 | Rows "{name}" / "Block ended {date} · nothing planned" or "Last week · block ends {date}" with the "N left" badge and "Create plan"; footnote "Clients with 4 or fewer workouts left in their block, and expired invites clients asked to resend." Review card, recent activity and bell belong to other UCs. |
 
 **Figma components used**: Button (Primary, Secondary, Destructive), Tab bar (Coach), list section and rows, avatar, chips, sheet, date picker and info banner from `002`, `icon/*`.
@@ -316,7 +320,7 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 
 ## Assumptions
 
-- The block form and the workout editor keep their data while the coach moves between them; leaving the block form without confirming discards a new block or the changes to an existing one (FR-032), as no draft saving is described in UC02.
+- The block form and the workout editor keep their data while the coach moves between them; leaving them after confirming the discard dialog (FR-032a) discards a new block or the changes to an existing one, as no draft saving is described in UC02.
 - Weight is entered in kilograms; other units are out of scope.
 - The exercise library is filled by the data insert in development and test environments. An environment without it has an empty library, and the "Add exercise" sheet then shows no exercises; filling the library elsewhere is a deployment decision outside this feature.
 - The amount step in the adjustment overview is 1 for reps, minutes and kilometers, 5 for seconds, 10 for meters and calories.
