@@ -11,6 +11,10 @@ spring:
     password: ${POSTGRES_PASSWORD:}
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+    # Data inserts (db/changelog/data/) run only under the "data" context, which the dev profile
+    # turns on (constitution, Technical Constraints). Liquibase would run every context if none
+    # were set, so the default context is named explicitly.
+    contexts: ${LIQUIBASE_CONTEXTS:default}
   jpa:
     # No lazy loading while rendering responses; all data access happens in services.
     open-in-view: false
@@ -37,6 +41,8 @@ server:
     include-stacktrace: never
 
 logit:
+  # Calendar days of blocks (start dates, current week) are counted in this zone (004 research R4).
+  time-zone: ${LOGIT_TIME_ZONE:Europe/Prague}
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
   mail-from: ${MAIL_FROM:no-reply@logit.local}
   ios-download-url: ${IOS_DOWNLOAD_URL:}
@@ -51,3 +57,12 @@ logit:
   dev-client:
     email: ${DEV_CLIENT_EMAIL:}
     password: ${DEV_CLIENT_PASSWORD:}
+
+---
+# Local development: also load the data inserts, e.g. the exercise library (004 research R1).
+spring:
+  config:
+    activate:
+      on-profile: dev
+  liquibase:
+    contexts: ${LIQUIBASE_CONTEXTS:default,data}

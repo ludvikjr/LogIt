@@ -1,6 +1,7 @@
 package com.logit.backend.common.config
 
 import org.springframework.boot.context.properties.ConfigurationProperties
+import java.time.ZoneId
 
 /** Application settings bound from `logit.*` (values come from environment variables). */
 @ConfigurationProperties("logit")
@@ -13,6 +14,8 @@ data class LogItProperties(
     val android: Android = Android(),
     val apple: Apple = Apple(),
     val devClient: DevClient = DevClient(),
+    /** Zone of the calendar days of blocks (004 research R4). */
+    val timeZone: ZoneId = ZoneId.of("Europe/Prague"),
 ) {
     data class Legal(val version: String)
 
