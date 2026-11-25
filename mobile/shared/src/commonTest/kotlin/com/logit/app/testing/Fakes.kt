@@ -1,6 +1,12 @@
 package com.logit.app.testing
 
 import com.logit.app.auth.AuthApi
+import com.logit.app.block.Block
+import com.logit.app.block.BlockApi
+import com.logit.app.block.BlockInput
+import com.logit.app.block.ClientDetail
+import com.logit.app.block.Exercise
+import com.logit.app.block.PlanStatus
 import com.logit.app.auth.CurrentUser
 import com.logit.app.auth.EmailResponse
 import com.logit.app.auth.LegalInfo
@@ -97,4 +103,32 @@ class FakeInviteApi : InviteApi {
     override suspend fun verify(token: String) = verifyResult.also { calls += "verify" }
     override suspend fun activate(request: ActivationRequest) = activateResult.also { calls += "activate"; lastActivation = request }
     override suspend fun requestNew(token: String) = requestNewResult.also { calls += "requestNew" }
+}
+
+/** Configurable fake of the block endpoints (004); every call is recorded. */
+class FakeBlockApi : BlockApi {
+    val calls = mutableListOf<String>()
+    var lastInput: BlockInput? = null
+    var exercisesResult: ApiResult<List<Exercise>> = ApiResult.Success(emptyList())
+    var detailResult: ApiResult<ClientDetail> =
+        ApiResult.Success(ClientDetail("c1", "Ludvik", "Novak", self = false, plan = PlanStatus(suggestedStartDate = kotlinx.datetime.LocalDate(2026, 12, 14))))
+    var blockResult: ApiResult<Block>? = null
+    var saveResult: ApiResult<Block>? = null
+
+    override suspend fun exercises() = exercisesResult.also { calls += "exercises" }
+    override suspend fun clientDetail(clientId: String) = detailResult.also { calls += "detail:$clientId" }
+    override suspend fun block(blockId: String) = (blockResult ?: ApiResult.Failure(404, "NOT_FOUND")).also { calls += "block:$blockId" }
+    override suspend fun create(clientId: String, input: BlockInput): ApiResult<Block> {
+        calls += "create:$clientId"; lastInput = input
+        return saveResult ?: ApiResult.Success(echo(input, clientId))
+    }
+    override suspend fun update(input: BlockInput): ApiResult<Block> {
+        calls += "update:${input.id}"; lastInput = input
+        return saveResult ?: ApiResult.Success(echo(input, "c1"))
+    }
+
+    private fun echo(input: BlockInput, clientId: String) = Block(
+        id = input.id, clientId = clientId, name = input.name, startDate = input.startDate,
+        endDate = input.startDate, weeks = input.weeks, status = "UPCOMING",
+    )
 }
