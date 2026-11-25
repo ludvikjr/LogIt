@@ -16,7 +16,8 @@ When a frame is added or changed in Figma, update this file.
 | Tab bar | 126:9599 | Role × Active variants |
 | Set row | 145:9927 | Logged, Empty |
 | Exercise – collapsed | 263:13383 | To do, In progress, Done |
-| Alternate toggle | 264:13341 | exercise alternation toggle |
+| Alternate toggle | 264:13341 | exercise alternation toggle – deferred, not used in the current design (see TBD) |
+| Check-in summary | 324:17227 | answers of the pre-workout check-in on a completed workout (sleep, pain, other factors) |
 
 Design tokens: `accent/primary`, `accent/secondary`, `accent/tertiary` (+ `*-soft`), `status/warning`,
 `status/danger` (+ soft), `text/primary|secondary|tertiary`, `bg/canvas|surface|inset|hero`;
@@ -77,7 +78,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Exercise feedback sheet – change requested | 147:10576 | UC04 |
 | Request change sheet | 147:10696 | UC04 |
 | Discard workout alert | 146:10576 | UC04 |
-| Workout summary | 261:13140 | UC04 |
+| Workout summary | 261:13140 | UC04, UC06 (also opened from a completed workout in the block detail) |
 | Exercise progress sheet | 278:13038 | UC06 |
 | Client – Coach feedback | 195:12278 | UC05 |
 
@@ -101,7 +102,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Add workout | 153:11462 | UC02 |
 | Coach – Workout builder | 259:12579 | UC02 |
 | Coach – Workout builder – 1a expanded | 270:12954 | UC02 |
-| Coach – Workout builder – superset without alternation | 269:13383 | UC02 |
+| Coach – Workout builder – superset without alternation | 269:13383 | UC02 (same as the workout builder since alternation is deferred) |
 | Coach – Add exercise | 149:11073 | UC02 |
 | Coach – Add exercise – search results | 149:11107 | UC02 |
 | Coach – Exercise filters | 225:12527 | UC02 |
@@ -119,3 +120,21 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Progress | 202:12288 | UC06 |
 | Coach – Export results sheet | 184:11927 | UC07 |
 | Coach – Profile | 202:12513 | UC09, UC10 |
+
+## TBD – deferred functionality
+
+Page **TBD** (`324:13220`) keeps the original frames of functionality moved to a later version
+(`docs/use-cases/deferred.md`). Each copy has a note saying why it was deferred and what changed in
+the frame on **App design v2**; the frames on **App design v2** are binding.
+
+| Original frame | Original node-id | Deferred functionality |
+|----------------|------------------|------------------------|
+| Coach – Video feedback | 190:12239 | comments on the video timeline |
+| Client – Coach feedback | 195:12278 | comments on the video timeline |
+| Coach – Workout builder, – 1a expanded, – superset without alternation | 259:12579, 270:12954, 269:13383 | exercise alternation in a superset |
+| Workout preview | 261:12903 | exercise alternation in a superset |
+| Workout detail and its variants | 259:12993, 269:13789, 265:13328, 269:14069 | exercise alternation in a superset |
+| Workout summary | 261:13140 | exercise alternation in a superset |
+| Coach – Log workout for client | 261:13316 | exercise alternation in a superset |
+| Coach – Workout review | 261:13761 | exercise alternation in a superset |
+| Exercise – collapsed, Alternate toggle | 263:13383, 264:13341 | exercise alternation in a superset |
