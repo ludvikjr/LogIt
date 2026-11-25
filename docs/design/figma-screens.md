@@ -119,6 +119,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Exercise menu | 255:12517 | UC02 |
 | Coach – Replace exercise | 255:12569 | UC02 |
 | Coach – Delete exercise dialog | 255:12549 | UC02 |
+| Coach – Discard changes dialog | 336:13674 | UC02 |
 | Coach – Unit menu | 149:11237 | UC02 |
 | Coach – RPE range | 271:13034 | UC02 |
 | Coach – Past block | 150:11230 | UC06 |
