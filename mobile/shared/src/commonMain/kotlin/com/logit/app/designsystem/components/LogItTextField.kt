@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,9 +38,12 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.domain.PasswordStrength
@@ -49,10 +53,18 @@ import com.logit.app.resources.ic_lock_18
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.DrawableResource
 
-/** Uppercase field label (`Redesign/Overline`, text/secondary). */
+/**
+ * Uppercase field label (`Redesign/Overline`, text/secondary). A [required] field is marked with an
+ * asterisk in `status/danger` (Figma 180:11859).
+ */
 @Composable
-fun FieldLabel(text: String) {
-    LogItText(text.uppercase(), LogItTheme.typography.overline, LogItTheme.colors.textSecondary, Modifier.padding(horizontal = 4.dp))
+fun FieldLabel(text: String, required: Boolean = false) {
+    val colors = LogItTheme.colors
+    val label = buildAnnotatedString {
+        append(text.uppercase())
+        if (required) withStyle(SpanStyle(color = colors.statusDanger)) { append(" *") }
+    }
+    BasicText(label, Modifier.padding(horizontal = 4.dp), style = LogItTheme.typography.overline.copy(color = colors.textSecondary))
 }
 
 /** Caption below a field: an error in `status/danger`, otherwise a hint in text/secondary. */
@@ -81,6 +93,9 @@ fun LogItTextField(
     leadingIcon: DrawableResource,
     modifier: Modifier = Modifier,
     error: String? = null,
+    required: Boolean = false,
+    /** Called when the field loses focus, e.g. to validate the value after the user leaves it. */
+    onFocusLost: (() -> Unit)? = null,
     readOnly: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
@@ -100,6 +115,11 @@ fun LogItTextField(
     // (the strength indicator appears only after the first character is typed).
     val bringIntoView = remember { BringIntoViewRequester() }
     val hasSupporting = error != null || (supporting != null && value.isNotEmpty())
+    var wasFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(focused) {
+        if (wasFocused && !focused) onFocusLost?.invoke()
+        wasFocused = focused
+    }
     LaunchedEffect(focused, hasSupporting) {
         if (focused) {
             delay(KEYBOARD_ANIMATION_MS)
@@ -118,7 +138,7 @@ fun LogItTextField(
     }
 
     Column(modifier.fillMaxWidth().bringIntoViewRequester(bringIntoView), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        FieldLabel(label)
+        FieldLabel(label, required)
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
@@ -177,6 +197,7 @@ fun PasswordField(
     strength: PasswordStrength? = null,
     hint: String? = null,
     error: String? = null,
+    required: Boolean = false,
     newPassword: Boolean = false,
     imeAction: ImeAction = ImeAction.Done,
     onImeAction: (() -> Unit)? = null,
@@ -189,6 +210,7 @@ fun PasswordField(
         leadingIcon = Res.drawable.ic_lock_18,
         modifier = modifier,
         error = error,
+        required = required,
         keyboardType = KeyboardType.Password,
         imeAction = imeAction,
         onImeAction = onImeAction,

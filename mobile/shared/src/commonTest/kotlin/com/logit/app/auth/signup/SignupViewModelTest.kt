@@ -60,6 +60,19 @@ class SignupViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun invalidEmailIsShownWhenTheFieldIsLeft() {
+        vm.onEmailFocusLost()
+        assertNull(vm.state.value.emailError, "an empty field is not an error yet")
+        vm.onEmailChange("david@")
+        vm.onEmailFocusLost()
+        assertEquals(AuthMessages.EMAIL_INVALID, vm.state.value.emailError)
+        vm.onEmailChange("david@example.com")
+        assertNull(vm.state.value.emailError, "editing clears the error")
+        vm.onEmailFocusLost()
+        assertNull(vm.state.value.emailError)
+    }
+
+    @Test
     fun missingConditionsAreAllShownAndNothingIsSent() {
         vm.onPasswordChange("password1")
         vm.submit()

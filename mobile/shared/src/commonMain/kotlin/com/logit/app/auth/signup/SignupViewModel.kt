@@ -69,6 +69,10 @@ class SignupViewModel(private val api: AuthApi, private val sessions: SessionMan
     fun onFirstNameChange(value: String) = _state.update { it.copy(firstName = value, firstNameError = null) }
     fun onLastNameChange(value: String) = _state.update { it.copy(lastName = value, lastNameError = null) }
     fun onEmailChange(value: String) = _state.update { it.copy(email = value, emailError = null, emailTaken = false) }
+    /** A filled-in email with an invalid format is pointed out as soon as the user leaves the field (FR-011b). */
+    fun onEmailFocusLost() = _state.update {
+        if (it.email.isNotBlank() && !EmailValidator.isValid(it.email)) it.copy(emailError = AuthMessages.EMAIL_INVALID) else it
+    }
     fun onPasswordChange(value: String) = _state.update { it.copy(password = value, passwordError = null) }
     fun onOwnTrainingChange(value: Boolean) = _state.update { it.copy(ownTraining = value) }
     fun onConsentChange(value: Boolean) = _state.update { it.copy(consent = value, consentError = null) }
