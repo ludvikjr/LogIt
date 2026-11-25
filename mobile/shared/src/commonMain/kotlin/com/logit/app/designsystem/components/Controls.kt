@@ -31,6 +31,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.logit.app.designsystem.theme.LogItEffects.cardShadow
 import com.logit.app.designsystem.theme.LogItTheme
@@ -38,6 +39,7 @@ import com.logit.app.resources.Res
 import com.logit.app.resources.ic_check_16
 import com.logit.app.resources.ic_chevron_left_20
 import com.logit.app.resources.ic_dumbbell_22
+import org.jetbrains.compose.resources.DrawableResource
 
 /** Nav bar with a round back button and a centered title (Figma 180:11861). */
 @Composable
@@ -47,19 +49,25 @@ fun LogItTopBar(title: String, onBack: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .cardShadow(CircleShape)
-                .clip(CircleShape)
-                .background(LogItTheme.colors.bgSurface)
-                .clickable(role = Role.Button, onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) {
-            LogItIcon(Res.drawable.ic_chevron_left_20, LogItTheme.colors.textPrimary, Modifier.size(20.dp))
-        }
+        RoundIconButton(Res.drawable.ic_chevron_left_20, onClick = onBack)
         LogItText(title, LogItTheme.typography.bodyStrong, LogItTheme.colors.textPrimary)
         Spacer(Modifier.width(44.dp).height(1.dp))
+    }
+}
+
+/** Round 44 dp surface button with a 20 dp icon and `Redesign/Card` shadow (Figma `Icon button`). */
+@Composable
+fun RoundIconButton(icon: DrawableResource, onClick: () -> Unit, iconSize: Dp = 20.dp) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .cardShadow(CircleShape)
+            .clip(CircleShape)
+            .background(LogItTheme.colors.bgSurface)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        LogItIcon(icon, LogItTheme.colors.textPrimary, Modifier.size(iconSize))
     }
 }
 

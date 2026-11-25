@@ -26,14 +26,12 @@ jobs:
       # Tests use Testcontainers; Docker is available on ubuntu-latest runners.
       - run: ./gradlew build
 
-  # Publishes the backend image to GitHub Container Registry after the tests pass:
-  #   pull request → ghcr.io/<owner>/logit-backend:pr-<number> and :sha-<commit>
-  #   main         → ghcr.io/<owner>/logit-backend:latest and :sha-<commit>
+  # Publishes the backend image to GitHub Container Registry after the tests pass, only for
+  # pushes to main: ghcr.io/<owner>/logit-backend:latest and :sha-<commit>.
   image:
     needs: build
     runs-on: ubuntu-latest
-    # Pull requests from forks get a read-only token and cannot publish.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
@@ -50,9 +48,8 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/logit-backend
           tags: |
-            type=ref,event=pr
             type=sha
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest
       - uses: docker/build-push-action@v7
         with:
           context: .

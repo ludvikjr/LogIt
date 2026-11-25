@@ -62,6 +62,17 @@ class LoginIntegrationTest : IntegrationTest() {
     }
 
     @Test
+    fun `invited account answers like an unknown email`() {
+        createInvitedClient(email = "invited@example.com")
+        val invited = login("invited@example.com", DEFAULT_PASSWORD).andExpect {
+            status { isUnauthorized() }
+            jsonPath("$.code") { value("INVALID_CREDENTIALS") }
+        }.andReturn().response.contentAsString
+        val unknown = login("nobody@example.com", DEFAULT_PASSWORD).andReturn().response.contentAsString
+        assertEquals(unknown, invited)
+    }
+
+    @Test
     fun `five failures lock the email for 15 minutes, even for the correct password`() {
         createUser(email = "coach@example.com")
         repeat(5) { login("coach@example.com", "wrong password here").andExpect { status { isUnauthorized() } } }

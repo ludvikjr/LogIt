@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
@@ -33,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.auth.CurrentUser
 import com.logit.app.designsystem.components.FieldMessage
 import com.logit.app.designsystem.components.IconTile
+import com.logit.app.designsystem.components.drawHeroGlow
 import com.logit.app.designsystem.components.InfoNote
 import com.logit.app.designsystem.components.LabeledDivider
 import com.logit.app.designsystem.components.LogItButton
@@ -121,21 +121,7 @@ private fun BrandHero() {
     val shape = RoundedCornerShape(32.dp)
     Box(Modifier.fillMaxWidth().clip(shape).background(colors.bgHero)) {
         Canvas(Modifier.matchParentSize()) {
-            fun glow(color: Color, center: Offset) {
-                val radius = 180.dp.toPx()
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        0f to color.copy(alpha = 0.55f),
-                        0.22f to color.copy(alpha = 0.54f),
-                        0.61f to color.copy(alpha = 0.27f),
-                        1f to color.copy(alpha = 0f),
-                        center = center,
-                        radius = radius,
-                    ),
-                    radius = radius,
-                    center = center,
-                )
-            }
+            fun glow(color: Color, center: Offset) = drawHeroGlow(color, center, 180.dp.toPx())
             // Figma positions on a 361 dp wide hero: secondary glow 61 dp from the right edge.
             glow(colors.accentSecondary, Offset(size.width - 61.dp.toPx(), 20.dp.toPx()))
             glow(colors.accentPrimary, Offset(30.dp.toPx(), 190.dp.toPx()))

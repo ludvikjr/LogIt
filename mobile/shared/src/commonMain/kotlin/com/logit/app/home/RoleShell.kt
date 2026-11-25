@@ -33,6 +33,7 @@ import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_logout_18
 import kotlinx.coroutines.launch
+import com.logit.app.core.format.Dates
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
@@ -46,34 +47,46 @@ class ProfileViewModel(private val sessions: SessionManager) : ViewModel() {
 
 /**
  * Destination after login for both roles (FR-004): the role's tab bar with the Home header and
- * the Profile tab with logout. The content of the other tabs belongs to UC03, UC05 and UC06;
- * until they exist, their tabs are shown but inactive.
+ * the Profile tab with logout. Coaches also get the Clients tab ([clientsTab], 002) and extra
+ * home content below the header ([coachHome], invite requests). The content of the other tabs
+ * belongs to UC03, UC05 and UC06; until they exist, their tabs are shown but inactive.
  */
 @Composable
-fun RoleShell(user: CurrentUser, profileViewModel: ProfileViewModel) {
+fun RoleShell(
+    user: CurrentUser,
+    profileViewModel: ProfileViewModel,
+    clientsTab: @Composable () -> Unit = {},
+    coachHome: @Composable () -> Unit = {},
+) {
     val role = if (user.isCoach) TabRole.Coach else TabRole.Client
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     Column(Modifier.fillMaxSize().background(LogItTheme.colors.bgCanvas).statusBarsPadding()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
                 Tab.Profile -> ProfileContent(onLogout = profileViewModel::logout)
-                else -> HomeContent(user.firstName)
+                Tab.Clients -> clientsTab()
+                else -> HomeContent(user.firstName) { if (user.isCoach) coachHome() }
             }
         }
         Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
-            LogItTabBar(role = role, active = tab, onSelect = { tab = it }, enabledTabs = setOf(Tab.Home, Tab.Profile))
+            val enabled = if (user.isCoach) setOf(Tab.Home, Tab.Clients, Tab.Profile) else setOf(Tab.Home, Tab.Profile)
+            LogItTabBar(role = role, active = tab, onSelect = { tab = it }, enabledTabs = enabled)
         }
     }
 }
 
 /** Home header, Figma 148:10667 (coach) / 128:9301 (client). */
 @Composable
-private fun HomeContent(firstName: String) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+private fun HomeContent(firstName: String, extra: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LogItText(todayLabel().uppercase(), LogItTheme.typography.overline, LogItTheme.colors.accentPrimary)
             LogItText("Welcome back,\n$firstName!", LogItTheme.typography.displayL, LogItTheme.colors.textPrimary)
         }
+        extra()
     }
 }
 
@@ -90,10 +103,9 @@ private fun ProfileContent(onLogout: () -> Unit) {
 }
 
 private val weekdays = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-private val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 /** "Wednesday, Nov 18" as in Figma. */
 private fun todayLabel(): String {
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-    return "${weekdays[today.dayOfWeek.ordinal]}, ${months[today.month.ordinal]} ${today.day}"
+    return "${weekdays[today.dayOfWeek.ordinal]}, ${Dates.MONTHS[today.month.ordinal]} ${today.day}"
 }

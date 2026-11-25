@@ -80,6 +80,12 @@ class SessionServiceTest : IntegrationTest() {
     }
 
     @Test
+    fun `invited account cannot use a session`() {
+        val user = createInvitedClient(email = "invited@example.com")
+        assertNull(sessions.authenticate(sessions.create(user.id)))
+    }
+
+    @Test
     fun `unknown token is rejected`() {
         assertNull(sessions.authenticate(SecureTokens.generate()))
     }

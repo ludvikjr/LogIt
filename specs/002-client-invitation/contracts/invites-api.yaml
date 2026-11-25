@@ -1,0 +1,224 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – client invitation (feature 002-client-invitation)
+  version: 1.0.0
+  description: |
+    Endpoints for inviting clients, the coach's client list, and invite activation (UC01).
+    Extends contracts/auth-api.yaml of feature 001: same base path, problem format, session
+    token and `SessionResponse`. Tokens are sent only in request bodies.
+servers:
+  - url: /api/v1
+tags:
+  - name: coach
+  - name: invite
+
+paths:
+  /coach/invites:
+    post:
+      tags: [coach]
+      summary: Invite a new client (UC01 1–2, FR-001 – FR-007)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InviteRequest' }
+      responses:
+        '201':
+          description: Invite created and email queued.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitedClient' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: Email belongs to an account or has a pending invite (FR-003). Code `EMAIL_TAKEN`.
+        '422':
+          description: Validation failed. Codes `NAME_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_INVALID`.
+
+  /coach/invites/{clientId}/resend:
+    post:
+      tags: [coach]
+      summary: Send a new invite for an expired one (UC01 3a.4 – 3a.5, FR-021, FR-022)
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InviteRequest' }
+      responses:
+        '201':
+          description: New invite created, previous link revoked, request cleared.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitedClient' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: No invited client with this id belongs to the caller. Code `NOT_FOUND`.
+        '409':
+          description: |
+            Code `INVITE_STILL_PENDING` when the current invite has not expired yet, or
+            `EMAIL_TAKEN` when the changed email belongs to another account.
+        '422':
+          description: Validation failed (same codes as above).
+
+  /coach/clients:
+    get:
+      tags: [coach]
+      summary: The coach's client list – invites and active clients (FR-006, FR-020, FR-024)
+      responses:
+        '200':
+          description: Clients of the caller.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invites, active]
+                properties:
+                  invites:
+                    type: array
+                    description: Newest first; requested invites first.
+                    items: { $ref: '#/components/schemas/InvitedClient' }
+                  active:
+                    type: array
+                    description: Sorted by last name, first name.
+                    items: { $ref: '#/components/schemas/ActiveClient' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /invites/verify:
+    post:
+      tags: [invite]
+      summary: State of an invite link opened in the app (UC01 3, 3a.1, FR-008, FR-017)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '200':
+          description: |
+            Always 200 for a non-empty token. `invite` is present only for `VALID`; for
+            `EXPIRED` only `coachFirstName` is present (FR-019).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [VALID, EXPIRED, USED, REPLACED, UNKNOWN] }
+                  coachFirstName: { type: string }
+                  invite:
+                    type: object
+                    required: [coachFirstName, firstName, lastName, email, expiresAt]
+                    properties:
+                      coachFirstName: { type: string }
+                      firstName: { type: string }
+                      lastName: { type: string }
+                      email: { type: string }
+                      expiresAt: { type: string, format: date-time }
+
+  /invites/activate:
+    post:
+      tags: [invite]
+      summary: Activate the client account (UC01 4–6, FR-009 – FR-016)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActivationRequest' }
+      responses:
+        '201':
+          description: Account active; the client is logged in on this device.
+          content:
+            application/json:
+              schema:
+                $ref: '../../001-login-coach-signup/contracts/auth-api.yaml#/components/schemas/SessionResponse'
+        '410':
+          description: The link is expired, used, replaced or unknown. Code `INVITE_LINK_INVALID`.
+        '422':
+          description: |
+            Validation failed. Codes: `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`,
+            `PASSWORD_TOO_COMMON`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `DATE_OF_BIRTH_INVALID`,
+            `TOO_YOUNG`, `HEIGHT_OUT_OF_RANGE`, `WEIGHT_OUT_OF_RANGE`, `PHONE_INVALID`,
+            `CONSENT_VERSION_OUTDATED`.
+
+  /invites/request-new:
+    post:
+      tags: [invite]
+      summary: Ask the coach for a new invite from an expired link (UC01 3a.2, FR-018)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '202':
+          description: Recorded once per invite. Also 202 when the token is not expired, so nothing is revealed.
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session. Code `UNAUTHENTICATED`.
+    Forbidden:
+      description: The caller is not a coach. Code `FORBIDDEN`.
+
+  schemas:
+    InviteRequest:
+      type: object
+      required: [firstName, lastName, email]
+      properties:
+        firstName: { type: string, maxLength: 100 }
+        lastName: { type: string, maxLength: 100 }
+        email: { type: string, maxLength: 254 }
+
+    InvitedClient:
+      type: object
+      required: [clientId, firstName, lastName, email, sentAt, expiresAt, status]
+      properties:
+        clientId: { type: string, format: uuid }
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        sentAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        status: { type: string, enum: [PENDING, EXPIRED, NEW_INVITE_REQUESTED] }
+        newInviteRequestedAt: { type: [string, 'null'], format: date-time }
+
+    ActiveClient:
+      type: object
+      required: [clientId, firstName, lastName]
+      properties:
+        clientId: { type: string, format: uuid }
+        firstName: { type: string }
+        lastName: { type: string }
+
+    TokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+
+    ActivationRequest:
+      type: object
+      required: [token, password, firstName, lastName, dateOfBirth, heightCm, weightKg, consentVersion]
+      properties:
+        token: { type: string }
+        password: { type: string, maxLength: 128 }
+        firstName: { type: string, maxLength: 100 }
+        lastName: { type: string, maxLength: 100 }
+        dateOfBirth: { type: string, format: date }
+        heightCm: { type: integer }
+        weightKg: { type: number }
+        phone: { type: [string, 'null'], description: 'E.164, e.g. +420601234567' }
+        consentVersion: { type: string }
+
+security:
+  - sessionToken: []

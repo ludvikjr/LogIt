@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.util.UUID
 
-enum class EmailType { PASSWORD_RESET }
+enum class EmailType { PASSWORD_RESET, CLIENT_INVITE }
 
 enum class EmailStatus { PENDING, SENT, FAILED }
 
