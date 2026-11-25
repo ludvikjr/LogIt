@@ -92,13 +92,17 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – All activity | 148:10875 | UC05 |
 | Coach – Clients | 148:11061 | UC01, UC06, UC09 (1a) |
 | Coach – Clients – own training without a block | 330:13247 | UC09 (1a) |
+| Coach – Clients – own training with Plan | 334:14425 | UC09 (1a), UC02 |
 | Coach – Client detail | 150:11041 | UC02, UC06 |
+| Coach – Client detail – no block | 333:13264 | UC02 |
+| Coach – Client detail – upcoming block | 333:13415 | UC02 |
 | Coach – Invite client | 149:10835 | UC01 |
 | Coach – Invite sent | 149:10901 | UC01 |
 | Coach – Resend invite | 149:10956 | UC01 |
 | Coach – Resend invite sent | 149:11021 | UC01 |
 | Coach – New block sheet | 150:11426 | UC02 |
 | Coach – New block (empty) | 153:11358 | UC02 |
+| Coach – New block – missing data | 333:13654 | UC02 (9a) |
 | Coach – New block (copied) | 153:11194 | UC02 |
 | Coach – Adjust copied values | 154:11383 | UC02 |
 | Coach – Block builder | 153:11525 | UC02 |
@@ -106,8 +110,11 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Workout builder | 259:12579 | UC02 |
 | Coach – Workout builder – 1a expanded | 270:12954 | UC02 |
 | Coach – Workout builder – superset without alternation | 269:13383 | UC02 (same as the workout builder since alternation is deferred) |
+| Coach – Workout builder – rounds and weight | 334:13445 | UC02 |
+| Coach – Workout builder – superset mismatch | 334:13884 | UC02 (9b) |
 | Coach – Add exercise | 149:11073 | UC02 |
 | Coach – Add exercise – search results | 149:11107 | UC02 |
+| Coach – Add exercise – no results | 334:14315 | UC02 |
 | Coach – Exercise filters | 225:12527 | UC02 |
 | Coach – Exercise menu | 255:12517 | UC02 |
 | Coach – Replace exercise | 255:12569 | UC02 |
