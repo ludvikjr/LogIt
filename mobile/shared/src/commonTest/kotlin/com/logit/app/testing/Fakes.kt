@@ -75,6 +75,9 @@ class FakeCoachApi : CoachApi {
         resendResult.also { calls += "resend:$clientId"; lastRequest = request }
 
     override suspend fun clients() = clientsResult.also { calls += "clients" }
+
+    var ownTrainingResult: ApiResult<CurrentUser> = ApiResult.Success(coach.copy(ownTrainingEnabled = true))
+    override suspend fun enableOwnTraining() = ownTrainingResult.also { calls += "ownTraining" }
 }
 
 val validInvite = VerifyResponse(

@@ -30,7 +30,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 |-----------|---------|----|
 | Log in | 180:11781 | UC10 |
 | Coach – Sign up | 180:11859 | UC11 |
-| Coach – Account created | 180:11948 | UC11 |
+| Coach – Account created | 180:11948 | UC11, UC09 (1b) |
+| Coach – Account created – own training failed | 330:13395 | UC09 (1b) |
 | Forgot password | 298:13130 | UC10 |
 | Reset link sent | 298:13200 | UC10 |
 | Set new password | 298:13245 | UC10 |
@@ -60,6 +61,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Progress | 131:9679 | UC06 |
 | Profile | 129:9625 | UC09, UC10 |
 | Client – My training (coach) | 184:12152 | UC09 |
+| Client – My training (coach) – no block | 330:13132 | UC09 (4a) |
 
 ## Client – Workout
 
@@ -88,7 +90,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 |-----------|---------|----|
 | Coach – Home | 148:10660 | UC05, UC06 |
 | Coach – All activity | 148:10875 | UC05 |
-| Coach – Clients | 148:11061 | UC01, UC06 |
+| Coach – Clients | 148:11061 | UC01, UC06, UC09 (1a) |
+| Coach – Clients – own training without a block | 330:13247 | UC09 (1a) |
 | Coach – Client detail | 150:11041 | UC02, UC06 |
 | Coach – Invite client | 149:10835 | UC01 |
 | Coach – Invite sent | 149:10901 | UC01 |

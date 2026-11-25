@@ -98,9 +98,11 @@ UC05, UC06).
 - The application scope is defined by the use-case analysis (UC01–UC11). Implementing anything
   beyond it is forbidden, even if it looks like a small thing.
 - Every feature MUST be deliverable and demonstrable on its own, from the backend to the screen.
-- Order: UC10/UC11 (login, sign-up) → UC01 (invite) → UC02 (block creation) → UC03/UC04
-  (viewing and logging workouts) → UC05/UC06 (feedback, progress) → UC07/UC08/UC09 (export,
-  video, role switching).
+- Order: UC10/UC11 (login, sign-up) → UC01 (invite) → UC09 (role switching) → UC02 (block
+  creation) → UC03/UC04 (viewing and logging workouts) → UC05/UC06 (feedback, progress) →
+  UC07/UC08 (export, video). UC09 builds only on the accounts and the own training choice
+  (UC11) and the client list (UC01); until UC02 and UC03 exist, client mode shows the state
+  without a scheduled block (UC09 4a).
 - A finished feature satisfies all principles of this constitution. The next feature is not
   started at the expense of the quality of the previous one.
 
@@ -163,4 +165,4 @@ Rules:
 - Versioning: MAJOR for removing or redefining a principle, MINOR for a new principle or section
   or a materially changed rule, PATCH for wording clarifications.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-25
+**Version**: 1.4.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-25
