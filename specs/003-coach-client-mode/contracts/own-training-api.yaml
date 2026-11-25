@@ -1,0 +1,43 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – own training (feature 003-coach-client-mode)
+  version: 1.0.0
+  description: |
+    Turning own training on for the logged-in coach (UC09 1b, FR-010, FR-013). Extends
+    contracts/auth-api.yaml of feature 001 (base path, problem format, session token,
+    `CurrentUser`) and uses the coach endpoint rules of feature 002 (role `COACH`, scoped by the
+    caller). Switching between coach mode and client mode is local to the app and has no endpoint.
+servers:
+  - url: /api/v1
+tags:
+  - name: coach
+
+paths:
+  /coach/own-training:
+    put:
+      tags: [coach]
+      summary: Turn own training on for the caller (UC09 1b.1, FR-010)
+      description: |
+        Sets `coach_id = id` on the caller's account. Idempotent: a coach who already has own
+        training gets `200` and nothing changes. No request body; the endpoint never takes an
+        account id, so it changes only the caller's account (FR-013).
+      security:
+        - sessionToken: []
+      responses:
+        '200':
+          description: Own training is on. Returns the updated current user with `ownTrainingEnabled = true`.
+          content:
+            application/json:
+              schema: { $ref: '../../001-login-coach-signup/contracts/auth-api.yaml#/components/schemas/CurrentUser' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session. Code `UNAUTHENTICATED`.
+    Forbidden:
+      description: The caller is not a coach (FR-013). Code `FORBIDDEN`.
