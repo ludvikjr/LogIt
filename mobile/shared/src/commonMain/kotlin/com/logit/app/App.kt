@@ -23,9 +23,11 @@ import com.logit.app.auth.reset.ResetLinkSentScreen
 import com.logit.app.auth.reset.SetNewPasswordScreen
 import com.logit.app.auth.reset.SetNewPasswordViewModel
 import com.logit.app.auth.signup.AccountCreatedScreen
+import com.logit.app.auth.signup.OwnTrainingViewModel
 import com.logit.app.auth.signup.SignupScreen
 import com.logit.app.auth.signup.SignupViewModel
 import com.logit.app.coach.ClientsScreen
+import com.logit.app.core.session.AppMode
 import com.logit.app.coach.CoachMessages
 import com.logit.app.coach.InviteRequests
 import com.logit.app.coach.ClientsViewModel
@@ -123,11 +125,13 @@ fun App(container: AppContainer) {
             composable<Route.AccountCreated> { entry ->
                 AccountCreatedScreen(
                     entry.toRoute<Route.AccountCreated>().firstName,
+                    ownTraining = viewModel { OwnTrainingViewModel(container.coachApi, container.sessions) },
                     onContinue = { nav.resetTo(Route.Home) },
                     onInviteClient = {
                         nav.resetTo(Route.Home)
                         nav.navigate(Route.InviteClient)
                     },
+                    onOwnTrainingStarted = { nav.resetTo(Route.Home) },
                 )
             }
             composable<Route.ForgotPassword> { entry ->
@@ -158,17 +162,22 @@ fun App(container: AppContainer) {
                 )
             }
             composable<Route.Home> {
-                val user = session?.user
-                if (user != null) {
+                val current = session
+                if (current != null) {
+                    val user = current.user
                     val clients = viewModel { ClientsViewModel(container.coachApi) }
                     RoleShell(
                         user,
-                        viewModel { ProfileViewModel(container.sessions) },
+                        mode = current.effectiveMode,
+                        onSwitchMode = container.sessions::setMode,
+                        profileViewModel = viewModel { ProfileViewModel(container.sessions) },
                         clientsTab = {
                             ClientsScreen(
                                 clients,
                                 onInvite = { nav.navigate(Route.InviteClient) },
                                 onResend = { nav.navigate(it.toResendRoute()) },
+                                self = user.takeIf { it.ownTrainingEnabled },
+                                onOpenOwnTraining = { container.sessions.setMode(AppMode.CLIENT) },
                             )
                         },
                         coachHome = { InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) }) },
@@ -259,7 +268,7 @@ private fun NavHostController.activationViewModel(entry: NavBackStackEntry, cont
 
 /** Destinations of a logged-in user; when the session ends there, the login screen is shown. */
 private fun NavDestination.requiresSession(): Boolean =
-    hasRoute<Route.Home>() || hasRoute<Route.InviteClient>() || hasRoute<Route.ResendInvite>() || hasRoute<Route.InviteSent>()
+    hasRoute<Route.Home>() || hasRoute<Route.AccountCreated>() || hasRoute<Route.InviteClient>() || hasRoute<Route.ResendInvite>() || hasRoute<Route.InviteSent>()
 
 /** Replaces the whole back stack with [route]. */
 private fun NavHostController.resetTo(route: Route) {

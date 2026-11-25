@@ -18,6 +18,7 @@ object AuthMessages {
     const val CONSENT_REQUIRED = "Agree to the Terms of use and Privacy policy to continue."
     const val CONSENT_OUTDATED = "The terms were updated. Please review them and agree again."
     const val SOMETHING_WENT_WRONG = "Something went wrong. Please try again."
+    const val OWN_TRAINING_FAILED = "Can't turn on your own training. Check your connection and try again."
 
     fun tooManyAttempts(retryAfterSeconds: Long?): String {
         val minutes = ((retryAfterSeconds ?: 900L) + 59) / 60

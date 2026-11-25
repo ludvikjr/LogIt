@@ -21,11 +21,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.logit.app.auth.CurrentUser
+import com.logit.app.core.session.AppMode
 import com.logit.app.core.session.SessionManager
 import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.designsystem.components.LogItTabBar
+import com.logit.app.designsystem.components.ListSection
 import com.logit.app.designsystem.components.LogItText
+import com.logit.app.designsystem.components.ModeSwitchRow
+import com.logit.app.designsystem.components.OwnPlanCard
+import com.logit.app.designsystem.components.TrainingModeBar
+import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.components.ScreenHeading
 import com.logit.app.designsystem.components.Tab
 import com.logit.app.designsystem.components.TabRole
@@ -50,26 +56,51 @@ class ProfileViewModel(private val sessions: SessionManager) : ViewModel() {
  * the Profile tab with logout. Coaches also get the Clients tab ([clientsTab], 002) and extra
  * home content below the header ([coachHome], invite requests). The content of the other tabs
  * belongs to UC03, UC05 and UC06; until they exist, their tabs are shown but inactive.
+ *
+ * A coach with own training uses the same shell in client mode ([mode], 003 research R3): the
+ * client tab bar, the training mode bar above every tab and the own plan on Home. Coach-only
+ * content is not composed there, so client mode loads no data of the coach's clients (003 FR-008).
+ * Every switch opens the Home tab of the target mode.
  */
 @Composable
 fun RoleShell(
     user: CurrentUser,
+    mode: AppMode,
+    onSwitchMode: (AppMode) -> Unit,
     profileViewModel: ProfileViewModel,
     clientsTab: @Composable () -> Unit = {},
     coachHome: @Composable () -> Unit = {},
 ) {
-    val role = if (user.isCoach) TabRole.Coach else TabRole.Client
-    var tab by rememberSaveable { mutableStateOf(Tab.Home) }
+    val coachMode = user.isCoach && mode == AppMode.COACH
+    val clientMode = user.isCoach && mode == AppMode.CLIENT
+    var tab by rememberSaveable(mode) { mutableStateOf(Tab.Home) }
     Column(Modifier.fillMaxSize().background(LogItTheme.colors.bgCanvas).statusBarsPadding()) {
+        if (clientMode) {
+            TrainingModeBar(
+                initials = initialsOf(user.firstName, user.lastName),
+                onCoaching = { onSwitchMode(AppMode.COACH) },
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+            )
+        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
-                Tab.Profile -> ProfileContent(onLogout = profileViewModel::logout)
-                Tab.Clients -> clientsTab()
-                else -> HomeContent(user.firstName) { if (user.isCoach) coachHome() }
+                Tab.Profile -> ProfileContent(
+                    showModeSwitch = coachMode && user.ownTrainingEnabled,
+                    onSwitchToClient = { onSwitchMode(AppMode.CLIENT) },
+                    onLogout = profileViewModel::logout,
+                )
+                Tab.Clients -> if (coachMode) clientsTab()
+                else -> HomeContent(user.firstName) {
+                    when {
+                        coachMode -> coachHome()
+                        clientMode -> OwnPlanCard()
+                    }
+                }
             }
         }
         Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
-            val enabled = if (user.isCoach) setOf(Tab.Home, Tab.Clients, Tab.Profile) else setOf(Tab.Home, Tab.Profile)
+            val role = if (coachMode) TabRole.Coach else TabRole.Client
+            val enabled = if (coachMode) setOf(Tab.Home, Tab.Clients, Tab.Profile) else setOf(Tab.Home, Tab.Profile)
             LogItTabBar(role = role, active = tab, onSelect = { tab = it }, enabledTabs = enabled)
         }
     }
@@ -90,14 +121,21 @@ private fun HomeContent(firstName: String, extra: @Composable () -> Unit) {
     }
 }
 
-/** Profile header (Figma 129:9631) and the "Log out" button (Figma 129:9712, Destructive). */
+/**
+ * Profile header (Figma 129:9631), the "Mode" section of a coach with own training (Figma 202:12559,
+ * 003 FR-001) and the "Log out" button (Figma 129:9712, Destructive). The week of the own plan in
+ * the subtitle belongs to UC02/UC03.
+ */
 @Composable
-private fun ProfileContent(onLogout: () -> Unit) {
+private fun ProfileContent(showModeSwitch: Boolean, onSwitchToClient: () -> Unit, onLogout: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         ScreenHeading(overline = "Account", title = "Profile", modifier = Modifier.padding(top = 4.dp))
+        if (showModeSwitch) {
+            ListSection("Mode") { ModeSwitchRow("Switch to My training", "Your own plan", onSwitchToClient) }
+        }
         LogItButton("Log out", onLogout, style = ButtonStyle.Destructive, icon = Res.drawable.ic_logout_18)
     }
 }

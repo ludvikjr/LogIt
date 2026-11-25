@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.logit.app.designsystem.theme.LogItTheme
@@ -50,11 +51,17 @@ fun ListSection(
     }
 }
 
-/** Round avatar with initials (Figma `Avatar`, 44 dp). */
+/** Round avatar with initials (Figma `Avatar`, 44 dp with Body Strong, 32 dp with Caption Strong). */
 @Composable
-fun Avatar(initials: String, background: Color, contentColor: Color, size: Dp = 44.dp) {
+fun Avatar(
+    initials: String,
+    background: Color,
+    contentColor: Color,
+    size: Dp = 44.dp,
+    textStyle: TextStyle = LogItTheme.typography.bodyStrong,
+) {
     Box(Modifier.size(size).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
-        LogItText(initials, LogItTheme.typography.bodyStrong, contentColor)
+        LogItText(initials, textStyle, contentColor)
     }
 }
 

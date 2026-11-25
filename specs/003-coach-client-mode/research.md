@@ -75,9 +75,9 @@ changed decisions are recorded here.
 
 - **Decision**: The item is built in the app from the session user (`ownTrainingEnabled`, first
   and last name), not returned by `GET /coach/clients`. It is the first section "Your own
-  training" above "Invites" (Figma 330:13247): avatar with initials in `accent/tertiary`,
+  training" above "Invites" (Figma 330:13247): avatar with initials in `accent/secondary`,
   "{first name} {last name} (you)", the subtitle "No block scheduled" until UC02 and UC03 exist,
-  the "Self" chip in `accent/tertiary-soft` / `accent/tertiary` and a chevron. Tapping it switches
+  the "Self" chip in `accent/secondary-soft` / `accent/secondary` and a chevron. Tapping it switches
   to client mode. The coach's own account stays excluded from "Active" and from the client count,
   as in 002.
 - **Rationale**: the session already has everything the item needs, and the client list contract
@@ -88,8 +88,8 @@ changed decisions are recorded here.
 ## R6. Profile "Mode" section (FR-001)
 
 - **Decision**: The coach profile shows, between the header and "Log out", a "Mode" list section
-  with one row: dumbbell icon tile (`accent/tertiary-soft`), "Switch to My training", subtitle
-  "Your own plan" and a round swap button in `accent/tertiary` (Figma 202:12513). The whole row
+  with one row: dumbbell icon tile (`accent/secondary-soft`), "Switch to My training", subtitle
+  "Your own plan" and a round swap button in `accent/secondary` (Figma 202:12513). The whole row
   switches modes. The section is shown only for a coach with own training; the profile of a
   client and the profile in client mode stay as in 001.
 - **Rationale**: matches the frame; the week information of the subtitle needs UC02/UC03.
