@@ -20,12 +20,16 @@ free of internal notes.
 - The spec, plan and tasks templates are customized in `.specify/templates/overrides/`. Do not
   change the original templates in `.specify/templates/`.
 - The scope is defined by use cases UC01–UC11 in `docs/use-cases/`. Anything not in them is not
-  implemented.
+  implemented. Functionality in `docs/use-cases/deferred.md` is moved to a later version and is
+  not implemented either.
 - When behavior changes during implementation, update the spec first, then the code.
 
 ## Figma
 
-- File `R2OHWABmO6U76IdqiberzM`, page **App design v2** (`125:9220`).
+- File `R2OHWABmO6U76IdqiberzM`, page **App design v2** (`125:9220`). Page **TBD** (`324:13220`)
+  keeps the original frames of deferred functionality; do not implement from it.
+- When simplifying a frame, first copy it to the TBD page with a note on why it was deferred and
+  what changed, then edit the original.
 - List of screens, components and tokens with `node-id`: `docs/design/figma-screens.md`.
 - Load the `figma-design-to-code` skill before `get_design_context`. Figma output is a reference
   (React/Tailwind) and is translated into Compose Multiplatform through the shared theme and
