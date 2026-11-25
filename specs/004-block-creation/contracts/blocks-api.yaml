@@ -1,0 +1,367 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – training blocks (feature 004-block-creation)
+  version: 1.0.0
+  description: |
+    Exercise library, client detail and creating and editing training blocks (UC02). Extends
+    contracts/auth-api.yaml of feature 001 (base path, problem format, session token) and
+    contracts/invites-api.yaml of feature 002 (`/coach/clients`, coach role, scoping by the
+    caller). All endpoints require a coach session; a client caller gets `403`, a client or block
+    that is not the caller's gets `404` (research R9). Dates are ISO local dates (`YYYY-MM-DD`).
+servers:
+  - url: /api/v1
+tags:
+  - name: coach
+
+paths:
+  /coach/exercises:
+    get:
+      tags: [coach]
+      summary: The whole exercise library (FR-010, research R2)
+      security: [{ sessionToken: [] }]
+      responses:
+        '200':
+          description: All exercises, sorted by name. Empty when the library data is not loaded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Exercise' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /coach/clients:
+    get:
+      tags: [coach]
+      summary: Client list with the plan status (changed from 002; FR-002, FR-040, FR-043)
+      description: |
+        Same as in 002, with `plan` added to every active client and the new `ownTraining`
+        entry for a coach with own training.
+      security: [{ sessionToken: [] }]
+      responses:
+        '200':
+          description: Invites, active clients and own training.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoachClients' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /coach/clients/{clientId}:
+    get:
+      tags: [coach]
+      summary: Client detail (FR-001, FR-005, FR-006)
+      description: An active client of the caller, or the caller themself with own training.
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The client and their plan status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /coach/clients/{clientId}/blocks:
+    post:
+      tags: [coach]
+      summary: Create a block for the client (UC02 main scenario, 3a; FR-027)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BlockInput' }
+      responses:
+        '201':
+          description: Block created and assigned to the client.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Block' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: A block with this id already exists (a retried request that succeeded). Code `BLOCK_EXISTS`.
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /coach/blocks/{blockId}:
+    get:
+      tags: [coach]
+      summary: A block with its workouts and exercises (FR-003, FR-028, research R7)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: blockId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The block.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Block' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [coach]
+      summary: Save changes of a current or upcoming block (UC02 1a; FR-029 – FR-032, research R5)
+      description: |
+        The whole block is sent. Workouts, supersets and planned exercises with known ids are
+        updated, new ids are inserted, planned exercises and supersets that are missing are
+        deleted. Workouts cannot be deleted (a missing workout id answers `422 WORKOUT_MISSING`).
+        Either everything is saved or nothing.
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: blockId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BlockInput' }
+      responses:
+        '200':
+          description: Changes saved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Block' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The block has finished and is read-only. Code `BLOCK_FINISHED`.
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session. Code `UNAUTHENTICATED`.
+    Forbidden:
+      description: The caller is not a coach. Code `FORBIDDEN`.
+    NotFound:
+      description: The client or block does not exist or is not the caller's. Code `NOT_FOUND`.
+    ValidationFailed:
+      description: |
+        The block is invalid; nothing was stored. Code `VALIDATION_FAILED` with `fieldErrors`
+        (`field` is a path such as `name`, `startDate`, `workouts[1].exercises[2].sets`):
+        - `BLOCK_NAME_REQUIRED`, `NAME_TOO_LONG` – name (9a)
+        - `BLOCK_WORKOUT_REQUIRED` – no workout (9a)
+        - `WORKOUT_NAME_REQUIRED`, `WORKOUT_EXERCISE_REQUIRED` – workout without a name or an exercise (FR-020)
+        - `WORKOUT_MISSING` – an existing workout is missing in a PUT
+        - `SUPERSET_SETS_MISMATCH` – a superset exercise does not have one set per round (9b)
+        - `SUPERSET_INVALID` – a superset with fewer than two exercises or not adjacent
+        - `START_DATE_IN_PAST`, `START_DATE_OVERLAP`, `START_DATE_LOCKED` – start date (FR-008, FR-029)
+        - `WEEKS_OUT_OF_RANGE`, `WEEKS_BELOW_CURRENT` – length (FR-009, FR-029)
+        - `VALUE_OUT_OF_RANGE` – sets, rounds, amount, RPE, weight or note outside the rules of data-model.md
+        - `EXERCISE_UNKNOWN` – an exercise id not in the library
+
+  schemas:
+    ExerciseType:
+      type: string
+      enum: [COMPOUND, ISOLATION, CALISTHENICS, CONDITIONING, POWER, MOBILITY]
+
+    MuscleGroup:
+      type: string
+      enum: [CHEST, BACK, SHOULDERS, BICEPS, TRICEPS, QUADS, HAMSTRINGS, GLUTES, CALVES, CORE, FULL_BODY]
+
+    Unit:
+      type: string
+      enum: [REPS, S, MIN, M, KM, KCAL]
+
+    Exercise:
+      type: object
+      required: [id, name, type, equipment, muscles, muscleGroups]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { $ref: '#/components/schemas/ExerciseType' }
+        equipment: { type: string }
+        muscles: { type: string, description: 'Target muscles as shown in the list, e.g. "Hamstrings, glutes".' }
+        muscleGroups:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/MuscleGroup' }
+
+    BlockSummary:
+      type: object
+      required: [id, name, startDate, endDate, weeks, workoutCount]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        weeks: { type: integer, minimum: 1, maximum: 16 }
+        workoutCount: { type: integer }
+        currentWeek: { type: [integer, 'null'], description: 'Week N for the current block, null otherwise.' }
+        workoutsLeft: { type: [integer, 'null'], description: 'For the current block (research R8).' }
+
+    PlanStatus:
+      type: object
+      required: [suggestedStartDate, attention]
+      properties:
+        currentBlock: { oneOf: [{ $ref: '#/components/schemas/BlockSummary' }, { type: 'null' }] }
+        nextBlock: { oneOf: [{ $ref: '#/components/schemas/BlockSummary' }, { type: 'null' }] }
+        latestBlock:
+          description: The block with the latest start date (source for copying, FR-006).
+          oneOf: [{ $ref: '#/components/schemas/BlockSummary' }, { type: 'null' }]
+        suggestedStartDate: { type: string, format: date }
+        attention: { type: string, enum: [NONE, ENDING, ENDED] }
+
+    ActiveClient:
+      description: 002 `ActiveClient` with the plan status.
+      type: object
+      required: [clientId, firstName, lastName, plan]
+      properties:
+        clientId: { type: string, format: uuid }
+        firstName: { type: string }
+        lastName: { type: string }
+        plan: { $ref: '#/components/schemas/PlanStatus' }
+
+    CoachClients:
+      type: object
+      required: [invites, active]
+      properties:
+        invites:
+          type: array
+          items: { $ref: '../../002-client-invitation/contracts/invites-api.yaml#/components/schemas/InvitedClient' }
+        active:
+          type: array
+          items: { $ref: '#/components/schemas/ActiveClient' }
+        ownTraining:
+          description: The coach themself when own training is on (FR-043), otherwise null.
+          oneOf: [{ $ref: '#/components/schemas/ActiveClient' }, { type: 'null' }]
+
+    ClientDetail:
+      type: object
+      required: [clientId, firstName, lastName, self, plan]
+      properties:
+        clientId: { type: string, format: uuid }
+        firstName: { type: string }
+        lastName: { type: string }
+        self: { type: boolean, description: "True for the coach's own training." }
+        plan: { $ref: '#/components/schemas/PlanStatus' }
+
+    Amount:
+      type: object
+      required: [min]
+      properties:
+        min: { type: number, exclusiveMinimum: 0 }
+        max: { type: [number, 'null'], description: 'Upper end of a range; greater than min.' }
+
+    Rpe:
+      type: object
+      required: [min]
+      properties:
+        min: { type: integer, minimum: 1, maximum: 10 }
+        max: { type: [integer, 'null'], maximum: 10 }
+
+    Weight:
+      type: object
+      required: [kg, mode]
+      properties:
+        kg: { type: number, minimum: 0, maximum: 999.9 }
+        mode: { type: string, enum: [GOAL, CAP] }
+
+    PlannedExerciseInput:
+      type: object
+      required: [id, exerciseId, sets, unit, amount]
+      properties:
+        id: { type: string, format: uuid }
+        exerciseId: { type: string, format: uuid }
+        supersetId: { type: [string, 'null'], format: uuid }
+        sets: { type: integer, minimum: 1, maximum: 20 }
+        unit: { $ref: '#/components/schemas/Unit' }
+        amount: { $ref: '#/components/schemas/Amount' }
+        rpe: { oneOf: [{ $ref: '#/components/schemas/Rpe' }, { type: 'null' }] }
+        weight: { oneOf: [{ $ref: '#/components/schemas/Weight' }, { type: 'null' }] }
+        note: { type: [string, 'null'], maxLength: 500 }
+
+    SupersetInput:
+      type: object
+      required: [id, rounds]
+      properties:
+        id: { type: string, format: uuid }
+        rounds: { type: integer, minimum: 1, maximum: 20 }
+
+    WorkoutInput:
+      type: object
+      required: [id, name, supersets, exercises]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 100 }
+        supersets:
+          type: array
+          items: { $ref: '#/components/schemas/SupersetInput' }
+        exercises:
+          description: In order; position is the index.
+          type: array
+          items: { $ref: '#/components/schemas/PlannedExerciseInput' }
+
+    BlockInput:
+      type: object
+      required: [id, name, startDate, weeks, workouts]
+      properties:
+        id: { type: string, format: uuid, description: 'Generated by the app; must match the path id on PUT.' }
+        name: { type: string, maxLength: 100 }
+        startDate: { type: string, format: date }
+        weeks: { type: integer, minimum: 1, maximum: 16 }
+        workouts:
+          description: In order; position is the index.
+          type: array
+          items: { $ref: '#/components/schemas/WorkoutInput' }
+
+    PlannedExercise:
+      allOf:
+        - { $ref: '#/components/schemas/PlannedExerciseInput' }
+        - type: object
+          required: [exercise]
+          properties:
+            exercise: { $ref: '#/components/schemas/Exercise' }
+
+    Workout:
+      type: object
+      required: [id, name, supersets, exercises]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        supersets:
+          type: array
+          items: { $ref: '#/components/schemas/SupersetInput' }
+        exercises:
+          type: array
+          items: { $ref: '#/components/schemas/PlannedExercise' }
+
+    WeekStatus:
+      type: object
+      required: [number, startDate, endDate, done, planned, status]
+      properties:
+        number: { type: integer }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        done: { type: integer, description: 'Completed workouts; 0 until UC04.' }
+        planned: { type: integer }
+        status: { type: string, enum: [PAST, CURRENT, UPCOMING] }
+
+    Block:
+      type: object
+      required: [id, clientId, name, startDate, endDate, weeks, status, workouts, weekOverview]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        weeks: { type: integer }
+        status: { type: string, enum: [UPCOMING, CURRENT, FINISHED] }
+        workouts:
+          type: array
+          items: { $ref: '#/components/schemas/Workout' }
+        weekOverview:
+          type: array
+          items: { $ref: '#/components/schemas/WeekStatus' }
