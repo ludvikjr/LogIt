@@ -18,6 +18,7 @@
 - Q: From where does a coach with own training open their own client detail, given that the "(you)" item switches to client mode (UC09 1a)? → A: The "(you)" row gets a "Plan" action that opens the coach's own client detail; tapping the row itself keeps switching to client mode.
 - Q: How are the states missing in Figma handled? → A: They are designed in Figma from the existing components and tokens and referenced in the UI Reference.
 - Q: What happens when the coach leaves the new block form or the block editor with unsaved changes? → A: A confirmation dialog asks whether to discard the changes (in the style of the discard workout alert, Figma 146:10576); without changes the coach leaves directly.
+- Q: How is the number of workouts left colored in "Needs attention"? → A: Red (`status/danger`) for 2 or fewer workouts left, orange (`status/warning`) for 3 or 4; the Figma badges with 2 left were changed to red accordingly.
 - Q: What happens to the sets of superset exercises when the coach changes the number of rounds? → A: All exercises of the superset get the new number of sets; a mismatch (9b) can only arise when the coach changes the sets of a single exercise or in the adjustment overview of a copy.
 
 ## Use Case Coverage *(mandatory)*
@@ -164,9 +165,10 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 **Acceptance Scenarios**:
 
 1. **Given** a client whose block ended on Nov 15 and who has no later block, **When** the coach opens the home screen, **Then** the client is listed with "Block ended Nov 15 · nothing planned" and "0 left".
-2. **Given** a client in the last week of a block ending Nov 22 with 2 workouts not completed, **When** the coach opens the home screen, **Then** the client is listed with "Last week · block ends Nov 22" and "2 left".
-3. **Given** a listed client, **When** the coach chooses "Create plan", **Then** the new block flow starts for that client as from the client detail.
-4. **Given** a client whose next block is already planned, **When** the coach opens the home screen, **Then** the client is not listed.
+2. **Given** a client in the last week of a block ending Nov 22 with 2 workouts not completed, **When** the coach opens the home screen, **Then** the client is listed with "Last week · block ends Nov 22" and "2 left" in red (`status/danger`).
+3. **Given** a client with 3 workouts left and no next block, **When** the coach opens the home screen, **Then** "3 left" is shown in orange (`status/warning`).
+4. **Given** a listed client, **When** the coach chooses "Create plan", **Then** the new block flow starts for that client as from the client detail.
+5. **Given** a client whose next block is already planned, **When** the coach opens the home screen, **Then** the client is not listed.
 
 ---
 
@@ -260,6 +262,7 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 **Coach home**
 
 - **FR-040**: The coach home MUST list, under "Needs attention", active clients whose latest block has ended ("Block ended {date} · nothing planned") and clients whose current block has 4 or fewer workouts left and no later block ("Last week · block ends {date}" in the last week of the block, otherwise "Block ends {date}"), each with the number of workouts left and the "Create plan" action.
+- **FR-040a**: The number of workouts left MUST be shown in `status/danger` when it is 2 or fewer (including a block that has ended) and in `status/warning` when it is 3 or 4.
 - **FR-041**: "Create plan" MUST start the new block flow for that client (FR-005).
 
 **Own training**
@@ -304,7 +307,7 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 | Coach – Adjust copied values | 154:11383 | US5 | "Adjust exercises"; workout switch; "{workout} · N exercises"; exercise cards with "Replace", delete, expand; steppers "Weight kg", "RPE", "Sets", "Reps"; "New: …" or "No change"; "Replaces {exercise}"; "NEW IN THIS BLOCK" with "New" chip; "Add exercise"; "Replace, remove or add exercises, or shift their values. Changes only apply to the new block." The "Last: …" lines and progress chips belong to UC06. |
 | Coach – Clients – own training with Plan | 334:14425 | US1 | "(you)" row with the "Self" chip and the "Plan" action (opens the coach's own client detail); tapping the row switches to client mode (`003`). |
 | Coach – Discard changes dialog | 336:13674 | US1, US3 | "Discard changes?"; "Your changes to this block won't be saved."; "Discard changes" (Destructive), "Keep editing" (Secondary). |
-| Coach – Home, "Needs attention" | 148:10660 | US6 | Rows "{name}" / "Block ended {date} · nothing planned" or "Last week · block ends {date}" with the "N left" badge and "Create plan"; footnote "Clients with 4 or fewer workouts left in their block, and expired invites clients asked to resend." Review card, recent activity and bell belong to other UCs. |
+| Coach – Home, "Needs attention" | 148:10660 | US6 | Rows "{name}" / "Block ended {date} · nothing planned" or "Last week · block ends {date}" with the "N left" badge (`status/danger` for 2 or fewer, `status/warning` for 3–4) and "Create plan"; footnote "Clients with 4 or fewer workouts left in their block, and expired invites clients asked to resend." Review card, recent activity and bell belong to other UCs. |
 
 **Figma components used**: Button (Primary, Secondary, Destructive), Tab bar (Coach), list section and rows, avatar, chips, sheet, date picker and info banner from `002`, `icon/*`.
 
