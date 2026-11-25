@@ -134,10 +134,9 @@ backend/src/test/kotlin/com/logit/backend/auth/   # integration and authorizatio
 mobile/shared/src/
 ├── commonMain/kotlin/com/logit/app/
 │   ├── core/session/                 # StoredSession.mode, AppMode, SessionManager.setMode/updateUser
-│   ├── auth/                         # AuthApi (or OwnTrainingApi): enableOwnTraining()
 │   ├── auth/signup/                  # AccountCreatedScreen + OwnTrainingViewModel, error state
 │   ├── home/                         # RoleShell by mode, TrainingModeBar use, OwnPlanCard, profile Mode section
-│   ├── coach/                        # ClientsScreen: "Your own training" section
+│   ├── coach/                        # CoachApi.enableOwnTraining(); ClientsScreen: "Your own training" section
 │   └── designsystem/components/      # TrainingModeBar, OwnPlanCard, ModeSwitchRow
 ├── commonMain/composeResources/drawable/   # ic_swap_14, ic_swap_18
 └── commonTest/kotlin/com/logit/app/  # SessionManager mode, OwnTrainingViewModel, own-training item
