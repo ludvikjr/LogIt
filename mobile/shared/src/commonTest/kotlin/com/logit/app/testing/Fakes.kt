@@ -6,7 +6,17 @@ import com.logit.app.auth.EmailResponse
 import com.logit.app.auth.LegalInfo
 import com.logit.app.auth.SessionResponse
 import com.logit.app.auth.SignupRequest
+import com.logit.app.coach.CoachApi
+import com.logit.app.coach.CoachClients
+import com.logit.app.coach.InviteRequest
+import com.logit.app.coach.InviteStatus
+import com.logit.app.coach.InvitedClient
 import com.logit.app.core.network.ApiResult
+import com.logit.app.invite.ActivationRequest
+import com.logit.app.invite.InviteApi
+import com.logit.app.invite.InviteInfo
+import com.logit.app.invite.LinkState
+import com.logit.app.invite.VerifyResponse
 import com.logit.app.core.session.SessionStore
 import com.logit.app.core.session.StoredSession
 
@@ -43,4 +53,45 @@ class FakeAuthApi : AuthApi {
     override suspend fun verifyResetToken(token: String) = verifyResult.also { calls += "verify" }
     override suspend fun completePasswordReset(token: String, newPassword: String) = completeResult.also { calls += "complete" }
     override suspend fun resendResetLink(token: String) = resendResult.also { calls += "resend" }
+}
+
+val pendingInvite = InvitedClient(
+    clientId = "i1", firstName = "Jana", lastName = "Nova", email = "jana@example.com",
+    sentAt = "2026-11-24T10:00:00Z", expiresAt = "2026-12-01T10:00:00Z", status = InviteStatus.PENDING,
+)
+
+/** Configurable fake of the coach endpoints; every call is recorded. */
+class FakeCoachApi : CoachApi {
+    val calls = mutableListOf<String>()
+    var lastRequest: InviteRequest? = null
+    var inviteResult: ApiResult<InvitedClient> = ApiResult.Success(pendingInvite)
+    var resendResult: ApiResult<InvitedClient> = ApiResult.Success(pendingInvite)
+    var clientsResult: ApiResult<CoachClients> = ApiResult.Success(CoachClients())
+
+    override suspend fun invite(request: InviteRequest) =
+        inviteResult.also { calls += "invite"; lastRequest = request }
+
+    override suspend fun resend(clientId: String, request: InviteRequest) =
+        resendResult.also { calls += "resend:$clientId"; lastRequest = request }
+
+    override suspend fun clients() = clientsResult.also { calls += "clients" }
+}
+
+val validInvite = VerifyResponse(
+    status = LinkState.VALID,
+    coachFirstName = "David",
+    invite = InviteInfo("David", "Jana", "Nova", "jana@example.com", "2026-12-01T10:00:00Z"),
+)
+
+/** Configurable fake of the public invite endpoints; every call is recorded. */
+class FakeInviteApi : InviteApi {
+    val calls = mutableListOf<String>()
+    var lastActivation: ActivationRequest? = null
+    var verifyResult: ApiResult<VerifyResponse> = ApiResult.Success(validInvite)
+    var activateResult: ApiResult<SessionResponse> = ApiResult.Success(SessionResponse("token-2", client))
+    var requestNewResult: ApiResult<Unit> = ApiResult.Success(Unit)
+
+    override suspend fun verify(token: String) = verifyResult.also { calls += "verify" }
+    override suspend fun activate(request: ActivationRequest) = activateResult.also { calls += "activate"; lastActivation = request }
+    override suspend fun requestNew(token: String) = requestNewResult.also { calls += "requestNew" }
 }

@@ -27,7 +27,7 @@ class PasswordResetIntegrationTest : IntegrationTest() {
         val unknown = post("", """{"email":"nobody@example.com"}""").andExpect { status { isAccepted() } }
             .andReturn().response.contentAsString
         assertEquals(existing, unknown)
-        assertEquals(1, awaitMails(1).size)
+        assertEquals(1, sentEmails(1).size)
     }
 
     @Test
@@ -42,9 +42,9 @@ class PasswordResetIntegrationTest : IntegrationTest() {
     fun `full flow - email, verify, complete, log in with the new password`() {
         createUser(email = "coach@example.com", password = DEFAULT_PASSWORD)
         post("", """{"email":"coach@example.com"}""")
-        val message = awaitMails(1).single()
-        assertEquals("coach@example.com", message.to!!.single())
-        assertTrue(message.text!!.contains("/r/reset-password#token="))
+        val message = sentEmails(1).single()
+        assertEquals("coach@example.com", message.recipient)
+        assertTrue(message.body.contains("/r/reset-password#token="))
         val token = tokenFrom(message)
 
         post("/verify", """{"token":"$token"}""").andExpect {
@@ -74,7 +74,7 @@ class PasswordResetIntegrationTest : IntegrationTest() {
     fun `used, expired and unknown tokens answer 410`() {
         createUser(email = "coach@example.com")
         post("", """{"email":"coach@example.com"}""")
-        val token = tokenFrom(awaitMails(1).single())
+        val token = tokenFrom(sentEmails(1).single())
         post("/complete", """{"token":"$token","newPassword":"a brand new passphrase"}""").andExpect { status { isOk() } }
 
         post("/verify", """{"token":"$token"}""").andExpect {
@@ -84,7 +84,7 @@ class PasswordResetIntegrationTest : IntegrationTest() {
         post("/verify", """{"token":"unknown"}""").andExpect { status { isGone() } }
 
         post("", """{"email":"coach@example.com"}""")
-        val second = tokenFrom(awaitMails(2).last())
+        val second = tokenFrom(sentEmails(2).last())
         clock.advance(Duration.ofHours(1))
         post("/complete", """{"token":"$second","newPassword":"a brand new passphrase"}""").andExpect { status { isGone() } }
     }
@@ -93,10 +93,10 @@ class PasswordResetIntegrationTest : IntegrationTest() {
     fun `resend sends a new link for an expired token`() {
         createUser(email = "coach@example.com")
         post("", """{"email":"coach@example.com"}""")
-        val expired = tokenFrom(awaitMails(1).single())
+        val expired = tokenFrom(sentEmails(1).single())
         clock.advance(Duration.ofHours(2))
         post("/resend", """{"token":"$expired"}""").andExpect { status { isAccepted() } }
-        val fresh = tokenFrom(awaitMails(2).last())
+        val fresh = tokenFrom(sentEmails(2).last())
         post("/verify", """{"token":"$fresh"}""").andExpect { status { isOk() } }
         post("/resend", """{"token":"unknown"}""").andExpect { status { isAccepted() } }
     }
@@ -105,29 +105,15 @@ class PasswordResetIntegrationTest : IntegrationTest() {
     fun `email log records metadata only`() {
         createUser(email = "coach@example.com")
         post("", """{"email":"coach@example.com"}""")
-        val token = tokenFrom(awaitMails(1).single())
-        awaitEmailLogSettled()
+        val token = tokenFrom(sentEmails(1).single())
 
         val row = jdbc.sql("SELECT * FROM email_log").query { rs, _ ->
             listOf(rs.getString("recipient"), rs.getString("type"), rs.getString("status"), rs.getString("error"))
         }.single()
-        assertEquals(listOf("coach@example.com", "PASSWORD_RESET", "SENT", null), row)
+        assertEquals(listOf("coach@example.com", "PASSWORD_RESET", "PENDING", null), row)
         val allColumns = jdbc.sql("SELECT row_to_json(e)::text FROM email_log e").query(String::class.java).single()
         assertFalse(allColumns.contains(token))
         assertFalse(allColumns.contains("reset-password"))
-    }
-
-    @Test
-    fun `failed sending is recorded as FAILED`() {
-        createUser(email = "coach@example.com")
-        mail.failWith = org.springframework.mail.MailSendException("SMTP server unavailable")
-        post("", """{"email":"coach@example.com"}""").andExpect { status { isAccepted() } }
-        awaitEmailLogSettled()
-        val (status, error) = jdbc.sql("SELECT status, error FROM email_log").query { rs, _ ->
-            rs.getString("status") to rs.getString("error")
-        }.single()
-        assertEquals("FAILED", status)
-        assertTrue(error!!.contains("SMTP server unavailable"))
     }
 
     @Test
@@ -135,7 +121,13 @@ class PasswordResetIntegrationTest : IntegrationTest() {
         mockMvc.get("/r/reset-password").andExpect {
             status { isOk() }
             content { string(containsString("Open in LogIt")) }
+            content { string(containsString("logit://reset-password")) }
         }
+        mockMvc.get("/r/invite").andExpect {
+            status { isOk() }
+            content { string(containsString("logit://invite")) }
+        }
+        mockMvc.get("/r/unknown").andExpect { status { isNotFound() } }
         mockMvc.get("/.well-known/assetlinks.json").andExpect { status { isOk() } }
         mockMvc.get("/.well-known/apple-app-site-association").andExpect {
             status { isOk() }

@@ -7,13 +7,11 @@ import com.logit.backend.auth.persistence.UserAccount
 import com.logit.backend.auth.persistence.UserAccountRepository
 import com.logit.backend.auth.persistence.UserRoleRepository
 import com.logit.backend.auth.persistence.require
-import com.logit.backend.common.api.ApiException
 import com.logit.backend.common.api.FieldError
 import com.logit.backend.common.api.ProblemCode
 import com.logit.backend.common.api.ValidationException
 import com.logit.backend.common.config.LogItProperties
 import org.springframework.dao.DataIntegrityViolationException
-import org.springframework.http.HttpStatus
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -55,8 +53,8 @@ class SignupService(
         val email = EmailNormalizer.normalize(command.email)
 
         val errors = buildList {
-            nameError("firstName", firstName)?.let(::add)
-            nameError("lastName", lastName)?.let(::add)
+            NameRules.error("firstName", firstName)?.let(::add)
+            NameRules.error("lastName", lastName)?.let(::add)
             if (!EmailNormalizer.isValid(email)) add(FieldError("email", ProblemCode.EMAIL_INVALID))
             passwordPolicy.violation(command.password)?.let { add(FieldError("password", it.code)) }
             when (command.consentVersion) {
@@ -91,19 +89,5 @@ class SignupService(
         return SignupResult(account, sessions.create(id))
     }
 
-    private fun nameError(field: String, value: String): FieldError? = when {
-        value.isEmpty() -> FieldError(field, ProblemCode.NAME_REQUIRED)
-        value.length > MAX_NAME_LENGTH -> FieldError(field, ProblemCode.NAME_TOO_LONG)
-        else -> null
-    }
-
-    private fun emailTaken() = ApiException(
-        HttpStatus.CONFLICT,
-        ProblemCode.EMAIL_TAKEN,
-        listOf(FieldError("email", ProblemCode.EMAIL_TAKEN)),
-    )
-
-    private companion object {
-        const val MAX_NAME_LENGTH = 100
-    }
+    private fun emailTaken() = NameRules.emailTaken()
 }

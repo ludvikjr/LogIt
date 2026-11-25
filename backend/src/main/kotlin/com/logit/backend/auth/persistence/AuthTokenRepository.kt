@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.util.UUID
 
-enum class TokenType { SESSION, PASSWORD_RESET }
+enum class TokenType { SESSION, PASSWORD_RESET, INVITE }
 
 /** `auth_token` (data-model.md `auth_token`). Only the hash of a token is stored. */
 @Entity
@@ -58,6 +58,10 @@ interface AuthTokenRepository : JpaRepository<AuthToken, UUID>, InsertRepository
 
     fun findByTokenHashAndType(tokenHash: String, type: TokenType): AuthToken?
 
+    fun findFirstByUserIdAndTypeOrderByCreatedAtDesc(userId: UUID, type: TokenType): AuthToken?
+
+    fun findByUserIdInAndType(userIds: Collection<UUID>, type: TokenType): List<AuthToken>
+
     @Transactional
     @Modifying(flushAutomatically = true)
     @Query("update AuthToken t set t.revokedAt = :at where t.id = :id and t.revokedAt is null")
@@ -74,6 +78,17 @@ interface AuthTokenRepository : JpaRepository<AuthToken, UUID>, InsertRepository
         """,
     )
     fun revokeAllValid(userId: UUID, type: TokenType, at: Instant): Int
+
+    /** Revokes every token of the given type that was neither used nor revoked, expired or not. */
+    @Transactional
+    @Modifying(flushAutomatically = true)
+    @Query(
+        """
+        update AuthToken t set t.revokedAt = :at
+        where t.userId = :userId and t.type = :type and t.revokedAt is null and t.usedAt is null
+        """,
+    )
+    fun revokeAllOpen(userId: UUID, type: TokenType, at: Instant): Int
 
     /** Marks the token used if it is still valid; returns 0 when it was not. */
     @Transactional

@@ -2,8 +2,8 @@ package com.logit.backend.mail
 
 import com.logit.backend.common.config.LogItProperties
 import org.slf4j.LoggerFactory
-import org.springframework.mail.SimpleMailMessage
 import org.springframework.mail.javamail.JavaMailSender
+import org.springframework.mail.javamail.MimeMessageHelper
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
@@ -12,26 +12,37 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.util.UUID
 
-/** An email to send. The body lives only in memory; it is never stored or logged. */
+/**
+ * An email to send. The bodies live only in memory; they are never stored or logged. [htmlBody]
+ * is optional; [body] is always sent as the plain-text part. [fromName] is the display name of
+ * the sender address.
+ */
 data class OutgoingEmail(
     val userId: UUID,
     val recipient: String,
     val type: EmailType,
     val subject: String,
     val body: String,
+    val htmlBody: String? = null,
+    val fromName: String? = null,
 ) {
-    /** The body contains the reset link; it must never appear in logs. */
+    /** The bodies contain links with tokens; they must never appear in logs. */
     override fun toString() = "OutgoingEmail(userId=$userId, type=$type, body=***)"
 }
 
+/** Hands an email over for delivery; [logId] is its `email_log` row. */
+interface EmailDelivery {
+    fun deliver(logId: UUID, email: OutgoingEmail)
+}
+
 /**
- * Records every email in `email_log` and sends it asynchronously after the surrounding
+ * Records every email in `email_log` and hands it over for delivery after the surrounding
  * transaction commits (FR-021a, research R7).
  */
 @Service
 class MailService(
     private val emailLog: EmailLogRepository,
-    private val dispatcher: MailDispatcher,
+    private val delivery: EmailDelivery,
     private val clock: Clock,
 ) {
     fun send(email: OutgoingEmail) {
@@ -42,11 +53,11 @@ class MailService(
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(
                 object : TransactionSynchronization {
-                    override fun afterCommit() = dispatcher.dispatch(logId, email)
+                    override fun afterCommit() = delivery.deliver(logId, email)
                 },
             )
         } else {
-            dispatcher.dispatch(logId, email)
+            delivery.deliver(logId, email)
         }
     }
 }
@@ -58,20 +69,20 @@ class MailDispatcher(
     private val emailLog: EmailLogRepository,
     private val properties: LogItProperties,
     private val clock: Clock,
-) {
+) : EmailDelivery {
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Async
-    fun dispatch(logId: UUID, email: OutgoingEmail) {
+    override fun deliver(logId: UUID, email: OutgoingEmail) {
         try {
-            mailSender.send(
-                SimpleMailMessage().apply {
-                    from = properties.mailFrom
-                    setTo(email.recipient)
-                    subject = email.subject
-                    text = email.body
-                },
-            )
+            val message = mailSender.createMimeMessage()
+            MimeMessageHelper(message, email.htmlBody != null, Charsets.UTF_8.name()).apply {
+                if (email.fromName != null) setFrom(properties.mailFrom, email.fromName) else setFrom(properties.mailFrom)
+                setTo(email.recipient)
+                setSubject(email.subject)
+                if (email.htmlBody != null) setText(email.body, email.htmlBody) else setText(email.body)
+            }
+            mailSender.send(message)
             emailLog.markSent(logId, clock.instant())
         } catch (ex: Exception) {
             emailLog.markFailed(logId, "${ex.javaClass.simpleName}: ${ex.message.orEmpty()}".take(EMAIL_LOG_MAX_ERROR_LENGTH))

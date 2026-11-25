@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.sp
 data class LogItTypography(
     val displayL: TextStyle,
     val displayNumber: TextStyle,
+    /** `Redesign/Number M`: SF Pro Expanded Bold 22/26 (invite hero title). */
+    val numberM: TextStyle,
     val title1: TextStyle,
     val title2: TextStyle,
     val body: TextStyle,
@@ -32,6 +34,7 @@ private val base = TextStyle(fontFamily = FontFamily.Default)
 val DefaultLogItTypography = LogItTypography(
     displayL = base.copy(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight(760), letterSpacing = (-0.5).sp),
     displayNumber = base.copy(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight(760), letterSpacing = (-0.5).sp),
+    numberM = base.copy(fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight(760), letterSpacing = (-0.3).sp),
     title1 = base.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp),
     title2 = base.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight(590), letterSpacing = (-0.2).sp),
     body = base.copy(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal),

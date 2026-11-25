@@ -29,10 +29,11 @@ jobs:
           ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
           -Plogit.apiBaseUrl=${{ vars.LOGIT_API_BASE_URL || 'http://localhost:8080' }}
           -Plogit.appLinkHost=${{ vars.LOGIT_APP_LINK_HOST || 'logit.example' }}
-      # Debug APK attached to the workflow run (Actions → run → Artifacts).
+      # Debug APK attached to runs on main only (Actions → run → Artifacts).
       - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
-          name: logit-android-debug-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref_name }}-${{ github.sha }}
+          name: logit-android-debug-main-${{ github.sha }}
           path: mobile/androidApp/build/outputs/apk/debug/*.apk
           retention-days: 14
           if-no-files-found: error

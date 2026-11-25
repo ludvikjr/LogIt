@@ -41,7 +41,7 @@ class PasswordResetService(
     fun request(rawEmail: String) {
         val email = EmailNormalizer.normalize(rawEmail)
         if (!EmailNormalizer.isValid(email)) throw ValidationException(listOf(FieldError("email", ProblemCode.EMAIL_INVALID)))
-        users.findByEmail(email)?.takeIf { it.role != null }?.let(::issue)
+        users.findByEmail(email)?.takeIf { it.canSignIn }?.let(::issue)
     }
 
     /** Returns the account email for a valid token (UC10 3a.4). */
@@ -56,7 +56,7 @@ class PasswordResetService(
     fun complete(token: String, newPassword: String): String {
         val resetToken = validToken(token)
         passwordPolicy.violation(newPassword)?.let { throw ValidationException(listOf(FieldError("newPassword", it.code))) }
-        val user = users.findByIdOrNull(resetToken.userId) ?: throw linkInvalid()
+        val user = users.findByIdOrNull(resetToken.userId)?.takeIf { it.canSignIn } ?: throw linkInvalid()
         val now = clock.instant()
         if (tokens.markUsed(resetToken.id, now) != 1) throw linkInvalid()
         user.passwordHash = requireNotNull(passwordEncoder.encode(newPassword)) // managed entity
@@ -69,7 +69,7 @@ class PasswordResetService(
     @Transactional
     fun resend(token: String) {
         val known = tokens.findByTokenHashAndType(SecureTokens.hash(token), TokenType.PASSWORD_RESET) ?: return
-        users.findByIdOrNull(known.userId)?.takeIf { it.role != null }?.let(::issue)
+        users.findByIdOrNull(known.userId)?.takeIf { it.canSignIn }?.let(::issue)
     }
 
     private fun issue(user: UserAccount) {
