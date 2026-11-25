@@ -148,7 +148,7 @@ components:
       description: The client or block does not exist or is not the caller's. Code `NOT_FOUND`.
     ValidationFailed:
       description: |
-        The block is invalid; nothing was stored. Code `VALIDATION_FAILED` with `fieldErrors`
+        The block is invalid; nothing was stored. Code `VALIDATION_FAILED` with `errors`
         (`field` is a path such as `name`, `startDate`, `workouts[1].exercises[2].sets`):
         - `BLOCK_NAME_REQUIRED`, `NAME_TOO_LONG` – name (9a)
         - `BLOCK_WORKOUT_REQUIRED` – no workout (9a)
