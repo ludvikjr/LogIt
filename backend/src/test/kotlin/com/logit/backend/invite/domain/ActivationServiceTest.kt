@@ -23,7 +23,7 @@ class ActivationServiceTest : IntegrationTest() {
 
     private fun inviteToken(): Pair<java.util.UUID, String> {
         val invited = invites.invite(createUser(), InviteCommand("Jana", "Nová", "jana@example.com"))
-        return invited.account.id to tokenFrom(awaitMails(1).single())
+        return invited.account.id to tokenFrom(sentEmails(1).single())
     }
 
     private fun command(

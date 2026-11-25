@@ -24,7 +24,7 @@ class PasswordResetServiceTest : IntegrationTest() {
 
     private fun requestToken(email: String, expectedMails: Int = 1): String {
         resets.request(email)
-        return tokenFrom(awaitMails(expectedMails).last())
+        return tokenFrom(sentEmails(expectedMails).last())
     }
 
     private fun gone(block: () -> Unit) {
@@ -83,18 +83,17 @@ class PasswordResetServiceTest : IntegrationTest() {
         val expired = requestToken("coach@example.com", 1)
         clock.advance(Duration.ofHours(2))
         resets.resend(expired)
-        val fresh = tokenFrom(awaitMails(2).last())
+        val fresh = tokenFrom(sentEmails(2).last())
         assertEquals("coach@example.com", resets.verify(fresh))
 
         resets.complete(fresh, newPassword)
         resets.resend(fresh)
-        assertNotNull(tokenFrom(awaitMails(3).last()))
+        assertNotNull(tokenFrom(sentEmails(3).last()))
     }
 
     @Test
     fun `unknown email creates no token and no email log`() {
         resets.request("nobody@example.com")
-        Thread.sleep(200)
         assertTrue(mail.sent.isEmpty())
         assertEquals(0L, jdbc.sql("SELECT count(*) FROM auth_token").query(Long::class.javaObjectType).single())
         assertEquals(0L, jdbc.sql("SELECT count(*) FROM email_log").query(Long::class.javaObjectType).single())
@@ -104,7 +103,6 @@ class PasswordResetServiceTest : IntegrationTest() {
     fun `invited account gets no reset email`() {
         createInvitedClient(email = "invited@example.com")
         resets.request("invited@example.com")
-        Thread.sleep(200)
         assertTrue(mail.sent.isEmpty())
         assertEquals(0L, jdbc.sql("SELECT count(*) FROM auth_token").query(Long::class.javaObjectType).single())
     }
@@ -112,7 +110,6 @@ class PasswordResetServiceTest : IntegrationTest() {
     @Test
     fun `unknown token for resend does nothing`() {
         resets.resend(SecureTokens.generate())
-        Thread.sleep(200)
         assertTrue(mail.sent.isEmpty())
     }
 }

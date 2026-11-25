@@ -30,14 +30,19 @@ data class OutgoingEmail(
     override fun toString() = "OutgoingEmail(userId=$userId, type=$type, body=***)"
 }
 
+/** Hands an email over for delivery; [logId] is its `email_log` row. */
+interface EmailDelivery {
+    fun deliver(logId: UUID, email: OutgoingEmail)
+}
+
 /**
- * Records every email in `email_log` and sends it asynchronously after the surrounding
+ * Records every email in `email_log` and hands it over for delivery after the surrounding
  * transaction commits (FR-021a, research R7).
  */
 @Service
 class MailService(
     private val emailLog: EmailLogRepository,
-    private val dispatcher: MailDispatcher,
+    private val delivery: EmailDelivery,
     private val clock: Clock,
 ) {
     fun send(email: OutgoingEmail) {
@@ -48,11 +53,11 @@ class MailService(
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(
                 object : TransactionSynchronization {
-                    override fun afterCommit() = dispatcher.dispatch(logId, email)
+                    override fun afterCommit() = delivery.deliver(logId, email)
                 },
             )
         } else {
-            dispatcher.dispatch(logId, email)
+            delivery.deliver(logId, email)
         }
     }
 }
@@ -64,11 +69,11 @@ class MailDispatcher(
     private val emailLog: EmailLogRepository,
     private val properties: LogItProperties,
     private val clock: Clock,
-) {
+) : EmailDelivery {
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Async
-    fun dispatch(logId: UUID, email: OutgoingEmail) {
+    override fun deliver(logId: UUID, email: OutgoingEmail) {
         try {
             val message = mailSender.createMimeMessage()
             MimeMessageHelper(message, email.htmlBody != null, Charsets.UTF_8.name()).apply {

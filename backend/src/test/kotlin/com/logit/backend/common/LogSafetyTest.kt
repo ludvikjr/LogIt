@@ -53,8 +53,7 @@ class LogSafetyTest : IntegrationTest() {
         mockMvc.get("/api/v1/me") { header("Authorization", "Bearer $signupToken") }
 
         post("/api/v1/auth/password-reset", """{"email":"david@example.com"}""")
-        val resetToken = tokenFrom(awaitMails(1).single())
-        awaitEmailLogSettled()
+        val resetToken = tokenFrom(sentEmails(1).single())
         post("/api/v1/auth/password-reset/verify", """{"token":"$resetToken"}""")
         post("/api/v1/auth/password-reset/complete", """{"token":"$resetToken","newPassword":"$newPassword"}""")
 
@@ -72,8 +71,7 @@ class LogSafetyTest : IntegrationTest() {
     fun `invite and activation never log secrets or health data`(output: CapturedOutput) {
         val coachToken = createSession(createUser().id)
         post("/api/v1/coach/invites", """{"firstName":"Jana","lastName":"Nova","email":"jana@example.com"}""", coachToken)
-        val inviteToken = tokenFrom(awaitMails(1).single())
-        awaitEmailLogSettled()
+        val inviteToken = tokenFrom(sentEmails(1).single())
         post("/api/v1/invites/verify", """{"token":"$inviteToken"}""")
         val password = "client secret passphrase"
         val sessionToken = post(

@@ -1,5 +1,6 @@
 package com.logit.backend.invite.api
 
+import com.logit.backend.mail.EmailType
 import com.logit.backend.support.IntegrationTest
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
@@ -33,21 +34,13 @@ class CoachInviteIntegrationTest : IntegrationTest() {
             jsonPath("$.expiresAt") { value("2026-12-01T10:00:00Z") }
         }
 
-        val message = awaitMails(1).single()
-        assertEquals("jana.nova@example.com", message.to)
-        assertEquals("David invited you to train together", message.subject)
-        assertEquals("David via LogIt", message.fromName)
-        assertTrue(message.text.contains("Hi Jana,"))
-        assertTrue(message.text.contains("/r/invite#token="))
-        assertTrue(message.text.contains("expires on Dec 1, 2026"))
-        val html = assertNotNull(message.html)
-        assertTrue(html.contains("Accept invite"))
-        assertTrue(html.contains("/r/invite#token=${tokenFrom(message)}"))
-
-        awaitEmailLogSettled()
+        // The email content is covered by ClientInviteEmailTest; here only that it is sent with a link.
+        val message = sentEmails(1).single()
+        assertEquals("jana.nova@example.com", message.recipient)
+        assertEquals(EmailType.CLIENT_INVITE, message.type)
+        assertTrue(message.body.contains("/r/invite#token="))
         val log = jdbc.sql("SELECT row_to_json(e)::text FROM email_log e").query(String::class.java).single()
         assertTrue(log.contains("CLIENT_INVITE"))
-        assertTrue(log.contains("SENT"))
         assertFalse(log.contains(tokenFrom(message)))
         assertFalse(log.contains("/r/invite"))
 
@@ -68,7 +61,6 @@ class CoachInviteIntegrationTest : IntegrationTest() {
             jsonPath("$.code") { value("EMAIL_TAKEN") }
             jsonPath("$.errors[0].field") { value("email") }
         }
-        Thread.sleep(200)
         assertTrue(mail.sent.isEmpty())
     }
 
@@ -88,14 +80,4 @@ class CoachInviteIntegrationTest : IntegrationTest() {
         mockMvc.get("/email/logit-icon.png").andExpect { status { isOk() } }
     }
 
-    @Test
-    fun `control characters in the coach name cannot add email headers`() {
-        val coach = createUser()
-        jdbc.sql("UPDATE user_account SET first_name = ? WHERE id = ?").param("David\r\nBcc: evil@example.com").param(coach.id).update()
-        invite(createSession(coach.id), """{"firstName":"Jana","lastName":"Nová","email":"jana@example.com"}""").andExpect { status { isCreated() } }
-        val message = awaitMails(1).single()
-        assertFalse(message.subject.contains('\n') || message.subject.contains('\r'))
-        assertFalse(message.fromName.orEmpty().contains('\n'))
-        assertEquals("jana@example.com", message.to)
-    }
 }

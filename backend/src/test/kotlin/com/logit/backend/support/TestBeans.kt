@@ -8,6 +8,8 @@ import jakarta.mail.internet.MimeMessage
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary
+import com.logit.backend.mail.EmailDelivery
+import com.logit.backend.mail.OutgoingEmail
 import org.springframework.mail.SimpleMailMessage
 import org.springframework.mail.javamail.JavaMailSender
 import java.io.InputStream
@@ -16,6 +18,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Properties
+import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 
 @TestConfiguration
@@ -24,8 +27,28 @@ class TestBeans {
     @Primary
     fun mutableClock() = MutableClock()
 
+    /** Integration tests send no emails: they are recorded synchronously instead (see [RecordingEmailDelivery]). */
+    @Bean
+    @Primary
+    fun recordingEmailDelivery() = RecordingEmailDelivery()
+
+    /** Satisfies the SMTP dispatcher's dependency; it is never used in integration tests. */
     @Bean
     fun capturingMailSender() = CapturingMailSender()
+}
+
+/**
+ * Records emails instead of sending them, in the calling thread right after the transaction
+ * commits. Sending itself (multipart, SMTP errors, `email_log` status) is covered by unit tests.
+ */
+class RecordingEmailDelivery : EmailDelivery {
+    val sent = CopyOnWriteArrayList<OutgoingEmail>()
+
+    fun clear() = sent.clear()
+
+    override fun deliver(logId: UUID, email: OutgoingEmail) {
+        sent += email
+    }
 }
 
 /** A clock the tests can move forward. */
