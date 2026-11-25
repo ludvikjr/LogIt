@@ -36,15 +36,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.logit.app.designsystem.theme.LogItEffects.cardShadow
 import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.designsystem.theme.LogItEffects.glowShadow
+import com.logit.app.resources.ic_check_20
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_check_16
 import com.logit.app.resources.ic_chevron_left_20
 import com.logit.app.resources.ic_dumbbell_22
 import org.jetbrains.compose.resources.DrawableResource
 
-/** Nav bar with a round back button and a centered title (Figma 180:11861). */
+/**
+ * Nav bar with a round back button and a centered title (Figma 180:11861). With [onConfirm] it
+ * shows the `accent/primary` confirm circle with `icon/check` on the right (Figma 153:11358).
+ */
 @Composable
-fun LogItTopBar(title: String, onBack: () -> Unit) {
+fun LogItTopBar(title: String, onBack: () -> Unit, onConfirm: (() -> Unit)? = null, confirmEnabled: Boolean = true) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -52,7 +59,22 @@ fun LogItTopBar(title: String, onBack: () -> Unit) {
     ) {
         RoundIconButton(Res.drawable.ic_chevron_left_20, onClick = onBack)
         LogItText(title, LogItTheme.typography.bodyStrong, LogItTheme.colors.textPrimary)
-        Spacer(Modifier.width(44.dp).height(1.dp))
+        if (onConfirm != null) {
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .then(if (confirmEnabled) Modifier.glowShadow(CircleShape) else Modifier)
+                    .clip(CircleShape)
+                    .background(LogItTheme.colors.accentPrimary.copy(alpha = if (confirmEnabled) 1f else 0.4f))
+                    .clickable(enabled = confirmEnabled, role = Role.Button, onClick = onConfirm)
+                    .semantics { contentDescription = "Confirm" },
+                contentAlignment = Alignment.Center,
+            ) {
+                LogItIcon(Res.drawable.ic_check_20, LogItTheme.colors.textOnAccent, Modifier.size(20.dp))
+            }
+        } else {
+            Spacer(Modifier.width(44.dp).height(1.dp))
+        }
     }
 }
 

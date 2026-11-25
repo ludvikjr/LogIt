@@ -13,4 +13,6 @@ expect fun PlatformDatePicker(
     maxDate: LocalDate,
     onPicked: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
+    minDate: LocalDate = LocalDate(1900, 1, 1),
+    title: String = "Date of birth",
 )

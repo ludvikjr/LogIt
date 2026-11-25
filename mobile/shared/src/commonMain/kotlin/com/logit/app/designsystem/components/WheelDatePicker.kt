@@ -60,16 +60,18 @@ private const val VISIBLE_ITEMS = 5
 internal fun daysInMonth(year: Int, month: Int): Int =
     LocalDate(year, month, 1).plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1)).day
 
-/** The date of [year], [month] and [day], with the day limited to the month and the result to [maxDate]. */
-internal fun clampedDate(year: Int, month: Int, day: Int, maxDate: LocalDate): LocalDate {
+/** The date of [year], [month] and [day], with the day limited to the month and the result to [minDate]–[maxDate]. */
+internal fun clampedDate(year: Int, month: Int, day: Int, maxDate: LocalDate, minDate: LocalDate = EARLIEST): LocalDate {
     val date = LocalDate(year, month, day.coerceIn(1, daysInMonth(year, month)))
-    return if (date > maxDate) maxDate else date
+    return date.coerceIn(minDate, maxDate)
 }
+
+internal val EARLIEST = LocalDate(1900, 1, 1)
 
 /**
  * Date picker of the design system (002 research R9): a bottom panel on `bg/surface` with
  * "Cancel", [title] and "Done" and three wheels (day, month, year) with the selected row on
- * `bg/inset`, in the layout of the iOS wheel picker. Years run from 1900 to [maxDate].
+ * `bg/inset`, in the layout of the iOS wheel picker. Years run from [minDate] to [maxDate].
  */
 @Composable
 fun WheelDatePickerSheet(
@@ -78,15 +80,16 @@ fun WheelDatePickerSheet(
     maxDate: LocalDate,
     onPicked: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
+    minDate: LocalDate = EARLIEST,
     /** Platforms may let the panel reach under the system bars (Android `decorFitsSystemWindows`). */
     properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
 ) {
     val colors = LogItTheme.colors
-    val start = if (initial > maxDate) maxDate else initial
+    val start = initial.coerceIn(minDate, maxDate)
     var year by remember { mutableStateOf(start.year) }
     var month by remember { mutableStateOf(start.month.ordinal + 1) }
     var day by remember { mutableStateOf(start.day) }
-    val years = remember(maxDate) { (1900..maxDate.year).toList() }
+    val years = remember(minDate, maxDate) { (minDate.year..maxDate.year).toList() }
 
     Dialog(onDismissRequest = onDismiss, properties = properties) {
         Box(
@@ -117,7 +120,7 @@ fun WheelDatePickerSheet(
                         "Done",
                         LogItTheme.typography.bodyStrong,
                         colors.accentPrimary,
-                        Modifier.clickable(role = Role.Button) { onPicked(clampedDate(year, month, day, maxDate)) }.padding(4.dp),
+                        Modifier.clickable(role = Role.Button) { onPicked(clampedDate(year, month, day, maxDate, minDate)) }.padding(4.dp),
                     )
                 }
                 Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT * VISIBLE_ITEMS), contentAlignment = Alignment.Center) {

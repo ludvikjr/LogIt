@@ -70,6 +70,7 @@ fun RoleShell(
     profileViewModel: ProfileViewModel,
     clientsTab: @Composable () -> Unit = {},
     coachHome: @Composable () -> Unit = {},
+    ownPlanSubtitle: String = "Your own plan",
 ) {
     val coachMode = user.isCoach && mode == AppMode.COACH
     val clientMode = user.isCoach && mode == AppMode.CLIENT
@@ -86,6 +87,7 @@ fun RoleShell(
             when (tab) {
                 Tab.Profile -> ProfileContent(
                     showModeSwitch = coachMode && user.ownTrainingEnabled,
+                    modeSubtitle = ownPlanSubtitle,
                     onSwitchToClient = { onSwitchMode(AppMode.CLIENT) },
                     onLogout = profileViewModel::logout,
                 )
@@ -123,18 +125,18 @@ private fun HomeContent(firstName: String, extra: @Composable () -> Unit) {
 
 /**
  * Profile header (Figma 129:9631), the "Mode" section of a coach with own training (Figma 202:12559,
- * 003 FR-001) and the "Log out" button (Figma 129:9712, Destructive). The week of the own plan in
- * the subtitle belongs to UC02/UC03.
+ * 003 FR-001) with the own block and week ("Your own plan · Week 3 of 6", 004 FR-043) and the
+ * "Log out" button (Figma 129:9712, Destructive).
  */
 @Composable
-private fun ProfileContent(showModeSwitch: Boolean, onSwitchToClient: () -> Unit, onLogout: () -> Unit) {
+private fun ProfileContent(showModeSwitch: Boolean, modeSubtitle: String, onSwitchToClient: () -> Unit, onLogout: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         ScreenHeading(overline = "Account", title = "Profile", modifier = Modifier.padding(top = 4.dp))
         if (showModeSwitch) {
-            ListSection("Mode") { ModeSwitchRow("Switch to My training", "Your own plan", onSwitchToClient) }
+            ListSection("Mode") { ModeSwitchRow("Switch to My training", modeSubtitle, onSwitchToClient) }
         }
         LogItButton("Log out", onLogout, style = ButtonStyle.Destructive, icon = Res.drawable.ic_logout_18)
     }

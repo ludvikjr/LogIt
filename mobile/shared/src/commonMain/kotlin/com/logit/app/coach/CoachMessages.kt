@@ -1,5 +1,6 @@
 package com.logit.app.coach
 
+import com.logit.app.block.PlanStatus
 import com.logit.app.core.format.Dates
 
 /** UI texts of the coach invite screens (Figma 148:11061, 149:10835, 149:10901; derived states per 001 research R12). */
@@ -12,6 +13,10 @@ object CoachMessages {
     const val NO_CLIENTS = "No clients yet. Tap + to invite your first client."
 
     fun clientCount(count: Int) = if (count == 1) "1 client" else "$count clients"
+
+    /** "Strength Foundations · Week 3 of 6", or [none] without a current block (004 FR-002, FR-043). */
+    fun planCaption(plan: PlanStatus?, none: String): String =
+        plan?.currentBlock?.let { "${it.name} · Week ${it.currentWeek} of ${it.weeks}" } ?: none
 
     fun inviteCaption(invite: InvitedClient): String = when (invite.status) {
         InviteStatus.PENDING -> "Invite sent ${Dates.shortIso(invite.sentAt)} · expires ${Dates.shortIso(invite.expiresAt)}"
