@@ -77,7 +77,7 @@ fun RoleShell(
     Column(Modifier.fillMaxSize().background(LogItTheme.colors.bgCanvas).statusBarsPadding()) {
         if (clientMode) {
             TrainingModeBar(
-                initials = initialsOf(user.firstName, user.lastName),
+                initials = initialsOf(user.firstName, ""), // the coach's own avatar shows the first initial (Figma 330:13136)
                 onCoaching = { onSwitchMode(AppMode.COACH) },
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
             )

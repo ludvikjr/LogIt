@@ -73,7 +73,7 @@ behaviour; no "Mode" section for a coach without own training or a client.
 - [X] T008 [US1] Client-mode home in `app/home/RoleShell.kt`: in client mode `HomeContent` shows the date, "Welcome back, {first name}!" and `OwnPlanCard` with no upcoming workout (FR-006); the bell of the frame is not added (plan, Design Mapping) [Figma: 330:13132]
 - [X] T009 [US1] Profile "Mode" section in `app/home/RoleShell.kt` `ProfileContent`: for a coach with `ownTrainingEnabled` in coach mode, `ListSection("Mode")` with `ModeSwitchRow("Switch to My training", "Your own plan")` between the header and "Log out", calling `onSwitchMode(CLIENT)` (FR-001, FR-004); no section for a client, a coach without own training or in client mode, where the profile stays header + "Log out" [Figma: 202:12513, 129:9625]
 - [X] T010 [US1] Shared test in `app-test/home/ModeSwitchTest.kt`: switching to `CLIENT` and back through `SessionManager` leaves `FakeCoachApi` without calls (FR-008, FR-012) and a repeated switch to the same mode stores it once (spec, Edge Cases)
-- [ ] T011 [US1] Design check: run the app, compare client home, client-mode profile and coach profile with the screenshots of 330:13132, 129:9625 and the Mode section of 202:12513 and fix differences [Figma: 330:13132, 129:9625, 202:12513]
+- [X] T011 [US1] Design check: run the app, compare client home, client-mode profile and coach profile with the screenshots of 330:13132, 129:9625 and the Mode section of 202:12513 and fix differences [Figma: 330:13132, 129:9625, 202:12513]
 
 **Checkpoint**: US1 works on its own (MVP)
 
@@ -89,7 +89,7 @@ scheduled", "Self" and a chevron as the first section; tapping it opens client m
 
 - [X] T012 [US2] "Your own training" section in `app/coach/ClientsScreen.kt` (research R5): new parameters `self: CurrentUser?` (non-null only for a coach with `ownTrainingEnabled`) and `onOpenOwnTraining`; first section above "Invites" with `PersonRow` (avatar with initials in `accent/secondary`, "{first name} {last name} (you)", caption "No block scheduled", trailing `StatusChip("Self")` in `accent/secondary-soft` / `accent/secondary` and `ic_chevron_right_18`), the whole row calls `onOpenOwnTraining` (FR-002, FR-004); the client count and "Active" stay without the coach; pass both from `app/App.kt` / `RoleShell` with `onSwitchMode(CLIENT)` [Figma: 330:13247]
 - [X] T013 [P] [US2] Backend regression test in `be-test/auth/api/OwnTrainingIntegrationTest.kt`: after turning own training on (`coach_id = id`) the coach does not appear in `active` of `GET /api/v1/coach/clients` (data-model.md `user_account.coach_id`)
-- [ ] T014 [US2] Design check: compare the client list with the screenshot of 330:13247 (section "Your own training" only) and fix differences [Figma: 330:13247]
+- [X] T014 [US2] Design check: compare the client list with the screenshot of 330:13247 (section "Your own training" only) and fix differences [Figma: 330:13247]
 
 **Checkpoint**: US1 and US2 work independently
 
@@ -118,7 +118,7 @@ and opens client mode; a failure keeps the coach on the screen with an error and
 - [X] T020 [US3] `OwnTrainingViewModel` in `app/auth/signup/OwnTrainingViewModel.kt` (research R4): `planOwnTraining()` ignores taps while running; if the session user already has own training → `setMode(CLIENT)` and emits "open home" without a request; otherwise calls `enableOwnTraining`, on success `updateUser` + `setMode(CLIENT)` + "open home", on network or server error keeps `COACH` and exposes the error message from `app/auth/AuthMessages.kt` "Can't turn on your own training. Check your connection and try again." (FR-010, FR-011)
 - [X] T021 [P] [US3] Shared tests in `app-test/auth/signup/OwnTrainingViewModelTest.kt`: already enabled → no API call and mode `CLIENT`; success → user updated with `ownTrainingEnabled` and mode `CLIENT`; network error → mode `COACH`, error shown, a second call succeeds; a second tap during the request makes no second call
 - [X] T022 [US3] `AccountCreatedScreen` in `app/auth/signup/AccountCreatedScreen.kt`: "Plan your own training" calls `OwnTrainingViewModel.planOwnTraining()`; the error is shown below the card with `FieldMessage(isError = true)` in `status/danger`; on "open home" `app/App.kt` resets to `Route.Home`; update the KDoc that still says the step leads to the coach home [Figma: 180:11948, 330:13395]
-- [ ] T023 [US3] Design check: compare the signup confirmation and its error state with the screenshots of 180:11948 and 330:13395 and fix differences [Figma: 180:11948, 330:13395]
+- [X] T023 [US3] Design check: compare the signup confirmation and its error state with the screenshots of 180:11948 and 330:13395 and fix differences [Figma: 180:11948, 330:13395]
 
 **Checkpoint**: all three stories work independently
 
@@ -126,9 +126,9 @@ and opens client mode; a failure keeps the coach on the screen with an error and
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T024 [P] Update `docs/design/figma-screens.md` if any frame changes during the design checks, and the KDoc of `RoleShell` and `ClientsScreen` that still lists UC09 parts as out of scope
-- [ ] T025 Security review: the endpoint takes no account id, client mode makes no client-data requests (FR-008), no token or user data in logs; run `be-test/common/LogSafetyTest.kt`
-- [ ] T026 Run `cd backend && ./gradlew test` and `cd mobile && ./gradlew :shared:allTests`, then the full quickstart.md validation on Android and iOS, including SC-004 (scenario 13)
+- [X] T024 [P] Update `docs/design/figma-screens.md` if any frame changes during the design checks, and the KDoc of `RoleShell` and `ClientsScreen` that still lists UC09 parts as out of scope
+- [X] T025 Security review: the endpoint takes no account id, client mode makes no client-data requests (FR-008), no token or user data in logs; run `be-test/common/LogSafetyTest.kt`
+- [X] T026 Run `cd backend && ./gradlew test` and `cd mobile && ./gradlew :shared:allTests`, then the full quickstart.md validation on Android and iOS, including SC-004 (scenario 13)
 
 ---
 
