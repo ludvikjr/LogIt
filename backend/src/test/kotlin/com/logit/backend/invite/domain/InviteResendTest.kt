@@ -23,7 +23,7 @@ class InviteResendTest : IntegrationTest() {
     fun `a request is recorded once and only for an expired invite`() {
         val coach = createUser()
         val id = invites.invite(coach, command).account.id
-        val token = tokenFrom(awaitMails(1).single())
+        val token = tokenFrom(sentEmails(1).single())
 
         invites.requestNew(token)
         assertNull(users.findByIdOrNull(id)!!.inviteRequestedAt)
@@ -41,7 +41,7 @@ class InviteResendTest : IntegrationTest() {
     fun `resend revokes the old link, clears the request and can change names and email`() {
         val coach = createUser()
         val id = invites.invite(coach, command).account.id
-        val old = tokenFrom(awaitMails(1).single())
+        val old = tokenFrom(sentEmails(1).single())
         clock.advance(Duration.ofDays(8))
         invites.requestNew(old)
 
@@ -53,7 +53,7 @@ class InviteResendTest : IntegrationTest() {
         assertEquals("Janička", account.firstName)
         assertNull(account.inviteRequestedAt)
         assertEquals(LinkState.REPLACED, invites.verify(old).state)
-        val mail = awaitMails(2).single { it.to == "jana.nova@example.com" }
+        val mail = sentEmails(2).single { it.recipient == "jana.nova@example.com" }
         assertEquals(LinkState.VALID, invites.verify(tokenFrom(mail)).state)
     }
 

@@ -67,7 +67,7 @@ class InviteServiceTest : IntegrationTest() {
         val coach = createUser()
         val first = invites.invite(coach, command())
         clock.advance(Duration.ofDays(7))
-        invites.requestNew(tokenFrom(awaitMails(1).single()))
+        invites.requestNew(tokenFrom(sentEmails(1).single()))
 
         val second = invites.invite(coach, command(first = "Janička"))
 
@@ -102,7 +102,7 @@ class InviteServiceTest : IntegrationTest() {
         clock.advance(Duration.ofDays(7))
         val requested = invites.invite(coach, command(email = "requested@example.com"))
         clock.advance(Duration.ofDays(7))
-        invites.requestNew(tokenFrom(awaitMails(2).single { it.to == "requested@example.com" }))
+        invites.requestNew(tokenFrom(sentEmails(2).single { it.recipient == "requested@example.com" }))
         val pending = invites.invite(coach, command(email = "pending@example.com"))
         createUser(email = "b@example.com", role = Role.CLIENT).also { jdbc.sql("UPDATE user_account SET coach_id = ?, last_name = 'Beta' WHERE id = ?").param(coach.id).param(it.id).update() }
         createUser(email = "a@example.com", role = Role.CLIENT).also { jdbc.sql("UPDATE user_account SET coach_id = ?, last_name = 'alpha' WHERE id = ?").param(coach.id).param(it.id).update() }

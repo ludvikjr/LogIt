@@ -35,7 +35,7 @@ class InviteActivationIntegrationTest : IntegrationTest() {
         val coachToken = createSession(coach.id)
         val otherCoachToken = createSession(createUser().id)
         invite(coachToken)
-        val token = tokenFrom(awaitMails(1).single())
+        val token = tokenFrom(sentEmails(1).single())
 
         post("/invites/verify", """{"token":"$token"}""").andExpect {
             status { isOk() }
@@ -81,7 +81,7 @@ class InviteActivationIntegrationTest : IntegrationTest() {
         val coach = createUser()
         val coachToken = createSession(coach.id)
         invite(coachToken)
-        val first = tokenFrom(awaitMails(1).single())
+        val first = tokenFrom(sentEmails(1).single())
         clock.advance(java.time.Duration.ofDays(8))
         invite(coachToken)
         post("/invites/verify", """{"token":"$first"}""").andExpect {
@@ -93,7 +93,7 @@ class InviteActivationIntegrationTest : IntegrationTest() {
     @Test
     fun `invalid details answer 422 with field codes`() {
         invite(createSession(createUser().id))
-        val token = tokenFrom(awaitMails(1).single())
+        val token = tokenFrom(sentEmails(1).single())
         post("/invites/activate", activation(token, password = "short", dob = "2020-01-01")).andExpect {
             status { isUnprocessableContent() }
             jsonPath("$.errors[?(@.field == 'password')].code") { value("PASSWORD_TOO_SHORT") }

@@ -23,7 +23,7 @@ class InviteResendIntegrationTest : IntegrationTest() {
     private fun inviteAndExpire(coachToken: String): Pair<String, String> {
         val clientId = post("/coach/invites", inviteBody, coachToken).andExpect { status { isCreated() } }
             .andReturn().response.contentAsString.substringAfter("\"clientId\":\"").substringBefore('"')
-        val link = tokenFrom(awaitMails(1).single())
+        val link = tokenFrom(sentEmails(1).single())
         clock.advance(Duration.ofDays(7))
         return clientId to link
     }
@@ -56,7 +56,7 @@ class InviteResendIntegrationTest : IntegrationTest() {
             jsonPath("$.invites[0].newInviteRequestedAt") { doesNotExist() }
         }
         post("/invites/verify", """{"token":"$link"}""").andExpect { jsonPath("$.status") { value("REPLACED") } }
-        val fresh = tokenFrom(awaitMails(2).last())
+        val fresh = tokenFrom(sentEmails(2).last())
         post("/invites/verify", """{"token":"$fresh"}""").andExpect { jsonPath("$.status") { value("VALID") } }
     }
 
@@ -66,7 +66,7 @@ class InviteResendIntegrationTest : IntegrationTest() {
         post("/invites/request-new", """{}""").andExpect { status { isAccepted() } }
         val coachToken = createSession(createUser().id)
         post("/coach/invites", inviteBody, coachToken)
-        val pending = tokenFrom(awaitMails(1).single())
+        val pending = tokenFrom(sentEmails(1).single())
         post("/invites/request-new", """{"token":"$pending"}""").andExpect { status { isAccepted() } }
         mockMvc.get("/api/v1/coach/clients") { header("Authorization", "Bearer $coachToken") }.andExpect {
             jsonPath("$.invites[0].status") { value("PENDING") }

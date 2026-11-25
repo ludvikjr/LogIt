@@ -7,6 +7,7 @@ import com.logit.backend.auth.persistence.UserAccount
 import com.logit.backend.auth.persistence.UserAccountRepository
 import com.logit.backend.auth.persistence.UserRoleRepository
 import com.logit.backend.auth.persistence.require
+import com.logit.backend.mail.OutgoingEmail
 import org.springframework.data.repository.findByIdOrNull
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -35,7 +36,7 @@ abstract class IntegrationTest {
     @Autowired lateinit var context: WebApplicationContext
     @Autowired lateinit var jdbc: JdbcClient
     @Autowired lateinit var clock: MutableClock
-    @Autowired lateinit var mail: CapturingMailSender
+    @Autowired lateinit var mail: RecordingEmailDelivery
     @Autowired lateinit var users: UserAccountRepository
     @Autowired lateinit var roles: UserRoleRepository
     @Autowired lateinit var passwordEncoder: PasswordEncoder
@@ -92,29 +93,15 @@ abstract class IntegrationTest {
 
     fun createSession(userId: UUID): String = sessions.create(userId)
 
-    /** Emails are sent asynchronously; waits until [count] emails were captured. */
-    fun awaitMails(count: Int): List<CapturedMail> {
-        val deadline = System.nanoTime() + java.time.Duration.ofSeconds(10).toNanos()
-        while (mail.sent.size < count && System.nanoTime() < deadline) Thread.sleep(20)
-        check(mail.sent.size >= count) { "Expected $count emails, got ${mail.sent.size}" }
+    /** The emails recorded so far; exactly [count] are expected. */
+    fun sentEmails(count: Int): List<OutgoingEmail> {
+        check(mail.sent.size == count) { "Expected $count emails, got ${mail.sent.size}" }
         return mail.sent.toList()
     }
 
-    /** Waits until no `email_log` row is PENDING (the async sender has finished). */
-    fun awaitEmailLogSettled() {
-        val deadline = System.nanoTime() + java.time.Duration.ofSeconds(10).toNanos()
-        while (System.nanoTime() < deadline) {
-            val pending = jdbc.sql("SELECT count(*) FROM email_log WHERE status = 'PENDING'")
-                .query(Long::class.javaObjectType).single()
-            if (pending == 0L) return
-            Thread.sleep(20)
-        }
-        error("email_log still has PENDING rows")
-    }
-
-    /** Extracts the token from the link in a captured email. */
-    fun tokenFrom(message: CapturedMail): String =
-        Regex("#token=([A-Za-z0-9_-]+)").find(message.text)!!.groupValues[1]
+    /** Extracts the token from the link in a recorded email. */
+    fun tokenFrom(email: OutgoingEmail): String =
+        Regex("#token=([A-Za-z0-9_-]+)").find(email.body)!!.groupValues[1]
 
     companion object {
         const val DEFAULT_PASSWORD = "correct horse battery staple"
