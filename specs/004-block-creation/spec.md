@@ -211,6 +211,7 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 
 - **FR-010**: The exercise library MUST contain exercises, each with a name, one exercise type (Compound, Isolation, Calisthenics, Conditioning, Power, Mobility), equipment, the target muscles and one or more muscle groups (Chest, Back, Shoulders, Biceps, Triceps, Quads, Hamstrings, Glutes, Calves, Core, Full body). The content is a curated list prepared for the application, loaded only where the data insert is enabled (Clarifications).
 - **FR-011**: The "Add exercise" sheet MUST show a search field, a filter button and "Browse by type" with each type, its description and the number of its exercises.
+- **FR-011a**: If the library cannot be loaded (e.g., no connection), the sheet MUST show "Can't load exercises. Check your connection and try again." and allow retrying.
 - **FR-012**: Search MUST find exercises whose name contains the entered text, ignoring letter case, and show the number of results and, for each, its name, type, equipment and muscles.
 - **FR-013**: The filter MUST allow selecting several types and several muscle groups; an exercise matches when it has any selected type (or no type is selected) and any selected muscle group (or no group is selected). The confirm button MUST show the number of matching exercises ("Show N exercises"); "Reset" clears the selection.
 - **FR-014**: Choosing an exercise MUST add it to the end of the workout with default values (3 sets × 10 reps, no RPE, no weight, no note).
@@ -261,7 +262,7 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 
 **Coach home**
 
-- **FR-040**: The coach home MUST list, under "Needs attention", active clients whose latest block has ended ("Block ended {date} · nothing planned") and clients whose current block has 4 or fewer workouts left and no later block ("Last week · block ends {date}" in the last week of the block, otherwise "Block ends {date}"), each with the number of workouts left and the "Create plan" action.
+- **FR-040**: The coach home MUST list, under "Needs attention", active clients whose latest block has ended ("Block ended {date} · nothing planned") and clients whose current block has 4 or fewer workouts left and no later block ("Last week · block ends {date}" in the last week of the block, otherwise "Block ends {date}"), each with the number of workouts left and the "Create plan" action. The coach's own training is not listed there; it is shown on the "(you)" row and in the profile (FR-043).
 - **FR-040a**: The number of workouts left MUST be shown in `status/danger` when it is 2 or fewer (including a block that has ended) and in `status/warning` when it is 3 or 4.
 - **FR-041**: "Create plan" MUST start the new block flow for that client (FR-005).
 
@@ -325,6 +326,7 @@ On the coach home, the "Needs attention" section lists clients whose block has e
 
 - The block form and the workout editor keep their data while the coach moves between them; leaving them after confirming the discard dialog (FR-032a) discards a new block or the changes to an existing one, as no draft saving is described in UC02.
 - Weight is entered in kilograms; other units are out of scope.
+- When the same block is changed from two devices, the last confirmed save wins; UC02 does not describe concurrent editing.
 - The exercise library is filled by the data insert in development and test environments. An environment without it has an empty library, and the "Add exercise" sheet then shows no exercises; filling the library elsewhere is a deployment decision outside this feature.
 - The amount step in the adjustment overview is 1 for reps, minutes and kilometers, 5 for seconds, 10 for meters and calories.
 - The start date of a block may be any day; weeks are counted from it, not from calendar weeks.
