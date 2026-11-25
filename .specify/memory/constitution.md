@@ -22,9 +22,8 @@ Faculty of Informatics and Statistics.
 
 ### II. Plan and Actual Are Separate Data
 
-- The prescribed plan (block → week → workout → exercise → set, including supersets,
-  alternation, RPE and target weight) and the values actually performed MUST be separate in the
-  data model. Logging a workout NEVER overwrites the plan.
+- The prescribed plan (block → week → workout → exercise → set, including supersets, RPE and
+  target weight) and the values actually performed MUST be separate in the data model. Logging a workout NEVER overwrites the plan.
 - An exercise swap, a workout logged by the coach on the client's behalf and a discarded workout
   MUST be explicitly marked in the data.
 - Past weeks and finished blocks are read-only (UC04).
@@ -65,7 +64,9 @@ UC05, UC06).
   Tertiary = less important metadata; Warning = needs attention soon; Danger = destructive
   action, overdue.
 - Components in code correspond to the Figma components (Button, Tab bar, Set row,
-  Exercise – collapsed, Alternate toggle, `icon/*`) and have the same variants.
+  Exercise – collapsed, Check-in summary, `icon/*`) and have the same variants. Frames on the
+  Figma page TBD describe deferred functionality (`docs/use-cases/deferred.md`) and are not
+  implemented.
 - Every spec with UI MUST reference a specific Figma frame (`node-id`). A finished screen is
   compared with a screenshot of its frame.
 - TODO(FONT): Figma uses SF Pro, which cannot be used on Android. Until decided, the platform
@@ -82,8 +83,8 @@ UC05, UC06).
 
 ### VII. Tests Where the Logic Can Break
 
-- Required unit tests: block and superset validation (UC02 9a, 9b), exercise alternation in odd
-  and even rounds, week and block completion, 1RM and personal record calculation.
+- Required unit tests: block and superset validation (UC02 9a, 9b), week and block completion,
+  1RM and personal record calculation.
 - Required authorization tests per principle III.
 - A UI test is sufficient for the main flow of logging a workout (UC04).
 - Full TDD is not required. Tests are written together with the code within the same task.
@@ -160,4 +161,4 @@ Rules:
 - Versioning: MAJOR for removing or redefining a principle, MINOR for a new principle or section
   or a materially changed rule, PATCH for wording clarifications.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-24
+**Version**: 1.3.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-25
