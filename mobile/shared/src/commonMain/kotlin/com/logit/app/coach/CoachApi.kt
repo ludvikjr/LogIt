@@ -1,5 +1,6 @@
 package com.logit.app.coach
 
+import com.logit.app.auth.CurrentUser
 import com.logit.app.core.network.ApiClient
 import com.logit.app.core.network.ApiResult
 import com.logit.app.core.session.SessionManager
@@ -46,6 +47,9 @@ interface CoachApi {
     suspend fun invite(request: InviteRequest): ApiResult<InvitedClient>
     suspend fun resend(clientId: String, request: InviteRequest): ApiResult<InvitedClient>
     suspend fun clients(): ApiResult<CoachClients>
+
+    /** Turns own training on for the logged-in coach (003 contracts/own-training-api.yaml). */
+    suspend fun enableOwnTraining(): ApiResult<CurrentUser>
 }
 
 /** A `401` ends the session on this device, which shows the login screen (001 research R11). */
@@ -61,6 +65,10 @@ class KtorCoachApi(private val client: ApiClient, private val sessions: SessionM
 
     override suspend fun clients() = authorized<CoachClients> {
         client.call { method = HttpMethod.Get; url("coach/clients"); bearerAuth(it) }
+    }
+
+    override suspend fun enableOwnTraining() = authorized<CurrentUser> {
+        client.call { method = HttpMethod.Put; url("coach/own-training"); bearerAuth(it) }
     }
 
     private suspend fun <T> authorized(block: suspend (String) -> ApiResult<T>): ApiResult<T> {

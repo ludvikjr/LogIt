@@ -97,10 +97,10 @@ feature covers; the home header stays as in 001.
 
 ### Tokens
 
-All colors, type styles and effects already exist in `LogItTheme` (`bg/hero`, `accent/tertiary`,
-`accent/tertiary-soft`, `status/danger`, `Redesign/Title 1`, `Redesign/Overline`,
+All colors, type styles and effects already exist in `LogItTheme` (`bg/hero`, `text/on-hero`,
+`text/on-hero-muted`, `accent/secondary`, `accent/secondary-soft`, `status/danger`, `Redesign/Title 1`, `Redesign/Overline`,
 `Redesign/Caption`). Icon to add from the frames: `icon/swap` (14 px in the "Coaching" pill,
-18 px in the profile button), converted like in 001; `icon/dumbbell` and `icon/chevron-right`
+17 px in the profile button), converted like in 001; `icon/dumbbell` and `icon/chevron-right`
 exist.
 
 ## Project Structure
@@ -138,7 +138,7 @@ mobile/shared/src/
 │   ├── home/                         # RoleShell by mode, TrainingModeBar use, OwnPlanCard, profile Mode section
 │   ├── coach/                        # CoachApi.enableOwnTraining(); ClientsScreen: "Your own training" section
 │   └── designsystem/components/      # TrainingModeBar, OwnPlanCard, ModeSwitchRow
-├── commonMain/composeResources/drawable/   # ic_swap_14, ic_swap_18
+├── commonMain/composeResources/drawable/   # ic_swap_14, ic_swap_17
 └── commonTest/kotlin/com/logit/app/  # SessionManager mode, OwnTrainingViewModel, own-training item
 ```
 

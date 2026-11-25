@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.logit.app.auth.CurrentUser
 import com.logit.app.designsystem.components.ActionChip
 import com.logit.app.designsystem.components.Avatar
 import com.logit.app.designsystem.components.DividedItems
@@ -38,17 +39,27 @@ import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItEffects.glowShadow
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.resources.ic_chevron_right_18
 import com.logit.app.resources.ic_clock_14
 import com.logit.app.resources.ic_plus_20
 import com.logit.app.resources.ic_send_14
 
 /**
- * Clients tab of the coach, Figma 148:11061: header with the "+" button, "Invites" and "Active"
- * sections. The search field and the "Your own training" and "Needs attention" sections belong to
- * UC02, UC05 and UC06 and are not shown (spec, Out of Scope).
+ * Clients tab of the coach, Figma 148:11061: header with the "+" button, "Your own training"
+ * (003, Figma 330:13247), "Invites" and "Active" sections. The search field and the "Needs
+ * attention" section belong to UC02, UC05 and UC06 and are not shown.
+ *
+ * [self] is the logged-in coach when they have own training; tapping the item switches to client
+ * mode ([onOpenOwnTraining], UC09 1a). The coach is never counted among their clients.
  */
 @Composable
-fun ClientsScreen(viewModel: ClientsViewModel, onInvite: () -> Unit, onResend: (InvitedClient) -> Unit) {
+fun ClientsScreen(
+    viewModel: ClientsViewModel,
+    onInvite: () -> Unit,
+    onResend: (InvitedClient) -> Unit,
+    self: CurrentUser? = null,
+    onOpenOwnTraining: () -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -80,6 +91,7 @@ fun ClientsScreen(viewModel: ClientsViewModel, onInvite: () -> Unit, onResend: (
             }
         }
 
+        if (self != null) OwnTrainingSection(self, onOpenOwnTraining)
         if (state.loadFailed) FieldMessage(CoachMessages.LOAD_FAILED, isError = true)
         if (state.isEmpty) {
             LogItCard(verticalPadding = 16.dp) {
@@ -100,6 +112,26 @@ fun ClientsScreen(viewModel: ClientsViewModel, onInvite: () -> Unit, onResend: (
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * "Your own training" section (Figma 330:13259): the coach's own item with "(you)" and the "Self"
+ * chip. The block of the own plan belongs to UC02/UC03, so the caption is "No block scheduled".
+ */
+@Composable
+private fun OwnTrainingSection(self: CurrentUser, onOpen: () -> Unit) {
+    val colors = LogItTheme.colors
+    ListSection("Your own training") {
+        PersonRow(
+            name = "${self.firstName} ${self.lastName} (you)",
+            caption = "No block scheduled",
+            avatar = { Avatar(initialsOf(self.firstName, self.lastName), colors.accentSecondary, colors.textOnSecondary) },
+            onClick = onOpen,
+        ) {
+            StatusChip("Self", colors.accentSecondarySoft, colors.accentSecondary)
+            LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
         }
     }
 }

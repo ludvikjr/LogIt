@@ -9,10 +9,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 
-/** The login on this device: session token and the cached user for offline routing (research R10). */
+/** Whether a coach uses the app as a coach or as their own client (003 research R1). */
+enum class AppMode { COACH, CLIENT }
+
+/**
+ * The login on this device: session token, the cached user for offline routing (001 research R10)
+ * and the app mode, which lives exactly as long as the login (003 FR-014, FR-015).
+ */
 @Serializable
-data class StoredSession(val token: String, val user: CurrentUser) {
-    override fun toString() = "StoredSession(token=***, user=${user.id})"
+data class StoredSession(val token: String, val user: CurrentUser, val mode: AppMode = AppMode.COACH) {
+    /** Client mode only for a coach with own training; otherwise the shell of the user's role. */
+    val effectiveMode: AppMode
+        get() = if (mode == AppMode.CLIENT && user.isCoach && user.ownTrainingEnabled) AppMode.CLIENT else AppMode.COACH
+
+    override fun toString() = "StoredSession(token=***, user=${user.id}, mode=$mode)"
 }
 
 /** Secure device storage of the session (iOS Keychain, Android Keystore-encrypted preferences). */
@@ -27,10 +37,21 @@ class SessionManager(private val store: SessionStore, private val api: AuthApi) 
     private val _session = MutableStateFlow(store.load())
     val session: StateFlow<StoredSession?> = _session.asStateFlow()
 
+    /** Every new login starts in coach mode (003 FR-014). */
     fun signIn(response: SessionResponse) {
-        val session = StoredSession(response.token, response.user)
-        store.save(session)
-        _session.value = session
+        update(StoredSession(response.token, response.user))
+    }
+
+    /** Switches between coach mode and client mode; the mode is kept while the login lasts (003 FR-015). */
+    fun setMode(mode: AppMode) {
+        val current = _session.value ?: return
+        if (current.mode != mode) update(current.copy(mode = mode))
+    }
+
+    /** Replaces the cached user, e.g. after own training was turned on (003 research R4). */
+    fun updateUser(user: CurrentUser) {
+        val current = _session.value ?: return
+        update(current.copy(user = user))
     }
 
     /**
@@ -40,11 +61,7 @@ class SessionManager(private val store: SessionStore, private val api: AuthApi) 
     suspend fun validate() {
         val current = _session.value ?: return
         when (val result = api.me(current.token)) {
-            is ApiResult.Success -> {
-                val updated = current.copy(user = result.value)
-                store.save(updated)
-                _session.value = updated
-            }
+            is ApiResult.Success -> _session.value?.let { update(it.copy(user = result.value)) }
             is ApiResult.Failure -> if (result.status == 401) clear()
             ApiResult.NetworkError -> Unit
         }
@@ -55,6 +72,11 @@ class SessionManager(private val store: SessionStore, private val api: AuthApi) 
         val current = _session.value ?: return
         clear()
         api.logout(current.token)
+    }
+
+    private fun update(session: StoredSession) {
+        store.save(session)
+        _session.value = session
     }
 
     fun clear() {
