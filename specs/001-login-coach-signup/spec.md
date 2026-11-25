@@ -54,7 +54,7 @@ fulfil them.
 | FP03 | Login, features of the user's role, password reset | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-020, FR-021, FR-022a, FR-023, FR-023a, FR-024 |
 | FP15 | Coach's own training | FR-018 |
 | NP02 | Access only to own data / own clients, checked on the server | FR-009, SC-005 |
-| NP03 | Password rules (OWASP ASVS 5.0 L1) | FR-011, FR-011a, SC-007 |
+| NP03 | Password rules (OWASP ASVS 5.0 L1) | FR-011, FR-011a, FR-011b, SC-007 |
 | NP04 | Passwords and tokens stored only as hashes | FR-019, implementation plan (`research.md`) |
 | NP05 | No disclosure of whether an account exists | FR-003, FR-013, FR-021, SC-004 |
 | NP06 | Login, reset link and invite validity | FR-005, FR-022 |
@@ -79,7 +79,7 @@ A coach who does not use the app yet selects coach account creation on the login
 1. **Given** the user is on the login screen, **When** they select coach account creation, **Then** the signup form is displayed.
 2. **Given** the user has filled in a valid first name, last name, a new email, a sufficiently strong password and checked the consent, **When** they select account creation, **Then** the coach account is created, the user is logged in and sees a confirmation that addresses them by first name and offers three first steps and a transition to the home screen.
 3. **Given** the user is typing a password, **When** the password changes, **Then** the system continuously shows its strength and advice on how to make it stronger.
-4. **Given** the password is too weak or the consent is not checked, **When** the user attempts to create the account, **Then** the system does not create the account and shows which condition is missing (UC11 5b).
+4. **Given** a first name or last name is empty, the email does not have a valid format, the password is too weak or the consent is not checked, **When** the user looks at the form, **Then** the "Create account" button is disabled, so the account cannot be created, and the password strength advice shows what the password is missing (UC11 5b). Required fields are marked with an asterisk, and an email with an invalid format is pointed out as soon as the user leaves the email field.
 5. **Given** the entered email already belongs to an existing account or does not have a valid format, **When** the user selects account creation, **Then** the system shows an error at the email field, does not create the account, and all filled-in data except the password remain in the form (UC11 5a).
 6. **Given** the user is on the signup screen, **When** they select Log in, **Then** they are taken to the login screen (UC11 1a).
 7. **Given** the user turned on own training during signup, **When** the account is created, **Then** the account stores that the coach also wants the own training mode.
@@ -174,6 +174,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
   - *Good*: 12–14 characters.
   - *Strong*: 15 or more characters.
 - **FR-011a**: The password rules MUST comply with OWASP ASVS 5.0, level L1: a minimum length of 8 characters, an allowed length of at least 64 characters, a check against a list of at least 3,000 of the most common passwords, no mandatory character types (uppercase letters, digits, symbols) and the ability to paste the password so that a password manager can be used. The rules apply wherever a password is set: during coach signup, client account activation (UC01) and password reset.
+- **FR-011b**: The "Create account" button MUST stay disabled until the first name and last name are filled in, the email has a valid format, the password meets the rules (FR-011a) and the consent is checked (UC11 5b). Required fields (first name, last name, email, password, consent) MUST be marked with an asterisk. An email with an invalid format MUST be pointed out at the email field as soon as the user leaves the field; the error disappears while the user edits the email again. The backend validates the same rules independently.
 - **FR-012**: The system MUST NOT allow an account to be created without the consent being checked and MUST store with the account when and to which version of the terms and policy the user consented.
 - **FR-013**: The system MUST verify that the email has a valid format and that no account (coach or client) exists for it. Otherwise, it MUST display an error at the email field and not create the account.
 - **FR-014**: When signup fails, the filled-in first name, last name, email, own training option and consent MUST remain in the form.
@@ -213,7 +214,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
 |----------------|-------------------------|-------|-----------------------|
 | Login | 180:11781 | US2, US3, US1 | "Log in" button, "Forgot password?" link, "I'm a coach" card, information for clients with an invite |
 | Login – invalid credentials | derived from 180:11781 (plan, research R12) | US2 | message according to FR-003, email remains filled in |
-| Coach signup | 180:11859 | US1 | password strength indicator, "I also train myself" switch, consent, "Create account" button, "Log in" link |
+| Coach signup | 180:11859 | US1 | password strength indicator, "I also train myself" switch, consent, "Create account" button (disabled until the form is valid), "Log in" link; required fields marked with an asterisk in `status/danger` |
 | Signup – email error | derived from 180:11859 (plan, research R12) | US1 | UC11 5a |
 | Account created | 180:11948 | US1 | greeting by name, three first steps, "Go to dashboard" button |
 | Password reset – email entry | 298:13130 | US3 | "Forgot password?" heading, email field, "Send reset link" button, "Log in" link |

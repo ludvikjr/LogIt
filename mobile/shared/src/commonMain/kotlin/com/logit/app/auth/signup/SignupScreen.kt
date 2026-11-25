@@ -57,6 +57,7 @@ fun SignupScreen(
             LogItButton(
                 text = if (state.networkError) "Try again" else "Create account",
                 onClick = viewModel::submit,
+                enabled = state.canSubmit,
                 loading = state.submitting,
             )
             TextLinkLine("Already have an account?", "Log in", onLogIn)
@@ -75,6 +76,7 @@ fun SignupScreen(
                 onValueChange = viewModel::onFirstNameChange,
                 leadingIcon = Res.drawable.ic_user_18,
                 error = state.firstNameError,
+                required = true,
                 capitalization = KeyboardCapitalization.Words,
                 contentType = ContentType.PersonFirstName,
             )
@@ -84,6 +86,7 @@ fun SignupScreen(
                 onValueChange = viewModel::onLastNameChange,
                 leadingIcon = Res.drawable.ic_user_18,
                 error = state.lastNameError,
+                required = true,
                 capitalization = KeyboardCapitalization.Words,
                 contentType = ContentType.PersonLastName,
             )
@@ -93,6 +96,8 @@ fun SignupScreen(
                 onValueChange = viewModel::onEmailChange,
                 leadingIcon = Res.drawable.ic_mail_18,
                 error = state.emailError,
+                required = true,
+                onFocusLost = viewModel::onEmailFocusLost,
                 keyboardType = KeyboardType.Email,
                 contentType = ContentType.EmailAddress,
             )
@@ -113,6 +118,7 @@ fun SignupScreen(
                 strength = state.passwordAssessment.strength,
                 hint = AuthMessages.strengthHint(state.passwordAssessment),
                 error = state.passwordError,
+                required = true,
                 newPassword = true,
                 imeAction = ImeAction.Done,
             )
@@ -130,6 +136,7 @@ fun SignupScreen(
                 onOpenTerms = { viewModel.termsUrl?.let(uriHandler::openUri) },
                 onOpenPrivacy = { viewModel.privacyUrl?.let(uriHandler::openUri) },
                 isError = state.consentError != null,
+                required = true,
             )
             state.consentError?.let { FieldMessage(it, isError = true) }
         }
