@@ -39,6 +39,23 @@ sealed interface Route {
     @Serializable data object InviteDetails : Route
     @Serializable data class InviteActivated(val firstName: String, val coachFirstName: String) : Route
 
+    /** Client detail of an active client or of the coach's own training (004 FR-001). */
+    @Serializable data class ClientDetail(val clientId: String) : Route
+
+    /** "New block" sheet: copy the previous block or start from scratch (004 FR-005). */
+    @Serializable data class NewBlock(val clientId: String) : Route
+
+    /**
+     * The block flow graph (004 research R10): [blockId] edits a block, [copy] copies the latest
+     * block, otherwise a new empty block. Its entry owns the shared `BlockEditorViewModel`.
+     */
+    @Serializable data class BlockFlow(val clientId: String, val blockId: String? = null, val copy: Boolean = false) : Route
+    @Serializable data object BlockForm : Route
+    @Serializable data object WorkoutEditor : Route
+    @Serializable data object ExercisePicker : Route
+    @Serializable data object ExerciseFilter : Route
+    @Serializable data object AdjustCopied : Route
+
     /** Confirmation after an invite was sent or resent. */
     @Serializable data class InviteSent(
         val firstName: String,

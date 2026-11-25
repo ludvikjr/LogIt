@@ -26,7 +26,18 @@ import com.logit.app.auth.signup.AccountCreatedScreen
 import com.logit.app.auth.signup.OwnTrainingViewModel
 import com.logit.app.auth.signup.SignupScreen
 import com.logit.app.auth.signup.SignupViewModel
+import com.logit.app.block.AdjustCopiedScreen
+import com.logit.app.block.BlockEditorViewModel
+import com.logit.app.block.BlockFormScreen
+import com.logit.app.block.ClientDetailScreen
+import com.logit.app.block.ClientDetailViewModel
+import com.logit.app.block.ExerciseFilterSheet
+import com.logit.app.block.ExercisePickerSheet
+import com.logit.app.block.NewBlockSheet
+import com.logit.app.block.WorkoutEditorScreen
 import com.logit.app.coach.ClientsScreen
+import com.logit.app.coach.NeedsAttention
+import androidx.navigation.compose.navigation
 import com.logit.app.core.session.AppMode
 import com.logit.app.coach.CoachMessages
 import com.logit.app.coach.InviteRequests
@@ -166,6 +177,7 @@ fun App(container: AppContainer) {
                 if (current != null) {
                     val user = current.user
                     val clients = viewModel { ClientsViewModel(container.coachApi) }
+                    val clientsState by clients.state.collectAsStateWithLifecycle()
                     RoleShell(
                         user,
                         mode = current.effectiveMode,
@@ -178,9 +190,85 @@ fun App(container: AppContainer) {
                                 onResend = { nav.navigate(it.toResendRoute()) },
                                 self = user.takeIf { it.ownTrainingEnabled },
                                 onOpenOwnTraining = { container.sessions.setMode(AppMode.CLIENT) },
+                                onOpenClient = { nav.navigate(Route.ClientDetail(it)) },
+                                onPlanOwn = { nav.navigate(Route.ClientDetail(user.id)) },
                             )
                         },
-                        coachHome = { InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) }) },
+                        coachHome = {
+                            NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
+                            InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
+                        },
+                        ownPlanSubtitle = clientsState.ownTraining?.plan?.currentBlock
+                            ?.let { "Your own plan · Week ${it.currentWeek} of ${it.weeks}" } ?: "Your own plan",
+                    )
+                }
+            }
+            composable<Route.ClientDetail> { entry ->
+                val clientId = entry.toRoute<Route.ClientDetail>().clientId
+                val detail = viewModel { ClientDetailViewModel(container.blockApi, clientId) }
+                LaunchedEffect(Unit) { detail.refresh() }
+                ClientDetailScreen(
+                    detail,
+                    onBack = { nav.popBackStack() },
+                    onOpenBlock = { nav.navigate(Route.BlockFlow(clientId, blockId = it)) },
+                    onNewBlock = { d ->
+                        if (d.plan.latestBlock != null) nav.navigate(Route.NewBlock(clientId)) else nav.navigate(Route.BlockFlow(clientId))
+                    },
+                )
+            }
+            composable<Route.NewBlock> { entry ->
+                val clientId = entry.toRoute<Route.NewBlock>().clientId
+                val detailVm = viewModel { ClientDetailViewModel(container.blockApi, clientId) }
+                LaunchedEffect(Unit) { detailVm.refresh() }
+                val detailState by detailVm.state.collectAsStateWithLifecycle()
+                val d = detailState.detail
+                if (d != null && d.plan.latestBlock == null) {
+                    LaunchedEffect(Unit) { nav.navigate(Route.BlockFlow(clientId)) { popUpTo<Route.NewBlock> { inclusive = true } } }
+                } else if (d != null) {
+                    NewBlockSheet(
+                        d,
+                        onClose = { nav.popBackStack() },
+                        onCopy = { nav.navigate(Route.BlockFlow(clientId, copy = true)) { popUpTo<Route.NewBlock> { inclusive = true } } },
+                        onScratch = { nav.navigate(Route.BlockFlow(clientId)) { popUpTo<Route.NewBlock> { inclusive = true } } },
+                    )
+                } else if (detailState.failed) {
+                    LaunchedEffect(Unit) { nav.popBackStack() }
+                }
+            }
+            navigation<Route.BlockFlow>(startDestination = Route.BlockForm) {
+                composable<Route.BlockForm> { entry ->
+                    val editor = nav.blockEditor(entry, container) ?: return@composable
+                    BlockFormScreen(
+                        editor,
+                        onLeave = { nav.popBackStack<Route.BlockFlow>(inclusive = true) },
+                        onOpenWorkout = { nav.navigate(Route.WorkoutEditor) },
+                        onAdjust = { nav.navigate(Route.AdjustCopied) },
+                    )
+                }
+                composable<Route.WorkoutEditor> { entry ->
+                    val editor = nav.blockEditor(entry, container) ?: return@composable
+                    WorkoutEditorScreen(
+                        editor,
+                        onLeave = { nav.popBackStack() },
+                        onAddExercise = { nav.navigate(Route.ExercisePicker) },
+                        onReplace = { nav.navigate(Route.ExercisePicker) },
+                    )
+                }
+                composable<Route.ExercisePicker> { entry ->
+                    val editor = nav.blockEditor(entry, container) ?: return@composable
+                    ExercisePickerSheet(editor, onClose = { nav.popBackStack() }, onFilter = { nav.navigate(Route.ExerciseFilter) })
+                }
+                composable<Route.ExerciseFilter> { entry ->
+                    val editor = nav.blockEditor(entry, container) ?: return@composable
+                    ExerciseFilterSheet(editor, onClose = { nav.popBackStack() })
+                }
+                composable<Route.AdjustCopied> { entry ->
+                    val editor = nav.blockEditor(entry, container) ?: return@composable
+                    AdjustCopiedScreen(
+                        editor,
+                        onBack = { nav.popBackStack() },
+                        onAddExercise = { nav.navigate(Route.ExercisePicker) },
+                        onReplace = { nav.navigate(Route.ExercisePicker) },
                     )
                 }
             }
@@ -266,9 +354,19 @@ private fun NavHostController.activationViewModel(entry: NavBackStackEntry, cont
     return viewModel(parent) { ActivationViewModel(token, container.inviteApi, container.authApi, container.sessions) }
 }
 
+/** The block editor owned by the [Route.BlockFlow] graph entry, shared by the screens of the flow (004 research R10). */
+@Composable
+private fun NavHostController.blockEditor(entry: NavBackStackEntry, container: AppContainer): BlockEditorViewModel? {
+    val parent = remember(entry) { runCatching { getBackStackEntry<Route.BlockFlow>() }.getOrNull() } ?: return null
+    val route = parent.toRoute<Route.BlockFlow>()
+    return viewModel(parent) { BlockEditorViewModel(container.blockApi, container.exerciseLibrary, route.clientId, route.blockId, route.copy) }
+}
+
 /** Destinations of a logged-in user; when the session ends there, the login screen is shown. */
 private fun NavDestination.requiresSession(): Boolean =
-    hasRoute<Route.Home>() || hasRoute<Route.AccountCreated>() || hasRoute<Route.InviteClient>() || hasRoute<Route.ResendInvite>() || hasRoute<Route.InviteSent>()
+    hasRoute<Route.Home>() || hasRoute<Route.AccountCreated>() || hasRoute<Route.InviteClient>() || hasRoute<Route.ResendInvite>() ||
+        hasRoute<Route.InviteSent>() || hasRoute<Route.ClientDetail>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
+        hasRoute<Route.WorkoutEditor>() || hasRoute<Route.ExercisePicker>() || hasRoute<Route.ExerciseFilter>() || hasRoute<Route.AdjustCopied>()
 
 /** Replaces the whole back stack with [route]. */
 private fun NavHostController.resetTo(route: Route) {

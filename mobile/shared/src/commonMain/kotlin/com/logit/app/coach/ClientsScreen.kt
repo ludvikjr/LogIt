@@ -39,18 +39,22 @@ import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItEffects.glowShadow
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.block.PlanStatus
 import com.logit.app.resources.ic_chevron_right_18
+import com.logit.app.resources.ic_plus_14
 import com.logit.app.resources.ic_clock_14
 import com.logit.app.resources.ic_plus_20
 import com.logit.app.resources.ic_send_14
 
 /**
  * Clients tab of the coach, Figma 148:11061: header with the "+" button, "Your own training"
- * (003, Figma 330:13247), "Invites" and "Active" sections. The search field and the "Needs
- * attention" section belong to UC02, UC05 and UC06 and are not shown.
+ * (003, Figma 330:13247, 334:14425), "Invites" and "Active" sections. Active clients show their
+ * current block and open the client detail (004 FR-001, FR-002). The search field, the weeks
+ * progress under a row and the "Needs attention" section of this frame belong to UC05/UC06.
  *
  * [self] is the logged-in coach when they have own training; tapping the item switches to client
- * mode ([onOpenOwnTraining], UC09 1a). The coach is never counted among their clients.
+ * mode ([onOpenOwnTraining], UC09 1a) and "Plan" opens their own client detail ([onPlanOwn], 004
+ * FR-042). The coach is never counted among their clients.
  */
 @Composable
 fun ClientsScreen(
@@ -59,6 +63,8 @@ fun ClientsScreen(
     onResend: (InvitedClient) -> Unit,
     self: CurrentUser? = null,
     onOpenOwnTraining: () -> Unit = {},
+    onOpenClient: (String) -> Unit = {},
+    onPlanOwn: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -91,7 +97,7 @@ fun ClientsScreen(
             }
         }
 
-        if (self != null) OwnTrainingSection(self, onOpenOwnTraining)
+        if (self != null) OwnTrainingSection(self, state.ownTraining?.plan, onOpenOwnTraining, onPlanOwn)
         if (state.loadFailed) FieldMessage(CoachMessages.LOAD_FAILED, isError = true)
         if (state.isEmpty) {
             LogItCard(verticalPadding = 16.dp) {
@@ -108,8 +114,12 @@ fun ClientsScreen(
                 DividedItems(state.active) { client ->
                     PersonRow(
                         name = "${client.firstName} ${client.lastName}",
+                        caption = CoachMessages.planCaption(client.plan, "No block planned"),
                         avatar = { Avatar(initialsOf(client.firstName, client.lastName), colors.accentPrimary, colors.textOnAccent) },
-                    )
+                        onClick = { onOpenClient(client.clientId) },
+                    ) {
+                        LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
+                    }
                 }
             }
         }
@@ -117,22 +127,22 @@ fun ClientsScreen(
 }
 
 /**
- * "Your own training" section (Figma 330:13259): the coach's own item with "(you)" and the "Self"
- * chip. The block of the own plan belongs to UC02/UC03, so the caption is "No block scheduled".
+ * "Your own training" section (Figma 334:14425): the coach's own item with "(you)", the own block
+ * or "No block scheduled" (004 FR-043), the "Self" chip and the "Plan" action (FR-042).
  */
 @Composable
-private fun OwnTrainingSection(self: CurrentUser, onOpen: () -> Unit) {
+private fun OwnTrainingSection(self: CurrentUser, plan: PlanStatus?, onOpen: () -> Unit, onPlan: () -> Unit) {
     val colors = LogItTheme.colors
     ListSection("Your own training") {
         PersonRow(
             name = "${self.firstName} ${self.lastName} (you)",
-            caption = "No block scheduled",
+            caption = CoachMessages.planCaption(plan, "No block scheduled"),
             // The coach's own avatar shows the first initial, as in the mode bar and the profile (Figma 330:13264).
             avatar = { Avatar(initialsOf(self.firstName, ""), colors.accentSecondary, colors.textOnSecondary) },
             onClick = onOpen,
         ) {
             StatusChip("Self", colors.accentSecondarySoft, colors.accentSecondary)
-            LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
+            ActionChip("Plan", Res.drawable.ic_plus_14, onPlan, primary = true)
         }
     }
 }
