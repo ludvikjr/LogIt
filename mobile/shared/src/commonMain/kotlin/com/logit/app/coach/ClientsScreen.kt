@@ -127,7 +127,8 @@ private fun OwnTrainingSection(self: CurrentUser, onOpen: () -> Unit) {
         PersonRow(
             name = "${self.firstName} ${self.lastName} (you)",
             caption = "No block scheduled",
-            avatar = { Avatar(initialsOf(self.firstName, self.lastName), colors.accentSecondary, colors.textOnSecondary) },
+            // The coach's own avatar shows the first initial, as in the mode bar and the profile (Figma 330:13264).
+            avatar = { Avatar(initialsOf(self.firstName, ""), colors.accentSecondary, colors.textOnSecondary) },
             onClick = onOpen,
         ) {
             StatusChip("Self", colors.accentSecondarySoft, colors.accentSecondary)
