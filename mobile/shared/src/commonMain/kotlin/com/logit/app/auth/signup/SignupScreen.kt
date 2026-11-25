@@ -57,6 +57,7 @@ fun SignupScreen(
             LogItButton(
                 text = if (state.networkError) "Try again" else "Create account",
                 onClick = viewModel::submit,
+                enabled = state.canSubmit,
                 loading = state.submitting,
             )
             TextLinkLine("Already have an account?", "Log in", onLogIn)

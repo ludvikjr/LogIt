@@ -38,6 +38,28 @@ class SignupViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun createAccountIsEnabledOnlyForAValidForm() {
+        assertFalse(vm.state.value.canSubmit)
+        fillValidForm()
+        assertTrue(vm.state.value.canSubmit)
+
+        vm.onConsentChange(false)
+        assertFalse(vm.state.value.canSubmit, "consent missing")
+        vm.onConsentChange(true)
+        vm.onPasswordChange("password1")
+        assertFalse(vm.state.value.canSubmit, "common password")
+        vm.onPasswordChange("correct horse battery")
+        vm.onEmailChange("david@")
+        assertFalse(vm.state.value.canSubmit, "invalid email")
+        vm.onEmailChange("david@example.com")
+        vm.onFirstNameChange("   ")
+        assertFalse(vm.state.value.canSubmit, "blank first name")
+        vm.onFirstNameChange("David")
+        vm.onLastNameChange("x".repeat(101))
+        assertFalse(vm.state.value.canSubmit, "last name too long")
+    }
+
+    @Test
     fun missingConditionsAreAllShownAndNothingIsSent() {
         vm.onPasswordChange("password1")
         vm.submit()
