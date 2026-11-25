@@ -38,6 +38,18 @@ data class SignupState(
     val createdFirstName: String? = null,
 ) {
     val passwordAssessment: PasswordAssessment get() = PasswordPolicy.assess(password)
+
+    /** "Create account" is enabled only for a form that passes the local rules (FR-011b, UC11 5b). */
+    val canSubmit: Boolean
+        get() = nameError(firstName) == null && nameError(lastName) == null && EmailValidator.isValid(email) &&
+            passwordAssessment.violation == null && consent
+}
+
+/** Local rule for the first and last name (FR-010); the backend checks the same. */
+internal fun nameError(value: String): String? = when {
+    value.isBlank() -> AuthMessages.NAME_REQUIRED
+    value.trim().length > 100 -> AuthMessages.NAME_TOO_LONG
+    else -> null
 }
 
 /** Coach signup (US1, UC11, FR-010 – FR-018). */
@@ -57,11 +69,18 @@ class SignupViewModel(private val api: AuthApi, private val sessions: SessionMan
     fun onFirstNameChange(value: String) = _state.update { it.copy(firstName = value, firstNameError = null) }
     fun onLastNameChange(value: String) = _state.update { it.copy(lastName = value, lastNameError = null) }
     fun onEmailChange(value: String) = _state.update { it.copy(email = value, emailError = null, emailTaken = false) }
+    /** A filled-in email with an invalid format is pointed out as soon as the user leaves the field (FR-011b). */
+    fun onEmailFocusLost() = _state.update {
+        if (it.email.isNotBlank() && !EmailValidator.isValid(it.email)) it.copy(emailError = AuthMessages.EMAIL_INVALID) else it
+    }
     fun onPasswordChange(value: String) = _state.update { it.copy(password = value, passwordError = null) }
     fun onOwnTrainingChange(value: Boolean) = _state.update { it.copy(ownTraining = value) }
     fun onConsentChange(value: Boolean) = _state.update { it.copy(consent = value, consentError = null) }
 
-    /** Validates locally first, so the user sees every missing condition at once (UC11 5b). */
+    /**
+     * The button is disabled for an invalid form ([SignupState.canSubmit]); the local validation
+     * stays as a safeguard and shows every missing condition at once (UC11 5b).
+     */
     fun submit() {
         val s = _state.value
         if (s.submitting) return
@@ -133,12 +152,6 @@ class SignupViewModel(private val api: AuthApi, private val sessions: SessionMan
             if (failure.fieldErrors.isEmpty() && failure.code != "EMAIL_TAKEN") next = next.copy(generalError = AuthMessages.SOMETHING_WENT_WRONG)
             next
         }
-    }
-
-    private fun nameError(value: String): String? = when {
-        value.isBlank() -> AuthMessages.NAME_REQUIRED
-        value.trim().length > 100 -> AuthMessages.NAME_TOO_LONG
-        else -> null
     }
 
     private fun nameMessage(code: String) = if (code == "NAME_TOO_LONG") AuthMessages.NAME_TOO_LONG else AuthMessages.NAME_REQUIRED

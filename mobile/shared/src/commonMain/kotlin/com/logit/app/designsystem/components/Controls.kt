@@ -30,6 +30,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -116,7 +117,8 @@ fun OwnTrainingCard(title: String, description: String, checked: Boolean, onChec
 
 /**
  * Consent checkbox with links to the Terms of Use and Privacy Policy (Figma 180:11918, FR-010).
- * [isError] marks a missing consent after a submit attempt (UC11 5b).
+ * [isError] marks a missing consent after a submit attempt (UC11 5b); [required] adds the asterisk
+ * used for required fields.
  */
 @Composable
 fun ConsentCheckbox(
@@ -125,6 +127,7 @@ fun ConsentCheckbox(
     onOpenTerms: () -> Unit,
     onOpenPrivacy: () -> Unit,
     isError: Boolean = false,
+    required: Boolean = false,
 ) {
     val colors = LogItTheme.colors
     val box = RoundedCornerShape(8.dp)
@@ -134,6 +137,7 @@ fun ConsentCheckbox(
         withLink(LinkAnnotation.Clickable("terms", linkStyle) { onOpenTerms() }) { append("Terms of use") }
         append(" and ")
         withLink(LinkAnnotation.Clickable("privacy", linkStyle) { onOpenPrivacy() }) { append("Privacy policy") }
+        if (required) withStyle(SpanStyle(color = colors.statusDanger)) { append(" *") }
     }
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
