@@ -27,7 +27,8 @@
 | UC09 | Main success scenario, step 5 – the coach works with the app as a client | US1 | FR-007, FR-008 |
 | UC09 | Main success scenario, step 6 – return to coach mode from the top bar | US1 | FR-009 |
 | UC09 | 1a – switching from the "you" item in the client list | US2 | FR-002, FR-004 |
-| UC09 | 1b – switching from the screen shown after the account is created | US3 | FR-010, FR-011 |
+| UC09 | 1b – switching from the screen shown after the account is created | US3 | FR-010 |
+| UC09 | 1b.1a – own training cannot be turned on, the app stays in coach mode with an error and a retry | US3 | FR-011 |
 | UC09 | 4a – no own block scheduled, the home screen has no upcoming workout | US1 | FR-006 |
 | UC09 | Postconditions – client mode with the coach's own plan; clients' data unchanged; on failure the app stays in coach mode | US1, US3 | FR-008, FR-011, FR-012 |
 
