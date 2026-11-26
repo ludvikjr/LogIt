@@ -93,7 +93,7 @@ class BlockValidator {
             workout.exercises.forEachIndexed { e, exercise ->
                 allIds += exercise.id
                 val exercisePath = "$path.exercises[$e]"
-                validateExercise(exercise, exercisePath, context) { f, c -> err(f, c) }
+                validateExercise(exercise, exercisePath, context.knownExerciseIds) { f, c -> err(f, c) }
                 val supersetId = exercise.supersetId
                 if (supersetId != null) {
                     val superset = supersets[supersetId]
@@ -108,13 +108,14 @@ class BlockValidator {
         if (allIds.any { it == null } || allIds.size != allIds.toSet().size) err("workouts", ProblemCode.VALUE_OUT_OF_RANGE)
     }
 
-    private fun validateExercise(
+    /** Exercise id and value ranges of a prescription; also used for the copies in workout logs (006). */
+    fun validateExercise(
         exercise: PlannedExerciseInput,
         path: String,
-        context: BlockValidationContext,
+        knownExerciseIds: Set<UUID>,
         err: (String, String) -> Unit,
     ) {
-        if (exercise.exerciseId == null || exercise.exerciseId !in context.knownExerciseIds) err("$path.exerciseId", ProblemCode.EXERCISE_UNKNOWN)
+        if (exercise.exerciseId == null || exercise.exerciseId !in knownExerciseIds) err("$path.exerciseId", ProblemCode.EXERCISE_UNKNOWN)
         if (exercise.sets == null || exercise.sets !in COUNT) err("$path.sets", ProblemCode.VALUE_OUT_OF_RANGE)
         val unit = exercise.unit
         val min = exercise.amount?.min

@@ -29,6 +29,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import com.logit.backend.log.domain.CompletionService
 import java.time.Clock
 import java.util.UUID
 
@@ -47,6 +48,7 @@ class BlockService(
     private val validator: BlockValidator,
     private val calendar: BlockCalendar,
     private val clock: Clock,
+    private val completion: CompletionService,
 ) {
 
     @Transactional
@@ -199,6 +201,7 @@ class BlockService(
         val library = exercises.findAllById(planned.map { it.exerciseId }.toSet()).associateBy { it.id }
         val byWorkout = planned.groupBy { it.workoutId }
         val today = calendar.today()
+        val done = completion.forBlocks(listOf(block.id)).getValue(block.id)
         return BlockDto(
             id = block.id,
             clientId = block.clientId,
@@ -230,8 +233,7 @@ class BlockService(
                 )
             },
             weekOverview = calendar.weeks(block, today).map {
-                // Completed workouts come with UC04 (spec, Out of Scope).
-                WeekStatusDto(it.number, it.startDate, it.endDate, done = 0, planned = blockWorkouts.size, status = it.state.name)
+                WeekStatusDto(it.number, it.startDate, it.endDate, done.done(it.number), blockWorkouts.size, it.state.name, done.refs(it.number))
             },
         )
     }

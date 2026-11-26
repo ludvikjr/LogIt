@@ -143,3 +143,35 @@ class FakePlanApi : com.logit.app.plan.PlanApi {
     override suspend fun block(blockId: String) = blockResult.also { calls += "block:$blockId" }
     override suspend fun workout(workoutId: String) = workoutResult.also { calls += "workout:$workoutId" }
 }
+
+class FakeLogApi : com.logit.app.log.LogApi {
+    val calls = mutableListOf<String>()
+    val inputs = mutableListOf<com.logit.app.log.WorkoutLogInput>()
+    var saveResult: ApiResult<com.logit.app.log.WorkoutLog>? = null
+    var requestResult: ApiResult<com.logit.app.log.ChangeRequest>? = null
+    var logResult: ApiResult<com.logit.app.log.WorkoutLog> = ApiResult.NetworkError
+    var activityResult: ApiResult<List<com.logit.app.log.ActivityItem>> = ApiResult.Success(emptyList())
+
+    private fun echo(workoutId: String, input: com.logit.app.log.WorkoutLogInput, byCoach: Boolean) = com.logit.app.log.WorkoutLog(
+        id = input.id, clientId = "c1", workoutId = workoutId, workoutName = "Full body strength", blockId = "b1", date = input.date,
+        startedAt = input.startedAt, finishedAt = input.finishedAt, durationSeconds = input.durationSeconds, durationManual = input.durationManual,
+        loggedByCoach = byCoach, loggedByName = if (byCoach) "David" else "Ludvik", checkIn = input.checkIn,
+        week = com.logit.app.log.WeekProgress(2, input.date, input.date, 1, 2),
+    )
+
+    override suspend fun saveOwn(workoutId: String, input: com.logit.app.log.WorkoutLogInput): ApiResult<com.logit.app.log.WorkoutLog> {
+        calls += "save:$workoutId"; inputs += input
+        return saveResult ?: ApiResult.Success(echo(workoutId, input, false))
+    }
+    override suspend fun saveForClient(clientId: String, workoutId: String, input: com.logit.app.log.WorkoutLogInput): ApiResult<com.logit.app.log.WorkoutLog> {
+        calls += "coachSave:$clientId:$workoutId"; inputs += input
+        return saveResult ?: ApiResult.Success(echo(workoutId, input, true))
+    }
+    override suspend fun ownLog(logId: String) = logResult.also { calls += "log:$logId" }
+    override suspend fun clientLog(logId: String) = logResult.also { calls += "coachLog:$logId" }
+    override suspend fun activity() = activityResult.also { calls += "activity" }
+    override suspend fun requestChange(input: com.logit.app.log.ChangeRequestInput): ApiResult<com.logit.app.log.ChangeRequest> {
+        calls += "request:${input.proposedExerciseId}"
+        return requestResult ?: ApiResult.Success(com.logit.app.log.ChangeRequest(input.id, input.workoutId, input.proposedExerciseId, "Front squat", input.reason, "PENDING"))
+    }
+}

@@ -90,6 +90,7 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.compose.ui.test)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)

@@ -3,13 +3,14 @@ package com.logit.app
 import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import com.logit.app.core.session.KeychainSessionStore
+import com.logit.app.core.storage.KeychainTextStore
 import com.logit.app.navigation.DeepLinks
 import platform.Foundation.NSBundle
 
 /** Backend address from Info.plist (`LogItApiBaseUrl`, set from `API_BASE_URL` in Config.xcconfig). */
 private val container: AppContainer by lazy {
     val baseUrl = NSBundle.mainBundle.objectForInfoDictionaryKey("LogItApiBaseUrl") as? String ?: "http://localhost:8080"
-    AppContainer(baseUrl, KeychainSessionStore())
+    AppContainer(baseUrl, KeychainSessionStore(), KeychainTextStore("com.logit.app.workout", "current"))
 }
 
 /**

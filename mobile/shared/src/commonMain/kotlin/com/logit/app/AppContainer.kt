@@ -12,11 +12,20 @@ import com.logit.app.plan.PlanApi
 import com.logit.app.core.network.ApiClient
 import com.logit.app.core.session.SessionManager
 import com.logit.app.core.session.SessionStore
+import com.logit.app.core.storage.InMemoryTextStore
+import com.logit.app.core.storage.SecureTextStore
+import com.logit.app.log.ActiveWorkoutStore
+import com.logit.app.log.KtorLogApi
+import com.logit.app.log.LogApi
 import com.logit.app.invite.InviteApi
 import com.logit.app.invite.KtorInviteApi
 
 /** Manual dependency wiring (research R9). Created once per app process by the platform entry point. */
-class AppContainer(apiBaseUrl: String, sessionStore: SessionStore) {
+class AppContainer(
+    apiBaseUrl: String,
+    sessionStore: SessionStore,
+    workoutStore: SecureTextStore = InMemoryTextStore(),
+) {
     private val apiClient = ApiClient(apiBaseUrl)
     val authApi: AuthApi = KtorAuthApi(apiClient)
     val sessions = SessionManager(sessionStore, authApi)
@@ -24,6 +33,16 @@ class AppContainer(apiBaseUrl: String, sessionStore: SessionStore) {
     val inviteApi: InviteApi = KtorInviteApi(apiClient)
     val blockApi: BlockApi = KtorBlockApi(apiClient, sessions)
     val planApi: PlanApi = KtorPlanApi(apiClient, sessions)
+    val logApi: LogApi = KtorLogApi(apiClient, sessions)
+
+    /** The workout in progress, encrypted on the device; deleted on logout (006 research R4). */
+    val activeWorkouts = ActiveWorkoutStore(workoutStore).also { store -> sessions.onLogout = { store.clear() } }
+
+    /** A workout about to be started; the logging flow takes it, or the stored one when resuming. */
+    var pendingWorkout: com.logit.app.log.ActiveWorkout? = null
+
+    /** The stored workout in progress is opened once per app start (006 FR-017). */
+    var resumeChecked = false
 
     /** Loaded once and searched locally (004 research R2). */
     val exerciseLibrary = ExerciseLibrary(blockApi)

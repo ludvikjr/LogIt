@@ -41,7 +41,6 @@ import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
 import com.logit.app.block.PlanStatus
 import com.logit.app.resources.ic_chevron_right_18
-import com.logit.app.resources.ic_plus_14
 import com.logit.app.resources.ic_clock_14
 import com.logit.app.resources.ic_plus_20
 import com.logit.app.resources.ic_send_14
@@ -52,9 +51,9 @@ import com.logit.app.resources.ic_send_14
  * current block and open the client detail (004 FR-001, FR-002). The search field, the weeks
  * progress under a row and the "Needs attention" section of this frame belong to UC05/UC06.
  *
- * [self] is the logged-in coach when they have own training; tapping the item switches to client
- * mode ([onOpenOwnTraining], UC09 1a) and "Plan" opens their own client detail ([onPlanOwn], 004
- * FR-042). The coach is never counted among their clients.
+ * [self] is the logged-in coach when they have own training; tapping the item opens their own
+ * client detail like any other client ([onOpenOwn], 006 FR-040a). The coach is never counted
+ * among their clients.
  */
 @Composable
 fun ClientsScreen(
@@ -62,9 +61,8 @@ fun ClientsScreen(
     onInvite: () -> Unit,
     onResend: (InvitedClient) -> Unit,
     self: CurrentUser? = null,
-    onOpenOwnTraining: () -> Unit = {},
     onOpenClient: (String) -> Unit = {},
-    onPlanOwn: () -> Unit = {},
+    onOpenOwn: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -97,7 +95,7 @@ fun ClientsScreen(
             }
         }
 
-        if (self != null) OwnTrainingSection(self, state.ownTraining?.plan, onOpenOwnTraining, onPlanOwn)
+        if (self != null) OwnTrainingSection(self, state.ownTraining?.plan, onOpenOwn)
         if (state.loadFailed) FieldMessage(CoachMessages.LOAD_FAILED, isError = true)
         if (state.isEmpty) {
             LogItCard(verticalPadding = 16.dp) {
@@ -128,10 +126,11 @@ fun ClientsScreen(
 
 /**
  * "Your own training" section (Figma 334:14425): the coach's own item with "(you)", the own block
- * or "No block scheduled" (004 FR-043), the "Self" chip and the "Plan" action (FR-042).
+ * or "No block scheduled" (004 FR-043) and the "Self" chip; tapping it opens the coach's own client
+ * detail (006 FR-040a).
  */
 @Composable
-private fun OwnTrainingSection(self: CurrentUser, plan: PlanStatus?, onOpen: () -> Unit, onPlan: () -> Unit) {
+private fun OwnTrainingSection(self: CurrentUser, plan: PlanStatus?, onOpen: () -> Unit) {
     val colors = LogItTheme.colors
     ListSection("Your own training") {
         PersonRow(
@@ -142,7 +141,6 @@ private fun OwnTrainingSection(self: CurrentUser, plan: PlanStatus?, onOpen: () 
             onClick = onOpen,
         ) {
             StatusChip("Self", colors.accentSecondarySoft, colors.accentSecondary)
-            ActionChip("Plan", Res.drawable.ic_plus_14, onPlan, primary = true)
         }
     }
 }

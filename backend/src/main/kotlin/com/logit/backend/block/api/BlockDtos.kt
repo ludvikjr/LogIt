@@ -92,6 +92,8 @@ data class WeekStatusDto(
     val done: Int,
     val planned: Int,
     val status: String,
+    /** Logged workouts of the week (006 research R7). */
+    val logs: List<com.logit.backend.log.api.LogRefDto> = emptyList(),
 )
 
 /** `Block` from contracts/blocks-api.yaml. */
@@ -134,4 +136,6 @@ data class ClientDetailDto(
     val lastName: String,
     val self: Boolean,
     val plan: PlanStatusDto,
+    /** "This week" of a client with a current block (006 FR-037). */
+    val thisWeek: com.logit.backend.log.api.ThisWeekDto? = null,
 )
