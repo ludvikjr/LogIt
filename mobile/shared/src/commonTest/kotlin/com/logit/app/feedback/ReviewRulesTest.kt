@@ -31,9 +31,15 @@ class ReviewRulesTest {
     }
 
     @Test
-    fun aQuickReplyIsAppendedAsASentence() {
-        assertEquals("Great work.", ReviewRules.appendQuickReply("", "Great work"))
-        assertEquals("Depth is better. Add weight next week.", ReviewRules.appendQuickReply("Depth is better. ", "Add weight next week"))
+    fun theHomeCardCountsWorkoutsAndCommentsAndNamesTheOldestDay() {
+        val item = ReviewListItem("l1", "c1", "Ludvik", "Novák", "Full body", savedAt, 2)
+        val later = item.copy(logId = "l2", savedAt = savedAt + 1.days, commentCount = 1)
+        assertEquals("0 workouts to review", ReviewRules.workoutsToReview(0))
+        assertEquals("1 workout to review", ReviewRules.workoutsToReview(1))
+        assertEquals("Nothing is waiting for your feedback", ReviewRules.cardCaption(emptyList(), savedAt, TimeZone.UTC))
+        // savedAt is Monday, Nov 16; three days later the oldest is named by its weekday.
+        assertEquals("3 comments · oldest since Monday", ReviewRules.cardCaption(listOf(later, item), savedAt + 3.days, TimeZone.UTC))
+        assertEquals("2 comments · oldest since Nov 16", ReviewRules.cardCaption(listOf(item), savedAt + 9.days, TimeZone.UTC))
     }
 
     @Test

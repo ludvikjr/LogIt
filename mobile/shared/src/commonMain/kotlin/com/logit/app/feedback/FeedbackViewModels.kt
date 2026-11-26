@@ -159,8 +159,6 @@ class WorkoutReviewViewModel(
 
     fun setFeedback(text: String) = _state.update { it.copy(feedbackText = text.take(ReviewRules.TEXT_MAX)) }
 
-    fun quickReply(reply: String) = setFeedback(ReviewRules.appendQuickReply(_state.value.feedbackText, reply))
-
     fun sendFeedback() {
         val s = _state.value
         if (!s.canSendFeedback) return

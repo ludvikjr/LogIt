@@ -123,4 +123,17 @@ class FeedbackApiIntegrationTest : FeedbackTestSupport() {
         sendFeedback(f.coachToken, log).andExpect { status { isCreated() } }
         get("/api/v1/coach/clients/${f.client.id}", f.coachToken).andExpect { jsonPath("$.thisWeek.workouts[0].reviewState") { value("REVIEWED") } }
     }
+
+    @Test
+    fun `the block detail marks workouts with coach feedback`() {
+        val f = fixture()
+        val log = commentedLog(f)
+        val path = "/api/v1/me/blocks/${f.blockId}"
+        get(path, f.clientToken).andExpect { jsonPath("$.workouts[0].hasFeedback") { value(false) } }
+        sendComment(f.coachToken, log, firstExercise(log)).andExpect { status { isCreated() } }
+        get(path, f.clientToken).andExpect {
+            jsonPath("$.workouts[0].hasFeedback") { value(true) }
+            jsonPath("$.weekOverview[0].logs[0].hasFeedback") { value(true) }
+        }
+    }
 }

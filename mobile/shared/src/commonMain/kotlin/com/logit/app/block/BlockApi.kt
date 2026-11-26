@@ -142,7 +142,7 @@ data class WeekStatus(
 )
 
 @Serializable
-data class LogRef(val workoutId: String, val logId: String, val date: LocalDate, val loggedByCoach: Boolean = false)
+data class LogRef(val workoutId: String, val logId: String, val date: LocalDate, val loggedByCoach: Boolean = false, val hasFeedback: Boolean = false)
 
 @Serializable
 data class ThisWeekWorkout(

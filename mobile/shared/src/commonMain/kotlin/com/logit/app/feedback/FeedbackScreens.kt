@@ -58,7 +58,6 @@ import com.logit.app.resources.ic_send_18
 import com.logit.app.resources.ic_send_14
 import com.logit.app.resources.ic_swap_14
 import com.logit.app.resources.ic_trash_14
-import com.logit.app.resources.ic_trending_up_14
 import com.logit.app.resources.ic_alert_14
 import com.logit.app.resources.ic_alert_18
 import com.logit.app.resources.ic_weight_14
@@ -81,12 +80,6 @@ object FeedbackTexts {
 
     fun weekday(date: kotlinx.datetime.LocalDate) = date.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
 }
-
-private val QUICK_REPLY_ICONS = mapOf(
-    "Great work" to Res.drawable.ic_flame_14,
-    "Add weight next week" to Res.drawable.ic_trending_up_14,
-    "Watch your form" to Res.drawable.ic_alert_14,
-)
 
 // ---------------------------------------------------------------------------------------------
 // Coach – Feedback inbox (Figma 195:12147, 198:12206, 361:14774; FR-002 – FR-005)
@@ -180,44 +173,37 @@ private fun ReviewRowCard(item: ReviewListItem, now: kotlin.time.Instant, review
 // ---------------------------------------------------------------------------------------------
 // Coach – home card (Figma 148:10660; FR-027, FR-028)
 
-/** "To review" card of the coach's home; hidden with nothing awaiting review. */
+/**
+ * The review card of the coach's home below "Needs attention" (Figma 148:10660, 376:17090; FR-027,
+ * FR-028): the avatars of the clients waiting longest, the number of workouts and comments and the
+ * oldest day; it opens the overview, which sorts the workouts. With nothing waiting it shows 0.
+ */
 @Composable
-fun ReviewCard(viewModel: ReviewCardViewModel, onOpenReview: (String) -> Unit, onOpenInbox: () -> Unit) {
+fun ReviewCard(viewModel: ReviewCardViewModel, onOpenInbox: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
-    val waiting = state.value.orEmpty()
-    if (waiting.isEmpty()) return
+    val waiting = state.value ?: return
     val colors = LogItTheme.colors
     val now = Clock.System.now()
-    LogItCard(verticalPadding = 16.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    LogItText("To review", LogItTheme.typography.bodyStrong, colors.textPrimary)
-                    LogItText(if (waiting.size == 1) "1 workout is waiting for your feedback" else "${waiting.size} workouts are waiting for your feedback", LogItTheme.typography.caption, colors.textSecondary)
-                }
-                Box(Modifier.size(36.dp).clip(CircleShape).background(colors.accentSecondary), contentAlignment = Alignment.Center) {
-                    LogItText("${waiting.size}", LogItTheme.typography.bodyStrong, colors.textOnSecondary)
-                }
-            }
-            waiting.take(3).forEachIndexed { i, item ->
-                if (i > 0) LogItDivider()
-                Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenReview(item.logId) }.padding(vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Avatar(item.clientFirstName.take(1), colors.accentPrimary, colors.textOnAccent, size = 36.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        LogItText(item.clientName, LogItTheme.typography.bodyStrong, colors.textPrimary)
-                        LogItText("${item.workoutName} · ${ReviewRules.waiting(item.savedAt, now)}", LogItTheme.typography.caption, colors.textSecondary)
+    val avatarColors = listOf(colors.accentPrimary, colors.accentSecondary, colors.accentTertiary)
+    LogItCard(verticalPadding = 16.dp, modifier = Modifier.clickable(role = Role.Button, onClick = onOpenInbox)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (waiting.isEmpty()) {
+                IconTile(Res.drawable.ic_check_20, colors.accentPrimary, colors.accentPrimarySoft, 32.dp, 18.dp, 10.dp)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
+                    waiting.distinctBy { it.clientId }.take(3).forEachIndexed { i, item ->
+                        Box(Modifier.size(32.dp).clip(CircleShape).background(colors.bgSurface).padding(2.dp)) {
+                            Avatar(item.clientFirstName.take(1), avatarColors[i], colors.textOnAccent, size = 28.dp, textStyle = LogItTheme.typography.captionStrong)
+                        }
                     }
-                    LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
                 }
             }
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenInbox).padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
-                LogItText("See all workouts to review", LogItTheme.typography.captionStrong, colors.accentPrimary)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogItText(ReviewRules.workoutsToReview(waiting.size), LogItTheme.typography.bodyStrong, colors.textPrimary)
+                LogItText(ReviewRules.cardCaption(waiting, now), LogItTheme.typography.caption, colors.textSecondary)
             }
+            LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
         }
     }
 }
@@ -306,11 +292,6 @@ fun WorkoutReviewScreen(viewModel: WorkoutReviewViewModel, coachInitial: String,
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TextArea(state.feedbackText, viewModel::setFeedback, "How did the workout go overall?", "Overall feedback", maxLength = ReviewRules.TEXT_MAX)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ReviewRules.QUICK_REPLIES.forEach { reply ->
-                            QuickReplyChip(reply, QUICK_REPLY_ICONS.getValue(reply)) { viewModel.quickReply(reply) }
-                        }
-                    }
                 }
             }
         }
@@ -429,13 +410,4 @@ fun SummaryFeedbackCard(summary: com.logit.app.log.FeedbackSummary, date: kotlin
         "${FeedbackTexts.weekday(date)}, ${BlockTexts.shortDate(date)} · ${ReviewRules.comments(summary.commentCount)}",
         onOpen,
     )
-}
-
-/** A quick reply of the overall feedback (Figma 261:13888): `accent/primary-soft` chip that appends its text (FR-016). */
-@Composable
-private fun QuickReplyChip(text: String, icon: org.jetbrains.compose.resources.DrawableResource, onClick: () -> Unit) {
-    val colors = LogItTheme.colors
-    Box(Modifier.clip(RoundedCornerShape(999.dp)).clickable(role = Role.Button, onClick = onClick)) {
-        StatusChip(text, colors.accentPrimarySoft, colors.accentPrimary, icon)
-    }
 }

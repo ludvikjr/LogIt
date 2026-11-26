@@ -123,7 +123,7 @@ data class ChangeRequestInput(val proposedExerciseId: UUID? = null, val reason: 
 }
 
 /** A logged workout of a week (005 `WeekStatus.logs`, 006 research R7). */
-data class LogRefDto(val workoutId: UUID, val logId: UUID, val date: LocalDate, val loggedByCoach: Boolean)
+data class LogRefDto(val workoutId: UUID, val logId: UUID, val date: LocalDate, val loggedByCoach: Boolean, val hasFeedback: Boolean = false)
 
 data class ThisWeekWorkoutDto(
     val id: UUID,

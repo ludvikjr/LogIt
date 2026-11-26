@@ -72,14 +72,21 @@ object ReviewRules {
         return "$hour:${t.minute.toString().padStart(2, '0')} ${if (t.hour < 12) "AM" else "PM"}"
     }
 
-    /** The quick replies of the frame (research R11). */
-    val QUICK_REPLIES = listOf("Great work", "Add weight next week", "Watch your form")
+    /** "3 workouts to review" of the home card (FR-027). */
+    fun workoutsToReview(n: Int) = "$n ${if (n == 1) "workout" else "workouts"} to review"
 
-    /** Appends a quick reply as a sentence after the existing text (Edge Cases). */
-    fun appendQuickReply(text: String, reply: String): String {
-        val current = text.trimEnd()
-        val sentence = "$reply."
-        return if (current.isEmpty()) sentence else "$current $sentence"
+    /** "4 comments · oldest since Saturday", or the note with nothing waiting (FR-027). */
+    fun cardCaption(waiting: List<ReviewListItem>, now: Instant, zone: TimeZone = TimeZone.currentSystemDefault()): String {
+        val oldest = waiting.minOfOrNull { it.savedAt } ?: return "Nothing is waiting for your feedback"
+        val date = oldest.toLocalDateTime(zone).date
+        val days = date.daysUntil(now.toLocalDateTime(zone).date)
+        val since = when {
+            days == 0 -> "today"
+            days == 1 -> "yesterday"
+            days in 2..6 -> date.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
+            else -> BlockTexts.shortDate(date)
+        }
+        return "${comments(waiting.sumOf { it.commentCount })} · oldest since $since"
     }
 
     const val TEXT_MAX = 1000

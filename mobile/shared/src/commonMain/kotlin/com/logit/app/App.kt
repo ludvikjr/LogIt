@@ -252,13 +252,10 @@ fun App(container: AppContainer) {
                             )
                         },
                         coachHome = {
-                            ReviewCard(
-                                viewModel { ReviewCardViewModel(container.feedbackApi) },
-                                onOpenReview = { nav.navigate(Route.WorkoutReview(it)) },
-                                onOpenInbox = { nav.navigate(Route.FeedbackInbox) },
-                            )
                             NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
                             InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
+                            // 007 FR-027: below "Needs attention" (Figma 148:10660).
+                            ReviewCard(viewModel { ReviewCardViewModel(container.feedbackApi) }, onOpenInbox = { nav.navigate(Route.FeedbackInbox) })
                         },
                         planHome = {
                             PlanHome(
