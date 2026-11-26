@@ -98,55 +98,57 @@ fun WheelDatePickerSheet(
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(colors.bgSurface)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                    .navigationBarsPadding()
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    LogItText(
-                        "Cancel",
-                        LogItTheme.typography.bodyStrong,
-                        colors.textSecondary,
-                        Modifier.clickable(role = Role.Button, onClick = onDismiss).padding(4.dp),
-                    )
-                    LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f), TextAlign.Center)
-                    LogItText(
-                        "Done",
-                        LogItTheme.typography.bodyStrong,
-                        colors.accentPrimary,
-                        Modifier.clickable(role = Role.Button) { onPicked(clampedDate(year, month, day, maxDate, minDate)) }.padding(4.dp),
-                    )
-                }
-                Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT * VISIBLE_ITEMS), contentAlignment = Alignment.Center) {
-                    Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT).clip(RoundedCornerShape(12.dp)).background(colors.bgInset))
-                    Row(Modifier.fillMaxSize()) {
-                        Wheel(
-                            items = (1..daysInMonth(year, month)).map(Int::toString),
-                            selected = day - 1,
-                            onSelected = { day = it + 1 },
-                            label = "Day",
-                            modifier = Modifier.weight(0.8f),
+            Appear(SheetPanelEnter) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(colors.bgSurface)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                        .navigationBarsPadding()
+                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        LogItText(
+                            "Cancel",
+                            LogItTheme.typography.bodyStrong,
+                            colors.textSecondary,
+                            Modifier.clickable(role = Role.Button, onClick = onDismiss).padding(4.dp),
                         )
-                        Wheel(
-                            items = MONTH_NAMES,
-                            selected = month - 1,
-                            onSelected = { month = it + 1 },
-                            label = "Month",
-                            modifier = Modifier.weight(1.6f),
+                        LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f), TextAlign.Center)
+                        LogItText(
+                            "Done",
+                            LogItTheme.typography.bodyStrong,
+                            colors.accentPrimary,
+                            Modifier.clickable(role = Role.Button) { onPicked(clampedDate(year, month, day, maxDate, minDate)) }.padding(4.dp),
                         )
-                        Wheel(
-                            items = years.map(Int::toString),
-                            selected = years.indexOf(year).coerceAtLeast(0),
-                            onSelected = { year = years[it] },
-                            label = "Year",
-                            modifier = Modifier.weight(1f),
-                        )
+                    }
+                    Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT * VISIBLE_ITEMS), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT).clip(RoundedCornerShape(12.dp)).background(colors.bgInset))
+                        Row(Modifier.fillMaxSize()) {
+                            Wheel(
+                                items = (1..daysInMonth(year, month)).map(Int::toString),
+                                selected = day - 1,
+                                onSelected = { day = it + 1 },
+                                label = "Day",
+                                modifier = Modifier.weight(0.8f),
+                            )
+                            Wheel(
+                                items = MONTH_NAMES,
+                                selected = month - 1,
+                                onSelected = { month = it + 1 },
+                                label = "Month",
+                                modifier = Modifier.weight(1.6f),
+                            )
+                            Wheel(
+                                items = years.map(Int::toString),
+                                selected = years.indexOf(year).coerceAtLeast(0),
+                                onSelected = { year = years[it] },
+                                label = "Year",
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }

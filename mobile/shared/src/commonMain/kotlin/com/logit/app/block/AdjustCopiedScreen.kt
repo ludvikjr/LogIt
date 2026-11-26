@@ -1,5 +1,6 @@
 package com.logit.app.block
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -126,6 +127,7 @@ private fun AdjustCard(
     Column(
         Modifier
             .fillMaxWidth()
+            .animateContentSize()
             .clip(shape)
             .background(colors.bgSurface)
             .then(if (isNew) Modifier.border(1.5.dp, colors.accentSecondary, shape) else Modifier)

@@ -13,6 +13,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.logit.app.navigation.NavTransitions
+import com.logit.app.navigation.sheet
 import com.logit.app.auth.login.LoginScreen
 import com.logit.app.auth.login.LoginViewModel
 import com.logit.app.auth.reset.ForgotPasswordScreen
@@ -115,7 +117,14 @@ fun App(container: AppContainer) {
             }
         }
 
-        NavHost(nav, startDestination = start) {
+        NavHost(
+            nav,
+            startDestination = start,
+            enterTransition = NavTransitions.enter,
+            exitTransition = NavTransitions.exit,
+            popEnterTransition = NavTransitions.popEnter,
+            popExitTransition = NavTransitions.popExit,
+        ) {
             composable<Route.Login> { entry ->
                 val route = entry.toRoute<Route.Login>()
                 LoginScreen(
@@ -216,7 +225,7 @@ fun App(container: AppContainer) {
                     },
                 )
             }
-            composable<Route.NewBlock> { entry ->
+            sheet<Route.NewBlock> { entry ->
                 val clientId = entry.toRoute<Route.NewBlock>().clientId
                 val detailVm = viewModel { ClientDetailViewModel(container.blockApi, clientId) }
                 LaunchedEffect(Unit) { detailVm.refresh() }
@@ -254,12 +263,12 @@ fun App(container: AppContainer) {
                         onReplace = { nav.navigate(Route.ExercisePicker) },
                     )
                 }
-                composable<Route.ExercisePicker> { entry ->
-                    val editor = nav.blockEditor(entry, container) ?: return@composable
+                sheet<Route.ExercisePicker> { entry ->
+                    val editor = nav.blockEditor(entry, container) ?: return@sheet
                     ExercisePickerSheet(editor, onClose = { nav.popBackStack() }, onFilter = { nav.navigate(Route.ExerciseFilter) })
                 }
-                composable<Route.ExerciseFilter> { entry ->
-                    val editor = nav.blockEditor(entry, container) ?: return@composable
+                sheet<Route.ExerciseFilter> { entry ->
+                    val editor = nav.blockEditor(entry, container) ?: return@sheet
                     ExerciseFilterSheet(editor, onClose = { nav.popBackStack() })
                 }
                 composable<Route.AdjustCopied> { entry ->
@@ -272,14 +281,14 @@ fun App(container: AppContainer) {
                     )
                 }
             }
-            composable<Route.InviteClient> {
+            sheet<Route.InviteClient> {
                 InviteClientSheet(
                     viewModel = viewModel { InviteClientViewModel(container.coachApi) },
                     onClose = { nav.popBackStack() },
                     onSent = { nav.navigate(it.toSentRoute(resent = false)) { popUpTo<Route.InviteClient> { inclusive = true } } },
                 )
             }
-            composable<Route.ResendInvite> { entry ->
+            sheet<Route.ResendInvite> { entry ->
                 val route = entry.toRoute<Route.ResendInvite>()
                 InviteClientSheet(
                     viewModel = viewModel {
@@ -327,7 +336,7 @@ fun App(container: AppContainer) {
                 val route = entry.toRoute<Route.InviteActivated>()
                 AccountActivatedScreen(route.firstName, route.coachFirstName, onGoHome = { nav.resetTo(Route.Home) })
             }
-            composable<Route.InviteSent> { entry ->
+            sheet<Route.InviteSent> { entry ->
                 val route = entry.toRoute<Route.InviteSent>()
                 InviteSentScreen(
                     InvitedClient("", route.firstName, route.lastName, route.email, "", route.expiresAt, InviteStatus.PENDING),
