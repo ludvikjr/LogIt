@@ -31,4 +31,4 @@ val previewWorkout = ClientWorkout(
     ),
 )
 
-fun activeWorkout(): ActiveWorkout = previewWorkout.toActiveWorkout("log1", "u1", weeks = 4, today = logToday)!!
+fun activeWorkout(): ActiveWorkout = previewWorkout.toActiveWorkout("log1", "u1", today = logToday, weeks = 4)!!
