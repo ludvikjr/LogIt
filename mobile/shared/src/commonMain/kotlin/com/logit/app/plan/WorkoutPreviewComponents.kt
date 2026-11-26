@@ -25,7 +25,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import com.logit.app.block.BlockTexts
 import com.logit.app.designsystem.components.LogItCard
-import com.logit.app.designsystem.components.LogItIcon
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.components.drawHeroGlow

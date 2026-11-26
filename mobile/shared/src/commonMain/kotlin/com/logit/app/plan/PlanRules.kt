@@ -1,11 +1,11 @@
 package com.logit.app.plan
 
+import com.logit.app.block.AmountUnit
 import com.logit.app.block.BlockTexts
 import com.logit.app.block.Prescription
 import com.logit.app.block.WeekStatus
 import com.logit.app.block.WeightMode
 import com.logit.app.block.exerciseLabels
-import com.logit.app.core.format.Dates
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -121,8 +121,6 @@ object PlanTexts {
     /** "4 × 6", "3 × 1–3", "3 × 45 s": the unit is omitted for repetitions (Figma 261:12903). */
     fun amount(p: Prescription): String {
         val value = BlockTexts.range(p.amountMin, p.amountMax)
-        return if (p.unit == com.logit.app.block.AmountUnit.REPS) "${p.sets} × $value" else "${p.sets} × $value ${BlockTexts.unitShort(p.unit)}"
+        return if (p.unit == AmountUnit.REPS) "${p.sets} × $value" else "${p.sets} × $value ${BlockTexts.unitShort(p.unit)}"
     }
-
-    fun monthDay(date: LocalDate) = "${Dates.MONTHS[date.month.ordinal]} ${date.day}"
 }
