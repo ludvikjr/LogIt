@@ -73,6 +73,8 @@ data class ActiveWorkout(
     val workoutName: String,
     val weekNumber: Int,
     val coachName: String,
+    val blockStart: LocalDate,
+    val blockWeeks: Int,
     val minDate: LocalDate,
     val maxDate: LocalDate,
     val date: LocalDate,
@@ -87,6 +89,9 @@ data class ActiveWorkout(
     val labels: List<String> get() = exerciseLabels(exercises.map { it.supersetKey })
 
     fun exercise(key: String) = exercises.first { it.key == key }
+
+    /** Whether the log date can still be saved today (006 FR-003, FR-017a). */
+    fun saveableOn(today: LocalDate): Boolean = allowedLogDates(blockStart, blockWeeks, today)?.contains(date) == true
 
     fun start(checkIn: CheckIn, date: LocalDate, now: Instant) = copy(checkIn = checkIn, date = date, startedAt = now)
 
@@ -190,12 +195,12 @@ fun allowedLogDates(blockStart: LocalDate, weeks: Int, today: LocalDate): Closed
 }
 
 /** The workout of the preview as a workout in progress of the client (006 research R2). */
-fun ClientWorkout.toActiveWorkout(logId: String, userId: String, weeks: Int, today: LocalDate): ActiveWorkout? {
+fun ClientWorkout.toActiveWorkout(logId: String, userId: String, today: LocalDate, weeks: Int = block.weeks): ActiveWorkout? {
     val dates = allowedLogDates(block.startDate, weeks, today) ?: return null
     val rounds = supersets.associate { it.id to it.rounds }
     return ActiveWorkout(
         logId = logId, userId = userId, workoutId = id, workoutName = name, weekNumber = block.currentWeek ?: 1,
-        coachName = coach.firstName, minDate = dates.start, maxDate = dates.endInclusive, date = dates.endInclusive,
+        coachName = coach.firstName, blockStart = block.startDate, blockWeeks = weeks, minDate = dates.start, maxDate = dates.endInclusive, date = dates.endInclusive,
         exercises = exercises.map { e ->
             ActiveExercise(
                 key = e.id, plannedExerciseId = e.id, supersetKey = e.supersetId, supersetRounds = e.supersetId?.let { rounds[it] ?: e.sets },
@@ -222,6 +227,7 @@ fun Workout.toActiveWorkout(
     val rounds = supersets.associate { it.id to it.rounds }
     return ActiveWorkout(
         logId = logId, userId = coachId, workoutId = id, workoutName = name, weekNumber = weekNumber, coachName = coachName,
+        blockStart = blockStart, blockWeeks = weeks,
         minDate = dates.start, maxDate = dates.endInclusive, date = dates.endInclusive, loggingFor = client,
         exercises = exercises.map { p ->
             ActiveExercise(

@@ -41,7 +41,7 @@ data class PlanDto(
     val nextBlock: ClientBlockDto?,
 )
 
-data class BlockContextDto(val id: UUID, val name: String, val startDate: LocalDate, val status: String, val currentWeek: Int?)
+data class BlockContextDto(val id: UUID, val name: String, val startDate: LocalDate, val status: String, val currentWeek: Int?, val weeks: Int)
 
 data class ClientExerciseDto(
     val id: UUID,

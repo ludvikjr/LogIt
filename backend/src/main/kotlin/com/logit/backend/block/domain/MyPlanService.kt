@@ -85,7 +85,7 @@ class MyPlanService(
             id = workout.id,
             name = workout.name,
             durationMinutes = workout.durationMinutes,
-            block = BlockContextDto(block.id, block.name, block.startDate, calendar.status(block, today).name, calendar.currentWeek(block, today)),
+            block = BlockContextDto(block.id, block.name, block.startDate, calendar.status(block, today).name, calendar.currentWeek(block, today), block.weeks),
             coach = coachOf(user),
             supersets = supersets.findByWorkoutIdIn(listOf(workout.id)).map { SupersetDto(it.id, it.rounds) },
             exercises = planned.map { p ->

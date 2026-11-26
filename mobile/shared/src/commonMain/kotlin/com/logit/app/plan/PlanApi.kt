@@ -70,7 +70,7 @@ data class Plan(
 )
 
 @Serializable
-data class BlockContext(val id: String, val name: String, val startDate: LocalDate, val status: String, val currentWeek: Int? = null)
+data class BlockContext(val id: String, val name: String, val startDate: LocalDate, val status: String, val currentWeek: Int? = null, val weeks: Int = 1)
 
 @Serializable
 data class ClientExercise(
