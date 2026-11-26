@@ -5,8 +5,6 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.test.context.TestPropertySource
-import org.springframework.test.web.servlet.post
-import org.springframework.http.MediaType
 import java.util.UUID
 import kotlin.test.assertFalse
 
@@ -29,13 +27,10 @@ class CheckInLogSafetyTest : LogApiTestSupport() {
         val pain = "Left knee sore on stairs"
         val comment = "Grind on the last set"
         val reason = "Squats bother my lower back"
-        val json = logJson(id, exercises = listOf(LoggedEx(f.planned[0], extra = ""","feedbackComment":"$comment","actualRpe":8""")), sleep = "6.5", pain = pain)
+        val request = ""","changeRequest":{"proposedExerciseId":"$FRONT_SQUAT","reason":"$reason"}"""
+        val json = logJson(id, exercises = listOf(LoggedEx(f.planned[0], extra = ""","feedbackComment":"$comment","actualRpe":8$request""")), sleep = "6.5", pain = pain)
         postLog(f.clientToken, f.workoutId, json).andExpect { status { isCreated() } }
         get("/api/v1/me/logs/$id", f.clientToken)
-        mockMvc.post("/api/v1/me/change-requests") {
-            header("Authorization", "Bearer ${f.clientToken}"); contentType = MediaType.APPLICATION_JSON
-            content = """{"id":"${UUID.randomUUID()}","workoutId":"${f.workoutId}","originalExerciseId":"$SQUAT","proposedExerciseId":"$FRONT_SQUAT","reason":"$reason"}"""
-        }.andExpect { status { isCreated() } }
         val logs = output.all
         listOf(pain, comment, reason).forEach { assertFalse(logs.contains(it), "A health or personal value appeared in the logs: ${it.take(4)}…") }
         assertFalse(Regex("\\b6\\.5\\b").containsMatchIn(logs), "The sleep hours appeared in the logs")

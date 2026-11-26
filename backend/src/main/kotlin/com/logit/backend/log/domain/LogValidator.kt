@@ -86,6 +86,16 @@ class LogValidator(private val blockValidator: BlockValidator) {
             }
             if ((e.feedbackComment?.length ?: 0) > COMMENT_MAX) err("$path.feedbackComment", ProblemCode.VALUE_OUT_OF_RANGE)
             if (e.actualRpe != null && e.actualRpe !in RPE) err("$path.actualRpe", ProblemCode.VALUE_OUT_OF_RANGE)
+            e.changeRequest?.let { r ->
+                // 007 FR-035: only for an exercise of the plan that was not swapped (006 FR-033).
+                val requestPath = "$path.changeRequest"
+                val swapped = e.exerciseId != null && e.exerciseId != e.originalExerciseId
+                if (e.plannedExerciseId == null || swapped) err(requestPath, ProblemCode.REQUEST_NOT_ALLOWED)
+                if (r.proposedExerciseId == null || r.proposedExerciseId !in context.knownExerciseIds) err("$requestPath.proposedExerciseId", ProblemCode.EXERCISE_UNKNOWN)
+                else if (r.proposedExerciseId == e.originalExerciseId) err("$requestPath.proposedExerciseId", ProblemCode.SAME_EXERCISE)
+                val reason = r.reason?.trim().orEmpty()
+                if (reason.isEmpty() || reason.length > TEXT_MAX) err("$requestPath.reason", ProblemCode.VALUE_OUT_OF_RANGE)
+            }
         }
         if (input.exercises.none { it.sets.isNotEmpty() }) err("exercises", ProblemCode.NO_SETS)
     }

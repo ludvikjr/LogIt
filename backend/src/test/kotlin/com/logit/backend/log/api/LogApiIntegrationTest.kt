@@ -169,27 +169,59 @@ class LogApiIntegrationTest : LogApiTestSupport() {
     }
 
     @Test
-    fun `change requests are sent once, to the coach, and never change the plan`() {
+    fun `change requests are saved with the log, once, for the coach, and never change the plan`() {
         val f = fixture()
+        fun request(proposed: UUID = FRONT_SQUAT, reason: String = "Back squats bother my lower back") =
+            ""","changeRequest":{"proposedExerciseId":"$proposed","reason":"$reason"}"""
         val id = UUID.randomUUID()
-        fun send(token: String, json: String) = mockMvc.post("/api/v1/me/change-requests") {
-            header("Authorization", "Bearer $token"); contentType = MediaType.APPLICATION_JSON; content = json
-        }
-        fun body(proposed: UUID = FRONT_SQUAT, reason: String = "Back squats bother my lower back", requestId: UUID = id) =
-            """{"id":"$requestId","workoutId":"${f.workoutId}","plannedExerciseId":"${f.planned[0]}","originalExerciseId":"$SQUAT","proposedExerciseId":"$proposed","reason":"$reason"}"""
-        send(f.clientToken, body()).andExpect {
-            status { isCreated() }
-            jsonPath("$.status") { value("PENDING") }
-            jsonPath("$.proposedExerciseName") { value("Front squat") }
-        }
-        send(f.clientToken, body()).andExpect { status { isOk() } }
-        send(f.clientToken, body(proposed = SQUAT, requestId = UUID.randomUUID())).andExpect {
-            status { isUnprocessableEntity() }
-            jsonPath("$.errors[0].code") { value("SAME_EXERCISE") }
-        }
-        send(f.clientToken, body(reason = " ", requestId = UUID.randomUUID())).andExpect { status { isUnprocessableEntity() } }
-        send(createSession(activeClient(f.coach).id), body(requestId = UUID.randomUUID())).andExpect { status { isNotFound() } }
-        assertEquals(f.coach.id, jdbc.sql("SELECT coach_id FROM change_request WHERE id = ?").param(id).query(UUID::class.java).single())
+        val json = logJson(id, exercises = listOf(LoggedEx(f.planned[0], extra = request()), LoggedEx(f.planned[1], originalId = PLANK)))
+        postLog(f.clientToken, f.workoutId, json).andExpect { status { isCreated() } }
+        postLog(f.clientToken, f.workoutId, json).andExpect { status { isOk() } }
+        assertEquals(1, jdbc.sql("SELECT count(*) FROM change_request").query(Int::class.java).single())
+        assertEquals(f.coach.id, jdbc.sql("SELECT coach_id FROM change_request").query(UUID::class.java).single())
+        assertEquals("PENDING", jdbc.sql("SELECT status FROM change_request").query(String::class.java).single())
+        assertEquals(
+            jdbc.sql("SELECT id FROM workout_log_exercise WHERE log_id = ? AND position = 0").param(id).query(UUID::class.java).single(),
+            jdbc.sql("SELECT log_exercise_id FROM change_request").query(UUID::class.java).single(),
+        )
+        // A request alone puts the log among those awaiting review (007 FR-001).
+        assertEquals(true, jdbc.sql("SELECT needs_review FROM workout_log WHERE id = ?").param(id).query(Boolean::class.java).single())
         assertEquals(SQUAT, jdbc.sql("SELECT exercise_id FROM planned_exercise WHERE id = ?").param(f.planned[0]).query(UUID::class.java).single())
+
+        postLog(f.clientToken, f.secondWorkoutId, logJson(exercises = listOf(LoggedEx(null, extra = request())))).andExpect {
+            status { isUnprocessableEntity() }
+            jsonPath("$.errors[0].field") { value("exercises[0].changeRequest") }
+            jsonPath("$.errors[0].code") { value("REQUEST_NOT_ALLOWED") }
+        }
+    }
+
+    @Test
+    fun `a change request must propose another library exercise with a reason`() {
+        val f = fixture()
+        fun post(proposed: UUID, reason: String) = postLog(
+            f.clientToken, f.workoutId,
+            logJson(exercises = listOf(LoggedEx(f.planned[0], extra = ""","changeRequest":{"proposedExerciseId":"$proposed","reason":"$reason"}"""))),
+        )
+        post(SQUAT, "Same").andExpect { jsonPath("$.errors[0].code") { value("SAME_EXERCISE") } }
+        post(UUID.randomUUID(), "Unknown").andExpect { jsonPath("$.errors[0].code") { value("EXERCISE_UNKNOWN") } }
+        post(FRONT_SQUAT, " ").andExpect { jsonPath("$.errors[0].field") { value("exercises[0].changeRequest.reason") } }
+        assertEquals(0, logCount())
+    }
+
+    @Test
+    fun `logs with a comment await review, logs with only an actual RPE or logged by the coach do not`() {
+        val f = fixture()
+        val commented = UUID.randomUUID()
+        postLog(f.clientToken, f.workoutId, logJson(commented, exercises = listOf(LoggedEx(f.planned[0], extra = ""","feedbackComment":"Grind"""")))).andExpect { status { isCreated() } }
+        val rpeOnly = UUID.randomUUID()
+        postLog(f.clientToken, f.secondWorkoutId, logJson(rpeOnly, exercises = listOf(LoggedEx(null, originalId = PLANK, extra = ""","actualRpe":8""")))).andExpect { status { isCreated() } }
+        fun needsReview(id: UUID) = jdbc.sql("SELECT needs_review FROM workout_log WHERE id = ?").param(id).query(Boolean::class.java).single()
+        assertEquals(true, needsReview(commented))
+        assertEquals(false, needsReview(rpeOnly))
+
+        val g = fixture()
+        val byCoach = UUID.randomUUID()
+        postCoachLog(g.coachToken, g.client.id, g.workoutId, logJson(byCoach, exercises = listOf(LoggedEx(g.planned[0], extra = ""","feedbackComment":"Coach note"""")))).andExpect { status { isCreated() } }
+        assertEquals(false, needsReview(byCoach))
     }
 }

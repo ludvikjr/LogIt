@@ -55,4 +55,10 @@ object ProblemCode {
     const val EXERCISE_NOT_IN_WORKOUT = "EXERCISE_NOT_IN_WORKOUT"
     const val NO_SETS = "NO_SETS"
     const val SAME_EXERCISE = "SAME_EXERCISE"
+
+    // 007 contracts/feedback-api.yaml
+    const val REQUEST_NOT_ALLOWED = "REQUEST_NOT_ALLOWED"
+    const val COMMENT_EXISTS = "COMMENT_EXISTS"
+    const val EXERCISE_NOT_AWAITING_FEEDBACK = "EXERCISE_NOT_AWAITING_FEEDBACK"
+    const val WORKOUT_ALREADY_REVIEWED = "WORKOUT_ALREADY_REVIEWED"
 }

@@ -21,6 +21,9 @@ class BlockCalendar(private val clock: Clock, private val properties: LogItPrope
 
     fun today(): LocalDate = LocalDate.now(clock.withZone(properties.timeZone))
 
+    /** The calendar day of an instant in `logit.time-zone`. */
+    fun dateOf(instant: java.time.Instant): LocalDate = LocalDate.ofInstant(instant, properties.timeZone)
+
     fun status(block: TrainingBlock, today: LocalDate = today()): BlockStatus = when {
         today < block.startDate -> BlockStatus.UPCOMING
         today > block.endDate -> BlockStatus.FINISHED
