@@ -26,8 +26,8 @@ data class DraftErrors(
  * in the app so that errors show without a request. The backend stays authoritative.
  */
 object BlockRules {
-    const val NAME_MAX = 100
-    const val NOTE_MAX = 500
+    const val NAME_MAX_LENGTH = 100
+    const val NOTE_MAX_LENGTH = 500
 
     fun validate(draft: BlockDraft): DraftErrors {
         val name = draft.name.trim()
@@ -48,7 +48,7 @@ object BlockRules {
         return DraftErrors(
             name = when {
                 name.isEmpty() -> BlockTexts.NAME_REQUIRED
-                name.length > NAME_MAX -> BlockTexts.NAME_TOO_LONG
+                name.length > NAME_MAX_LENGTH -> BlockTexts.NAME_TOO_LONG
                 else -> null
             },
             weeks = if (draft.weeks !in 1..BlockDraft.MAX_WEEKS) BlockTexts.WEEKS_OUT_OF_RANGE else null,
@@ -62,7 +62,7 @@ object BlockRules {
     /** FR-020: a workout needs a name and at least one exercise. */
     fun validateWorkout(w: DraftWorkout): String? = when {
         w.name.trim().isEmpty() -> BlockTexts.WORKOUT_NAME_REQUIRED
-        w.name.trim().length > NAME_MAX -> BlockTexts.NAME_TOO_LONG
+        w.name.trim().length > NAME_MAX_LENGTH -> BlockTexts.NAME_TOO_LONG
         w.exercises.isEmpty() -> BlockTexts.WORKOUT_EXERCISE_REQUIRED
         else -> null
     }
@@ -80,7 +80,7 @@ object BlockRules {
             !amountOk -> BlockTexts.amountInvalid(p.unit)
             !rpeOk -> BlockTexts.RPE_INVALID
             !weightOk -> BlockTexts.WEIGHT_INVALID
-            p.note.length > NOTE_MAX -> BlockTexts.NOTE_TOO_LONG
+            p.note.length > NOTE_MAX_LENGTH -> BlockTexts.NOTE_TOO_LONG
             else -> null
         }
     }
