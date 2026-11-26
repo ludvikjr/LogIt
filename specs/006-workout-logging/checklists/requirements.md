@@ -31,4 +31,4 @@
 
 ## Notes
 
-- States without a Figma frame are listed in the UI Reference as "to be designed" and are designed in Figma before implementation.
+- States missing in Figma were designed from the existing components and are referenced in the UI Reference.
