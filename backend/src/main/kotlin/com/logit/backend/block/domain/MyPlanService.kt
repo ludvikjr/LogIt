@@ -23,6 +23,10 @@ import com.logit.backend.block.persistence.Workout
 import com.logit.backend.block.persistence.WorkoutRepository
 import com.logit.backend.common.api.ApiException
 import com.logit.backend.common.api.ProblemCode
+import com.logit.backend.log.api.ThisWeekDto
+import com.logit.backend.log.api.ThisWeekWorkoutDto
+import com.logit.backend.log.domain.BlockCompletion
+import com.logit.backend.log.domain.CompletionService
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -43,6 +47,7 @@ class MyPlanService(
     private val exercises: ExerciseRepository,
     private val users: UserAccountRepository,
     private val calendar: BlockCalendar,
+    private val completion: CompletionService,
 ) {
     private val calculator = MyPlanCalculator(calendar)
 
@@ -52,11 +57,12 @@ class MyPlanService(
         val (current, next) = calculator.select(blocks.findByClientIdOrderByStartDate(user.id), today)
         val shown = listOfNotNull(current, next)
         val content = workoutsOf(shown.map { it.id })
+        val done = completion.forBlocks(shown.map { it.id })
         return PlanDto(
             today = today,
             coach = coachOf(user),
-            currentBlock = current?.let { calculator.clientBlock(it, content[it.id].orEmpty(), today) },
-            nextBlock = next?.let { calculator.clientBlock(it, content[it.id].orEmpty(), today) },
+            currentBlock = current?.let { calculator.clientBlock(it, content[it.id].orEmpty(), today, done.getValue(it.id)) },
+            nextBlock = next?.let { calculator.clientBlock(it, content[it.id].orEmpty(), today, done.getValue(it.id)) },
         )
     }
 
@@ -64,7 +70,7 @@ class MyPlanService(
     fun block(user: UserAccount, blockId: UUID): ClientBlockDto {
         val today = calendar.today()
         val block = ownVisibleBlock(user, blockId, today)
-        return calculator.clientBlock(block, workoutsOf(listOf(block.id))[block.id].orEmpty(), today)
+        return calculator.clientBlock(block, workoutsOf(listOf(block.id))[block.id].orEmpty(), today, completion.forBlocks(listOf(block.id)).getValue(block.id))
     }
 
     @Transactional(readOnly = true)
@@ -74,6 +80,7 @@ class MyPlanService(
         val block = ownVisibleBlock(user, workout.blockId, today)
         val planned = plannedExercises.findByWorkoutIdInOrderByPosition(listOf(workout.id))
         val names = exercises.findAllById(planned.map { it.exerciseId }.toSet()).associate { it.id to it.name }
+        val log = calendar.currentWeek(block, today)?.let { completion.forBlocks(listOf(block.id)).getValue(block.id).log(it, workout.id) }
         return ClientWorkoutDto(
             id = workout.id,
             name = workout.name,
@@ -93,6 +100,30 @@ class MyPlanService(
                     weight = p.weightKg?.let { WeightDto(it.stripTrailingZeros(), p.weightMode) },
                     note = p.note,
                 )
+            },
+            doneThisWeek = log != null,
+            logId = log?.id,
+        )
+    }
+
+    /** "This week" of a client's current block for the coach's client detail (006 FR-037), or null. */
+    @Transactional(readOnly = true)
+    fun thisWeek(clientId: UUID): ThisWeekDto? {
+        val today = calendar.today()
+        val block = calculator.select(blocks.findByClientIdOrderByStartDate(clientId), today).first ?: return null
+        val week = calendar.currentWeek(block, today) ?: return null
+        val start = block.startDate.plusDays(7L * (week - 1))
+        val done = completion.forBlocks(listOf(block.id)).getValue(block.id)
+        val blockWorkouts = workouts.findByBlockIdOrderByPosition(block.id)
+        return ThisWeekDto(
+            number = week,
+            startDate = start,
+            endDate = start.plusDays(6),
+            done = done.done(week),
+            planned = blockWorkouts.size,
+            workouts = blockWorkouts.map { w ->
+                val log = done.log(week, w.id)
+                ThisWeekWorkoutDto(w.id, w.name, w.position, log?.logDate, log?.id, log?.loggedByCoach ?: false)
             },
         )
     }
@@ -138,28 +169,34 @@ class MyPlanCalculator(private val calendar: BlockCalendar) {
         return current to next
     }
 
-    fun clientBlock(block: TrainingBlock, blockWorkouts: List<BlockWorkout>, today: LocalDate) = ClientBlockDto(
-        id = block.id,
-        name = block.name,
-        startDate = block.startDate,
-        endDate = block.endDate,
-        weeks = block.weeks,
-        status = calendar.status(block, today).name,
-        currentWeek = calendar.currentWeek(block, today),
-        // Completed workouts come with UC04 (research R3).
-        weekOverview = calendar.weeks(block, today).map {
-            WeekStatusDto(it.number, it.startDate, it.endDate, done = 0, planned = blockWorkouts.size, status = it.state.name)
-        },
-        workouts = blockWorkouts.map {
-            WorkoutSummaryDto(
-                id = it.workout.id,
-                name = it.workout.name,
-                position = it.workout.position,
-                durationMinutes = it.workout.durationMinutes,
-                exerciseCount = it.exerciseCount,
-                supersetCount = it.supersetCount,
-                doneThisWeek = false,
-            )
-        },
-    )
+    fun clientBlock(block: TrainingBlock, blockWorkouts: List<BlockWorkout>, today: LocalDate, done: BlockCompletion = BlockCompletion.EMPTY): ClientBlockDto {
+        val week = calendar.currentWeek(block, today)
+        return ClientBlockDto(
+            id = block.id,
+            name = block.name,
+            startDate = block.startDate,
+            endDate = block.endDate,
+            weeks = block.weeks,
+            status = calendar.status(block, today).name,
+            currentWeek = week,
+            weekOverview = calendar.weeks(block, today).map {
+                WeekStatusDto(it.number, it.startDate, it.endDate, done.done(it.number), blockWorkouts.size, it.state.name, done.refs(it.number))
+            },
+            workouts = blockWorkouts.map {
+                val log = week?.let { w -> done.log(w, it.workout.id) }
+                WorkoutSummaryDto(
+                    id = it.workout.id,
+                    name = it.workout.name,
+                    position = it.workout.position,
+                    durationMinutes = it.workout.durationMinutes,
+                    exerciseCount = it.exerciseCount,
+                    supersetCount = it.supersetCount,
+                    doneThisWeek = log != null,
+                    completedOn = log?.logDate,
+                    logId = log?.id,
+                    loggedByCoach = log?.loggedByCoach ?: false,
+                )
+            },
+        )
+    }
 }
