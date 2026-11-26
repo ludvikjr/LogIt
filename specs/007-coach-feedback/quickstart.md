@@ -13,6 +13,13 @@ cd backend && ./gradlew test
 cd mobile && ./gradlew :shared:allTests
 ```
 
+## Migration check
+
+Before the first start with `schema 007`, the dev database has a change request sent during a
+saved workout and one sent during a discarded workout (both from `006`). After the start, the
+first has `log_exercise_id` of its logged exercise and the workout awaits review; the second is
+deleted; logs with a client comment have `needs_review = true`.
+
 ## Manual validation scenarios
 
 Prepare a coach with own training and an active client with a current block. As the client, log
@@ -24,8 +31,8 @@ only actual RPEs, C with only a change request ("Front squat instead", a reason)
 | 1 | US5 | During workout C, before finishing, open the coach's overview | C is not there; the client's feedback sheet shows "{coach} gets it when you finish the workout" / "Pending" (147:10576, 147:10696) |
 | 2 | US5 | Start another workout, add a change request, discard the workout | No request reaches the coach |
 | 3 | US1 | As the coach, Home | Review card with 2 and the rows of A and C (148:10660) |
-| 4 | US1 | Card link → overview "Waiting" | A and C, the longest waiting first, with the client, workout, waiting time and comments; B is not listed (195:12147) |
-| 5 | US1 | Open A | Summary chips, check-in, exercises awaiting feedback first with "RPE 8 · Hard", other exercises with achieved sets (261:13761) |
+| 4 | US1 | Card link → overview "Waiting" | A and C, the longest waiting first, with the client, workout, waiting time, comments and A's first comment with "RPE 8 · Hard"; B is not listed (195:12147) |
+| 5 | US1 | Open A | Summary chips, check-in, exercises awaiting feedback first with "RPE 8 · Hard", other exercises with their top set (261:13761) |
 | 6 | US2 | "Reply" on the first exercise, write a comment, "Send" | "Sent · {time}" under the comment, no "Reply" (361:15139, 361:15409) |
 | 7 | US2 | Turn off the connection, comment on the second exercise | "Not sent", "Can't send the comment…", "Retry", "Delete"; "Send feedback" disabled with the note (361:15139) |
 | 8 | US2 | Close the app, open A again, turn the connection on, "Retry" | The draft is still there and is sent once |
