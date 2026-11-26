@@ -181,7 +181,7 @@ In the review, an exercise with the client's change request shows the planned ex
 **The workout review**
 
 - **FR-006**: The workout review MUST show the client's name, the workout name and date, and the summary: duration, completed sets ("N of M"), total volume and the swapped exercises with "Swapped from {original}", computed as in the workout summary (`006` FR-021).
-- **FR-007**: The review MUST show the check-in answers: sleep, pain or soreness and other factors (`006` FR-004).
+- **FR-007**: The review MUST show the check-in answers the client gave: sleep, pain or soreness and other factors (`006` FR-004); a skipped check-in (`006` FR-005) shows no check-in section.
 - **FR-008**: The review MUST show the exercises awaiting feedback (with a client comment or a change request) first, in workout order, each with its label, name, prescription, achieved sets, the client's comment, the actual RPE with its band (`006` FR-025), the change request (FR-032) and either the reply action or the coach's sent comment.
 - **FR-009**: The review MUST then show the other exercises in workout order with their label, name, prescription and achieved sets (amount and weight per set); an exercise left without filled sets MUST be shown as not performed.
 - **FR-010**: The check-in answers are health data: they MUST be visible only to the client and their coach and MUST NOT appear in application logs (constitution III). The texts of comments, feedback and replies MUST NOT appear in application logs either, because clients use them to describe pain and health.
