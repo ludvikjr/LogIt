@@ -29,6 +29,9 @@ object BlockRules {
     const val NAME_MAX_LENGTH = 100
     const val NOTE_MAX_LENGTH = 500
 
+    /** 005 data-model.md `workout.duration_minutes`. */
+    val DURATION_MINUTES = 5..300
+
     fun validate(draft: BlockDraft): DraftErrors {
         val name = draft.name.trim()
         val workoutErrors = mutableMapOf<String, String>()
@@ -64,6 +67,7 @@ object BlockRules {
         w.name.trim().isEmpty() -> BlockTexts.WORKOUT_NAME_REQUIRED
         w.name.trim().length > NAME_MAX_LENGTH -> BlockTexts.NAME_TOO_LONG
         w.exercises.isEmpty() -> BlockTexts.WORKOUT_EXERCISE_REQUIRED
+        w.durationMinutes != null && w.durationMinutes !in DURATION_MINUTES -> BlockTexts.DURATION_OUT_OF_RANGE
         else -> null
     }
 
@@ -93,7 +97,7 @@ object BlockRules {
             val match = path.find(error.field)
             val workout = match?.groupValues?.get(1)?.toIntOrNull()?.let { draft.workouts.getOrNull(it) }
             val exercise = match?.groupValues?.get(2)?.toIntOrNull()?.let { workout?.exercises?.getOrNull(it) }
-            val message = BlockTexts.forCode(error.code)
+            val message = if (error.field.endsWith(".durationMinutes")) BlockTexts.DURATION_OUT_OF_RANGE else BlockTexts.forCode(error.code)
             result = when {
                 exercise != null -> {
                     val mismatch = if (error.code == "SUPERSET_SETS_MISMATCH") setOfNotNull(exercise.supersetId) else emptySet()

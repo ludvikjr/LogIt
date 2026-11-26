@@ -22,7 +22,13 @@ abstract class BlockApiTestSupport : IntegrationTest() {
         val extra: String = "",
     )
 
-    data class W(val name: String = "Full body", val exercises: List<Ex> = listOf(Ex()), val supersets: Map<UUID, Int> = emptyMap(), val id: UUID = UUID.randomUUID())
+    data class W(
+        val name: String = "Full body",
+        val exercises: List<Ex> = listOf(Ex()),
+        val supersets: Map<UUID, Int> = emptyMap(),
+        val id: UUID = UUID.randomUUID(),
+        val durationMinutes: Int? = null,
+    )
 
     fun blockJson(
         id: UUID = UUID.randomUUID(),
@@ -37,7 +43,8 @@ abstract class BlockApiTestSupport : IntegrationTest() {
                 val superset = e.supersetId?.let { "\"$it\"" } ?: "null"
                 """{"id":"${e.id}","exerciseId":"${e.exerciseId}","supersetId":$superset,"sets":${e.sets},"unit":"REPS","amount":{"min":${e.amount}}${e.extra}}"""
             }
-            """{"id":"${w.id}","name":"${w.name}","supersets":[$ss],"exercises":[$es]}"""
+            val duration = w.durationMinutes?.let { ""","durationMinutes":$it""" }.orEmpty()
+            """{"id":"${w.id}","name":"${w.name}"$duration,"supersets":[$ss],"exercises":[$es]}"""
         }
         return """{"id":"$id","name":"$name","startDate":"$start","weeks":$weeks,"workouts":[$ws]}"""
     }

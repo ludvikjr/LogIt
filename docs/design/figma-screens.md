@@ -62,12 +62,21 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Profile | 129:9625 | UC09, UC10 |
 | Client – My training (coach) | 184:12152 | UC09 |
 | Client – My training (coach) – no block | 330:13132 | UC09 (4a) |
+| Client – Home – no block | 345:13681 | UC03 (2a) |
+| Client – Home – next block | 345:13725 | UC03 (2a) |
+| Client – Home – can't load | 345:13764 | UC03 |
+| Client – Workouts – no block | 345:13809 | UC03 (2a) |
+| Client – Workouts – next block | 345:13917 | UC03 (2a) |
+| Client – Workouts – current and next block | 345:14027 | UC03 |
+| Client – Block detail – next block | 345:14691 | UC03 (2a) |
 
 ## Client – Workout
 
 | Screen | node-id | UC |
 |-----------|---------|----|
 | Workout preview | 261:12903 | UC03 |
+| Client – Workout preview – next block | 345:14855 | UC03 (2a) |
+| Client – Workout preview – can't load | 345:15102 | UC03 (4a) |
 | Pre-workout check-in | 146:10494 | UC04 |
 | Workout detail | 259:12993 | UC04 |
 | Workout detail – 1a expanded | 269:13789 | UC04 |
@@ -105,9 +114,9 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – New block – missing data | 333:13654 | UC02 (9a) |
 | Coach – New block (copied) | 153:11194 | UC02 |
 | Coach – Adjust copied values | 154:11383 | UC02 |
-| Coach – Block builder | 153:11525 | UC02 |
-| Coach – Add workout | 153:11462 | UC02 |
-| Coach – Workout builder | 259:12579 | UC02 |
+| Coach – Block builder (workout rows with duration) | 153:11525 | UC02 |
+| Coach – Add workout (name and duration) | 153:11462 | UC02 |
+| Coach – Workout builder (name and duration) | 259:12579 | UC02 |
 | Coach – Workout builder – 1a expanded | 270:12954 | UC02 |
 | Coach – Workout builder – superset without alternation | 269:13383 | UC02 (same as the workout builder since alternation is deferred) |
 | Coach – Workout builder – rounds and weight | 334:13445 | UC02 |

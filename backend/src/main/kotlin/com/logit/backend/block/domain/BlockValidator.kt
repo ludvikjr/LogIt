@@ -77,6 +77,8 @@ class BlockValidator {
                 workoutName.length > NAME_MAX -> err("$path.name", ProblemCode.NAME_TOO_LONG)
             }
             if (workout.exercises.isEmpty()) err("$path.exercises", ProblemCode.WORKOUT_EXERCISE_REQUIRED)
+            // Expected duration (005 FR-026)
+            if (workout.durationMinutes != null && workout.durationMinutes !in DURATION) err("$path.durationMinutes", ProblemCode.VALUE_OUT_OF_RANGE)
 
             // Supersets (9b, FR-021, FR-022)
             val supersets = workout.supersets.associateBy { it.id }
@@ -140,6 +142,7 @@ class BlockValidator {
         const val NOTE_MAX = 500
         val WEEKS = 1..16
         val COUNT = 1..20
+        val DURATION = 5..300
         val RPE = 1..10
         val AMOUNT_MAX = BigDecimal("99999.99")
         val WEIGHT_MAX = BigDecimal("999.9")

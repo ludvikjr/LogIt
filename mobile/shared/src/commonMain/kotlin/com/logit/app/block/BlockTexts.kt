@@ -15,6 +15,7 @@ object BlockTexts {
     const val WORKOUT_REQUIRED = "Add at least one workout."
     const val WORKOUT_NAME_REQUIRED = "Add a name for the workout."
     const val WORKOUT_EXERCISE_REQUIRED = "Add at least one exercise."
+    const val DURATION_OUT_OF_RANGE = "Use 5 to 300 minutes."
     const val WEEKS_OUT_OF_RANGE = "A block has 1 to 16 weeks."
     const val SETS_OUT_OF_RANGE = "Use 1 to 20 sets."
     const val RPE_INVALID = "Use RPE 1–10, “To” higher than “From”."
@@ -109,11 +110,14 @@ object BlockTexts {
         listOfNotNull("${p.sets} × ${range(p.amountMin, p.amountMax)}${if (p.unit == AmountUnit.REPS) "" else " " + unitShort(p.unit)}", rpe(p), weight(p))
             .joinToString(" · ")
 
-    fun workoutCounts(w: DraftWorkout): String {
-        val exercises = "${w.exercises.size} ${if (w.exercises.size == 1) "exercise" else "exercises"}"
-        val supersets = w.supersetCount
-        return if (supersets == 0) exercises else "$exercises · $supersets ${if (supersets == 1) "superset" else "supersets"}"
-    }
+    /** Workout row: "45 min · 7 exercises · 2 supersets", parts that are not set omitted (005 FR-028). */
+    fun workoutCounts(w: DraftWorkout): String = counts(w.durationMinutes, w.exercises.size, w.supersetCount)
+
+    fun counts(durationMinutes: Int?, exercises: Int, supersets: Int): String = listOfNotNull(
+        durationMinutes?.let { "$it min" },
+        "$exercises ${if (exercises == 1) "exercise" else "exercises"}",
+        supersets.takeIf { it > 0 }?.let { "$it ${if (it == 1) "superset" else "supersets"}" },
+    ).joinToString(" · ")
 
     fun weeks(n: Int) = "$n ${if (n == 1) "week" else "weeks"}"
 

@@ -23,6 +23,22 @@ fun draftOf(vararg workouts: DraftWorkout, name: String = "Strength Foundations"
 class BlockDraftTest {
 
     @Test
+    fun durationIsConvertedCopiedAndShownInTheWorkoutRow() {
+        val w = BlockDraft.newWorkout("Full body").addExercise(squat).addExercise(rdl).linkWithNext(0).addExercise(pullUp)
+        val draft = draftOf(w.copy(durationMinutes = 45), BlockDraft.newWorkout("Conditioning").addExercise(deadBug))
+        val input = draft.toInput()
+        assertEquals(listOf(45, null), input.workouts.map { it.durationMinutes })
+        assertEquals(listOf(45, null), draft.copyAsNew("c1", day).workouts.map { it.durationMinutes })
+        val block = Block(
+            id = "b1", clientId = "c1", name = "A", startDate = day, endDate = day, weeks = 1, status = "UPCOMING",
+            workouts = listOf(Workout("w1", "Full body", durationMinutes = 45)),
+        )
+        assertEquals(45, BlockDraft.fromBlock(block).workouts.single().durationMinutes)
+        assertEquals("45 min · 3 exercises · 1 superset", BlockTexts.workoutCounts(draft.workouts[0]))
+        assertEquals("1 exercise", BlockTexts.workoutCounts(draft.workouts[1]))
+    }
+
+    @Test
     fun addedExerciseHasDefaultsAndSummary() {
         val w = BlockDraft.newWorkout("Full body").addExercise(squat)
         val p = w.exercises.single().prescription
