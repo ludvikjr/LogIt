@@ -124,7 +124,7 @@ When the coach sends the overall feedback, the client is notified (FR-022). The 
 
 1. **Given** the coach sent the overall feedback, **When** the client opens the home screen, **Then** "Recent activity" shows "{coach} reviewed your workout" with the date and the workout name, marked as new.
 2. **Given** the item, **When** the client opens it, **Then** the coach feedback screen shows the workout name and date, the coach's overall feedback, and the exercises with the client's comment, actual RPE and the coach's comment; the item is no longer marked as new.
-3. **Given** a workout with sent exercise comments but no overall feedback yet, **When** the client opens its feedback, **Then** the comments are shown without the overall feedback.
+3. **Given** a workout with sent exercise comments but no overall feedback yet, **When** the client opens the workout summary, **Then** it shows "{coach} commented on your workout", and its feedback shows the comments without the overall feedback.
 
 ---
 
@@ -222,7 +222,7 @@ In the review, an exercise with the client's change request shows the planned ex
 
 - **FR-022**: When the workout is reviewed, the client MUST be notified: the client's "Recent activity" (`006` FR-024) MUST list the review as "{coach} reviewed your workout" with the date and the workout name, marked as new until opened, and opening it MUST show the coach feedback.
 - **FR-023**: The coach feedback screen MUST show the workout name and date, the coach's overall feedback with the coach's name and date, and the exercises with the client's comment, actual RPE and change request together with the coach's comment.
-- **FR-024**: The coach feedback MUST be reachable from the "Recent activity" item and from the summary of the workout opened from the block detail or the past weeks (`006` FR-023).
+- **FR-024**: The coach feedback MUST be reachable from the "Recent activity" item and from the summary of the workout opened from the block detail or the past weeks (`006` FR-023). The summary MUST show the entry as soon as the coach sent at least one exercise comment: "{coach} commented on your workout" before the overall feedback is sent and "{coach} reviewed your workout" after it, each with the date and the number of comments.
 - **FR-025**: Exercise comments MUST be shown in the coach feedback as soon as they are sent, also before the overall feedback is sent.
 
 **Access**
@@ -268,6 +268,7 @@ In the review, an exercise with the client's change request shows the planned ex
 | Client – Coach feedback – change request answered | 361:16411 | US3, US5 | Exercises with "RPE {n} · {band} · 1 comment from {coach}", the client's comment, the answered change request ("Answered") and the coach's comment. |
 | Client – Home (recent activity) | 128:9299 | US3 | The "Recent activity" item "{coach} reviewed your workout" with the date and the workout name, marked as new until opened. |
 | Workout summary – reviewed | 361:16649 | US3 | Card "{coach} reviewed your workout" / "{date} · N comments" with a chevron under the hero; it opens the coach feedback. |
+| Workout summary – commented | 366:15180 | US3 | The same card as "{coach} commented on your workout" / "{date} · N comment(s)" when exercise comments were sent and the overall feedback was not. |
 
 **Figma components used**: Button (Primary, Secondary), Check-in summary, Set row, Exercise – collapsed, chips, text field, `icon/*` and the components of `006`.
 
