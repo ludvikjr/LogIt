@@ -87,7 +87,9 @@ of other exercises to UC06; they are not implemented.
 |---------------|-------------|--------------------|---------------|
 | Coach – Feedback inbox (waiting, reviewed, empty) | 195:12147, 198:12206, 361:14774 | `FeedbackInboxScreen` / `Route.FeedbackInbox` | new |
 | Coach – Workout review and its states | 261:13761, 361:15139, 361:15409, 361:15683, 361:15951, 361:16128 | `WorkoutReviewScreen` / `Route.WorkoutReview(logId)` | new |
-| Coach – Home (review card) | 148:10660 | `ReviewCard` in the coach home | new |
+| Coach – Home (review card), nothing to review | 148:10660, 376:17090 | `ReviewCard` below "Needs attention" | new |
+| Client – Block detail (feedback mark) | 376:17275 | `ClientBlockScreen` (`005`): chip "Feedback" in completed rows | changed |
+| Workout detail (timer) | 259:12993, 354:15237 | `WorkoutTimerHero` (`006`): "Enter time manually" / "Change time" | changed |
 | Coach – Client detail "This week" | 150:11041 | `ClientDetailScreen` (`006`): a waiting or reviewed workout opens the review | changed |
 | Client – Coach feedback | 195:12278, 361:16411 | `CoachFeedbackScreen` / `Route.CoachFeedback(logId)` | new |
 | Client – Home (recent activity) | 128:9299 | `RecentActivity` (`006`): the "reviewed your workout" item | changed |
@@ -110,7 +112,7 @@ of other exercises to UC06; they are not implemented.
 | Change request card (icon tile, "{exercise} instead", reason, "Pending" / "Answered") | `ChangeRequestCard` | no – create in `feedback/`; reuse in `FeedbackSheet` |
 | Exercise awaiting feedback card (badge, name, prescription, RPE chip, comments, actions) | `ReviewExerciseCard` | no – create in `feedback/` |
 | Other exercises rows (badge, name, prescription, top value) | `TopSetRow` pattern of `WorkoutSummaryScreen` | yes – reuse |
-| Comment field with "Cancel" / "Send", overall feedback field with quick replies | `TextArea`, `ActionChip` | yes |
+| Comment field with "Cancel" / "Send", overall feedback field | `TextArea` | yes |
 | "Retry" / "Delete" / "Reply" soft buttons | `SoftButton` (private in `LogComponents`) | yes – make it shared |
 | Coach message hero (gradient, avatar, title, text, chips) | `CoachMessageCard` with `drawHeroGlow` | no – create in `feedback/` |
 | Error caption above the action (`status/danger`, Caption) | `FieldMessage` | yes |
@@ -119,9 +121,8 @@ of other exercises to UC06; they are not implemented.
 ### Tokens
 
 All colors, type styles and effects exist in `LogItTheme`. The icons of the frames exist as
-drawables (`rotate`, `trash`, `send`, `message`, `flame`, `check`, `clock`, `alert`) except
-`trendingUp` of the quick reply "Add weight next week", which is added from Figma like in 001;
-sizes missing in code are added the same way.
+drawables (`rotate`, `trash`, `send`, `message`, `flame`, `check`, `clock`, `alert`, `edit`);
+sizes missing in code are added from Figma like in 001.
 
 ## Project Structure
 

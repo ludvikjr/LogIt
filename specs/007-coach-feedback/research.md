@@ -106,7 +106,9 @@ recent activity as a typed list (`006` R10) and health data kept out of logs (`0
   workout name, `savedAt` (the log's `created_at`, the start of the waiting time), the number
   of exercises with a client comment and the first client comment with its actual RPE. `GET /coach/reviews?state=REVIEWED` returns the logs
   reviewed in the last 30 days (by the feedback's `sent_at`), newest first, with the review time.
-  The home card uses the waiting list (its size and the first three). The client detail's
+  The home card (Figma 148:10660, 376:17090) uses the waiting list: its size, the avatars of the
+  first three clients, the sum of the comments and the day of the oldest `savedAt`; it opens the
+  overview and is shown also with nothing to review (FR-027, FR-028). The client detail's
   `ThisWeekWorkout` (`006`) gets `reviewState` (`NONE`, `WAITING`, `REVIEWED`), so that a tap opens
   the review instead of the summary (FR-029). The app formats the waiting time ("2 hours",
   "3 days") from `savedAt`.
@@ -148,15 +150,31 @@ recent activity as a typed list (`006` R10) and health data kept out of logs (`0
 - **Rationale**: clients describe pain and health in comments (FR-010).
 - **Alternatives considered**: none.
 
-## R11. Quick replies (FR-016)
+## R11. Overall feedback as text only (FR-016)
 
-- **Decision**: The app offers the three quick replies of the frame as fixed UI texts: "Great
-  work", "Add weight next week", "Watch your form". Tapping one appends its text as a sentence to
-  the feedback field (after a space if the field has text, Edge Cases). They are not sent or
-  stored separately.
-- **Rationale**: the assumption "fixed set, same for every coach"; UI texts are prepared for
-  localization in the app.
-- **Alternatives considered**: quick replies from the backend (no use case for editing them).
+- **Decision**: The overall feedback is a text field without quick replies; the prepared quick
+  replies of UC05 step 7 are deferred (Clarifications 2026-11-27, `docs/use-cases/deferred.md`).
+- **Rationale**: the author found them unclear for coaches; the text field covers the use case.
+- **Alternatives considered**: fixed quick replies in the app (implemented first, then removed).
+
+## R13. Feedback marks in the block detail (FR-037)
+
+- **Decision**: The `005` plan read models get `hasFeedback`: `WorkoutSummary.hasFeedback` for the
+  workout of the current week and `LogRef.hasFeedback` for the logs of past weeks. `MyPlanService`
+  sets it for logs with a sent exercise comment or a workout feedback, read through the
+  `feedback` repositories in one query per block. The app shows the chip "Feedback" in the row.
+- **Rationale**: the block detail already renders completed rows from these models; one flag is
+  enough because the summary leads to the feedback itself (FR-024).
+- **Alternatives considered**: the feedback state with "new" (the recent activity already marks
+  new reviews).
+
+## R14. Entering the workout time by hand (FR-036)
+
+- **Decision**: `WorkoutTimerHero` gets a pill action "Enter time manually" ("Change time" after a
+  manual time) under the start time, with the `icon/edit` icon, opening the existing workout time
+  dialog (`006` research R6). Tapping the time keeps working.
+- **Rationale**: the tap target on the time was not discoverable; the dialog and the rules stay.
+- **Alternatives considered**: a menu item (one more tap and hidden as well).
 
 ## R12. Tests (constitution VII)
 
