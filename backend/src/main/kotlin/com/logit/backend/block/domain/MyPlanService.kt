@@ -48,6 +48,7 @@ class MyPlanService(
     private val users: UserAccountRepository,
     private val calendar: BlockCalendar,
     private val completion: CompletionService,
+    private val feedbacks: com.logit.backend.feedback.persistence.WorkoutFeedbackRepository,
 ) {
     private val calculator = MyPlanCalculator(calendar)
 
@@ -116,6 +117,9 @@ class MyPlanService(
         val start = block.startDate.plusDays(7L * (week - 1))
         val done = completion.forBlocks(listOf(block.id)).getValue(block.id)
         val blockWorkouts = workouts.findByBlockIdOrderByPosition(block.id)
+        val weekLogs = blockWorkouts.mapNotNull { done.log(week, it.id)?.id }
+        // 007 FR-029: a waiting or reviewed workout opens its review.
+        val reviewed = if (weekLogs.isEmpty()) emptySet() else feedbacks.findByLogIdIn(weekLogs).map { it.logId }.toSet()
         return ThisWeekDto(
             number = week,
             startDate = start,
@@ -124,7 +128,12 @@ class MyPlanService(
             planned = blockWorkouts.size,
             workouts = blockWorkouts.map { w ->
                 val log = done.log(week, w.id)
-                ThisWeekWorkoutDto(w.id, w.name, w.position, log?.logDate, log?.id, log?.loggedByCoach ?: false)
+                val reviewState = when {
+                    log == null || !log.needsReview -> "NONE"
+                    log.id in reviewed -> "REVIEWED"
+                    else -> "WAITING"
+                }
+                ThisWeekWorkoutDto(w.id, w.name, w.position, log?.logDate, log?.id, log?.loggedByCoach ?: false, reviewState)
             },
         )
     }

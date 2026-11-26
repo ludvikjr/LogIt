@@ -49,6 +49,8 @@ class WorkoutLog(
     @JavaType(SensitiveStringJavaType::class) @Column(name = "pain", length = 500) var pain: String?,
     @JavaType(SensitiveStringJavaType::class) @Column(name = "other_factors", length = 500) var otherFactors: String?,
     @Column(name = "created_at", nullable = false, updatable = false) var createdAt: Instant,
+    /** Awaits the coach's review once saved (007 research R1); reviewed when it has workout feedback. */
+    @Column(name = "needs_review", nullable = false) var needsReview: Boolean = false,
 ) : AssignedIdEntity(id) {
     override fun toString() = "WorkoutLog(id=$id, workout=$workoutId, week=$weekNumber)"
 }
@@ -91,7 +93,10 @@ class WorkoutLogExercise(
     var loggedSets: MutableList<LoggedSet> = mutableListOf(),
 ) : AssignedIdEntity(id)
 
-/** `change_request`: a client's request to change an exercise in the plan (answered in UC05). */
+/**
+ * `change_request`: a client's request to change an exercise in the plan, sent with the saved log
+ * and linked to its logged exercise (007 FR-035); answered by the coach's comment (FR-031).
+ */
 @Entity
 @Table(name = "change_request")
 class ChangeRequest(
@@ -106,6 +111,8 @@ class ChangeRequest(
     @JavaType(SensitiveStringJavaType::class) @Column(name = "reason", nullable = false, length = 500) var reason: String,
     @Column(name = "status", nullable = false, length = 16) var status: String,
     @Column(name = "created_at", nullable = false, updatable = false) var createdAt: Instant,
+    @Column(name = "log_exercise_id", nullable = false, updatable = false) var logExerciseId: UUID,
+    @Column(name = "answered_at") var answeredAt: Instant? = null,
 ) : AssignedIdEntity(id)
 
 interface WorkoutLogRepository : JpaRepository<WorkoutLog, UUID>, InsertRepository<WorkoutLog> {
@@ -119,8 +126,14 @@ interface WorkoutLogRepository : JpaRepository<WorkoutLog, UUID>, InsertReposito
 interface WorkoutLogExerciseRepository : JpaRepository<WorkoutLogExercise, UUID>, InsertRepository<WorkoutLogExercise> {
     fun findByLogIdOrderByPosition(logId: UUID): List<WorkoutLogExercise>
 
+    fun findByLogIdInOrderByPosition(logIds: Collection<UUID>): List<WorkoutLogExercise>
+
     @Query("select e.logId, count(e) from WorkoutLogExercise e where e.logId in :logIds and size(e.loggedSets) > 0 group by e.logId")
     fun performedCounts(logIds: Collection<UUID>): List<Array<Any>>
 }
 
-interface ChangeRequestRepository : JpaRepository<ChangeRequest, UUID>, InsertRepository<ChangeRequest>
+interface ChangeRequestRepository : JpaRepository<ChangeRequest, UUID>, InsertRepository<ChangeRequest> {
+    fun findByLogExerciseIdIn(logExerciseIds: Collection<UUID>): List<ChangeRequest>
+
+    fun findByLogExerciseId(logExerciseId: UUID): ChangeRequest?
+}
