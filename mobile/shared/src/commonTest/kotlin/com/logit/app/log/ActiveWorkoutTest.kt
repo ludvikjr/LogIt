@@ -7,6 +7,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
@@ -84,6 +85,18 @@ class ActiveWorkoutTest {
         assertEquals("s1", e.supersetKey)
         assertEquals(0, e.filledCount)
         assertEquals("1a", w.labels[0])
+    }
+
+    @Test
+    fun swappingBackRestoresTheOriginalExerciseWithItsWeightTarget() {
+        val original = activeWorkout().exercise("p1")
+        assertNotNull(original.prescription.weight)
+        val front = Exercise("e-front", "Front squat", ExerciseType.COMPOUND, "Barbell", "Quads")
+        val back = Exercise(original.originalExerciseId, original.originalName, ExerciseType.COMPOUND, "Barbell", "Quads")
+        val e = activeWorkout().swap("p1", front).swap("p1", back).exercise("p1")
+        assertFalse(e.swapped)
+        assertEquals(original.originalName, e.exerciseName)
+        assertEquals(original.prescription, e.prescription)
     }
 
     @Test

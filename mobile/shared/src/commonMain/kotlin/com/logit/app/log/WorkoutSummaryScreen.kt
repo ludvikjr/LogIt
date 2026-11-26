@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -46,9 +47,12 @@ import com.logit.app.resources.ic_dumbbell_16
 import com.logit.app.resources.ic_edit_15
 import com.logit.app.resources.ic_message_18
 import com.logit.app.resources.ic_moon_18
+import com.logit.app.resources.ic_sparkle_18
+import com.logit.app.resources.ic_sparkle_22
 import com.logit.app.resources.ic_timer_16
 import com.logit.app.resources.ic_trophy_40
 import com.logit.app.resources.ic_weight_16
+import com.logit.app.resources.ic_zap_18
 import kotlinx.datetime.DayOfWeek
 
 /** A saved log, read by the client or by the coach (006 FR-021, FR-023, FR-037). */
@@ -74,22 +78,29 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit) {
         }
         val s = WorkoutSummaryRules.summary(log)
         val heroShape = RoundedCornerShape(32.dp)
-        Column(
+        Box(
             Modifier.fillMaxWidth().clip(heroShape).background(colors.bgHero)
                 .drawBehind {
                     drawHeroGlow(colors.accentPrimary, Offset(size.width - 40.dp.toPx(), 30.dp.toPx()), 190.dp.toPx())
                     drawHeroGlow(colors.accentSecondary, Offset(20.dp.toPx(), 210.dp.toPx()), 130.dp.toPx())
-                }
-                .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                },
         ) {
-            Box(Modifier.size(84.dp).floatShadow(CircleShape).clip(CircleShape).background(colors.accentSecondary), contentAlignment = Alignment.Center) {
-                LogItIcon(Res.drawable.ic_trophy_40, colors.textOnSecondary, Modifier.size(40.dp))
+            // Decorations around the trophy, placed from the centre as in the 361 dp wide Figma hero.
+            LogItIcon(Res.drawable.ic_sparkle_22, colors.accentSecondary, Modifier.align(Alignment.TopCenter).offset((-99.5).dp, 30.dp).size(22.dp))
+            LogItIcon(Res.drawable.ic_sparkle_18, colors.textOnHero, Modifier.align(Alignment.TopCenter).offset(88.5.dp, 90.dp).size(18.dp))
+            LogItIcon(Res.drawable.ic_zap_18, colors.accentSecondary, Modifier.align(Alignment.TopCenter).offset(108.5.dp, 24.dp).size(18.dp))
+            Column(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(Modifier.size(84.dp).floatShadow(CircleShape).clip(CircleShape).background(colors.accentSecondary), contentAlignment = Alignment.Center) {
+                    LogItIcon(Res.drawable.ic_trophy_40, colors.textOnSecondary, Modifier.size(40.dp))
+                }
+                LogItText("Workout complete", LogItTheme.typography.displayL, colors.textOnHero, textAlign = TextAlign.Center)
+                LogItText("${log.workoutName} · ${weekday(log.date.dayOfWeek)}, ${BlockTexts.shortDate(log.date)}", LogItTheme.typography.caption, colors.textOnHeroMuted)
+                if (log.loggedByCoach) StatusChip("Logged by ${log.loggedByName}", colors.textOnHero.copy(alpha = 0.1f), colors.textOnHero, Res.drawable.ic_edit_15)
             }
-            LogItText("Workout complete", LogItTheme.typography.displayL, colors.textOnHero, textAlign = TextAlign.Center)
-            LogItText("${log.workoutName} · ${weekday(log.date.dayOfWeek)}, ${BlockTexts.shortDate(log.date)}", LogItTheme.typography.caption, colors.textOnHeroMuted)
-            if (log.loggedByCoach) StatusChip("Logged by ${log.loggedByName}", colors.textOnHero.copy(alpha = 0.1f), colors.textOnHero, Res.drawable.ic_edit_15)
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

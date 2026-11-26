@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.logit.app.block.AmountUnit
 import com.logit.app.block.BlockTexts
 import com.logit.app.designsystem.components.Avatar
+import com.logit.app.designsystem.components.IconTile
 import com.logit.app.designsystem.components.LogItCard
 import com.logit.app.designsystem.components.LogItIcon
 import com.logit.app.designsystem.components.LogItText
@@ -44,12 +45,14 @@ import com.logit.app.resources.ic_check_12
 import com.logit.app.resources.ic_check_16
 import com.logit.app.resources.ic_chevron_down_16
 import com.logit.app.resources.ic_chevron_right_16
+import com.logit.app.resources.ic_chevron_right_18
 import com.logit.app.resources.ic_copy_18
 import com.logit.app.resources.ic_edit_15
 import com.logit.app.resources.ic_gauge_14
 import com.logit.app.resources.ic_link_14
 import com.logit.app.resources.ic_message_15
 import com.logit.app.resources.ic_message_16
+import com.logit.app.resources.ic_message_18
 import com.logit.app.resources.ic_swap_15
 import com.logit.app.resources.ic_timer_14
 import com.logit.app.resources.ic_weight_14
@@ -69,12 +72,15 @@ object LogTexts {
         AmountUnit.KCAL -> "Calories"
     }
 
-    /** "4 sets · 4 × 6 · RPE 7–8 · Goal 80 kg" of a collapsed exercise (Figma 263:13383). */
-    fun meta(e: ActiveExercise): String {
+    /**
+     * "4 sets · 4 × 6 · RPE 7–8 · Goal 80 kg" of a collapsed exercise (Figma 263:13383); without the
+     * set count in the header of the feedback sheet (Figma 147:10461).
+     */
+    fun meta(e: ActiveExercise, withSets: Boolean = true): String {
         val p = e.prescription.toPrescription()
         val parts = listOfNotNull(
             e.originalName.takeIf { e.swapped }?.let { "Swapped from $it" },
-            "${p.sets} ${if (p.sets == 1) "set" else "sets"}",
+            "${p.sets} ${if (p.sets == 1) "set" else "sets"}".takeIf { withSets },
             PlanTexts.amount(p),
             BlockTexts.rpe(p),
             BlockTexts.weight(p),
@@ -135,7 +141,7 @@ fun LoggingForBanner(client: String, coach: String, week: Int) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(initialsOf(client, ""), colors.accentSecondary, colors.textOnSecondary, size = 32.dp, textStyle = LogItTheme.typography.captionStrong)
+        Avatar(initialsOf(client, ""), colors.accentPrimary, colors.textOnAccent, size = 32.dp, textStyle = LogItTheme.typography.captionStrong)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LogItText("Logging for $client", LogItTheme.typography.bodyStrong, colors.textPrimary)
             LogItText("Week $week · $client will see this was logged by $coach.", LogItTheme.typography.caption, colors.accentSecondary)
@@ -244,6 +250,25 @@ private fun FeedbackRow(text: String, onClick: () -> Unit) {
     }
 }
 
+/** "Your feedback" with its summary in an expanded exercise (Figma 269:14062). */
+@Composable
+private fun FeedbackCard(summary: String, onClick: () -> Unit) {
+    val colors = LogItTheme.colors
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.bgInset).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconTile(Res.drawable.ic_message_18, colors.accentSecondary, colors.accentSecondarySoft, 36.dp, 18.dp, 11.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LogItText("Your feedback", LogItTheme.typography.bodyStrong, colors.textPrimary)
+            LogItText(summary, LogItTheme.typography.caption, colors.textSecondary)
+        }
+        LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
+    }
+}
+
 /** An expanded exercise (Figma 259:13090, 269:13789, 354:14084): prescription, coach note, set rows, fill and feedback. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -292,7 +317,7 @@ fun ExpandedExercise(e: ActiveExercise, label: String, coachInitial: String, act
             }
             if (e.canFillRemaining) SoftButton("Fill remaining sets", Res.drawable.ic_copy_18) { actions.onFillRemaining(e.key) }
             if (e.hasFeedback) {
-                FeedbackRow(LogTexts.feedbackSummary(e)) { actions.onFeedback(e.key) }
+                FeedbackCard(LogTexts.feedbackSummary(e)) { actions.onFeedback(e.key) }
             } else {
                 SoftButton("Add feedback", Res.drawable.ic_message_16) { actions.onFeedback(e.key) }
             }

@@ -122,7 +122,9 @@ fun SearchField(
 /**
  * Number input of the exercise editor (Figma 259:12579 "Sets × reps", "Goal (kg)"): `bg/inset`
  * box, radius 12, 44 dp high, centered value; `status/danger` outline on error. The text is kept
- * while typing and [onValue] receives what was typed.
+ * while typing and [onValue] receives what was typed. [outlined] is the variant of the workout time
+ * dialog (Figma 354:15379): `bg/surface`, 48 dp high, `text/tertiary` outline, `accent/primary`
+ * while focused.
  */
 @Composable
 fun NumberField(
@@ -133,10 +135,19 @@ fun NumberField(
     decimal: Boolean = false,
     error: Boolean = false,
     label: String = "",
+    outlined: Boolean = false,
 ) {
     val colors = LogItTheme.colors
     val shape = RoundedCornerShape(12.dp)
     var text by remember { mutableStateOf(value) }
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val outline = when {
+        error -> colors.statusDanger
+        outlined && focused -> colors.accentPrimary
+        outlined -> colors.textTertiary
+        else -> null
+    }
     // Follow outside changes (e.g. a stepper) without overwriting what is being typed ("7." stays).
     LaunchedEffect(value) { if (text.toDoubleOrNull() != value.toDoubleOrNull()) text = value }
     BasicTextField(
@@ -147,18 +158,19 @@ fun NumberField(
             onValue(filtered)
         },
         singleLine = true,
-        textStyle = LogItTheme.typography.bodyStrong.copy(color = colors.textPrimary, textAlign = TextAlign.Center),
+        textStyle = (if (outlined) LogItTheme.typography.title2 else LogItTheme.typography.bodyStrong).copy(color = colors.textPrimary, textAlign = TextAlign.Center),
         cursorBrush = SolidColor(colors.accentPrimary),
         keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number, imeAction = ImeAction.Done),
+        interactionSource = interaction,
         modifier = modifier.semantics { contentDescription = label },
         decorationBox = { inner ->
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(44.dp)
+                    .height(if (outlined) 48.dp else 44.dp)
                     .clip(shape)
-                    .background(colors.bgInset)
-                    .then(if (error) Modifier.border(1.5.dp, colors.statusDanger, shape) else Modifier)
+                    .background(if (outlined) colors.bgSurface else colors.bgInset)
+                    .then(if (outline != null) Modifier.border(1.5.dp, outline, shape) else Modifier)
                     .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {

@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
+import com.logit.app.resources.ic_check_16
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.designsystem.components.Avatar
 import com.logit.app.designsystem.components.BannerTone
@@ -123,9 +125,9 @@ fun ExercisePickerSheet(viewModel: BlockEditorViewModel, onClose: () -> Unit, on
     )
 }
 
-/** Card above the search naming the exercise being replaced (Figma 255:12569, 147:10802). */
+/** Card above the search naming the exercise being replaced (Figma 255:12569). */
 @Composable
-fun ReplacingCard(title: String, name: String, caption: String) {
+private fun ReplacingCard(title: String, name: String, caption: String) {
     val colors = LogItTheme.colors
     LogItCard(verticalPadding = 14.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -139,7 +141,13 @@ fun ReplacingCard(title: String, name: String, caption: String) {
     }
 }
 
-/** The exercise library sheet: search, filter, browse by type and results (Figma 149:11073, 149:11107, 334:14315). */
+/**
+ * The exercise library sheet: search, filter, browse by type and results (Figma 149:11073, 149:11107,
+ * 334:14315). With [selectedId] the results select one exercise, marked with a check instead of the
+ * add button (Figma 147:10696); [searchTitle] is the overline above the search field and
+ * [sheetFooter] is pinned at the bottom of the sheet. [pickIcon] and [pickLabel] describe the
+ * button of a result ("Add" in the block editor, "Swap for" in the workout, Figma 147:10852).
+ */
 @Composable
 fun ExercisePickerContent(
     title: String,
@@ -152,10 +160,17 @@ fun ExercisePickerContent(
     onClose: () -> Unit,
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    searchTitle: String? = null,
+    selectable: Boolean = false,
+    selectedId: String? = null,
+    sheetFooter: (@Composable ColumnScope.() -> Unit)? = null,
+    pickIcon: DrawableResource = Res.drawable.ic_plus_15,
+    pickLabel: String = "Add",
 ) {
     val colors = LogItTheme.colors
-    LogItSheet(title = title, onClose = onClose) {
+    LogItSheet(title = title, onClose = onClose, footer = sheetFooter) {
         header?.invoke()
+        searchTitle?.let { SectionHeader(it) }
         SearchField(ui.search, onSearch, onFilter, filterActive = ui.types.isNotEmpty() || ui.groups.isNotEmpty())
         val library = ui.library
         if (library == null) {
@@ -209,8 +224,12 @@ fun ExercisePickerContent(
         }
         ListSection(ui.browsingType?.let { "${BlockTexts.typeName(it)} · $resultsTitle" } ?: resultsTitle) {
             results.forEachIndexed { i, exercise ->
+                val selected = selectable && exercise.id == selectedId
                 Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(exercise) }.padding(vertical = 12.dp),
+                    Modifier.fillMaxWidth()
+                        .then(if (selected) Modifier.clip(RoundedCornerShape(14.dp)).background(colors.accentPrimarySoft) else Modifier)
+                        .clickable(role = Role.Button) { onPick(exercise) }
+                        .padding(horizontal = if (selected) 8.dp else 0.dp, vertical = if (selectable) 10.dp else 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -219,11 +238,19 @@ fun ExercisePickerContent(
                         LogItText(exercise.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
                         LogItText(BlockTexts.exerciseLine(exercise), LogItTheme.typography.caption, colors.textSecondary)
                     }
-                    Box(
-                        Modifier.size(30.dp).clip(CircleShape).background(colors.accentPrimarySoft).semantics { contentDescription = "Add ${exercise.name}" },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        LogItIcon(Res.drawable.ic_plus_15, colors.accentPrimary, Modifier.size(15.dp))
+                    when {
+                        selected -> Box(
+                            Modifier.size(28.dp).clip(CircleShape).background(colors.accentPrimary).semantics { contentDescription = "Selected" },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            LogItIcon(Res.drawable.ic_check_16, colors.textOnAccent, Modifier.size(16.dp))
+                        }
+                        !selectable -> Box(
+                            Modifier.size(30.dp).clip(CircleShape).background(colors.accentPrimarySoft).semantics { contentDescription = "$pickLabel ${exercise.name}" },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            LogItIcon(pickIcon, colors.accentPrimary, Modifier.size(15.dp))
+                        }
                     }
                 }
                 if (i < results.lastIndex) LogItDivider()

@@ -117,7 +117,7 @@ fun ClientDetailScreen(
         }
         if (current != null) {
             CurrentBlockCard(current) { onOpenBlock(current.id) }
-            detail.thisWeek?.let { ThisWeekCard(it, detail.firstName, onLog = { w -> onLog(detail, w) }, onOpenLog = onOpenLog) }
+            detail.thisWeek?.let { ThisWeekCard(it, detail.firstName.takeUnless { detail.self }, onLog = { w -> onLog(detail, w) }, onOpenLog = onOpenLog) }
         } else {
             NoBlockCard(detail.firstName)
         }
@@ -212,7 +212,7 @@ private fun NoBlockCard(firstName: String) {
  * {date}" or "Not done yet" and "Log" to log a workout on the client's behalf (UC04 1a).
  */
 @Composable
-private fun ThisWeekCard(week: ThisWeek, clientName: String, onLog: (String) -> Unit, onOpenLog: (String) -> Unit) {
+private fun ThisWeekCard(week: ThisWeek, clientName: String?, onLog: (String) -> Unit, onOpenLog: (String) -> Unit) {
     val colors = LogItTheme.colors
     LogItCard(verticalPadding = 8.dp) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -233,11 +233,13 @@ private fun ThisWeekCard(week: ThisWeek, clientName: String, onLog: (String) -> 
                 WorkoutRow(summary, "Not done yet", colors.textSecondary, RowTrailing.Start, actionText = "Log") { onLog(w.id) }
             }
         }
-        LogItText(
-            "Tap a workout to log it for $clientName, e.g. when you trained together.",
-            LogItTheme.typography.caption,
-            colors.textTertiary,
-            Modifier.padding(vertical = 8.dp),
-        )
+        if (week.workouts.any { it.logId == null }) {
+            LogItText(
+                clientName?.let { "Tap a workout to log it for $it, e.g. when you trained together." } ?: "Tap a workout to log it.",
+                LogItTheme.typography.caption,
+                colors.textTertiary,
+                Modifier.padding(vertical = 8.dp),
+            )
+        }
     }
 }

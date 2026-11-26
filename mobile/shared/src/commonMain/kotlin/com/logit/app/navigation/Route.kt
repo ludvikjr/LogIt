@@ -55,8 +55,11 @@ sealed interface Route {
     @Serializable data object LogRequest : Route
     @Serializable data object LogFilter : Route
 
-    /** The coach loads the client's block before logging a workout for them (UC04 1a). */
-    @Serializable data class CoachLogStart(val clientId: String, val clientName: String, val blockId: String, val workoutId: String) : Route
+    /**
+     * The coach loads the client's block before logging a workout for them (UC04 1a); with [self]
+     * the coach's own training is logged as their own workout, without the "Logging for" banner.
+     */
+    @Serializable data class CoachLogStart(val clientId: String, val clientName: String, val blockId: String, val workoutId: String, val self: Boolean = false) : Route
 
     /** The summary of a saved workout (006 FR-021). */
     @Serializable data class LogSummary(val logId: String, val coach: Boolean = false) : Route

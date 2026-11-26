@@ -3,6 +3,7 @@ package com.logit.app.log
 import com.logit.app.block.AmountUnit
 import com.logit.app.block.Exercise
 import com.logit.app.block.Prescription
+import com.logit.app.block.Weight
 import com.logit.app.block.WeightMode
 import com.logit.app.block.exerciseLabels
 import com.logit.app.block.Workout
@@ -47,6 +48,8 @@ data class ActiveExercise(
     val feedbackComment: String = "",
     val actualRpe: Int? = null,
     val request: SentRequest? = null,
+    /** The coach's weight target of the planned exercise, kept while it is swapped (006 FR-029). */
+    val plannedWeight: Weight? = null,
 ) {
     val swapped: Boolean get() = exerciseId != originalExerciseId
     val filledCount: Int get() = sets.count { it.filled }
@@ -119,10 +122,17 @@ data class ActiveWorkout(
      * target, the same place; filled sets are cleared.
      */
     fun swap(key: String, with: Exercise) = update(key) { e ->
+        val plannedWeight = if (e.swapped) e.plannedWeight else e.prescription.weight
         if (with.id == e.originalExerciseId) {
-            e.copy(exerciseId = e.originalExerciseId, exerciseName = e.originalName, sets = e.sets.map { ActiveSet() })
+            e.copy(
+                exerciseId = e.originalExerciseId, exerciseName = e.originalName, prescription = e.prescription.copy(weight = plannedWeight),
+                sets = e.sets.map { ActiveSet() }, plannedWeight = null,
+            )
         } else {
-            e.copy(exerciseId = with.id, exerciseName = with.name, prescription = e.prescription.copy(weight = null), sets = e.sets.map { ActiveSet() })
+            e.copy(
+                exerciseId = with.id, exerciseName = with.name, prescription = e.prescription.copy(weight = null),
+                sets = e.sets.map { ActiveSet() }, plannedWeight = plannedWeight,
+            )
         }
     }
 
@@ -212,12 +222,12 @@ fun ClientWorkout.toActiveWorkout(logId: String, userId: String, today: LocalDat
     )
 }
 
-/** A workout of the coach's block as a workout in progress logged for the client (UC04 1a). */
+/** A workout of the coach's block as a workout in progress logged for the client (UC04 1a), or as the coach's own workout when [client] is null. */
 fun Workout.toActiveWorkout(
     logId: String,
     coachId: String,
     coachName: String,
-    client: LoggingFor,
+    client: LoggingFor?,
     blockStart: LocalDate,
     weeks: Int,
     weekNumber: Int,
