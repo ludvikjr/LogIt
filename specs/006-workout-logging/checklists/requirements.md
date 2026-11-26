@@ -31,4 +31,4 @@
 
 ## Notes
 
-- States without a Figma frame are listed in the UI Reference as "to be designed" and are designed in Figma before implementation. The Figma frame 147:10461 uses a gendered pronoun for the coach ("until he updates it"); the app uses the coach's name instead.
+- States without a Figma frame are listed in the UI Reference as "to be designed" and are designed in Figma before implementation.
