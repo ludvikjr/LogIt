@@ -102,6 +102,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Client – Coach feedback | 195:12278 | UC05 |
 | Client – Coach feedback – change request answered | 361:16411 | UC05 (5b) |
 | Workout summary – reviewed | 361:16649 | UC05 (entry to the coach feedback) |
+| Workout summary – commented | 366:15180 | UC05 (entry to the coach feedback before the review) |
 
 ## Coach
 
