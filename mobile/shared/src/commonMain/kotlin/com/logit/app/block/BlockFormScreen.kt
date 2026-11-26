@@ -1,5 +1,7 @@
 package com.logit.app.block
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -227,7 +229,7 @@ fun BlockFormScreen(
 @Composable
 private fun NameRow(name: String, error: String?, onName: (String) -> Unit) {
     val colors = LogItTheme.colors
-    DetailsRow("Name", Res.drawable.ic_edit_18, error = null) {
+    DetailsRow("Name", Res.drawable.ic_edit_18, error = error, showErrorText = false) {
         BasicTextField(
             value = name,
             onValueChange = onName,
@@ -294,16 +296,19 @@ private fun WeekRow(week: WeekStatus) {
         androidx.compose.foundation.layout.Box(
             Modifier
                 .size(36.dp)
-                .then(Modifier),
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(
+                    when {
+                        current -> colors.accentSecondary
+                        upcoming -> colors.bgInset
+                        else -> colors.accentPrimarySoft
+                    },
+                ),
             contentAlignment = Alignment.Center,
         ) {
-            StatusChip(
+            LogItText(
                 "W${week.number}",
-                when {
-                    current -> colors.accentSecondary
-                    upcoming -> colors.bgInset
-                    else -> colors.accentPrimarySoft
-                },
+                LogItTheme.typography.captionStrong,
                 when {
                     current -> colors.textOnSecondary
                     upcoming -> colors.textTertiary

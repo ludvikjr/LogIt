@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.designsystem.components.Avatar
+import com.logit.app.designsystem.components.BannerTone
 import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.FieldMessage
 import com.logit.app.designsystem.components.FilterChip
@@ -203,6 +204,7 @@ fun ExerciseFilterSheet(viewModel: BlockEditorViewModel, onClose: () -> Unit) {
         InfoBanner(
             "Pick several to widen the search. An exercise shows up if it matches any selected type and any selected muscle group.",
             Res.drawable.ic_alert_18,
+            tone = BannerTone.TERTIARY,
         )
     }
 }

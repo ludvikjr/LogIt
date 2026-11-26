@@ -40,6 +40,8 @@ fun DetailsRow(
     modifier: Modifier = Modifier,
     error: String? = null,
     onClick: (() -> Unit)? = null,
+    /** False when the message is shown elsewhere, e.g. below the card (Figma 333:13654). */
+    showErrorText: Boolean = true,
     value: @Composable RowScope.() -> Unit,
 ) {
     val colors = LogItTheme.colors
@@ -63,8 +65,10 @@ fun DetailsRow(
             LogItText(label, LogItTheme.typography.body, if (error != null) colors.statusDanger else colors.textSecondary)
             value()
         }
-        error?.let {
-            LogItText(it, LogItTheme.typography.caption, colors.statusDanger, Modifier.fillMaxWidth().padding(bottom = 10.dp))
+        if (showErrorText) {
+            error?.let {
+                LogItText(it, LogItTheme.typography.caption, colors.statusDanger, Modifier.fillMaxWidth().padding(bottom = 10.dp))
+            }
         }
     }
 }

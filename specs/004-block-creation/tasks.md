@@ -108,7 +108,7 @@ workouts and exercises from the library and saves it.
 - [X] T030 [US1] `BlockFormScreen` (new mode) in `app/block/BlockFormScreen.kt`: name, client, start date (date picker with the suggested date as minimum), length stepper 1–16, "WORKOUTS EACH WEEK" with empty state and rows "{workout}" / "N exercises · N supersets", "Add workout", "Create block"; 9a errors; `DiscardChangesDialog` on back with changes [Figma: 153:11358, 333:13654, 336:13674]
 - [X] T031 [US1] `WorkoutEditorScreen` in `app/block/WorkoutEditorScreen.kt` for a new and an existing workout: name field, chip "{block} · repeats every week", exercise list with `ExerciseCard` collapsed/expanded (badge, name, summary, menu, expand), sets and amount fields with the unit dropdown and `UnitMenu`, `RpeDialog` (From/To, Clear, Done), weight field with the Goal/Cap switch, note (500 characters), empty state, "Add exercise"; confirm validates FR-020 [Figma: 153:11462, 259:12579, 270:12954, 334:13445, 149:11237, 271:13034]
 - [X] T032 [US1] `ExercisePickerSheet` (mode Add) and `ExerciseFilterSheet` in `app/block/`: search field with clear, "BROWSE BY TYPE" with descriptions and counts, type list, "N RESULTS" rows with add button, no-results state, filter chips for types and muscle groups with "N selected", note, "Reset", "Show N exercises"; loading error with retry (FR-011a) [Figma: 149:11073, 149:11107, 334:14315, 225:12527]
-- [ ] T033 [US1] Design check: compare client list, client detail states, block form, workout editor, library sheets, unit menu, RPE window and the discard dialog with their frames and fix differences [Figma: 148:11061, 334:14425, 150:11041, 333:13264, 333:13415, 153:11358, 333:13654, 153:11462, 259:12579, 334:13445, 149:11073, 149:11107, 334:14315, 225:12527, 149:11237, 271:13034, 336:13674]
+- [X] T033 [US1] Design check: compare client list, client detail states, block form, workout editor, library sheets, unit menu, RPE window and the discard dialog with their frames and fix differences [Figma: 148:11061, 334:14425, 150:11041, 333:13264, 333:13415, 153:11358, 333:13654, 153:11462, 259:12579, 334:13445, 149:11073, 149:11107, 334:14315, 225:12527, 149:11237, 271:13034, 336:13674]
 
 **Checkpoint**: US1 works on its own (MVP)
 
@@ -123,7 +123,7 @@ workouts and exercises from the library and saves it.
 - [X] T034 [P] [US2] Superset rules in `be/block/domain/BlockValidator.kt` and their tests in `be-test/block/domain/BlockValidatorTest.kt`: `SUPERSET_SETS_MISMATCH` when data-model.md `planned_exercise.sets` differs from `superset.rounds`, `SUPERSET_INVALID` for fewer than two or non-adjacent exercises (data-model.md `planned_exercise.superset_id`, `planned_exercise.position`), rounds range of data-model.md `superset.rounds`; `BlockService` stores supersets; integration test of a block with a superset in `be-test/block/api/BlockApiIntegrationTest.kt` and `BlockUpdateIntegrationTest.kt`
 - [X] T035 [P] [US2] Superset operations in `app/block/BlockDraft.kt` and `app/block/BlockRules.kt` with tests in `app-test/block/BlockDraftTest.kt` and `app-test/block/BlockRulesTest.kt`: link adjacent exercises (rounds = sets of the first), join the next exercise (its sets = rounds), change rounds sets all exercises (clarification), unlink keeps values, numbering 1a/1b/2, 9b detection on manual change of one exercise's sets
 - [X] T036 [US2] `SupersetCard` in the workout editor: "Superset · N rounds" chip with the rounds stepper, "Unlink", rail, members collapsed by default, "Link as superset" between cards, 9b banner and exercise error [Figma: 259:12579, 270:12954, 334:13445, 334:13884]
-- [ ] T037 [US2] Design check of the superset states [Figma: 259:12579, 334:13445, 334:13884]
+- [X] T037 [US2] Design check of the superset states [Figma: 259:12579, 334:13445, 334:13884]
 
 **Checkpoint**: US1 and US2 work
 
@@ -138,7 +138,7 @@ workouts and exercises from the library and saves it.
 - [X] T038 [P] [US3] Integration and authorization tests in `be-test/block/api/BlockUpdateIntegrationTest.kt`: rename and change values; insert, update and delete of planned exercises and supersets keeps ids of unchanged rows; a missing workout `WORKOUT_MISSING`; `START_DATE_LOCKED` for a current block; `WEEKS_BELOW_CURRENT`; `409 BLOCK_FINISHED`; a failed update leaves the block unchanged; PUT by another coach 404, by a client 403
 - [X] T039 [US3] `BlockService.update` and `PUT /coach/blocks/{blockId}` in `be/block/domain/BlockService.kt` and `be/block/api/BlockController.kt` (research R5, R6): upsert by id in one transaction, deferred position uniqueness of data-model.md `workout.position` and `planned_exercise.position`, the start date and length rules of data-model.md `training_block.start_date` and `training_block.weeks`, `updated_at`
 - [X] T040 [US3] Edit mode in `app/block/BlockEditorViewModel.kt` and `app/block/BlockFormScreen.kt`: load the block into the draft, "Edit block" with value rows, locked start date for a current block, length not below the current week, the "WEEKS" card with `WeekRow` ("W1", dates, "N of M" or "Upcoming"), helper text, save with PUT, discard dialog; tests in `app-test/block/BlockEditorViewModelTest.kt` [Figma: 153:11525, 336:13674]
-- [ ] T041 [US3] Design check of the block editor [Figma: 153:11525]
+- [X] T041 [US3] Design check of the block editor [Figma: 153:11525]
 
 **Checkpoint**: US1–US3 work
 
@@ -152,7 +152,7 @@ workouts and exercises from the library and saves it.
 
 - [X] T042 [P] [US4] Replace and delete in `app/block/BlockDraft.kt` with tests in `app-test/block/BlockDraftTest.kt`: replace keeps sets, amount, unit, RPE, weight, note and the superset; delete renumbers; a superset left with one exercise is dissolved (FR-033, FR-034)
 - [X] T043 [US4] `ExerciseMenu` popover, `ExercisePickerSheet` in mode Replace (card "Replacing" / "{exercise}" / "Sets, reps, RPE and note stay the same") and `DeleteExerciseDialog` in `app/block/` [Figma: 255:12517, 255:12569, 255:12549]
-- [ ] T044 [US4] Design check of the menu, replace sheet and delete dialog [Figma: 255:12517, 255:12569, 255:12549]
+- [X] T044 [US4] Design check of the menu, replace sheet and delete dialog [Figma: 255:12517, 255:12569, 255:12549]
 
 **Checkpoint**: US1–US4 work
 
@@ -167,7 +167,7 @@ workouts and exercises from the library and saves it.
 - [X] T045 [P] [US5] Copy and adjustments in `app/block/BlockDraft.kt` with tests in `app-test/block/BlockDraftTest.kt` (research R7): new ids for every row, name with " II" or the next Roman numeral, same length, start date from the client detail, source snapshot, steps (weight 2.5 kg, RPE 1, sets 1, amount by unit per spec Assumptions), "New: …" / "No change", "Replaces …", "New in this block", change count; adjusting sets inside a superset is reported by 9b
 - [X] T046 [US5] `NewBlockSheet` in `app/block/NewBlockSheet.kt`: "For {name} · starts after {block} ends on {date}.", "Copy previous block" / "{block} · N weeks · N workouts", "Start from scratch", note; shown only when the client has a block (FR-005) [Figma: 150:11426]
 - [X] T047 [US5] Copy mode of `BlockFormScreen` (note "Copied from {block}…", "ADJUST COPIED VALUES" row with the "N changes" chip and helper) and `AdjustCopiedScreen` in `app/block/AdjustCopiedScreen.kt` (workout switch, exercise cards with Replace, delete, expand, steppers "Weight kg", "RPE", "Sets", "Reps", "New: …"/"No change", "NEW IN THIS BLOCK", "Add exercise", helper) without the UC06 "Last: …" lines [Figma: 153:11194, 154:11383]
-- [ ] T048 [US5] Design check of the sheet, the copied form and the adjustment overview [Figma: 150:11426, 153:11194, 154:11383]
+- [X] T048 [US5] Design check of the sheet, the copied form and the adjustment overview [Figma: 150:11426, 153:11194, 154:11383]
 
 **Checkpoint**: US1–US5 work
 
@@ -181,7 +181,7 @@ workouts and exercises from the library and saves it.
 
 - [X] T049 [P] [US6] Attention tests in `be-test/block/domain/PlanStatusTest.kt` and `be-test/block/api/BlockApiIntegrationTest.kt`: `ENDED` for a finished latest block without a later one, `ENDING` for ≤ 4 workouts left without a next block, `NONE` when a next block exists, the threshold at 4 and 5; the coach's own training is never listed in "Needs attention" (FR-040)
 - [X] T050 [US6] "Needs attention" on the coach home in `app/coach/NeedsAttention.kt` and `app/home/RoleShell.kt`: rows from `PlanStatus` ("Block ended {date} · nothing planned", "Last week · block ends {date}" or "Block ends {date}"), the "N left" badge in `status/danger` for ≤ 2 and `status/warning` for 3–4 (FR-040a), "Create plan" opening the new block flow; footnote; the existing invite request rows stay; shared test of the row texts and colors in `app-test/coach/NeedsAttentionTest.kt` [Figma: 148:10660]
-- [ ] T051 [US6] Design check of the home section [Figma: 148:10660]
+- [X] T051 [US6] Design check of the home section [Figma: 148:10660]
 
 **Checkpoint**: all stories work
 
@@ -189,9 +189,9 @@ workouts and exercises from the library and saves it.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T052 [P] Documentation: README section "Development Environment" mentions that the exercise library is loaded only with the `dev` profile (`LIQUIBASE_CONTEXTS`), `docs/design/figma-screens.md` updated if frames changed during the design checks, KDoc of `ClientsScreen` and `RoleShell` no longer listing UC02 parts as out of scope
-- [ ] T053 Security review: every new endpoint scoped (research R9), no personal data in logs (`be-test/common/LogSafetyTest.kt`), no secrets
-- [ ] T054 Run `cd backend && ./gradlew test` and `cd mobile && ./gradlew :shared:allTests`, then the quickstart.md validation on Android and iOS
+- [X] T052 [P] Documentation: README section "Development Environment" mentions that the exercise library is loaded only with the `dev` profile (`LIQUIBASE_CONTEXTS`), `docs/design/figma-screens.md` updated if frames changed during the design checks, KDoc of `ClientsScreen` and `RoleShell` no longer listing UC02 parts as out of scope
+- [X] T053 Security review: every new endpoint scoped (research R9), no personal data in logs (`be-test/common/LogSafetyTest.kt`), no secrets
+- [X] T054 Run `cd backend && ./gradlew test` and `cd mobile && ./gradlew :shared:allTests`, then the quickstart.md validation on Android and iOS
 
 ---
 
