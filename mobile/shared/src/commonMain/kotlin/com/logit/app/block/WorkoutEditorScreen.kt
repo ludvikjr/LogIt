@@ -173,7 +173,7 @@ fun WorkoutEditorScreen(viewModel: BlockEditorViewModel, onLeave: () -> Unit, on
                 LinkAction { viewModel.linkWithNext(lastIndex) }
             }
         }
-        LogItButton("Add exercise", { viewModel.openPicker(PickerTarget.Editor); onAddExercise() }, style = ButtonStyle.Secondary, icon = Res.drawable.ic_plus_20)
+        LogItButton("Add exercise", { viewModel.openPicker(PickerTarget.Editor); onAddExercise() }, icon = Res.drawable.ic_plus_20)
     }
 
     deleting?.let { e ->
