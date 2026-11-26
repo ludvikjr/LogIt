@@ -69,6 +69,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Client – Workouts – next block | 345:13917 | UC03 (2a) |
 | Client – Workouts – current and next block | 345:14027 | UC03 |
 | Client – Block detail – next block | 345:14691 | UC03 (2a) |
+| Client – Home – all workouts done | 354:14989 | UC03, UC04 |
 
 ## Client – Workout
 
@@ -77,6 +78,13 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Workout preview | 261:12903 | UC03 |
 | Client – Workout preview – next block | 345:14855 | UC03 (2a) |
 | Client – Workout preview – can't load | 345:15102 | UC03 (4a) |
+| Workout detail – fill remaining sets | 354:14084 | UC04 |
+| Workout detail – save failed | 354:14381 | UC04 (8a) |
+| Workout detail – time entered by hand | 354:15237 | UC04 (5c) |
+| Workout time dialog | 354:15379 | UC04 (5c) |
+| Pre-workout check-in – coach | 354:14667 | UC04 (1a) |
+| Request change sheet – send failed | 354:14743 | UC04 (6a) |
+| Workout summary – logged by coach | 354:14849 | UC04 (1a) |
 | Pre-workout check-in | 146:10494 | UC04 |
 | Workout detail | 259:12993 | UC04 |
 | Workout detail – 1a expanded | 269:13789 | UC04 |
@@ -101,7 +109,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – All activity | 148:10875 | UC05 |
 | Coach – Clients | 148:11061 | UC01, UC06, UC09 (1a) |
 | Coach – Clients – own training without a block | 330:13247 | UC09 (1a) |
-| Coach – Clients – own training with Plan | 334:14425 | UC09 (1a), UC02 |
+| Coach – Clients – own training | 334:14425 | UC02 (the "(you)" item opens the own client detail) |
 | Coach – Client detail | 150:11041 | UC02, UC06 |
 | Coach – Client detail – no block | 333:13264 | UC02 |
 | Coach – Client detail – upcoming block | 333:13415 | UC02 |

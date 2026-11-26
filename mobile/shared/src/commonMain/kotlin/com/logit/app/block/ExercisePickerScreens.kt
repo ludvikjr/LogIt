@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.designsystem.components.Avatar
 import com.logit.app.designsystem.components.BannerTone
@@ -76,6 +77,25 @@ internal fun typeIcon(type: ExerciseType, small: Boolean = false): DrawableResou
     ExerciseType.MOBILITY -> if (small) Res.drawable.ic_rotate_16 else Res.drawable.ic_rotate_20
 }
 
+/** What the exercise picker and filter sheets show (004 FR-011 – FR-013; also the swap and change request of 006). */
+data class PickerUi(
+    val search: String = "",
+    val browsingType: ExerciseType? = null,
+    val types: Set<ExerciseType> = emptySet(),
+    val groups: Set<MuscleGroup> = emptySet(),
+    val library: List<Exercise>? = null,
+    val libraryFailed: Boolean = false,
+) {
+    val showsResults: Boolean get() = search.isNotBlank() || browsingType != null || types.isNotEmpty() || groups.isNotEmpty()
+
+    /** Exercises listed now: search results, a browsed type or the filter result. */
+    fun results(): List<Exercise>? {
+        val all = library ?: return null
+        val filtered = ExerciseLibrary.filter(all, browsingType?.let(::setOf) ?: types, groups)
+        return ExerciseLibrary.search(filtered, search)
+    }
+}
+
 /**
  * "Add exercise" / "Replace exercise" (Figma 149:11073, 149:11107, 334:14315, 255:12569): search,
  * filter, "Browse by type" and the result list. Choosing an exercise adds it (or replaces the one
@@ -87,34 +107,82 @@ fun ExercisePickerSheet(viewModel: BlockEditorViewModel, onClose: () -> Unit, on
     val colors = LogItTheme.colors
     val picker = state.picker
     val replacing = picker.replacing
-    LogItSheet(title = if (replacing != null) "Replace exercise" else "Add exercise", onClose = onClose) {
-        if (replacing != null) {
-            LogItCard(verticalPadding = 14.dp) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconTile(Res.drawable.ic_swap_20, colors.accentPrimary, colors.accentPrimarySoft, 40.dp, 20.dp, 12.dp)
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        LogItText("Replacing", LogItTheme.typography.caption, colors.textSecondary)
-                        LogItText(replacing.exercise.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
-                        LogItText("Sets, reps, RPE and note stay the same", LogItTheme.typography.caption, colors.textTertiary)
-                    }
-                }
+    ExercisePickerContent(
+        title = if (replacing != null) "Replace exercise" else "Add exercise",
+        ui = PickerUi(picker.search, picker.browsingType, picker.types, picker.groups, state.library, state.libraryFailed),
+        onSearch = viewModel::onSearch,
+        onFilter = onFilter,
+        onRetry = viewModel::loadLibrary,
+        onBrowse = viewModel::browseType,
+        onPick = { viewModel.pick(it); onClose() },
+        onClose = onClose,
+        header = replacing?.let { r ->
+            {
+                ReplacingCard("Replacing", r.exercise.name, "Sets, reps, RPE and note stay the same")
+            }
+        },
+    )
+}
+
+/** Card above the search naming the exercise being replaced (Figma 255:12569). */
+@Composable
+private fun ReplacingCard(title: String, name: String, caption: String) {
+    val colors = LogItTheme.colors
+    LogItCard(verticalPadding = 14.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconTile(Res.drawable.ic_swap_20, colors.accentPrimary, colors.accentPrimarySoft, 40.dp, 20.dp, 12.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogItText(title, LogItTheme.typography.caption, colors.textSecondary)
+                LogItText(name, LogItTheme.typography.bodyStrong, colors.textPrimary)
+                LogItText(caption, LogItTheme.typography.caption, colors.textTertiary)
             }
         }
-        SearchField(picker.search, viewModel::onSearch, onFilter, filterActive = picker.types.isNotEmpty() || picker.groups.isNotEmpty())
-        val library = state.library
+    }
+}
+
+/**
+ * The exercise library sheet: search, filter, browse by type and results (Figma 149:11073, 149:11107,
+ * 334:14315). [searchTitle] is the overline above the search field and [sheetFooter] is pinned at
+ * the bottom of the sheet. [pickIcon] and [pickLabel] describe the
+ * button of a result ("Add" in the block editor, "Swap for" in the workout, Figma 147:10852).
+ */
+@Composable
+fun ExercisePickerContent(
+    title: String,
+    ui: PickerUi,
+    onSearch: (String) -> Unit,
+    onFilter: () -> Unit,
+    onRetry: () -> Unit,
+    onBrowse: (ExerciseType?) -> Unit,
+    onPick: (Exercise) -> Unit,
+    onClose: () -> Unit,
+    header: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
+    searchTitle: String? = null,
+    sheetFooter: (@Composable ColumnScope.() -> Unit)? = null,
+    pickIcon: DrawableResource? = Res.drawable.ic_plus_15,
+    pickLabel: String = "Add",
+) {
+    val colors = LogItTheme.colors
+    LogItSheet(title = title, onClose = onClose, footer = sheetFooter) {
+        header?.invoke()
+        searchTitle?.let { SectionHeader(it) }
+        SearchField(ui.search, onSearch, onFilter, filterActive = ui.types.isNotEmpty() || ui.groups.isNotEmpty())
+        val library = ui.library
         if (library == null) {
-            if (state.libraryFailed) {
+            if (ui.libraryFailed) {
                 FieldMessage(BlockTexts.LIBRARY_FAILED, isError = true)
-                LogItButton("Try again", viewModel::loadLibrary, style = ButtonStyle.Secondary)
+                LogItButton("Try again", onRetry, style = ButtonStyle.Secondary)
             }
+            footer?.invoke()
             return@LogItSheet
         }
-        if (!viewModel.pickerShowsResults) {
+        if (!ui.showsResults) {
             val counts = ExerciseLibrary.countByType(library)
             ListSection("Browse by type") {
                 ExerciseType.entries.forEachIndexed { i, type ->
                     Row(
-                        Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.browseType(type) }.padding(vertical = 12.dp),
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { onBrowse(type) }.padding(vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -129,29 +197,31 @@ fun ExercisePickerSheet(viewModel: BlockEditorViewModel, onClose: () -> Unit, on
                     if (i < ExerciseType.entries.lastIndex) LogItDivider()
                 }
             }
+            footer?.invoke()
             return@LogItSheet
         }
-        val results = viewModel.pickerResults(state).orEmpty()
-        val title = "${results.size} ${if (results.size == 1) "result" else "results"}"
+        val results = ui.results().orEmpty()
+        val resultsTitle = "${results.size} ${if (results.size == 1) "result" else "results"}"
         if (results.isEmpty()) {
-            SectionHeader(title)
+            SectionHeader(resultsTitle)
             LogItCard(verticalPadding = 24.dp) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     IconTile(Res.drawable.ic_search_28, colors.accentPrimary, colors.accentPrimarySoft, 56.dp, 28.dp, 18.dp)
                     LogItText(
-                        if (picker.search.isNotBlank()) "No exercises match “${picker.search.trim()}”." else "No exercises match the filter.",
+                        if (ui.search.isNotBlank()) "No exercises match “${ui.search.trim()}”." else "No exercises match the filter.",
                         LogItTheme.typography.bodyStrong,
                         colors.textPrimary,
                     )
                     LogItText("Try another name or clear the filters.", LogItTheme.typography.caption, colors.textSecondary)
                 }
             }
+            footer?.invoke()
             return@LogItSheet
         }
-        ListSection(picker.browsingType?.let { "${BlockTexts.typeName(it)} · $title" } ?: title) {
+        ListSection(ui.browsingType?.let { "${BlockTexts.typeName(it)} · $resultsTitle" } ?: resultsTitle) {
             results.forEachIndexed { i, exercise ->
                 Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.pick(exercise); onClose() }.padding(vertical = 12.dp),
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(exercise) }.padding(vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -160,16 +230,19 @@ fun ExercisePickerSheet(viewModel: BlockEditorViewModel, onClose: () -> Unit, on
                         LogItText(exercise.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
                         LogItText(BlockTexts.exerciseLine(exercise), LogItTheme.typography.caption, colors.textSecondary)
                     }
-                    Box(
-                        Modifier.size(30.dp).clip(CircleShape).background(colors.accentPrimarySoft).semantics { contentDescription = "Add ${exercise.name}" },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        LogItIcon(Res.drawable.ic_plus_15, colors.accentPrimary, Modifier.size(15.dp))
+                    if (pickIcon != null) {
+                        Box(
+                            Modifier.size(30.dp).clip(CircleShape).background(colors.accentPrimarySoft).semantics { contentDescription = "$pickLabel ${exercise.name}" },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            LogItIcon(pickIcon, colors.accentPrimary, Modifier.size(15.dp))
+                        }
                     }
                 }
                 if (i < results.lastIndex) LogItDivider()
             }
         }
+        footer?.invoke()
     }
 }
 
@@ -177,14 +250,26 @@ fun ExercisePickerSheet(viewModel: BlockEditorViewModel, onClose: () -> Unit, on
 @Composable
 fun ExerciseFilterSheet(viewModel: BlockEditorViewModel, onClose: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    ExerciseFilterContent(state.picker.types, state.picker.groups, state.library, onApply = viewModel::applyFilter, onClose = onClose)
+}
+
+/** The filter sheet with its own selection until "Show N exercises" (Figma 225:12527, 225:12636). */
+@Composable
+fun ExerciseFilterContent(
+    initialTypes: Set<ExerciseType>,
+    initialGroups: Set<MuscleGroup>,
+    library: List<Exercise>?,
+    onApply: (Set<ExerciseType>, Set<MuscleGroup>) -> Unit,
+    onClose: () -> Unit,
+) {
     val colors = LogItTheme.colors
-    var types by remember { mutableStateOf(state.picker.types) }
-    var groups by remember { mutableStateOf(state.picker.groups) }
-    val count = state.library?.let { ExerciseLibrary.filter(it, types, groups).size } ?: 0
+    var types by remember { mutableStateOf(initialTypes) }
+    var groups by remember { mutableStateOf(initialGroups) }
+    val count = library?.let { ExerciseLibrary.filter(it, types, groups).size } ?: 0
     LogItSheet(
         title = "Filter exercises",
         onClose = onClose,
-        footer = { LogItButton("Show $count ${if (count == 1) "exercise" else "exercises"}", { viewModel.applyFilter(types, groups); onClose() }) },
+        footer = { LogItButton("Show $count ${if (count == 1) "exercise" else "exercises"}", { onApply(types, groups); onClose() }) },
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             LogItText("Reset", LogItTheme.typography.captionStrong, colors.accentPrimary, Modifier.clickable(role = Role.Button) { types = emptySet(); groups = emptySet() }.padding(4.dp))

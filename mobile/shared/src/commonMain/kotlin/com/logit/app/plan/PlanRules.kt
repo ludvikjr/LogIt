@@ -9,6 +9,7 @@ import com.logit.app.block.exerciseLabels
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 
 /** A day of the week calendar on the home screen (005 FR-003). */
@@ -112,6 +113,16 @@ object PlanTexts {
     fun weekOf(week: Int, weeks: Int) = "Week $week of $weeks"
 
     fun starts(date: LocalDate) = "Starts ${BlockTexts.shortDate(date)}"
+
+    /** "Mon, Nov 9" (Figma 132:9719). */
+    fun dayAndDate(date: LocalDate) = "${date.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }}, ${BlockTexts.shortDate(date)}"
+
+    /** "Completed today", "Completed yesterday", "Completed 3 days ago" (Figma 132:9538; 006 FR-022). */
+    fun completed(date: LocalDate, today: LocalDate): String = when (val days = date.daysUntil(today)) {
+        0 -> "Completed today"
+        1 -> "Completed yesterday"
+        else -> "Completed $days days ago"
+    }
 
     fun startsWithLength(date: LocalDate, weeks: Int) = "${starts(date)} · ${BlockTexts.weeks(weeks)}"
 

@@ -15,8 +15,11 @@ data class WorkoutSummaryDto(
     val durationMinutes: Int?,
     val exerciseCount: Int,
     val supersetCount: Int,
-    /** Completed in the current week; false until UC04 (005 research R3). */
+    /** Completed in the current week (006 research R7). */
     val doneThisWeek: Boolean,
+    val completedOn: LocalDate? = null,
+    val logId: UUID? = null,
+    val loggedByCoach: Boolean = false,
 )
 
 data class ClientBlockDto(
@@ -38,10 +41,12 @@ data class PlanDto(
     val nextBlock: ClientBlockDto?,
 )
 
-data class BlockContextDto(val id: UUID, val name: String, val startDate: LocalDate, val status: String, val currentWeek: Int?)
+data class BlockContextDto(val id: UUID, val name: String, val startDate: LocalDate, val status: String, val currentWeek: Int?, val weeks: Int)
 
 data class ClientExerciseDto(
     val id: UUID,
+    /** Library exercise of the plan; logs reference it (006). */
+    val exerciseId: UUID,
     val exerciseName: String,
     val supersetId: UUID?,
     val sets: Int,
@@ -60,4 +65,7 @@ data class ClientWorkoutDto(
     val coach: CoachDto,
     val supersets: List<SupersetDto>,
     val exercises: List<ClientExerciseDto>,
+    /** Logged in the current week; "Start workout" is offered only when false (006 FR-001). */
+    val doneThisWeek: Boolean = false,
+    val logId: UUID? = null,
 )

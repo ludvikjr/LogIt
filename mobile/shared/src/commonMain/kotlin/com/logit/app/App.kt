@@ -1,9 +1,12 @@
 package com.logit.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
@@ -45,6 +48,27 @@ import com.logit.app.plan.PlanViewModel
 import com.logit.app.plan.WorkoutPreviewScreen
 import com.logit.app.plan.WorkoutPreviewViewModel
 import com.logit.app.plan.WorkoutsTab
+import com.logit.app.plan.ActivityViewModel
+import com.logit.app.plan.LoadError
+import com.logit.app.log.ActiveWorkout
+import com.logit.app.log.CheckInSheet
+import com.logit.app.log.FeedbackSheet
+import com.logit.app.log.LogFilterSheet
+import com.logit.app.log.LogSummaryViewModel
+import com.logit.app.log.LogTexts
+import com.logit.app.log.LoggingFor
+import com.logit.app.log.PickerPurpose
+import com.logit.app.log.RequestChangeSheet
+import com.logit.app.log.SwapSheet
+import com.logit.app.log.WorkoutLogScreen
+import com.logit.app.log.WorkoutLogViewModel
+import com.logit.app.log.WorkoutSummaryScreen
+import com.logit.app.log.toActiveWorkout
+import com.logit.app.core.network.ApiResult
+import com.logit.app.designsystem.components.LogItScreen
+import com.logit.app.designsystem.components.LogItTopBar
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import com.logit.app.coach.NeedsAttention
 import androidx.navigation.compose.navigation
 import com.logit.app.core.session.AppMode
@@ -195,6 +219,14 @@ fun App(container: AppContainer) {
                     val clients = viewModel { ClientsViewModel(container.coachApi) }
                     val clientsState by clients.state.collectAsStateWithLifecycle()
                     val plan = viewModel { PlanViewModel(container.planApi) }
+                    val activity = viewModel { ActivityViewModel(container.logApi) }
+                    // A workout in progress is opened directly after the app starts (006 FR-017).
+                    LaunchedEffect(user.id) {
+                        if (!container.resumeChecked) {
+                            container.resumeChecked = true
+                            if (container.activeWorkouts.load(user.id) != null) nav.navigate(Route.LogFlow)
+                        }
+                    }
                     val clientMode = current.effectiveMode == AppMode.CLIENT && user.isCoach
                     RoleShell(
                         user,
@@ -207,9 +239,8 @@ fun App(container: AppContainer) {
                                 onInvite = { nav.navigate(Route.InviteClient) },
                                 onResend = { nav.navigate(it.toResendRoute()) },
                                 self = user.takeIf { it.ownTrainingEnabled },
-                                onOpenOwnTraining = { container.sessions.setMode(AppMode.CLIENT) },
                                 onOpenClient = { nav.navigate(Route.ClientDetail(it)) },
-                                onPlanOwn = { nav.navigate(Route.ClientDetail(user.id)) },
+                                onOpenOwn = { nav.navigate(Route.ClientDetail(user.id)) },
                             )
                         },
                         coachHome = {
@@ -222,6 +253,8 @@ fun App(container: AppContainer) {
                                 clientMode,
                                 onOpenBlock = { nav.navigate(Route.ClientBlock(it)) },
                                 onOpenWorkout = { nav.navigate(Route.WorkoutPreview(it)) },
+                                activity = activity,
+                                onOpenLog = { nav.navigate(Route.LogSummary(it)) },
                             )
                         },
                         workoutsTab = { WorkoutsTab(plan, clientMode, onOpenBlock = { nav.navigate(Route.ClientBlock(it)) }) },
@@ -236,11 +269,100 @@ fun App(container: AppContainer) {
                     viewModel { ClientBlockViewModel(container.planApi, blockId) },
                     onBack = { nav.popBackStack() },
                     onOpenWorkout = { nav.navigate(Route.WorkoutPreview(it)) },
+                    onOpenLog = { nav.navigate(Route.LogSummary(it)) },
                 )
             }
             composable<Route.WorkoutPreview> { entry ->
                 val workoutId = entry.toRoute<Route.WorkoutPreview>().workoutId
-                WorkoutPreviewScreen(viewModel { WorkoutPreviewViewModel(container.planApi, workoutId) }, onBack = { nav.popBackStack() })
+                WorkoutPreviewScreen(
+                    viewModel { WorkoutPreviewViewModel(container.planApi, workoutId) },
+                    onBack = { nav.popBackStack() },
+                    onStart = { workout ->
+                        val userId = session?.user?.id ?: return@WorkoutPreviewScreen
+                        workout.toActiveWorkout(WorkoutLogViewModel.newLogId(), userId, deviceToday())?.let {
+                            container.pendingWorkout = it
+                            nav.navigate(Route.LogFlow)
+                        }
+                    },
+                )
+            }
+            navigation<Route.LogFlow>(startDestination = Route.WorkoutLog) {
+                composable<Route.WorkoutLog> { entry ->
+                    val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@composable
+                    LaunchedEffect(Unit) { if (!log.state.value.workout.started) nav.navigate(Route.CheckIn) }
+                    WorkoutLogScreen(
+                        log,
+                        onSaved = { id ->
+                            val coach = log.state.value.workout.loggingFor != null
+                            nav.navigate(Route.LogSummary(id, coach)) { popUpTo<Route.LogFlow> { inclusive = true } }
+                        },
+                        onEnded = { nav.popBackStack<Route.LogFlow>(inclusive = true) },
+                        onFeedback = { log.select(it); nav.navigate(Route.LogFeedback) },
+                        onSwap = { log.openPicker(it, PickerPurpose.SWAP); nav.navigate(Route.LogSwap) },
+                    )
+                }
+                sheet<Route.CheckIn> { entry ->
+                    val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@sheet
+                    val w = log.state.value.workout
+                    CheckInSheet(
+                        log,
+                        personName = w.loggingFor?.clientName ?: session?.user?.firstName.orEmpty(),
+                        onClose = { nav.popBackStack<Route.LogFlow>(inclusive = true) },
+                        onStarted = { nav.popBackStack() },
+                    )
+                }
+                sheet<Route.LogFeedback> { entry ->
+                    val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@sheet
+                    FeedbackSheet(
+                        log,
+                        onClose = { nav.popBackStack() },
+                        onRequestChange = {
+                            log.state.value.selectedKey?.let { log.openPicker(it, PickerPurpose.REQUEST) }
+                            nav.navigate(Route.LogRequest)
+                        },
+                    )
+                }
+                sheet<Route.LogSwap> { entry ->
+                    val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@sheet
+                    SwapSheet(log, onClose = { nav.popBackStack() }, onFilter = { nav.navigate(Route.LogFilter) })
+                }
+                sheet<Route.LogRequest> { entry ->
+                    val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@sheet
+                    RequestChangeSheet(log, onClose = { nav.popBackStack() }, onFilter = { nav.navigate(Route.LogFilter) })
+                }
+                sheet<Route.LogFilter> { entry ->
+                    val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@sheet
+                    LogFilterSheet(log, onClose = { nav.popBackStack() })
+                }
+            }
+            composable<Route.CoachLogStart> { entry ->
+                val route = entry.toRoute<Route.CoachLogStart>()
+                var failed by remember { mutableStateOf(false) }
+                val coach = session?.user
+                LaunchedEffect(failed) {
+                    if (failed || coach == null) return@LaunchedEffect
+                    when (val result = container.blockApi.block(route.blockId)) {
+                        is ApiResult.Success -> {
+                            val block = result.value
+                            val week = block.weekOverview.firstOrNull { it.status == "CURRENT" }?.number ?: 1
+                            val workout = block.workouts.firstOrNull { it.id == route.workoutId }
+                            container.pendingWorkout = workout?.toActiveWorkout(
+                                WorkoutLogViewModel.newLogId(), coach.id, coach.firstName, LoggingFor(route.clientId, route.clientName).takeUnless { route.self },
+                                block.startDate, block.weeks, week, deviceToday(),
+                            )
+                            if (container.pendingWorkout != null) nav.navigate(Route.LogFlow) { popUpTo<Route.CoachLogStart> { inclusive = true } } else failed = true
+                        }
+                        else -> failed = true
+                    }
+                }
+                LogItScreen {
+                    LogItTopBar("", onBack = { nav.popBackStack() })
+                    if (failed) LoadError(LogTexts.LOG_FAILED) { failed = false }
+                }
+            }
+            composable<Route.LogSummary> { entry ->
+                val route = entry.toRoute<Route.LogSummary>()
+                WorkoutSummaryScreen(viewModel { LogSummaryViewModel(container.logApi, route.logId, route.coach) }, onDone = { nav.popBackStack() })
             }
             composable<Route.ClientDetail> { entry ->
                 val clientId = entry.toRoute<Route.ClientDetail>().clientId
@@ -253,6 +375,10 @@ fun App(container: AppContainer) {
                     onNewBlock = { d ->
                         if (d.plan.latestBlock != null) nav.navigate(Route.NewBlock(clientId)) else nav.navigate(Route.BlockFlow(clientId))
                     },
+                    onLog = { d, workoutId ->
+                        d.plan.currentBlock?.let { nav.navigate(Route.CoachLogStart(clientId, d.firstName, it.id, workoutId, self = d.self)) }
+                    },
+                    onOpenLog = { nav.navigate(Route.LogSummary(it, coach = true)) },
                 )
             }
             sheet<Route.NewBlock> { entry ->
@@ -393,6 +519,31 @@ private fun NavHostController.activationViewModel(entry: NavBackStackEntry, cont
     return viewModel(parent) { ActivationViewModel(token, container.inviteApi, container.authApi, container.sessions) }
 }
 
+/**
+ * The logging view model owned by the [Route.LogFlow] graph entry, shared by its screens and sheets
+ * (006 research R4). It starts from the workout being started, or from the stored workout in progress.
+ */
+@Composable
+private fun NavHostController.workoutLog(entry: NavBackStackEntry, container: AppContainer, userId: String?): WorkoutLogViewModel? {
+    val parent = remember(entry) { runCatching { getBackStackEntry<Route.LogFlow>() }.getOrNull() } ?: return null
+    // Resolved once per flow, so the screens and sheets of the flow share the same starting workout.
+    val start = viewModel(parent) {
+        LogFlowStart(container.pendingWorkout.also { container.pendingWorkout = null } ?: userId?.let(container.activeWorkouts::load))
+    }
+    val initial = start.initial
+    if (initial == null) {
+        LaunchedEffect(Unit) { popBackStack<Route.LogFlow>(inclusive = true) }
+        return null
+    }
+    return viewModel(parent) { WorkoutLogViewModel(initial, container.logApi, container.activeWorkouts, container.exerciseLibrary) }
+}
+
+/** The workout a [Route.LogFlow] started from: the one being started, or the stored workout in progress. */
+private class LogFlowStart(val initial: ActiveWorkout?) : ViewModel()
+
+/** Today on the device (the backend checks the date again, 006 FR-003). */
+private fun deviceToday() = kotlin.time.Clock.System.todayIn(TimeZone.currentSystemDefault())
+
 /** The block editor owned by the [Route.BlockFlow] graph entry, shared by the screens of the flow (004 research R10). */
 @Composable
 private fun NavHostController.blockEditor(entry: NavBackStackEntry, container: AppContainer): BlockEditorViewModel? {
@@ -404,7 +555,9 @@ private fun NavHostController.blockEditor(entry: NavBackStackEntry, container: A
 /** Destinations of a logged-in user; when the session ends there, the login screen is shown. */
 private fun NavDestination.requiresSession(): Boolean =
     hasRoute<Route.Home>() || hasRoute<Route.AccountCreated>() || hasRoute<Route.InviteClient>() || hasRoute<Route.ResendInvite>() ||
-        hasRoute<Route.InviteSent>() || hasRoute<Route.ClientDetail>() || hasRoute<Route.ClientBlock>() || hasRoute<Route.WorkoutPreview>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
+        hasRoute<Route.InviteSent>() || hasRoute<Route.ClientDetail>() || hasRoute<Route.ClientBlock>() || hasRoute<Route.WorkoutPreview>() ||
+        hasRoute<Route.WorkoutLog>() || hasRoute<Route.CheckIn>() || hasRoute<Route.LogFeedback>() || hasRoute<Route.LogSwap>() ||
+        hasRoute<Route.LogRequest>() || hasRoute<Route.LogFilter>() || hasRoute<Route.CoachLogStart>() || hasRoute<Route.LogSummary>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
         hasRoute<Route.WorkoutEditor>() || hasRoute<Route.ExercisePicker>() || hasRoute<Route.ExerciseFilter>() || hasRoute<Route.AdjustCopied>()
 
 /** Replaces the whole back stack with [route]. */

@@ -43,6 +43,7 @@ import com.logit.app.resources.ic_calendar_14
 import com.logit.app.resources.ic_calendar_20
 import com.logit.app.resources.ic_check_14
 import com.logit.app.resources.ic_check_16
+import com.logit.app.resources.ic_check_18
 import com.logit.app.resources.ic_chevron_down_20
 import com.logit.app.resources.ic_chevron_right_17
 import com.logit.app.resources.ic_chevron_right_18
@@ -57,6 +58,7 @@ import com.logit.app.resources.ic_weight_22
 import com.logit.app.resources.ic_x_14
 import com.logit.app.resources.ic_zap_22
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.DrawableResource
 
 /** Icon of a workout by its position in the block (005 research R8; Figma 132:9538). */
@@ -110,23 +112,48 @@ fun ThisWeekCard(block: ClientBlock, today: LocalDate, onOpenWorkout: (String) -
             )
         }
         Row(Modifier.fillMaxWidth().padding(2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            val doneDays = PlanRules.currentWeek(block)?.logs.orEmpty().map { it.date }.toSet()
             PlanRules.weekDays(block, today).forEach { day ->
+                val done = day.date in doneDays
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     LogItText(day.initial, LogItTheme.typography.micro, colors.textOnHeroMuted)
                     Box(
                         Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(colors.textOnHero.copy(alpha = 0.08f))
+                            .background(if (done) colors.accentSecondary else colors.textOnHero.copy(alpha = 0.08f))
                             .then(if (day.isToday) Modifier.border(2.dp, colors.textOnHero, CircleShape) else Modifier),
                         contentAlignment = Alignment.Center,
                     ) {
-                        LogItText(day.date.day.toString(), LogItTheme.typography.captionStrong, if (day.isToday) colors.textOnHero else colors.textOnHeroMuted)
+                        if (done) {
+                            LogItIcon(Res.drawable.ic_check_18, colors.textOnSecondary, Modifier.size(18.dp))
+                        } else {
+                            LogItText(day.date.day.toString(), LogItTheme.typography.captionStrong, if (day.isToday) colors.textOnHero else colors.textOnHeroMuted)
+                        }
                     }
                 }
             }
         }
-        PlanRules.upNext(block)?.let { next ->
+        val next = PlanRules.upNext(block)
+        if (next == null && block.workouts.isNotEmpty()) {
+            // Every workout of the week is done (Figma 354:14989).
+            val nextWeek = PlanRules.currentWeek(block)?.endDate?.plus(kotlinx.datetime.DatePeriod(days = 1))
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.textOnHero.copy(alpha = 0.08f)).padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                IconTile(Res.drawable.ic_check_18, colors.textOnSecondary, colors.accentSecondary, 44.dp, 22.dp, 14.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    LogItText("This week", LogItTheme.typography.micro, colors.textOnHeroMuted)
+                    LogItText("All workouts done", LogItTheme.typography.bodyStrong, colors.textOnHero)
+                    nextWeek?.takeIf { it <= block.endDate }?.let {
+                        LogItText("Next week starts ${BlockTexts.shortDate(it)}", LogItTheme.typography.caption, colors.textOnHeroMuted)
+                    }
+                }
+            }
+        }
+        next?.let { next ->
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -270,7 +297,7 @@ enum class RowTrailing { Start, Done, Missed, Chevron }
 
 /** A workout in a week (Figma 132:9601 – 132:9634, 132:9880): icon tile, name, caption and the trailing state. */
 @Composable
-fun WorkoutRow(workout: WorkoutSummary, caption: String, captionColor: Color, trailing: RowTrailing, onClick: (() -> Unit)?) {
+fun WorkoutRow(workout: WorkoutSummary, caption: String, captionColor: Color, trailing: RowTrailing, actionText: String = "Start", onClick: (() -> Unit)?) {
     val colors = LogItTheme.colors
     Row(
         Modifier
@@ -292,7 +319,7 @@ fun WorkoutRow(workout: WorkoutSummary, caption: String, captionColor: Color, tr
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 LogItIcon(Res.drawable.ic_play_14, colors.accentPrimary, Modifier.size(14.dp))
-                LogItText("Start", LogItTheme.typography.captionStrong, colors.accentPrimary)
+                LogItText(actionText, LogItTheme.typography.captionStrong, colors.accentPrimary)
             }
             RowTrailing.Done -> Box(Modifier.size(28.dp).clip(CircleShape).background(colors.accentPrimary), contentAlignment = Alignment.Center) {
                 LogItIcon(Res.drawable.ic_check_16, colors.textOnAccent, Modifier.size(16.dp))
@@ -307,7 +334,7 @@ fun WorkoutRow(workout: WorkoutSummary, caption: String, captionColor: Color, tr
 
 /** A past week, collapsible to its workouts (Figma 132:9641, 132:9822; FR-013). */
 @Composable
-fun PastWeekCard(week: WeekStatus, workouts: List<WorkoutSummary>, expanded: Boolean, onToggle: () -> Unit) {
+fun PastWeekCard(week: WeekStatus, workouts: List<WorkoutSummary>, expanded: Boolean, onToggle: () -> Unit, onOpenLog: (String) -> Unit = {}) {
     val colors = LogItTheme.colors
     val complete = week.planned > 0 && week.done >= week.planned
     LogItCard(verticalPadding = 16.dp) {
@@ -334,8 +361,14 @@ fun PastWeekCard(week: WeekStatus, workouts: List<WorkoutSummary>, expanded: Boo
             SegmentedProgress(List(week.planned) { if (it < week.done) colors.accentPrimary else colors.bgInset })
             if (expanded) {
                 Column {
-                    // Completed workouts and their dates come with UC04 (spec, Out of Scope).
-                    workouts.forEach { WorkoutRow(it, "Not completed", colors.statusDanger, RowTrailing.Missed, onClick = null) }
+                    workouts.forEach { w ->
+                        val log = week.logs.firstOrNull { it.workoutId == w.id }
+                        if (log != null) {
+                            WorkoutRow(w, PlanTexts.dayAndDate(log.date), colors.textSecondary, RowTrailing.Done) { onOpenLog(log.logId) }
+                        } else {
+                            WorkoutRow(w, "Not completed", colors.statusDanger, RowTrailing.Missed, onClick = null)
+                        }
+                    }
                 }
             }
         }

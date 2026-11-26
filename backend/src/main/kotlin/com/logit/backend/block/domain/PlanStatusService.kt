@@ -5,6 +5,8 @@ import com.logit.backend.block.api.PlanStatusDto
 import com.logit.backend.block.persistence.TrainingBlock
 import com.logit.backend.block.persistence.TrainingBlockRepository
 import com.logit.backend.block.persistence.WorkoutRepository
+import com.logit.backend.log.domain.BlockCompletion
+import com.logit.backend.log.domain.CompletionService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -22,6 +24,7 @@ class PlanStatusService(
     private val blocks: TrainingBlockRepository,
     private val workouts: WorkoutRepository,
     private val calendar: BlockCalendar,
+    private val completion: CompletionService,
 ) {
     @Transactional(readOnly = true)
     fun status(clientId: UUID): PlanStatusDto = statuses(listOf(clientId)).getValue(clientId)
@@ -34,14 +37,20 @@ class PlanStatusService(
             .groupingBy { it.blockId }.eachCount()
         val today = calendar.today()
         val calculator = PlanStatusCalculator(calendar)
-        return clientIds.associateWith { calculator.compute(byClient[it].orEmpty(), workoutCounts, today) }
+        val completions = completion.forBlocks(byClient.values.flatten().map { it.id })
+        return clientIds.associateWith { calculator.compute(byClient[it].orEmpty(), workoutCounts, today, completions) }
     }
 }
 
 /** Pure computation of a plan status over the client's blocks sorted by start date. */
 class PlanStatusCalculator(private val calendar: BlockCalendar) {
 
-    fun compute(clientBlocks: List<TrainingBlock>, workoutCounts: Map<UUID, Int>, today: LocalDate): PlanStatusDto {
+    fun compute(
+        clientBlocks: List<TrainingBlock>,
+        workoutCounts: Map<UUID, Int>,
+        today: LocalDate,
+        completions: Map<UUID, BlockCompletion> = emptyMap(),
+    ): PlanStatusDto {
         val current = clientBlocks.firstOrNull { calendar.status(it, today) == BlockStatus.CURRENT }
         val next = clientBlocks.firstOrNull { calendar.status(it, today) == BlockStatus.UPCOMING }
         val latest = clientBlocks.maxByOrNull { it.startDate }
@@ -56,7 +65,7 @@ class PlanStatusCalculator(private val calendar: BlockCalendar) {
                 weeks = block.weeks,
                 workoutCount = perWeek,
                 currentWeek = week,
-                workoutsLeft = week?.let { perWeek * (block.weeks - it + 1) - COMPLETED_UNTIL_UC04 },
+                workoutsLeft = week?.let { perWeek * (block.weeks - it + 1) - (completions[block.id] ?: BlockCompletion.EMPTY).doneFrom(it) },
             )
         }
         val currentSummary = current?.let(::summary)
@@ -78,6 +87,5 @@ class PlanStatusCalculator(private val calendar: BlockCalendar) {
     companion object {
         /** Clients with this many workouts left or fewer need a new block (spec FR-040). */
         const val ENDING_THRESHOLD = 4
-        private const val COMPLETED_UNTIL_UC04 = 0
     }
 }
