@@ -42,6 +42,10 @@ sealed interface Route {
     /** Client detail of an active client or of the coach's own training (004 FR-001). */
     @Serializable data class ClientDetail(val clientId: String) : Route
 
+    /** The client's block detail and workout preview (005). */
+    @Serializable data class ClientBlock(val blockId: String) : Route
+    @Serializable data class WorkoutPreview(val workoutId: String) : Route
+
     /** "New block" sheet: copy the previous block or start from scratch (004 FR-005). */
     @Serializable data class NewBlock(val clientId: String) : Route
 

@@ -38,6 +38,13 @@ import com.logit.app.block.ExercisePickerSheet
 import com.logit.app.block.NewBlockSheet
 import com.logit.app.block.WorkoutEditorScreen
 import com.logit.app.coach.ClientsScreen
+import com.logit.app.plan.ClientBlockScreen
+import com.logit.app.plan.ClientBlockViewModel
+import com.logit.app.plan.PlanHome
+import com.logit.app.plan.PlanViewModel
+import com.logit.app.plan.WorkoutPreviewScreen
+import com.logit.app.plan.WorkoutPreviewViewModel
+import com.logit.app.plan.WorkoutsTab
 import com.logit.app.coach.NeedsAttention
 import androidx.navigation.compose.navigation
 import com.logit.app.core.session.AppMode
@@ -187,6 +194,8 @@ fun App(container: AppContainer) {
                     val user = current.user
                     val clients = viewModel { ClientsViewModel(container.coachApi) }
                     val clientsState by clients.state.collectAsStateWithLifecycle()
+                    val plan = viewModel { PlanViewModel(container.planApi) }
+                    val clientMode = current.effectiveMode == AppMode.CLIENT && user.isCoach
                     RoleShell(
                         user,
                         mode = current.effectiveMode,
@@ -207,10 +216,31 @@ fun App(container: AppContainer) {
                             NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
                             InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
                         },
+                        planHome = {
+                            PlanHome(
+                                plan,
+                                clientMode,
+                                onOpenBlock = { nav.navigate(Route.ClientBlock(it)) },
+                                onOpenWorkout = { nav.navigate(Route.WorkoutPreview(it)) },
+                            )
+                        },
+                        workoutsTab = { WorkoutsTab(plan, clientMode, onOpenBlock = { nav.navigate(Route.ClientBlock(it)) }) },
                         ownPlanSubtitle = clientsState.ownTraining?.plan?.currentBlock
                             ?.let { "Your own plan · Week ${it.currentWeek} of ${it.weeks}" } ?: "Your own plan",
                     )
                 }
+            }
+            composable<Route.ClientBlock> { entry ->
+                val blockId = entry.toRoute<Route.ClientBlock>().blockId
+                ClientBlockScreen(
+                    viewModel { ClientBlockViewModel(container.planApi, blockId) },
+                    onBack = { nav.popBackStack() },
+                    onOpenWorkout = { nav.navigate(Route.WorkoutPreview(it)) },
+                )
+            }
+            composable<Route.WorkoutPreview> { entry ->
+                val workoutId = entry.toRoute<Route.WorkoutPreview>().workoutId
+                WorkoutPreviewScreen(viewModel { WorkoutPreviewViewModel(container.planApi, workoutId) }, onBack = { nav.popBackStack() })
             }
             composable<Route.ClientDetail> { entry ->
                 val clientId = entry.toRoute<Route.ClientDetail>().clientId
@@ -374,7 +404,7 @@ private fun NavHostController.blockEditor(entry: NavBackStackEntry, container: A
 /** Destinations of a logged-in user; when the session ends there, the login screen is shown. */
 private fun NavDestination.requiresSession(): Boolean =
     hasRoute<Route.Home>() || hasRoute<Route.AccountCreated>() || hasRoute<Route.InviteClient>() || hasRoute<Route.ResendInvite>() ||
-        hasRoute<Route.InviteSent>() || hasRoute<Route.ClientDetail>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
+        hasRoute<Route.InviteSent>() || hasRoute<Route.ClientDetail>() || hasRoute<Route.ClientBlock>() || hasRoute<Route.WorkoutPreview>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
         hasRoute<Route.WorkoutEditor>() || hasRoute<Route.ExercisePicker>() || hasRoute<Route.ExerciseFilter>() || hasRoute<Route.AdjustCopied>()
 
 /** Replaces the whole back stack with [route]. */
