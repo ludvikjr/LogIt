@@ -83,7 +83,6 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Workout detail – time entered by hand | 354:15237 | UC04 (5c) |
 | Workout time dialog | 354:15379 | UC04 (5c) |
 | Pre-workout check-in – coach | 354:14667 | UC04 (1a) |
-| Request change sheet – send failed | 354:14743 | UC04 (6a) |
 | Workout summary – logged by coach | 354:14849 | UC04 (1a) |
 | Pre-workout check-in | 146:10494 | UC04 |
 | Workout detail | 259:12993 | UC04 |
