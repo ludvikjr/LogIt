@@ -21,7 +21,7 @@ without affecting future logs (`004` R6) and the authorization rule for coach en
 
 ## R2. One plan response for the home screen and the Workouts tab (FR-003 – FR-013, FR-022, FR-023, SC-003)
 
-- **Decision**: `GET /me/plan` returns `today`, the coach's first name and avatar initial, the
+- **Decision**: `GET /me/plan` returns `today`, the coach's first name, the
   current block and the next block, each as a `ClientBlock`: name, dates, length, status, current
   week, the weeks with dates, state and `done/planned`, and the workouts in block order with
   duration, number of exercises and supersets, and `doneThisWeek`. The home screen, the Workouts
