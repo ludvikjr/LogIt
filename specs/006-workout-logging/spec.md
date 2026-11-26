@@ -69,7 +69,7 @@ fulfil them.
 | FP11 | Comment, video and actual RPE on an exercise | FR-025, FR-026, FR-027 |
 | NP02 | Access only to own data / own clients, checked on the server | FR-040, SC-005 |
 | NP10 | Health data, explicit consent, no health data in logs | FR-006 |
-| NP12 | No loss of entered values on failure, retry | FR-017, FR-019, FR-020, SC-003 |
+| NP12 | No loss of entered values on failure, retry | FR-017, FR-017a, FR-019, FR-020, SC-003 |
 | NP13 | At most two taps per set | FR-013, SC-001 |
 | NP14 | Automated tests of domain rules and authorization | SC-003, SC-004, SC-005 |
 
@@ -210,7 +210,8 @@ In the client detail the coach sees "This week" with the workouts of the current
 
 ### Edge Cases
 
-- The client starts a workout that was completed this week in the meantime (e.g., logged by the coach). The start is refused and the preview shows it as completed.
+- The client starts a workout that was completed this week in the meantime (e.g., logged by the coach). The start is refused and the preview shows it as completed. If it was completed while the client's workout was in progress, saving is refused and only discarding is offered (FR-017a).
+- The client opens the app with a workout in progress after its week has closed. Only discarding is offered (FR-017a).
 - A workout is finished with some sets empty. Only filled sets are saved; the summary shows "N of M" sets.
 - "Finish workout" with no filled set. It is not possible; the client can discard the workout instead.
 - A whole exercise is left empty. It is skipped: it is saved as not performed and counts as not completed in the summary.
@@ -250,7 +251,8 @@ In the client detail the coach sees "This week" with the workouts of the current
 - **FR-015**: An exercise with every set filled MUST be marked as completed ("N/N" with a check), also when collapsed; an exercise in progress MUST show the number of filled sets.
 - **FR-016**: Values MUST be within: amount greater than 0 and at most 99 999.99 (whole numbers for reps, seconds and calories), weight 0–999.9 kg.
 - **FR-016a**: Tapping the workout time MUST allow entering it by hand in hours and minutes (1 minute – 12 hours), e.g. when the client forgot to finish the workout or logs it afterwards; the time then stops running and the entered value is saved as the duration.
-- **FR-017**: A workout in progress MUST be kept on the device, including after the app is closed, with all values and the original start time until it is finished and saved or discarded.
+- **FR-017**: A workout in progress MUST be kept on the device, including after the app is closed, with all values and the original start time until it is finished and saved or discarded. Opening the app with a workout in progress MUST open it directly. Logging out deletes it (it contains health data).
+- **FR-017a**: If a workout in progress can no longer be saved (its week has closed, FR-003, or the workout was logged in the meantime, FR-002), the app MUST say so ("This workout can no longer be saved. Its week has ended." / "This workout has already been logged this week.") and offer only discarding it.
 
 **Finishing and the summary**
 
