@@ -1,0 +1,280 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – coach feedback (feature 007-coach-feedback)
+  version: 1.0.0
+  description: |
+    The coach's review of logged workouts, exercise comments, overall feedback, answers to change
+    requests and the client's view of the feedback (UC05). Extends contracts/auth-api.yaml of 001
+    (base path, problem format, session token), contracts/blocks-api.yaml of 004 (coach scoping)
+    and contracts/logging-api.yaml of 006 (logs, recent activity). `/me/**` is scoped to the
+    caller as client; `/coach/**` needs the coach role and is scoped to the caller's active
+    clients. Logs without a review (logged by the coach, own training, no client comment and no
+    change request) answer `404` on the review endpoints (research R9). Comment, feedback and
+    reason texts are never written to application logs.
+
+    Changes of earlier contracts:
+    - 006 `LoggedExerciseInput` gets `changeRequest` (ChangeRequestInput or null); the request is
+      stored with the saved log (FR-035). Validation errors use the path
+      `exercises[n].changeRequest.<field>`: `EXERCISE_UNKNOWN`, `SAME_EXERCISE`,
+      `VALUE_OUT_OF_RANGE` (reason), and `REQUEST_NOT_ALLOWED` for a swapped exercise or one
+      without a planned exercise.
+    - 006 `POST /me/change-requests` and its `ChangeRequestInput` with `id` and `workoutId` are
+      removed.
+    - 006 `WorkoutLog` gets `feedback` (FeedbackSummary or null).
+    - 006 `ActivityItem.type` gets `WORKOUT_REVIEWED` with `coachName`, `commentCount` and
+      `isNew`; the list holds both types, newest first, at most 5.
+    - 006 `ThisWeekWorkout` gets `reviewState`.
+servers:
+  - url: /api/v1
+tags:
+  - name: me
+  - name: coach
+
+paths:
+  /coach/reviews:
+    get:
+      tags: [coach]
+      summary: Workouts awaiting review or reviewed in the last 30 days (FR-002 – FR-004, FR-027)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: state, in: query, required: true, schema: { type: string, enum: [WAITING, REVIEWED] } }
+      responses:
+        '200':
+          description: WAITING – the longest waiting first; REVIEWED – the newest review first, reviewed in the last 30 days.
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ReviewListItem' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /coach/logs/{logId}/review:
+    get:
+      tags: [coach]
+      summary: The workout review (FR-006 – FR-009, FR-018, FR-030)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/LogId' }
+      responses:
+        '200': { description: The review., content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutReview' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /coach/logs/{logId}/exercises/{logExerciseId}/comment:
+    post:
+      tags: [coach]
+      summary: Send the coach's comment on a logged exercise; answers its change request (FR-011 – FR-015, FR-031)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/LogId' }
+        - { name: logExerciseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TextInput' }
+      responses:
+        '201': { description: Sent., content: { application/json: { schema: { $ref: '#/components/schemas/CoachComment' } } } }
+        '200': { description: A comment with this id already exists (retry); returned unchanged., content: { application/json: { schema: { $ref: '#/components/schemas/CoachComment' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            - `COMMENT_EXISTS` – the exercise already has another comment (FR-012)
+            - `EXERCISE_NOT_AWAITING_FEEDBACK` – the exercise has no client comment and no change request
+            - `WORKOUT_ALREADY_REVIEWED` – the overall feedback was already sent (FR-021)
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /coach/logs/{logId}/feedback:
+    post:
+      tags: [coach]
+      summary: Send the overall feedback; the log becomes reviewed and the client is notified (FR-016 – FR-020, FR-022)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/LogId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TextInput' }
+      responses:
+        '201': { description: Sent., content: { application/json: { schema: { $ref: '#/components/schemas/OverallFeedback' } } } }
+        '200': { description: Feedback with this id already exists (retry); returned unchanged., content: { application/json: { schema: { $ref: '#/components/schemas/OverallFeedback' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'The log already has other feedback. Code `WORKOUT_ALREADY_REVIEWED` (FR-020).' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/logs/{logId}/feedback:
+    get:
+      tags: [me]
+      summary: The coach feedback on a log of the caller (FR-023 – FR-025, FR-032)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/LogId' }
+      responses:
+        '200': { description: The feedback., content: { application/json: { schema: { $ref: '#/components/schemas/ClientFeedback' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Not the caller''s log, or the log has no coach comment and no overall feedback yet. Code `NOT_FOUND`.' }
+
+  /me/logs/{logId}/feedback/seen:
+    post:
+      tags: [me]
+      summary: Mark the coach feedback as opened; the recent activity item is no longer new (FR-022)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/LogId' }
+      responses:
+        '204': { description: Marked (also when it was already marked or the log has no overall feedback yet). }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+
+  parameters:
+    LogId: { name: logId, in: path, required: true, schema: { type: string, format: uuid } }
+
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session. Code `UNAUTHENTICATED`.
+    Forbidden:
+      description: The caller is not a coach. Code `FORBIDDEN`.
+    NotFound:
+      description: The log or exercise does not exist, belongs to another coach's or an inactive client, or has no review. Code `NOT_FOUND`.
+    ValidationFailed:
+      description: |
+        Code `VALIDATION_FAILED` with `errors`:
+        - `VALUE_OUT_OF_RANGE` on `id` (missing) or `text` (blank or over 1 000 characters after trimming)
+
+  schemas:
+    TextInput:
+      type: object
+      required: [id, text]
+      properties:
+        id: { type: string, format: uuid, description: 'Generated by the app; a retry sends the same id.' }
+        text: { type: string, minLength: 1, maxLength: 1000 }
+
+    ChangeRequestInput:
+      type: object
+      description: Part of 006 LoggedExerciseInput (field `changeRequest`).
+      required: [proposedExerciseId, reason]
+      properties:
+        proposedExerciseId: { type: string, format: uuid }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+
+    ReviewListItem:
+      type: object
+      required: [logId, clientId, clientFirstName, clientLastName, workoutName, savedAt, commentCount]
+      properties:
+        logId: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        clientFirstName: { type: string }
+        clientLastName: { type: string }
+        workoutName: { type: string }
+        savedAt: { type: string, format: date-time, description: 'Start of the waiting time.' }
+        commentCount: { type: integer, description: 'Exercises with a client comment.' }
+        reviewedAt: { type: [string, 'null'], format: date-time, description: 'Set in the REVIEWED list.' }
+
+    WorkoutReview:
+      type: object
+      required: [log, clientFirstName, clientLastName, savedAt, state, exercises]
+      properties:
+        log: { $ref: './../../006-workout-logging/contracts/logging-api.yaml#/components/schemas/WorkoutLog' }
+        clientFirstName: { type: string }
+        clientLastName: { type: string }
+        savedAt: { type: string, format: date-time }
+        state: { type: string, enum: [WAITING, REVIEWED] }
+        exercises:
+          type: array
+          description: One entry per logged exercise of `log.exercises`, in the same order.
+          items: { $ref: '#/components/schemas/ExerciseFeedback' }
+        feedback: { oneOf: [{ $ref: '#/components/schemas/OverallFeedback' }, { type: 'null' }] }
+
+    ExerciseFeedback:
+      type: object
+      required: [logExerciseId, awaitingFeedback]
+      properties:
+        logExerciseId: { type: string, format: uuid }
+        awaitingFeedback: { type: boolean, description: 'Has a client comment or a change request (FR-008).' }
+        clientComment: { type: [string, 'null'] }
+        actualRpe: { type: [integer, 'null'], minimum: 1, maximum: 10 }
+        changeRequest: { oneOf: [{ $ref: '#/components/schemas/ChangeRequest' }, { type: 'null' }] }
+        coachComment: { oneOf: [{ $ref: '#/components/schemas/CoachComment' }, { type: 'null' }] }
+
+    ChangeRequest:
+      type: object
+      required: [proposedExerciseId, proposedExerciseName, reason, status]
+      properties:
+        proposedExerciseId: { type: string, format: uuid }
+        proposedExerciseName: { type: string }
+        reason: { type: string }
+        status: { type: string, enum: [PENDING, ANSWERED] }
+        answeredAt: { type: [string, 'null'], format: date-time }
+
+    CoachComment:
+      type: object
+      required: [id, logExerciseId, text, sentAt]
+      properties:
+        id: { type: string, format: uuid }
+        logExerciseId: { type: string, format: uuid }
+        text: { type: string }
+        sentAt: { type: string, format: date-time }
+
+    OverallFeedback:
+      type: object
+      required: [id, text, sentAt, coachFirstName]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string }
+        sentAt: { type: string, format: date-time }
+        coachFirstName: { type: string }
+
+    ClientFeedback:
+      type: object
+      required: [logId, workoutName, date, coachFirstName, exercises]
+      properties:
+        logId: { type: string, format: uuid }
+        workoutName: { type: string }
+        date: { type: string, format: date }
+        coachFirstName: { type: string }
+        feedback: { oneOf: [{ $ref: '#/components/schemas/OverallFeedback' }, { type: 'null' }], description: 'Null while only exercise comments were sent (FR-025).' }
+        exercises:
+          type: array
+          description: Logged exercises with a client comment, a change request or a coach comment, in workout order.
+          items:
+            allOf:
+              - { $ref: '#/components/schemas/ExerciseFeedback' }
+              - type: object
+                required: [exerciseName, label]
+                properties:
+                  exerciseName: { type: string }
+                  label: { type: string, description: 'Position label such as "1a".' }
+
+    FeedbackSummary:
+      type: object
+      description: 006 WorkoutLog.feedback; null without any coach comment or feedback.
+      required: [state, coachFirstName, commentCount]
+      properties:
+        state: { type: string, enum: [COMMENTED, REVIEWED] }
+        coachFirstName: { type: string }
+        commentCount: { type: integer, description: 'Sent coach comments on exercises.' }
+
+    ReviewedActivityItem:
+      type: object
+      description: 006 ActivityItem of type WORKOUT_REVIEWED.
+      required: [type, logId, date, workoutName, coachName, commentCount, isNew]
+      properties:
+        type: { type: string, enum: [WORKOUT_REVIEWED] }
+        logId: { type: string, format: uuid }
+        date: { type: string, format: date, description: 'The review date.' }
+        workoutName: { type: string }
+        coachName: { type: string }
+        commentCount: { type: integer }
+        isNew: { type: boolean }
+
+    ReviewState:
+      type: string
+      description: 006 ThisWeekWorkout.reviewState.
+      enum: [NONE, WAITING, REVIEWED]
