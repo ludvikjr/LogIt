@@ -13,9 +13,10 @@ info:
     Changes of earlier contracts:
     - 005 `WeekStatus` gets `logs` (array of LogRef); `done` counts them.
     - 005 `WorkoutSummary` gets `completedOn` (date or null) and `logId` (uuid or null); `doneThisWeek` is real.
-    - 005 `ClientWorkout` (preview) gets `doneThisWeek` and `logId`, so that "Start workout" is offered only for a workout not yet logged this week (FR-001).
+    - 005 `ClientWorkout` (preview) gets `doneThisWeek` and `logId`, so that "Start workout" is offered only for a workout not yet logged this week (FR-001), and each `ClientExercise` gets `exerciseId` (the library exercise of the plan) for the log.
     - 004 `BlockSummary.workoutsLeft` subtracts logged workouts.
     - 004 `ClientDetail` gets `thisWeek` (ThisWeek or null).
+    - 004 `GET /coach/exercises` is also served as `GET /exercises` for every signed-in user, because clients search the library to swap an exercise or request a change.
 servers:
   - url: /api/v1
 tags:

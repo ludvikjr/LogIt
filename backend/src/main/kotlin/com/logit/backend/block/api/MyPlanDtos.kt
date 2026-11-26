@@ -45,6 +45,8 @@ data class BlockContextDto(val id: UUID, val name: String, val startDate: LocalD
 
 data class ClientExerciseDto(
     val id: UUID,
+    /** Library exercise of the plan; logs reference it (006). */
+    val exerciseId: UUID,
     val exerciseName: String,
     val supersetId: UUID?,
     val sets: Int,

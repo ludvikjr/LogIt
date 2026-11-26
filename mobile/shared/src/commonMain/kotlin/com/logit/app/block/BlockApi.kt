@@ -65,6 +65,7 @@ data class ClientDetail(
     val lastName: String,
     val self: Boolean,
     val plan: PlanStatus,
+    val thisWeek: ThisWeek? = null,
 )
 
 @Serializable
@@ -129,7 +130,33 @@ data class Workout(
 )
 
 @Serializable
-data class WeekStatus(val number: Int, val startDate: LocalDate, val endDate: LocalDate, val done: Int, val planned: Int, val status: String)
+data class WeekStatus(
+    val number: Int,
+    val startDate: LocalDate,
+    val endDate: LocalDate,
+    val done: Int,
+    val planned: Int,
+    val status: String,
+    /** Logged workouts of the week (006). */
+    val logs: List<LogRef> = emptyList(),
+)
+
+@Serializable
+data class LogRef(val workoutId: String, val logId: String, val date: LocalDate, val loggedByCoach: Boolean = false)
+
+@Serializable
+data class ThisWeekWorkout(
+    val id: String,
+    val name: String,
+    val position: Int,
+    val completedOn: LocalDate? = null,
+    val logId: String? = null,
+    val loggedByCoach: Boolean = false,
+)
+
+/** "This week" of the coach's client detail (006 FR-037). */
+@Serializable
+data class ThisWeek(val number: Int, val startDate: LocalDate, val endDate: LocalDate, val done: Int, val planned: Int, val workouts: List<ThisWeekWorkout> = emptyList())
 
 @Serializable
 data class Block(
@@ -157,7 +184,7 @@ interface BlockApi {
 class KtorBlockApi(private val client: ApiClient, private val sessions: SessionManager) : BlockApi {
 
     override suspend fun exercises() = authorized<List<Exercise>> {
-        client.call { method = HttpMethod.Get; url("coach/exercises"); bearerAuth(it) }
+        client.call { method = HttpMethod.Get; url("exercises"); bearerAuth(it) }
     }
 
     override suspend fun clientDetail(clientId: String) = authorized<ClientDetail> {
