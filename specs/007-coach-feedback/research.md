@@ -103,8 +103,8 @@ recent activity as a typed list (`006` R10) and health data kept out of logs (`0
 
 - **Decision**: `GET /coach/reviews?state=WAITING` returns the logs awaiting review of the
   caller's active clients, the longest waiting first, each with the log id, the client, the
-  workout name, `savedAt` (the log's `created_at`, the start of the waiting time) and the number
-  of exercises with a client comment. `GET /coach/reviews?state=REVIEWED` returns the logs
+  workout name, `savedAt` (the log's `created_at`, the start of the waiting time), the number
+  of exercises with a client comment and the first client comment with its actual RPE. `GET /coach/reviews?state=REVIEWED` returns the logs
   reviewed in the last 30 days (by the feedback's `sent_at`), newest first, with the review time.
   The home card uses the waiting list (its size and the first three). The client detail's
   `ThisWeekWorkout` (`006`) gets `reviewState` (`NONE`, `WAITING`, `REVIEWED`), so that a tap opens

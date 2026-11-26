@@ -18,7 +18,7 @@
 - Q: What is saved for the weight of a set when the client enters none? → A: No weight.
 - Q: What happens to a workout in progress when the app is closed? → A: It stays on the phone and continues with all values and the original start time until it is finished or discarded. The client can also enter the workout time by hand, e.g. when they forgot to finish the workout or log it afterwards.
 - Q: Which date can a log entry have? → A: Today by default, or any day of the current week of the block that is not in the future.
-- Q: When is a change request sent? → A: Immediately after "Send request", together with the workout it was made in, so that the coach knows where to change it; it stays sent when the workout is discarded.
+- Q: When is a change request sent? → A: Immediately after "Send request", together with the workout it was made in, so that the coach knows where to change it; it stays sent when the workout is discarded. *Changed by `007` (FR-034, FR-035): a change request is sent with the saved workout, and a discarded workout sends none.*
 - Q: What can the coach do when logging a workout for the client? → A: The same as the client (check-in, sets, swap, feedback), and the log entry is marked as filled in by the coach.
 - Q: Which set is the "top set" in the summary? → A: The set with the highest weight (ties: more reps); "0 kg" without weight, "Done" for timed and distance sets.
 - Q: Can the client skip the pre-workout check-in? → A: Yes. Every check-in answer is optional and "Start workout" is always possible; the summary shows only the answers given.
@@ -266,14 +266,14 @@ In the client detail the coach sees "This week" with the workouts of the current
 
 **Discard**
 
-- **FR-032**: "Discard workout" and leaving the workout MUST ask "Discard workout?"; confirming MUST end the workout without saving anything (except change requests already sent, FR-035), and the workout remains not completed.
+- **FR-032**: "Discard workout" and leaving the workout MUST ask "Discard workout?"; confirming MUST end the workout without saving anything (except change requests already sent, FR-035), and the workout remains not completed. *The exception for sent change requests is removed by `007` FR-035.*
 
 **Change requests**
 
 - **FR-033**: The feedback sheet MUST offer "Request change" for an exercise of the plan (not for a swapped one); the request sheet MUST show the exercise "In your plan", "Suggest instead" with the library search, "Why?" (required, at most 500 characters) and "Send request", enabled with an exercise and a reason. Once an exercise is chosen, the search and its results MUST close and the chosen exercise MUST be shown under "Suggest instead" with the option to choose another one.
-- **FR-034**: Sending MUST immediately store the request for the coach with the workout and block it was made in, the planned exercise, the proposed exercise, the reason and the state "Pending"; the feedback sheet MUST then show "Change request" / "{exercise} instead" / "Sent to {coach} · waiting for reply" / "Pending".
-- **FR-035**: A sent request MUST stay sent when the workout is discarded; it MUST NOT change the plan or today's workout.
-- **FR-036**: If sending fails, the app MUST report "Can't send the request. Check your connection and try again." and keep the values.
+- **FR-034**: Sending MUST immediately store the request for the coach with the workout and block it was made in, the planned exercise, the proposed exercise, the reason and the state "Pending"; the feedback sheet MUST then show "Change request" / "{exercise} instead" / "Sent to {coach} · waiting for reply" / "Pending". *Replaced by `007` FR-034 and FR-035.*
+- **FR-035**: A sent request MUST stay sent when the workout is discarded; it MUST NOT change the plan or today's workout. *Replaced by `007` FR-035.*
+- **FR-036**: If sending fails, the app MUST report "Can't send the request. Check your connection and try again." and keep the values. *Removed by `007` FR-034; a failed save keeps the requests (FR-019).*
 
 **Logging by the coach**
 
@@ -313,7 +313,7 @@ In the client detail the coach sees "This week" with the workouts of the current
 | Workout detail – time entered by hand, workout time dialog | 354:15237, 354:15379 | US1 | Hero "52:00" / "Entered by hand · tap to change"; dialog "Workout time" / "Hours and minutes", "Hours" : "Minutes", "Enter the time if you forgot to finish the workout or log it later.", "Cancel", "Save". |
 | Workout detail – save failed | 354:14381 | US1 | "Can't save the workout. Check your connection and try again." above "Finish workout". |
 | Pre-workout check-in – coach | 354:14667 | US7 | The "Logging for {client}" banner above the check-in fields; "A quick check-in for {client} before the workout starts." |
-| Request change sheet – send failed | 354:14743 | US6 | "Can't send the request. Check your connection and try again." above "Send request". |
+| Request change sheet – send failed | 354:14743 | US6 | "Can't send the request. Check your connection and try again." above "Send request". Frame removed by `007` (requests are sent with the workout). |
 | Workout summary – logged by coach | 354:14849 | US2, US7 | Chip "Logged by {coach}" under the title. |
 | Client – Home – all workouts done | 354:14989 | US2 | "4 of 4 workouts", 100 %; "This week" / "All workouts done" / "Next week starts {date}" without the play button. In recent activity a coach-logged workout reads "{coach} logged a workout for you". |
 
