@@ -430,7 +430,7 @@ private fun NoteField(note: String, onNote: (String) -> Unit) {
     LabeledField("Note for client") {
         BasicTextField(
             value = note,
-            onValueChange = { if (it.length <= BlockRules.NOTE_MAX) onNote(it) },
+            onValueChange = { if (it.length <= BlockRules.NOTE_MAX_LENGTH) onNote(it) },
             textStyle = LogItTheme.typography.caption.copy(color = colors.textPrimary),
             cursorBrush = SolidColor(colors.accentPrimary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
