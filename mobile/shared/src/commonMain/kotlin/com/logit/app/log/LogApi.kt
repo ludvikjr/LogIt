@@ -41,6 +41,8 @@ data class LoggedExerciseInput(
     val sets: List<LoggedSet>,
     val feedbackComment: String? = null,
     val actualRpe: Int? = null,
+    /** Sent with the saved log (007 FR-035). */
+    val changeRequest: ChangeRequestInput? = null,
 )
 
 /** Health data (006 FR-006): never printed. Every answer is optional, the check-in can be skipped (FR-005). */
@@ -100,39 +102,43 @@ data class WorkoutLog(
     val checkIn: CheckIn,
     val exercises: List<LoggedExercise> = emptyList(),
     val week: WeekProgress,
+    /** The coach's feedback for the summary entry (007 FR-024); null without any. */
+    val feedback: FeedbackSummary? = null,
 )
 
+/** 007 `FeedbackSummary`: `COMMENTED` before the overall feedback, `REVIEWED` with it. */
+@Serializable
+data class FeedbackSummary(val state: String, val coachFirstName: String, val commentCount: Int) {
+    val reviewed: Boolean get() = state == "REVIEWED"
+}
+
+/** `WORKOUT_LOGGED` (006) or `WORKOUT_REVIEWED` (007 FR-022) item of recent activity. */
 @Serializable
 data class ActivityItem(
     val type: String,
     val logId: String,
     val date: LocalDate,
     val workoutName: String,
-    val durationSeconds: Int,
-    val exerciseCount: Int,
+    val durationSeconds: Int = 0,
+    val exerciseCount: Int = 0,
     val loggedByCoach: Boolean = false,
     val loggedByName: String = "",
-)
+    val coachName: String = "",
+    val commentCount: Int = 0,
+    val isNew: Boolean = false,
+) {
+    val reviewed: Boolean get() = type == REVIEWED
 
-@Serializable
-data class ChangeRequestInput(
-    val id: String,
-    val workoutId: String,
-    val plannedExerciseId: String? = null,
-    val originalExerciseId: String,
-    val proposedExerciseId: String,
-    val reason: String,
-)
+    companion object {
+        const val REVIEWED = "WORKOUT_REVIEWED"
+    }
+}
 
+/** A change request sent with the log (007 contracts/feedback-api.yaml `ChangeRequestInput`). */
 @Serializable
-data class ChangeRequest(
-    val id: String,
-    val workoutId: String,
-    val proposedExerciseId: String,
-    val proposedExerciseName: String,
-    val reason: String,
-    val status: String,
-)
+data class ChangeRequestInput(val proposedExerciseId: String, val reason: String) {
+    override fun toString() = "ChangeRequestInput(proposed=$proposedExerciseId)"
+}
 
 /** Endpoints of 006 contracts/logging-api.yaml, called with the current session. */
 interface LogApi {
@@ -141,7 +147,6 @@ interface LogApi {
     suspend fun ownLog(logId: String): ApiResult<WorkoutLog>
     suspend fun clientLog(logId: String): ApiResult<WorkoutLog>
     suspend fun activity(): ApiResult<List<ActivityItem>>
-    suspend fun requestChange(input: ChangeRequestInput): ApiResult<ChangeRequest>
 }
 
 /** A `401` ends the session on this device, which shows the login screen (001 research R11). */
@@ -165,10 +170,6 @@ class KtorLogApi(private val client: ApiClient, private val sessions: SessionMan
 
     override suspend fun activity() = authorized<List<ActivityItem>> {
         client.call { method = HttpMethod.Get; url("me/activity"); bearerAuth(it) }
-    }
-
-    override suspend fun requestChange(input: ChangeRequestInput) = authorized<ChangeRequest> {
-        client.call { method = HttpMethod.Post; url("me/change-requests"); bearerAuth(it); setBody(input) }
     }
 
     private suspend fun <T> authorized(block: suspend (String) -> ApiResult<T>): ApiResult<T> {

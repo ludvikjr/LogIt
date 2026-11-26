@@ -10,7 +10,12 @@ import platform.Foundation.NSBundle
 /** Backend address from Info.plist (`LogItApiBaseUrl`, set from `API_BASE_URL` in Config.xcconfig). */
 private val container: AppContainer by lazy {
     val baseUrl = NSBundle.mainBundle.objectForInfoDictionaryKey("LogItApiBaseUrl") as? String ?: "http://localhost:8080"
-    AppContainer(baseUrl, KeychainSessionStore(), KeychainTextStore("com.logit.app.workout", "current"))
+    AppContainer(
+        baseUrl,
+        KeychainSessionStore(),
+        KeychainTextStore("com.logit.app.workout", "current"),
+        KeychainTextStore("com.logit.app.feedback", "drafts"),
+    )
 }
 
 /**

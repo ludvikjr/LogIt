@@ -86,6 +86,7 @@ fun ClientDetailScreen(
     onNewBlock: (ClientDetail) -> Unit,
     onLog: (ClientDetail, String) -> Unit = { _, _ -> },
     onOpenLog: (String) -> Unit = {},
+    onOpenReview: (String) -> Unit = onOpenLog,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -117,7 +118,7 @@ fun ClientDetailScreen(
         }
         if (current != null) {
             CurrentBlockCard(current) { onOpenBlock(current.id) }
-            detail.thisWeek?.let { ThisWeekCard(it, detail.firstName.takeUnless { detail.self }, onLog = { w -> onLog(detail, w) }, onOpenLog = onOpenLog) }
+            detail.thisWeek?.let { ThisWeekCard(it, detail.firstName.takeUnless { detail.self }, onLog = { w -> onLog(detail, w) }, onOpenLog = onOpenLog, onOpenReview = onOpenReview) }
         } else {
             NoBlockCard(detail.firstName)
         }
@@ -212,7 +213,7 @@ private fun NoBlockCard(firstName: String) {
  * {date}" or "Not done yet" and "Log" to log a workout on the client's behalf (UC04 1a).
  */
 @Composable
-private fun ThisWeekCard(week: ThisWeek, clientName: String?, onLog: (String) -> Unit, onOpenLog: (String) -> Unit) {
+private fun ThisWeekCard(week: ThisWeek, clientName: String?, onLog: (String) -> Unit, onOpenLog: (String) -> Unit, onOpenReview: (String) -> Unit) {
     val colors = LogItTheme.colors
     LogItCard(verticalPadding = 8.dp) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -228,7 +229,10 @@ private fun ThisWeekCard(week: ThisWeek, clientName: String?, onLog: (String) ->
             val logId = w.logId
             val completedOn = w.completedOn
             if (logId != null && completedOn != null) {
-                WorkoutRow(summary, "Completed ${BlockTexts.shortDate(completedOn)}", colors.accentPrimary, RowTrailing.Done) { onOpenLog(logId) }
+                // A workout awaiting review or reviewed opens its review (007 FR-029).
+                WorkoutRow(summary, "Completed ${BlockTexts.shortDate(completedOn)}", colors.accentPrimary, RowTrailing.Done) {
+                    if (w.hasReview) onOpenReview(logId) else onOpenLog(logId)
+                }
             } else {
                 WorkoutRow(summary, "Not done yet", colors.textSecondary, RowTrailing.Start, actionText = "Log") { onLog(w.id) }
             }

@@ -1,0 +1,86 @@
+package com.logit.app.feedback
+
+import com.logit.app.block.BlockTexts
+import com.logit.app.log.LoggedExercise
+import com.logit.app.log.WorkoutSummaryRules
+import com.logit.app.log.rpeBand
+import com.logit.app.block.exerciseLabels
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration
+import kotlin.time.Instant
+
+/** An exercise of the review with what the coach needs to answer it. */
+data class ReviewExercise(
+    val label: String,
+    val exercise: LoggedExercise,
+    val feedback: ExerciseFeedback?,
+    val topSet: String,
+) {
+    val awaiting: Boolean get() = feedback?.awaitingFeedback == true
+
+    /** An exercise left without filled sets (007 FR-009). */
+    val notPerformed: Boolean get() = exercise.sets.isEmpty()
+}
+
+/** Rules and texts of the review screens (007 FR-002 – FR-009, FR-016; research R6, R7, R11). */
+object ReviewRules {
+
+    /** The exercises awaiting feedback first, then the others, each group in workout order (FR-008, FR-009). */
+    fun exercises(review: WorkoutReview): Pair<List<ReviewExercise>, List<ReviewExercise>> {
+        val labels = exerciseLabels(review.log.exercises.map { it.supersetKey })
+        val byId = review.exercises.associateBy { it.logExerciseId }
+        val all = review.log.exercises.mapIndexed { i, e ->
+            ReviewExercise(labels[i], e, byId[e.id], WorkoutSummaryRules.topSetValue(e))
+        }
+        return all.partition { it.awaiting }
+    }
+
+    /** "25 min", "2 hours", "3 days" since the workout was saved. */
+    fun waiting(savedAt: Instant, now: Instant): String = elapsed(now - savedAt)
+
+    private fun elapsed(d: Duration): String = when {
+        d.inWholeMinutes < 60 -> "${d.inWholeMinutes.coerceAtLeast(1)} min"
+        d.inWholeHours < 24 -> plural(d.inWholeHours, "hour")
+        else -> plural(d.inWholeDays, "day")
+    }
+
+    private fun plural(n: Long, word: String) = "$n ${if (n == 1L) word else word + "s"}"
+
+    fun comments(n: Int) = "$n ${if (n == 1) "comment" else "comments"}"
+
+    fun rpe(rpe: Int) = "RPE $rpe · ${rpeBand(rpe)}"
+
+    /** The day of an instant: the weekday within the last six days, otherwise "Nov 13" (Figma 198:12206). */
+    fun day(instant: Instant, now: Instant, zone: TimeZone = TimeZone.currentSystemDefault()): String {
+        val date = instant.toLocalDateTime(zone).date
+        val today = now.toLocalDateTime(zone).date
+        val days = date.daysUntil(today)
+        return when {
+            days == 0 -> "today"
+            days == 1 -> "yesterday"
+            days in 2..6 -> date.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+            else -> BlockTexts.shortDate(date)
+        }
+    }
+
+    /** "6:52 PM" of the time a comment or feedback was sent. */
+    fun time(instant: Instant, zone: TimeZone = TimeZone.currentSystemDefault()): String {
+        val t = instant.toLocalDateTime(zone)
+        val hour = (t.hour + 11) % 12 + 1
+        return "$hour:${t.minute.toString().padStart(2, '0')} ${if (t.hour < 12) "AM" else "PM"}"
+    }
+
+    /** The quick replies of the frame (research R11). */
+    val QUICK_REPLIES = listOf("Great work", "Add weight next week", "Watch your form")
+
+    /** Appends a quick reply as a sentence after the existing text (Edge Cases). */
+    fun appendQuickReply(text: String, reply: String): String {
+        val current = text.trimEnd()
+        val sentence = "$reply."
+        return if (current.isEmpty()) sentence else "$current $sentence"
+    }
+
+    const val TEXT_MAX = 1000
+}

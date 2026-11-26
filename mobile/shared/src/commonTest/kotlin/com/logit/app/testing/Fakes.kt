@@ -148,7 +148,6 @@ class FakeLogApi : com.logit.app.log.LogApi {
     val calls = mutableListOf<String>()
     val inputs = mutableListOf<com.logit.app.log.WorkoutLogInput>()
     var saveResult: ApiResult<com.logit.app.log.WorkoutLog>? = null
-    var requestResult: ApiResult<com.logit.app.log.ChangeRequest>? = null
     var logResult: ApiResult<com.logit.app.log.WorkoutLog> = ApiResult.NetworkError
     var activityResult: ApiResult<List<com.logit.app.log.ActivityItem>> = ApiResult.Success(emptyList())
 
@@ -170,8 +169,29 @@ class FakeLogApi : com.logit.app.log.LogApi {
     override suspend fun ownLog(logId: String) = logResult.also { calls += "log:$logId" }
     override suspend fun clientLog(logId: String) = logResult.also { calls += "coachLog:$logId" }
     override suspend fun activity() = activityResult.also { calls += "activity" }
-    override suspend fun requestChange(input: com.logit.app.log.ChangeRequestInput): ApiResult<com.logit.app.log.ChangeRequest> {
-        calls += "request:${input.proposedExerciseId}"
-        return requestResult ?: ApiResult.Success(com.logit.app.log.ChangeRequest(input.id, input.workoutId, input.proposedExerciseId, "Front squat", input.reason, "PENDING"))
+}
+
+/** [com.logit.app.feedback.FeedbackApi] with programmable results (007). */
+class FakeFeedbackApi : com.logit.app.feedback.FeedbackApi {
+    val calls = mutableListOf<String>()
+    val sentIds = mutableListOf<String>()
+    var waiting: ApiResult<List<com.logit.app.feedback.ReviewListItem>> = ApiResult.Success(emptyList())
+    var reviewed: ApiResult<List<com.logit.app.feedback.ReviewListItem>> = ApiResult.Success(emptyList())
+    var reviewResult: ApiResult<com.logit.app.feedback.WorkoutReview> = ApiResult.NetworkError
+    var commentResult: ApiResult<com.logit.app.feedback.CoachComment>? = null
+    var feedbackResult: ApiResult<com.logit.app.feedback.OverallFeedback>? = null
+    var clientResult: ApiResult<com.logit.app.feedback.ClientFeedback> = ApiResult.NetworkError
+
+    override suspend fun reviews(waiting: Boolean) = (if (waiting) this.waiting else reviewed).also { calls += "reviews:$waiting" }
+    override suspend fun review(logId: String) = reviewResult.also { calls += "review:$logId" }
+    override suspend fun sendComment(logId: String, logExerciseId: String, input: com.logit.app.feedback.TextInput): ApiResult<com.logit.app.feedback.CoachComment> {
+        calls += "comment:$logExerciseId"; sentIds += input.id
+        return commentResult ?: ApiResult.Success(com.logit.app.feedback.CoachComment(input.id, logExerciseId, input.text, kotlin.time.Instant.parse("2026-11-16T18:52:00Z")))
     }
+    override suspend fun sendFeedback(logId: String, input: com.logit.app.feedback.TextInput): ApiResult<com.logit.app.feedback.OverallFeedback> {
+        calls += "feedback:$logId"; sentIds += input.id
+        return feedbackResult ?: ApiResult.Success(com.logit.app.feedback.OverallFeedback(input.id, input.text, kotlin.time.Instant.parse("2026-11-16T19:02:00Z"), "David"))
+    }
+    override suspend fun clientFeedback(logId: String) = clientResult.also { calls += "client:$logId" }
+    override suspend fun markSeen(logId: String): ApiResult<Unit> = ApiResult.Success(Unit).also { calls += "seen:$logId" }
 }

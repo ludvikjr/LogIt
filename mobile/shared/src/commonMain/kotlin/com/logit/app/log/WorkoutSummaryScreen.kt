@@ -66,7 +66,7 @@ private fun weekday(day: DayOfWeek) = day.name.lowercase().replaceFirstChar { it
  * the week, the check-in and the top set of each exercise. Opening the progress belongs to UC06.
  */
 @Composable
-fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit) {
+fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit, onOpenFeedback: ((String) -> Unit)? = null) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val colors = LogItTheme.colors
@@ -102,6 +102,11 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit) {
                 if (log.loggedByCoach) StatusChip("Logged by ${log.loggedByName}", colors.textOnHero.copy(alpha = 0.1f), colors.textOnHero, Res.drawable.ic_edit_15)
             }
         }
+        // The client reaches the coach feedback from the summary (Figma 361:16649, 366:15180; 007 FR-024).
+        val feedback = log.feedback
+        if (feedback != null && onOpenFeedback != null) {
+            com.logit.app.feedback.SummaryFeedbackCard(feedback, log.date) { onOpenFeedback(log.id) }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatTile(Res.drawable.ic_timer_16, s.duration, "Duration", Modifier.weight(1f))
@@ -129,19 +134,7 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit) {
         val checkIn = log.checkIn
         if (!checkIn.isEmpty) {
             ContentSectionTitle("Before the workout")
-            LogItCard {
-                checkIn.sleepHours?.let { hours ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconTile(Res.drawable.ic_moon_18, colors.accentPrimary, colors.accentPrimarySoft, 36.dp, 18.dp, 11.dp)
-                        LogItText("Sleep last night", LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f))
-                        StatusChip("${BlockTexts.number(hours)} h", colors.bgInset, colors.textPrimary)
-                    }
-                }
-                checkIn.pain?.let { CheckInRow(Res.drawable.ic_activity_18, "Pain or soreness", it, divider = checkIn.sleepHours != null) }
-                checkIn.otherFactors?.let {
-                    CheckInRow(Res.drawable.ic_message_18, "Anything else affecting today", it, divider = checkIn.sleepHours != null || checkIn.pain != null)
-                }
-            }
+            CheckInCard(checkIn)
         }
         ContentSectionTitle("Exercises · top set")
         LogItCard {
@@ -159,6 +152,28 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit) {
                 }
                 if (i < s.topSets.lastIndex) LogItDivider()
             }
+        }
+    }
+}
+
+/**
+ * The answers of the check-in (Figma "Check-in summary" 324:17227): only the answers given (006
+ * FR-021), shared by the summary and the coach's review (007 FR-007).
+ */
+@Composable
+fun CheckInCard(checkIn: CheckIn) {
+    val colors = LogItTheme.colors
+    LogItCard {
+        checkIn.sleepHours?.let { hours ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconTile(Res.drawable.ic_moon_18, colors.accentPrimary, colors.accentPrimarySoft, 36.dp, 18.dp, 11.dp)
+                LogItText("Sleep last night", LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f))
+                StatusChip("${BlockTexts.number(hours)} h", colors.bgInset, colors.textPrimary)
+            }
+        }
+        checkIn.pain?.let { CheckInRow(Res.drawable.ic_activity_18, "Pain or soreness", it, divider = checkIn.sleepHours != null) }
+        checkIn.otherFactors?.let {
+            CheckInRow(Res.drawable.ic_message_18, "Anything else affecting today", it, divider = checkIn.sleepHours != null || checkIn.pain != null)
         }
     }
 }

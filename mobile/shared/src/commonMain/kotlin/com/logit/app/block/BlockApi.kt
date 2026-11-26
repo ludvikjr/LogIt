@@ -152,7 +152,11 @@ data class ThisWeekWorkout(
     val completedOn: LocalDate? = null,
     val logId: String? = null,
     val loggedByCoach: Boolean = false,
-)
+    /** `NONE`, `WAITING` or `REVIEWED`: waiting and reviewed workouts open the review (007 FR-029). */
+    val reviewState: String = "NONE",
+) {
+    val hasReview: Boolean get() = reviewState != "NONE"
+}
 
 /** "This week" of the coach's client detail (006 FR-037). */
 @Serializable
