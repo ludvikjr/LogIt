@@ -214,7 +214,7 @@ In the client detail the coach sees "This week" with the workouts of the current
 - A workout is finished with some sets empty. Only filled sets are saved; the summary shows "N of M" sets.
 - "Finish workout" with no filled set. It is not possible; the client can discard the workout instead.
 - A whole exercise is left empty. It is skipped: it is saved as not performed and counts as not completed in the summary.
-- The current week ends while a workout is in progress (after midnight on the last day of the week). The workout is saved into the week of its date.
+- The current week ends while a workout is in progress (after midnight on the last day of the week). The workout is saved into the week of its date if it is saved on the first day of the next week (FR-003).
 - The coach changes the plan during a workout. The workout in progress keeps the prescription it was started with; the log entry stores that prescription (constitution II).
 - A set is filled by mistake. The client clears its values; an empty set is skipped.
 - The first set of an exercise is cleared after "Fill remaining sets" was used. The other sets keep their values.
@@ -232,7 +232,7 @@ In the client detail the coach sees "This week" with the workouts of the current
 
 - **FR-001**: The workout preview of a not yet completed workout of the current block's current week MUST offer "Start workout"; the preview of a completed workout, of a past week or of the next block MUST NOT.
 - **FR-002**: A workout MUST be logged at most once per week of its block; a second log of the same workout in the same week MUST be refused.
-- **FR-003**: A log entry's date MUST be a day of the current week of the block that is not in the future; past weeks and finished blocks MUST NOT accept log entries.
+- **FR-003**: A log entry's date MUST be a day of the current week of the block that is not in the future; past weeks and finished blocks MUST NOT accept log entries. A workout of the previous week can still be saved on the first day of the next week (a workout finished after midnight), including on the day after the block's last day.
 - **FR-004**: The pre-workout check-in MUST show the workout name, the date (defaulting to today, changeable within FR-003), "Sleep last night" in hours (0–24, step 0.5, required), "Pain or soreness" (optional, at most 500 characters) and "Anything else affecting today?" (optional, at most 500 characters, e.g., stress, travel, illness, alcohol or nutrition).
 - **FR-005**: "Start workout" in the check-in MUST be possible only with the sleep filled in; it starts the workout time.
 - **FR-006**: The check-in answers are health data: they MUST be visible only to the client and their coach and MUST NOT appear in application logs (constitution III).
