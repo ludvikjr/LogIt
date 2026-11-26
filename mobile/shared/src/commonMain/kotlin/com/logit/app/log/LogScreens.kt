@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,16 +34,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.block.BackHandlerCompat
-import com.logit.app.block.BlockTexts
 import com.logit.app.block.ExerciseFilterContent
 import com.logit.app.block.ExercisePickerContent
-import com.logit.app.block.ReplacingCard
 import com.logit.app.core.format.Dates
 import com.logit.app.designsystem.components.Appear
 import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.ContentSectionTitle
 import com.logit.app.designsystem.components.FieldMessage
 import com.logit.app.designsystem.components.IconTile
+import com.logit.app.designsystem.components.InfoBanner
 import com.logit.app.designsystem.components.LabeledField
 import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.designsystem.components.LogItCard
@@ -54,6 +54,7 @@ import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.LogItTopBar
 import com.logit.app.designsystem.components.NumberField
 import com.logit.app.designsystem.components.PlatformDatePicker
+import com.logit.app.designsystem.components.SectionHeader
 import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.components.TextArea
 import com.logit.app.designsystem.components.initialsOf
@@ -61,18 +62,25 @@ import com.logit.app.designsystem.theme.LogItEffects.floatShadow
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_activity_15
+import com.logit.app.resources.ic_alert_18
 import com.logit.app.resources.ic_calendar_18
 import com.logit.app.resources.ic_check_20
+import com.logit.app.resources.ic_clock_14
 import com.logit.app.resources.ic_flame_14
+import com.logit.app.resources.ic_gauge_15
 import com.logit.app.resources.ic_message_15
 import com.logit.app.resources.ic_moon_18
+import com.logit.app.resources.ic_play_20
+import com.logit.app.resources.ic_send_18
+import com.logit.app.resources.ic_send_20
+import com.logit.app.resources.ic_swap_15
 import com.logit.app.resources.ic_swap_18
 import com.logit.app.resources.ic_trash_24
 import com.logit.app.resources.ic_zap_15
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 /** "Nov 16, 2026" */
 private fun longDate(date: LocalDate) = Dates.long(date)
@@ -116,13 +124,13 @@ fun CheckInSheet(viewModel: WorkoutLogViewModel, personName: String, onClose: ()
     LogItSheet(
         title = "Before you start",
         onClose = onClose,
-        footer = { LogItButton("Start workout", { if (viewModel.start(sleep, pain, other, date)) onStarted() }, enabled = sleepValid, icon = Res.drawable.ic_check_20) },
+        footer = { LogItButton("Start workout", { if (viewModel.start(sleep, pain, other, date)) onStarted() }, enabled = sleepValid, icon = Res.drawable.ic_play_20) },
     ) {
-        w.loggingFor?.let { LoggingForBanner(it.clientName, w.coachName, w.weekNumber) }
         Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StatusChip(w.workoutName, colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_zap_15)
             LogItText("A quick check-in for $personName before the workout starts.", LogItTheme.typography.body, colors.textSecondary)
         }
+        w.loggingFor?.let { LoggingForBanner(it.clientName, w.coachName, w.weekNumber) }
         LogItCard {
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button, enabled = w.minDate < w.maxDate) { pickDate = true }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconTile(Res.drawable.ic_calendar_18, colors.accentPrimary, colors.accentPrimarySoft, 36.dp, 18.dp, 11.dp)
@@ -212,6 +220,7 @@ fun WorkoutLogScreen(
     val coachInitial = initialsOf(w.coachName, "")
     LogItScreen(
         spacing = 16.dp,
+        hideFooterWithKeyboard = true,
         footer = {
             when (state.blocked) {
                 Blocked.WEEK_CLOSED -> FieldMessage(LogTexts.WEEK_CLOSED, isError = true)
@@ -279,13 +288,13 @@ fun WorkoutTimeDialog(seconds: Int, onSave: (Int?, Int?) -> Unit, onDismiss: () 
         Appear {
             Column(Modifier.width(300.dp).floatShadow(shape).clip(shape).background(colors.bgSurface).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    LogItText("Workout time", LogItTheme.typography.title2, colors.textPrimary, Modifier.weight(1f))
-                    LogItText("Hours and minutes", LogItTheme.typography.caption, colors.textTertiary)
+                    LogItText("Workout time", LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f))
+                    LogItText("Hours and minutes", LogItTheme.typography.micro, colors.textSecondary)
                 }
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LabeledField("Hours", Modifier.weight(1f)) { NumberField(hours, { hours = it.take(2) }, label = "Hours") }
-                    LogItText(":", LogItTheme.typography.title1, colors.textTertiary, Modifier.padding(bottom = 8.dp))
-                    LabeledField("Minutes", Modifier.weight(1f)) { NumberField(minutes, { minutes = it.take(2) }, error = !valid, label = "Minutes") }
+                    LabeledField("Hours", Modifier.weight(1f)) { NumberField(hours, { hours = it.take(2) }, label = "Hours", outlined = true) }
+                    LogItText(":", LogItTheme.typography.bodyStrong, colors.textSecondary, Modifier.padding(bottom = 14.dp))
+                    LabeledField("Minutes", Modifier.weight(1f)) { NumberField(minutes, { minutes = it.take(2) }, error = !valid, label = "Minutes", outlined = true) }
                 }
                 LogItText("Enter the time if you forgot to finish the workout or log it later.", LogItTheme.typography.micro, colors.textSecondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -300,14 +309,14 @@ fun WorkoutTimeDialog(seconds: Int, onSave: (Int?, Int?) -> Unit, onDismiss: () 
 @Composable
 private fun ExerciseHeaderCard(e: ActiveExercise, label: String) {
     val colors = LogItTheme.colors
-    LogItCard(verticalPadding = 12.dp) {
+    LogItCard(horizontalPadding = 14.dp, verticalPadding = 14.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(32.dp).clip(RoundedCornerShape(16.dp)).background(colors.accentPrimary), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(colors.accentPrimary), contentAlignment = Alignment.Center) {
                 LogItText(label, LogItTheme.typography.captionStrong, colors.textOnAccent)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 LogItText(e.exerciseName, LogItTheme.typography.bodyStrong, colors.textPrimary)
-                LogItText("$label · ${LogTexts.meta(e)}", LogItTheme.typography.caption, colors.textSecondary)
+                LogItText("$label · ${LogTexts.meta(e, withSets = false)}", LogItTheme.typography.caption, colors.textSecondary)
             }
         }
     }
@@ -361,29 +370,29 @@ fun FeedbackSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onRequest
     LogItSheet(
         title = "Feedback",
         onClose = onClose,
-        footer = { LogItButton("Done", { viewModel.feedback(key, comment, rpe); onClose() }, icon = Res.drawable.ic_check_20) },
+        onConfirm = { viewModel.feedback(key, comment, rpe); onClose() },
     ) {
         ExerciseHeaderCard(e, label)
         SectionLabel(if (w.loggingFor == null) "Comment for $coach" else "Comment", Res.drawable.ic_message_15)
         TextArea(comment, { comment = it }, "How did it go?", "Comment", maxLength = ActiveWorkout.COMMENT_MAX)
-        SectionLabel("How hard was it?", Res.drawable.ic_activity_15)
+        SectionLabel("How hard was it?", Res.drawable.ic_gauge_15)
         ActualRpeField(rpe) { rpe = it }
         if (w.loggingFor == null && !e.swapped) {
             val request = e.request
             if (request == null) {
-                SectionLabel("Not working for you?", Res.drawable.ic_swap_18)
+                SectionLabel("Not working for you?", Res.drawable.ic_swap_15)
                 LogItButton("Request change", { viewModel.feedback(key, comment, rpe); onRequestChange() }, style = ButtonStyle.Secondary, icon = Res.drawable.ic_swap_18)
                 Hint("Suggest a different exercise to $coach. Your current plan stays the same until $coach updates it.")
             } else {
-                LogItCard(verticalPadding = 14.dp) {
+                SectionLabel("Change request", Res.drawable.ic_swap_15)
+                LogItCard(horizontalPadding = 14.dp, verticalPadding = 14.dp) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconTile(Res.drawable.ic_swap_18, colors.accentSecondary, colors.accentSecondarySoft, 36.dp, 18.dp, 11.dp)
+                        IconTile(Res.drawable.ic_send_20, colors.accentSecondary, colors.accentSecondarySoft, 40.dp, 20.dp, 12.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            LogItText("Change request", LogItTheme.typography.caption, colors.textSecondary)
                             LogItText("${request.proposedName} instead", LogItTheme.typography.bodyStrong, colors.textPrimary)
                             LogItText("Sent to $coach · waiting for reply", LogItTheme.typography.caption, colors.textSecondary)
                         }
-                        StatusChip("Pending", colors.statusWarningSoft, colors.statusWarning)
+                        StatusChip("Pending", colors.accentSecondarySoft, colors.accentSecondary, Res.drawable.ic_clock_14)
                     }
                 }
                 Hint("Your current plan stays the same until $coach updates it.")
@@ -415,15 +424,26 @@ fun RequestChangeSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onFi
         onPick = viewModel::pick,
         onClose = onClose,
         header = {
-            ReplacingCard("In your plan", e.originalName, LogTexts.meta(e))
-            proposed?.let { ReplacingCard("Suggest instead", it.name, BlockTexts.exerciseLine(it)) }
+            SectionHeader("In your plan")
+            ExerciseHeaderCard(e, w.labels[w.exercises.indexOf(e)])
         },
         footer = {
             SectionLabel("Why?", Res.drawable.ic_message_15)
             TextArea(reason, { reason = it }, "What bothers you about it?", "Reason")
-            Hint("This only sends a request to ${w.coachName}. Today's workout and your plan stay the same.")
+            InfoBanner("This only sends a request to ${w.coachName}. Today's workout and your plan stay the same.", Res.drawable.ic_alert_18)
+        },
+        searchTitle = "Suggest instead",
+        selectable = true,
+        selectedId = proposed?.id,
+        sheetFooter = {
             if (state.requestFailed) FieldMessage(LogTexts.REQUEST_FAILED, isError = true)
-            LogItButton("Send request", { viewModel.sendRequest(reason) }, enabled = proposed != null && reason.isNotBlank(), loading = state.requestSending)
+            LogItButton(
+                "Send request",
+                { viewModel.sendRequest(reason) },
+                enabled = proposed != null && reason.isNotBlank(),
+                loading = state.requestSending,
+                icon = Res.drawable.ic_send_18,
+            )
         },
     )
 }
@@ -445,10 +465,18 @@ fun SwapSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onFilter: () 
         onBrowse = viewModel::browseType,
         onPick = { viewModel.pick(it); onClose() },
         onClose = onClose,
-        header = { ReplacingCard("Replacing", e.exerciseName, "$label · ${LogTexts.meta(e)}") },
-        footer = {
-            Hint("Sets, reps and RPE carry over to the new exercise. Weight targets don't, because your coach set them for the original one. Your coach will see the swap.")
+        header = {
+            SectionHeader("Replacing")
+            ExerciseHeaderCard(e, label)
         },
+        footer = {
+            InfoBanner(
+                "Sets, reps and RPE carry over to the new exercise. Weight targets don't, because your coach set them for the original one. Your coach will see the swap.",
+                Res.drawable.ic_swap_18,
+            )
+        },
+        pickIcon = Res.drawable.ic_swap_15,
+        pickLabel = "Swap for",
     )
 }
 

@@ -99,7 +99,8 @@ private fun SetField(
                 horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                // Weighted, so the unit is measured first and never wraps next to a long value.
+                Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
                     if (value.isEmpty()) LogItText(hint, LogItTheme.typography.body, colors.textTertiary)
                     inner()
                 }
