@@ -222,7 +222,7 @@ In the client detail the coach sees "This week" with the workouts of the current
 
 **The workout in progress**
 
-- **FR-008**: The workout detail MUST show the workout name, the running workout time with "Started at {time}", "Started by mistake? Discard workout", the exercises in workout order and "Finish workout".
+- **FR-008**: The workout detail MUST show the workout name, the running workout time with "Started at {time}", "Started by mistake? Discard workout", the exercises in workout order and "Finish workout". While the keyboard is open, "Finish workout" is hidden, so that a tap meant for a set field cannot finish the workout.
 - **FR-009**: Exercises of a superset MUST be grouped under "Superset · N rounds" and collapsed when the workout starts; other exercises MUST be expanded.
 - **FR-010**: Every exercise MUST be collapsible and expandable at any time (4a). A collapsed exercise MUST show its label, name, "N sets · prescription", the number of filled sets ("2/4") and, if it has feedback, "Your feedback". An expanded exercise MUST show the prescription (amount, weight goal or cap, RPE), the coach's note, one row per set, the swap action and the feedback action.
 - **FR-011**: The workout MUST log against the prescription of the plan at the moment the workout was started; plan changes made during the workout do not change it.
@@ -257,7 +257,7 @@ In the client detail the coach sees "This week" with the workouts of the current
 **Swap**
 
 - **FR-028**: An expanded exercise MUST offer swap; the swap sheet MUST show "Replacing" with the exercise, the library search and filter of `004` and the note about carried values.
-- **FR-029**: The chosen exercise MUST replace the original in today's workout only, with the same sets, amount, unit, RPE and coach's note, no weight target, the same position and superset, and "Swapped from {original}"; filled sets of the original MUST be cleared.
+- **FR-029**: The chosen exercise MUST replace the original in today's workout only, with the same sets, amount, unit, RPE and coach's note, no weight target, the same position and superset, and "Swapped from {original}"; filled sets of the original MUST be cleared. Choosing the original exercise again restores it with its weight target.
 - **FR-030**: A swapped exercise MUST be stored in the log entry with the original exercise, so that the coach sees the swap (constitution II).
 - **FR-031**: A swap MUST NOT change the plan.
 
@@ -274,8 +274,8 @@ In the client detail the coach sees "This week" with the workouts of the current
 
 **Logging by the coach**
 
-- **FR-037**: The client detail (`004`) MUST show "This week" for a client with a current block: the week's dates, "N of M", each workout with "Completed {date}" or "Not done yet", "Log" for a not completed workout and the note "Tap a workout to log it for {client}, e.g. when you trained together."; opening a completed workout shows its summary.
-- **FR-038**: "Log" MUST open the workout in the mode of logging on behalf of the client: "Logging for {client}", "Week N · {client} will see this was logged by {coach}.", the date (FR-003), the check-in (FR-004), the workout time, the exercises as in FR-008 – FR-016a with the swap and the feedback, and "Save workout for {client}". Change requests are not offered, because the coach changes the plan directly (`004`).
+- **FR-037**: The client detail (`004`) MUST show "This week" for a client with a current block: the week's dates, "N of M", each workout with "Completed {date}" or "Not done yet", "Log" for a not completed workout and, while a workout is not completed, the note "Tap a workout to log it for {client}, e.g. when you trained together." ("Tap a workout to log it." in the coach's own training); opening a completed workout shows its summary.
+- **FR-038**: "Log" MUST open the workout in the mode of logging on behalf of the client: "Logging for {client}", "Week N · {client} will see this was logged by {coach}.", the date (FR-003), the check-in (FR-004), the workout time, the exercises as in FR-008 – FR-016a with the swap and the feedback, and "Save workout for {client}". Change requests are not offered, because the coach changes the plan directly (`004`). In the coach's own training, "Log" opens the workout as the coach's own workout, as in US1.
 - **FR-039**: A log entry saved by the coach MUST be marked as filled in by the coach and shown as such to the client and the coach (summary, recent activity, client detail; FR-023, FR-024).
 - **FR-040**: Only the client and the coach of an active client (and a coach with own training for themselves) MUST be able to log a workout of the client; every other request MUST be refused.
 
