@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -252,9 +253,12 @@ private fun SupersetCard(rounds: Int, mismatch: Boolean, onRounds: (Int) -> Unit
                 LogItText("Unlink", LogItTheme.typography.captionStrong, colors.accentSecondary, Modifier.clickable(role = Role.Button, onClick = onUnlink).padding(4.dp))
             }
             if (mismatch) MismatchBanner()
-            Row {
-                Box(Modifier.padding(start = 13.dp, end = 0.dp).width(2.dp).heightIn(min = 40.dp).background(colors.accentPrimarySoft))
-                Column(Modifier.weight(1f).padding(start = 0.dp)) { content() }
+            // The rail joins the exercise badges of the superset (Figma "Superset line").
+            Box {
+                Box(Modifier.matchParentSize().padding(start = 12.dp, top = 30.dp, bottom = 30.dp)) {
+                    Box(Modifier.width(2.dp).fillMaxHeight().background(colors.accentPrimarySoft))
+                }
+                Column(Modifier.fillMaxWidth()) { content() }
             }
         }
     }

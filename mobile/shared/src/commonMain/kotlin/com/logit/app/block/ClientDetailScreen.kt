@@ -81,29 +81,30 @@ fun ClientDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
     val detail = state.detail
-    LogItScreen(
-        spacing = 16.dp,
-        footer = { if (detail != null) LogItButton("New block", { onNewBlock(detail) }, icon = Res.drawable.ic_plus_20) },
-    ) {
+    LogItScreen(spacing = 16.dp) {
         LogItTopBar("Client", onBack)
         if (state.failed) FieldMessage(BlockTexts.CLIENT_FAILED, isError = true)
         if (detail == null) return@LogItScreen
         val plan = detail.plan
         val current = plan.currentBlock
-        Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Avatar(
-                initialsOf(detail.firstName, if (detail.self) "" else detail.lastName),
-                if (detail.self) colors.accentSecondary else colors.accentPrimary,
-                colors.textOnAccent,
-                size = 64.dp,
-                textStyle = LogItTheme.typography.title1,
-            )
-            LogItText(if (detail.self) "${detail.firstName} ${detail.lastName} (you)" else "${detail.firstName} ${detail.lastName}", LogItTheme.typography.title1, colors.textPrimary)
-            LogItText(
-                current?.let { "${it.name} · Week ${it.currentWeek} of ${it.weeks}" } ?: "No block planned",
-                LogItTheme.typography.caption,
-                colors.textSecondary,
-            )
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(colors.accentSecondary).padding(3.dp)) {
+                Avatar(
+                    initialsOf(detail.firstName, if (detail.self) "" else detail.lastName),
+                    if (detail.self) colors.accentSecondary else colors.accentPrimary,
+                    colors.textOnAccent,
+                    size = 58.dp,
+                    textStyle = LogItTheme.typography.title1,
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogItText(if (detail.self) "${detail.firstName} (you)" else detail.firstName, LogItTheme.typography.displayL, colors.textPrimary)
+                LogItText(
+                    current?.let { "${it.name} · Week ${it.currentWeek} of ${it.weeks}" } ?: "No block planned",
+                    LogItTheme.typography.caption,
+                    colors.textSecondary,
+                )
+            }
         }
         if (current != null) {
             CurrentBlockCard(current) { onOpenBlock(current.id) }
@@ -111,6 +112,7 @@ fun ClientDetailScreen(
             NoBlockCard(detail.firstName)
         }
         plan.nextBlock?.let { next -> NextBlockCard(next) { onOpenBlock(next.id) } }
+        LogItButton("New block", { onNewBlock(detail) }, icon = Res.drawable.ic_plus_20)
     }
 }
 
