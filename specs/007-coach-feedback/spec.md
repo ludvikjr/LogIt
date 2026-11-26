@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Providing feedback to the client according to use case UC05 (full text in `docs/use-cases/UC05.md`). The coach opens the feedback overview from the home screen; it lists the workouts awaiting review, only those in which the client wrote a comment or uploaded a video, each with the client, the workout name, the waiting time and the number of comments and videos. The coach selects a workout and the workout review shows the summary (duration, number of sets, volume, exercise swaps), the pre-workout check-in answers (sleep, pain, other factors; health data), the exercises awaiting feedback with the client's comment, actual RPE and video, and the other exercises with the achieved values. The coach writes a comment on an exercise (on a video, or a reply to a comment without a video, 5a) and sends it; the comment is delivered to the client. The coach writes overall feedback on the workout, optionally with prepared quick replies, and sends it; the workout moves to the reviewed ones and the client is notified. If sending fails (6a), the app reports it, offers a retry and keeps the comment as an unsent draft that the client does not see. The client views the feedback, including the comments on exercises, and can reply. The change requests stored as pending by `006` are answered in the review. Uploading videos is UC08; one comment per video without time stamps replaces the deferred comments on the video timeline (`docs/use-cases/deferred.md`). Exercise progress opened from the review is UC06; exercise alternation is deferred. Terminology follows `006`: "check-in" for the pre-workout form and "actual RPE" for the difficulty rating. Builds on 001–006.
+**Input**: Providing feedback to the client according to use case UC05 (full text in `docs/use-cases/UC05.md`). The coach opens the feedback overview from the home screen; it lists the workouts awaiting review, only those in which the client wrote a comment or uploaded a video, each with the client, the workout name, the waiting time and the number of comments and videos. The coach selects a workout and the workout review shows the summary (duration, number of sets, volume, exercise swaps), the pre-workout check-in answers (sleep, pain, other factors; health data), the exercises awaiting feedback with the client's comment, actual RPE and video, and the other exercises with the achieved values. The coach writes a comment on an exercise (on a video, or a reply to a comment without a video, 5a) and sends it; the comment is delivered to the client. The coach writes overall feedback on the workout, optionally with prepared quick replies, and sends it; the workout moves to the reviewed ones and the client is notified. If sending fails (6a), the app reports it, offers a retry and keeps the comment as an unsent draft that the client does not see. The client views the feedback, including the comments on exercises; the client's reply to the feedback is deferred (`docs/use-cases/deferred.md`). The change requests stored as pending by `006` are answered in the review. Uploading videos is UC08; one comment per video without time stamps replaces the deferred comments on the video timeline (`docs/use-cases/deferred.md`). Exercise progress opened from the review is UC06; exercise alternation is deferred. Terminology follows `006`: "check-in" for the pre-workout form and "actual RPE" for the difficulty rating. Builds on 001–006.
 
 **Use cases**: UC05 (including 5b, the response to change requests from UC04 6a)
 
@@ -15,28 +15,29 @@
 | UC | Scenario | Story | Requirements |
 |----|----------|-------|--------------|
 | UC05 | Trigger – a workout awaiting feedback opened from the feedback overview | US1 | FR-001 – FR-005 |
-| UC05 | Trigger – a workout awaiting feedback opened from the home screen | US4 | FR-029, FR-030 |
-| UC05 | Preconditions – the coach is logged in; the client logged a workout with a comment or a video | US1 | FR-001, FR-002, FR-028 |
+| UC05 | Trigger – a workout awaiting feedback opened from the home screen | US4 | FR-027, FR-028 |
+| UC05 | Preconditions – the coach is logged in; the client logged a workout with a comment or a video | US1 | FR-001, FR-002, FR-026 |
 | UC05 | Main success scenario, steps 1–2 – the overview of workouts awaiting review | US1 | FR-001 – FR-005 |
 | UC05 | Main success scenario, steps 3–4 – the workout review: summary, check-in, exercises awaiting feedback, other exercises | US1 | FR-006 – FR-010 |
 | UC05 | Main success scenario, steps 5–6 – a comment on the exercise video, the video marked as reviewed | – | Out of Scope (videos, UC08) |
 | UC05 | 5a – replying to a client's comment without a video | US2 | FR-011 – FR-015 |
 | UC05 | Main success scenario, steps 7–8 – overall feedback with quick replies, the workout moved to the reviewed ones, the client notified | US1, US3 | FR-016 – FR-022 |
-| UC05 | Main success scenario, step 9 – the client views the feedback and replies | US3 | FR-023 – FR-027 |
+| UC05 | Main success scenario, step 9 – the client views the feedback | US3 | FR-023 – FR-025 |
 | UC05 | 6a – the feedback could not be sent | US1, US2 | FR-014, FR-019 |
-| UC05 | Postconditions – feedback saved with the workout and the exercises, client notified, workout among the reviewed ones (30 days), unsent comments not shown, workout stays awaiting review on failure | US1, US2, US3, US4 | FR-003, FR-013, FR-014, FR-018, FR-019, FR-022, FR-031 |
-| UC05 | 5b – responding to a change request (UC04 6a, left for UC05 by `006`) | US5 | FR-032 – FR-035 |
+| UC05 | Postconditions – feedback saved with the workout and the exercises, client notified, workout among the reviewed ones (30 days), unsent comments not shown, workout stays awaiting review on failure | US1, US2, US3, US4 | FR-003, FR-013, FR-014, FR-018, FR-019, FR-022, FR-029 |
+| UC05 | 5b – responding to a change request (UC04 6a, left for UC05 by `006`) | US5 | FR-030 – FR-033 |
 
 ### Out of Scope
 
 - Videos in the feedback overview and the workout review: the number of videos, opening an exercise video, the coach's comment on each video, marking a video as reviewed and the client viewing the comments on videos (UC05 steps 5–6 and the video part of steps 2, 4 and 9; Figma 190:12239 and the video parts of 261:13761 and 195:12278) – delivered with uploading videos (UC08), because a workout has no videos before UC08 exists.
 - Comments at specific moments of an exercise video (time stamps on the video timeline) – deferred (`docs/use-cases/deferred.md`).
+- The client's reply to the coach's feedback – deferred (`docs/use-cases/deferred.md`); the client reads the feedback and the conversation continues with the feedback on the next workout (Clarifications).
 - Exercise alternation within a superset ("in which rounds they were performed", UC05 step 4) – deferred.
 - Opening the progress of an exercise from the workout review (UC05 step 4) – UC06.
 - Recent activity of the coach and the "All activity" overview (Figma 148:10875) – UC06 1b.
 - The coach's Progress tab statistics (including reviewed videos) – UC06 1a.
 - Feedback on a workout in which the client wrote no comment (and uploaded no video) – not in UC05 (preconditions); the coach sees such a workout in its summary (`006`).
-- Editing or deleting a sent comment, overall feedback or reply – not in UC05.
+- Editing or deleting a sent comment or overall feedback – not in UC05.
 - Quick replies defined by the coach – UC05 mentions only prepared quick replies.
 - Push notifications – the client is notified in the app (Clarifications).
 - Changing the plan from a change request – the coach edits the plan in the block editor (UC02, `004`).
@@ -50,6 +51,7 @@
 - Q: Are the video parts of UC05 delivered with this feature or with uploading videos (UC08)? → A: With UC08. This feature covers the client's comments and actual RPE; the number of videos, the video player, the comment on each video and marking a video as reviewed come together with uploading videos.
 - Q: How is the client notified about the feedback (UC05 step 8)? → A: In the app only: the client's "Recent activity" lists "{coach} reviewed your workout" marked as new until the client opens it. Push notifications are not part of this feature.
 - Q: How does the coach respond to a change request? → A: With the comment on the exercise; the request is then marked as answered and the client sees the reply. A pending request alone puts the workout among those awaiting review. The plan is changed only in the block editor (`004`). Added to UC05 as alternative flow 5b.
+- Q: Can the client reply to the coach's feedback (UC05 step 9)? → A: No. The reply is deferred (`docs/use-cases/deferred.md`); the client reads the feedback, and the conversation continues with the feedback on the next workout. UC05 step 9 was changed accordingly.
 
 ## Requirements Coverage *(mandatory)*
 
@@ -59,10 +61,10 @@ fulfil them.
 
 | Requirement | Summary | Covered by |
 |-------------|---------|------------|
-| FP08 | Exercise swap and change request | FR-032, FR-033, FR-034, FR-035 |
+| FP08 | Exercise swap and change request | FR-030, FR-031, FR-032, FR-033 |
 | FP09 | Pre-workout check-in visible to the coach | FR-007 |
-| FP12 | Overview of workouts awaiting review; feedback | FR-001, FR-002, FR-003, FR-004, FR-006, FR-008, FR-009, FR-011, FR-012, FR-013, FR-016, FR-017, FR-018, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-029, FR-031, SC-003 |
-| NP02 | Access only to own data / own clients, checked on the server | FR-028, SC-005 |
+| FP12 | Overview of workouts awaiting review; feedback | FR-001, FR-002, FR-003, FR-004, FR-006, FR-008, FR-009, FR-011, FR-012, FR-013, FR-016, FR-017, FR-018, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, SC-003 |
+| NP02 | Access only to own data / own clients, checked on the server | FR-026, SC-005 |
 | NP10 | Health data, explicit consent, no health data in logs | FR-010 |
 | NP12 | No loss of entered values on failure, retry | FR-005, FR-014, FR-015, FR-019, SC-004 |
 | NP14 | Automated tests of domain rules and authorization | SC-003, SC-004, SC-005 |
@@ -110,28 +112,25 @@ In the workout review the coach chooses to reply to an exercise with the client'
 
 ---
 
-### User Story 3 - The client is notified, views the feedback and replies (Priority: P3)
+### User Story 3 - The client is notified and views the feedback (Priority: P3)
 
-When the coach sends the overall feedback, the client is notified (FR-022). The client opens the feedback and sees the coach's overall feedback and, for each exercise, their own comment and actual RPE together with the coach's comment. The client can reply to the feedback.
+When the coach sends the overall feedback, the client is notified (FR-022). The client opens the feedback and sees the coach's overall feedback and, for each exercise, their own comment and actual RPE together with the coach's comment.
 
-**Why this priority**: Steps 8–9 of UC05; the client gets the feedback without asking for it and can react, but the feedback is already readable through US1.
+**Why this priority**: Steps 8–9 of UC05; the client gets the feedback without asking for it, but the feedback is already readable through US1.
 
-**Independent Test**: Review a workout with one exercise comment and overall feedback, check the notification on the client's side, open the feedback, send a reply, and check as the coach that the reply is shown with the reviewed workout.
+**Independent Test**: Review a workout with one exercise comment and overall feedback, check the notification on the client's side, open the feedback and check that the item is no longer marked as new.
 
 **Acceptance Scenarios**:
 
 1. **Given** the coach sent the overall feedback, **When** the client opens the home screen, **Then** "Recent activity" shows "{coach} reviewed your workout" with the date and the workout name, marked as new.
 2. **Given** the item, **When** the client opens it, **Then** the coach feedback screen shows the workout name and date, the coach's overall feedback, and the exercises with the client's comment, actual RPE and the coach's comment; the item is no longer marked as new.
-3. **Given** the coach feedback, **When** the client writes a reply and sends it, **Then** the reply is shown under the feedback and the feedback no longer offers a reply.
-4. **Given** a sent reply, **When** the coach opens the reviewed workout, **Then** the reply is shown with the overall feedback, and the reviewed workout in the overview is marked as replied.
-5. **Given** a workout with sent exercise comments but no overall feedback yet, **When** the client opens its feedback, **Then** the comments are shown and no reply is offered yet.
-6. **Given** no connection, **When** the client sends a reply, **Then** the app reports that the reply cannot be sent and keeps the text for a retry.
+3. **Given** a workout with sent exercise comments but no overall feedback yet, **When** the client opens its feedback, **Then** the comments are shown without the overall feedback.
 
 ---
 
 ### User Story 4 - Workouts to review on the home screen and reviewed workouts (Priority: P4)
 
-The coach's home screen shows how many workouts await review and the ones waiting longest; tapping one opens its review and the card opens the whole overview. The overview also has the reviewed workouts of the last 30 days, which open the review read-only with the feedback and the client's reply.
+The coach's home screen shows how many workouts await review and the ones waiting longest; tapping one opens its review and the card opens the whole overview. The overview also has the reviewed workouts of the last 30 days, which open the review read-only with the feedback.
 
 **Why this priority**: The trigger of UC05 from the home screen and the postcondition with the reviewed workouts; it makes the review easy to find, but US1 works from the overview alone.
 
@@ -177,10 +176,10 @@ In the review, an exercise with the client's change request shows the planned ex
 - The client commented on an exercise left without filled sets. It still awaits feedback and is shown as not performed.
 - An exercise has a comment and a change request. Both are shown; one comment from the coach answers both.
 - A quick reply is tapped when the overall feedback already has text. The quick reply's text is added after it.
-- A comment, feedback or reply is long. Each is limited to 1 000 characters.
+- A comment or the overall feedback is long. Each is limited to 1 000 characters.
 - The coach logs out with unsent comments or feedback. The drafts are deleted from the device.
 - The client opens a workout that is not yet reviewed and has no sent comments. There is no coach feedback to show; the summary is shown as in `006`.
-- Another coach or another client asks for the review, the feedback or the reply. The system refuses it.
+- Another coach or another client asks for the review or the feedback. The system refuses it.
 
 ## Requirements *(mandatory)*
 
@@ -190,7 +189,7 @@ In the review, an exercise with the client's change request shows the planned ex
 
 - **FR-001**: A saved workout of a client MUST await review when at least one of its exercises has a comment from the client (`006` FR-025) or a pending change request (`006` FR-034). Workouts with no such exercise, workouts logged by the coach (`006` FR-039) and workouts of the coach's own training MUST NOT await review. Videos are added to this rule by UC08.
 - **FR-002**: The feedback overview MUST list the workouts awaiting review of the coach's active clients, the one waiting longest first; each row MUST show the client's name, the workout name, the waiting time since the workout was saved and the number of exercises with a client comment.
-- **FR-003**: The feedback overview MUST also list the reviewed workouts: those reviewed in the last 30 days, the newest review first, each with the client's name, the workout name, the review date and a mark when the client replied (FR-027). Older reviewed workouts remain available with their feedback through the client's completed workouts (FR-031).
+- **FR-003**: The feedback overview MUST also list the reviewed workouts: those reviewed in the last 30 days, the newest review first, each with the client's name, the workout name, and the review date. Older reviewed workouts remain available with their feedback through the client's completed workouts (FR-029).
 - **FR-004**: With no workout awaiting review, the overview MUST say that there is nothing to review.
 - **FR-005**: If the overview or a review cannot be loaded, the app MUST report it and offer a retry.
 
@@ -198,9 +197,9 @@ In the review, an exercise with the client's change request shows the planned ex
 
 - **FR-006**: The workout review MUST show the client's name, the workout name and date, and the summary: duration, completed sets ("N of M"), total volume and the swapped exercises with "Swapped from {original}", computed as in the workout summary (`006` FR-021).
 - **FR-007**: The review MUST show the check-in answers the client gave: sleep, pain or soreness and other factors (`006` FR-004); a skipped check-in (`006` FR-005) shows no check-in section.
-- **FR-008**: The review MUST show the exercises awaiting feedback (with a client comment or a change request) first, in workout order, each with its label, name, prescription, achieved sets, the client's comment, the actual RPE with its band (`006` FR-025), the change request (FR-032) and either the reply action or the coach's sent comment.
+- **FR-008**: The review MUST show the exercises awaiting feedback (with a client comment or a change request) first, in workout order, each with its label, name, prescription, achieved sets, the client's comment, the actual RPE with its band (`006` FR-025), the change request (FR-030) and either the reply action or the coach's sent comment.
 - **FR-009**: The review MUST then show the other exercises in workout order with their label, name, prescription and achieved sets (amount and weight per set); an exercise left without filled sets MUST be shown as not performed.
-- **FR-010**: The check-in answers are health data: they MUST be visible only to the client and their coach and MUST NOT appear in application logs (constitution III). The texts of comments, feedback and replies MUST NOT appear in application logs either, because clients use them to describe pain and health.
+- **FR-010**: The check-in answers are health data: they MUST be visible only to the client and their coach and MUST NOT appear in application logs (constitution III). The texts of comments and feedback MUST NOT appear in application logs either, because clients use them to describe pain and health.
 
 **Comments on exercises**
 
@@ -214,43 +213,40 @@ In the review, an exercise with the client's change request shows the planned ex
 
 - **FR-016**: The review MUST offer overall feedback on the workout (1–1 000 characters) with the quick replies shown in the frame; tapping a quick reply MUST add its text to the feedback field, where the coach can change it.
 - **FR-017**: Sending the overall feedback MUST be possible only with non-empty text and with no unsent exercise comment; with an unsent comment, the app MUST point it out so that the coach sends or deletes it first.
-- **FR-018**: Sending the overall feedback MUST save it with the workout, the coach and the time, mark the workout as reviewed, move it from the workouts awaiting review to the reviewed ones and notify the client (FR-022). The review of a reviewed workout MUST be read-only and show the comments, the overall feedback and the client's reply.
+- **FR-018**: Sending the overall feedback MUST save it with the workout, the coach and the time, mark the workout as reviewed, move it from the workouts awaiting review to the reviewed ones and notify the client (FR-022). The review of a reviewed workout MUST be read-only and show the comments and the overall feedback.
 - **FR-019**: If sending the overall feedback fails, the app MUST report "Can't send the feedback. Check your connection and try again.", keep the text as an unsent draft and offer a retry; the workout MUST stay awaiting review and the draft MUST NOT be visible to the client (6a).
 - **FR-020**: Sending the overall feedback MUST be idempotent; overall feedback for a workout that has already been reviewed MUST be refused with "This workout has already been reviewed." and the review shown as reviewed.
 - **FR-021**: Sending the overall feedback MUST NOT require a comment on every exercise awaiting feedback; once the workout is reviewed, no further exercise comments MUST be accepted.
 
-**The client's view and reply**
+**The client's view**
 
 - **FR-022**: When the workout is reviewed, the client MUST be notified: the client's "Recent activity" (`006` FR-024) MUST list the review as "{coach} reviewed your workout" with the date and the workout name, marked as new until opened, and opening it MUST show the coach feedback.
 - **FR-023**: The coach feedback screen MUST show the workout name and date, the coach's overall feedback with the coach's name and date, and the exercises with the client's comment, actual RPE and change request together with the coach's comment.
 - **FR-024**: The coach feedback MUST be reachable from the "Recent activity" item and from the summary of the workout opened from the block detail or the past weeks (`006` FR-023).
-- **FR-025**: Exercise comments sent before the overall feedback MUST be shown in the coach feedback; without the overall feedback, the screen MUST NOT offer a reply.
-- **FR-026**: For a reviewed workout, the client MUST be able to send one reply to the feedback (1–1 000 characters); a sent reply is shown under the feedback and is not editable. If sending fails, the app MUST report "Can't send the reply. Check your connection and try again." and keep the text for a retry.
-- **FR-027**: The client's reply MUST be shown to the coach in the review of the reviewed workout, and the reviewed workout in the overview MUST be marked as replied.
+- **FR-025**: Exercise comments MUST be shown in the coach feedback as soon as they are sent, also before the overall feedback is sent.
 
 **Access**
 
-- **FR-028**: Only the coach of an active client MUST be able to read the client's workouts awaiting review and their reviews and send comments and overall feedback; only the client MUST be able to read the feedback on their workouts and reply. Every other request MUST be refused (constitution III).
+- **FR-026**: Only the coach of an active client MUST be able to read the client's workouts awaiting review and their reviews and send comments and overall feedback; only the client MUST be able to read the feedback on their workouts. Every other request MUST be refused (constitution III).
 
 **Entry points for the coach**
 
-- **FR-029**: The coach's home screen MUST show the review card when at least one workout awaits review: the number of workouts awaiting review, the three waiting longest with the client, the workout name and the waiting time, and a link to the feedback overview. With no workout awaiting review the card MUST NOT be shown.
-- **FR-030**: Tapping a workout in the review card MUST open its review; the link MUST open the feedback overview.
-- **FR-031**: Opening a workout that awaits review or was reviewed from the client detail (`006` FR-037) MUST open its workout review; other completed workouts open their summary as in `006`.
+- **FR-027**: The coach's home screen MUST show the review card when at least one workout awaits review: the number of workouts awaiting review, the three waiting longest with the client, the workout name and the waiting time, and a link to the feedback overview. With no workout awaiting review the card MUST NOT be shown.
+- **FR-028**: Tapping a workout in the review card MUST open its review; the link MUST open the feedback overview.
+- **FR-029**: Opening a workout that awaits review or was reviewed from the client detail (`006` FR-037) MUST open its workout review; other completed workouts open their summary as in `006`.
 
 **Change requests**
 
-- **FR-032**: A pending change request (`006` FR-034) MUST be shown with its exercise in the review: the planned exercise, "{exercise} instead", the reason and "Pending".
-- **FR-033**: Sending the coach's comment on an exercise with a pending change request MUST mark the request as answered with the comment and the time.
-- **FR-034**: The client MUST see an answered request with the coach's comment in the coach feedback instead of "Pending".
-- **FR-035**: Answering a change request MUST NOT change the plan or the logged workout; the coach changes the plan in the block editor (`004`).
+- **FR-030**: A pending change request (`006` FR-034) MUST be shown with its exercise in the review: the planned exercise, "{exercise} instead", the reason and "Pending".
+- **FR-031**: Sending the coach's comment on an exercise with a pending change request MUST mark the request as answered with the comment and the time.
+- **FR-032**: The client MUST see an answered request with the coach's comment in the coach feedback instead of "Pending".
+- **FR-033**: Answering a change request MUST NOT change the plan or the logged workout; the coach changes the plan in the block editor (`004`).
 
 ### Key Entities
 
 - **Workout log (log entry)** (`006`): gains the review state: awaiting review (from saving, FR-001) or reviewed with the time of the review.
 - **Exercise comment**: the coach's comment on a logged exercise: logged exercise, coach, text, time sent. At most one per logged exercise. An unsent comment exists only on the coach's device.
 - **Workout feedback**: the coach's overall feedback on a log entry: log entry, coach, text, time sent. At most one per log entry; sending it marks the log entry as reviewed.
-- **Client reply**: the client's reply to the workout feedback: workout feedback, text, time sent. At most one per workout feedback.
 - **Change request** (`006`): gains the state Answered with the answering comment and its time.
 - **Quick reply**: a prepared text offered for the overall feedback; the same set for every coach.
 
@@ -259,18 +255,17 @@ In the review, an exercise with the client's change request shows the planned ex
 | Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
 |----------------|-------------------------|-------|-----------------------|
 | Coach – Feedback inbox | 195:12147 | US1 | The feedback overview with the workouts awaiting review: rows with the client, the workout name, the waiting time and the number of comments; the switch to the reviewed workouts. The number of videos belongs to UC08. |
-| Coach – Feedback inbox – Reviewed | 198:12206 | US4 | The reviewed workouts with the client, the workout name and the review date; the mark of a client's reply. |
+| Coach – Feedback inbox – Reviewed | 198:12206 | US4 | The reviewed workouts with the client, the workout name and the review date. |
 | Coach – Feedback inbox – empty | 361:14774 | US1 | "Waiting" without a count; "Nothing to review" / "Workouts show up here when a client comments on an exercise or asks to change one." |
 | Coach – Workout review | 261:13761 | US1, US2, US5 | Client, workout name and date; summary tiles (duration, sets, volume, swaps); the check-in answers (Check-in summary 324:17227); the exercises awaiting feedback with the client's comment, actual RPE "RPE 8 · Hard" and the reply action; the other exercises with achieved sets; the overall feedback field with the quick replies and the send action. The video player, the video count and the progress icon belong to UC08 and UC06. |
 | Coach – Workout review – comment sent and not sent | 361:15139 | US2 | Sent comment under the client's comment with "Sent · {time}"; unsent comment faded with "Not sent", "Can't send the comment. Check your connection and try again.", "Retry" and "Delete"; "Send or delete the unsent comment before you send the feedback." above the disabled "Send feedback". |
 | Coach – Workout review – feedback not sent | 361:16128 | US1 | "Can't send the feedback. Check your connection and try again." above "Send feedback". |
 | Coach – Workout review – already reviewed | 361:15951 | US1 | The note "This workout has already been reviewed." above the read-only review. |
-| Coach – Workout review – reviewed (read-only) | 361:15683 | US1, US3, US4, US5 | "Comments on exercises · N" with the client's comments, the answered change request ("Answered") and the sent comments with "Sent · {time}"; "Overall feedback" without quick replies with "Sent · {date, time}"; "{client}'s reply" with its time; no send action. |
+| Coach – Workout review – reviewed (read-only) | 361:15683 | US1, US4, US5 | "Comments on exercises · N" with the client's comments, the answered change request ("Answered") and the sent comments with "Sent · {time}"; "Overall feedback" without quick replies with "Sent · {date, time}"; no send action. |
 | Coach – Workout review – change request and reply | 361:15409 | US2, US5 | The planned exercise in the exercise header; "{exercise} instead", "Pending" and the reason in quotes; the open comment field under it with "Cancel" and "Send"; an exercise with a client comment and the "Reply" action. The answered request is in 361:15683. |
 | Coach – Home (review card) | 148:10660 | US4 | The review card with the number of workouts awaiting review, the rows waiting longest and the link to the overview. Recent activity and the bell belong to other UCs. |
-| Client – Coach feedback | 195:12278 | US3, US5 | Workout name and date; the coach's overall feedback with the coach's name and date; the exercises with the client's comment, actual RPE and the coach's comment; the reply field and the send action. The video part belongs to UC08. |
-| Client – Coach feedback – reply sent | 361:16411 | US3, US5 | "Your reply" under the feedback with "Sent · {time}" and no reply field; exercises with "RPE {n} · {band} · 1 comment from {coach}", the client's comment, the answered change request ("Answered") and the coach's comment. |
-| Client – Coach feedback – reply not sent | 361:16511 | US3 | "Can't send the reply. Check your connection and try again." above the reply field, which keeps the text. |
+| Client – Coach feedback | 195:12278 | US3, US5 | Workout name and date; the coach's overall feedback with the coach's name and date; the exercises with the client's comment, actual RPE and the coach's comment. The video part belongs to UC08. |
+| Client – Coach feedback – change request answered | 361:16411 | US3, US5 | Exercises with "RPE {n} · {band} · 1 comment from {coach}", the client's comment, the answered change request ("Answered") and the coach's comment. |
 | Client – Home (recent activity) | 128:9299 | US3 | The "Recent activity" item "{coach} reviewed your workout" with the date and the workout name, marked as new until opened. |
 | Workout summary – reviewed | 361:16649 | US3 | Card "{coach} reviewed your workout" / "{date} · N comments" with a chevron under the hero; it opens the coach feedback. |
 
@@ -283,7 +278,7 @@ In the review, an exercise with the client's change request shows the planned ex
 - **SC-001**: A coach opens the review of the workout waiting longest from the home screen in one tap and sends overall feedback with a quick reply in under 1 minute.
 - **SC-002**: A coach reviews a workout with comments on three exercises, comments on each and sends overall feedback in under 5 minutes.
 - **SC-003**: The overview lists exactly the workouts with a client comment or a pending change request; verified by tests with workouts with and without comments, logged by the coach and from own training.
-- **SC-004**: No unsent comment, feedback or reply is visible to the other user, and none is lost when sending fails; verified by tests of the failed send and the retry.
+- **SC-004**: No unsent comment or feedback is visible to the client, and none is lost when sending fails; verified by tests of the failed send and the retry.
 - **SC-005**: Every request to read or send feedback on another coach's client or another client's workout is refused; verified by authorization tests for each endpoint.
 - **SC-006**: 4 of 5 test participants who are coaches review a workout and send feedback without help, and 4 of 5 who are clients find and read the feedback without help.
 
@@ -292,8 +287,7 @@ In the review, an exercise with the client's change request shows the planned ex
 - The waiting time counts from the moment the workout was saved.
 - The quick replies are a fixed set of short texts from the frame, the same for every coach.
 - The coach writes at most one comment per exercise; without videos, a comment is a reply to the client's comment (5a).
-- The client sends at most one reply to the feedback of a workout; the conversation continues with the feedback on the next workout.
 - A workout awaits review until the overall feedback is sent; there is no other way to mark it reviewed.
 - Feedback can be given on workouts of past weeks and finished blocks; only the logged values are read-only there.
 - The reviewed workouts in the overview cover the last 30 days (UC05 postconditions); later the workout and its feedback are found through the client's workouts.
-- The coach's recent activity on the home screen is UC06 1b; the coach finds the client's reply among the reviewed workouts.
+- The coach's recent activity on the home screen is UC06 1b.

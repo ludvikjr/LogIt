@@ -100,8 +100,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Workout summary | 261:13140 | UC04, UC06 (also opened from a completed workout in the block detail) |
 | Exercise progress sheet | 278:13038 | UC06 |
 | Client – Coach feedback | 195:12278 | UC05 |
-| Client – Coach feedback – reply sent | 361:16411 | UC05 |
-| Client – Coach feedback – reply not sent | 361:16511 | UC05 (6a) |
+| Client – Coach feedback – change request answered | 361:16411 | UC05 (5b) |
 | Workout summary – reviewed | 361:16649 | UC05 (entry to the coach feedback) |
 
 ## Coach
@@ -167,7 +166,8 @@ the frame on **App design v2**; the frames on **App design v2** are binding.
 | Original frame | Original node-id | Deferred functionality |
 |----------------|------------------|------------------------|
 | Coach – Video feedback | 190:12239 | comments on the video timeline |
-| Client – Coach feedback | 195:12278 | comments on the video timeline |
+| Client – Coach feedback | 195:12278 | comments on the video timeline; the client's reply to the feedback |
+| Coach – Feedback inbox – Reviewed | 198:12206 | the client's reply to the feedback ("{client} replied" mark) |
 | Coach – Workout builder, – 1a expanded, – superset without alternation | 259:12579, 270:12954, 269:13383 | exercise alternation in a superset |
 | Workout preview | 261:12903 | exercise alternation in a superset |
 | Workout detail and its variants | 259:12993, 269:13789, 265:13328, 269:14069 | exercise alternation in a superset |
