@@ -33,7 +33,7 @@ private val base = TextStyle(fontFamily = FontFamily.Default)
 
 val DefaultLogItTypography = LogItTypography(
     displayL = base.copy(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight(760), letterSpacing = (-0.5).sp),
-    displayNumber = base.copy(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight(760), letterSpacing = (-0.5).sp),
+    displayNumber = base.copy(fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight(870), letterSpacing = (-1).sp),
     numberM = base.copy(fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight(760), letterSpacing = (-0.3).sp),
     title1 = base.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp),
     title2 = base.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight(590), letterSpacing = (-0.2).sp),

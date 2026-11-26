@@ -1,0 +1,173 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – the client's plan (feature 005-current-workout)
+  version: 1.0.0
+  description: |
+    The current and next block and the workout preview for the caller as a client (UC03). Extends
+    contracts/auth-api.yaml of feature 001 (base path, problem format, session token) and
+    contracts/blocks-api.yaml of feature 004 (amount, RPE, weight, week status, the workout
+    duration below). The endpoints require a session and no role; every query is scoped to blocks
+    whose client is the caller, which includes a coach with own training (research R1). A block or
+    workout of another user or of a finished block gets `404`. Dates are ISO local dates.
+
+    Change of the coach contract of feature 004: `WorkoutInput` and `Workout` gain the optional
+    `durationMinutes` (integer 5–300 or null); a value outside the range fails the save with
+    `422 VALIDATION_FAILED`, field `workouts[i].durationMinutes`, code `VALUE_OUT_OF_RANGE`.
+servers:
+  - url: /api/v1
+tags:
+  - name: me
+
+paths:
+  /me/plan:
+    get:
+      tags: [me]
+      summary: Today, the current block and the next block of the caller
+      description: Read-only; loaded each time the home screen or the Workouts tab is shown (FR-007, FR-021).
+      security: [{ sessionToken: [] }]
+      responses:
+        '200':
+          description: The plan; both blocks are null when nothing is scheduled (2a).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/blocks/{blockId}:
+    get:
+      tags: [me]
+      summary: The caller's current or next block (block detail)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: blockId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The block.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientBlock' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/workouts/{workoutId}:
+    get:
+      tags: [me]
+      summary: Workout preview of a workout of the caller's current or next block
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: workoutId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The workout with its prescription.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientWorkout' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session. Code `UNAUTHENTICATED`.
+    NotFound:
+      description: The block or workout does not exist, is not the caller's, or belongs to a finished block. Code `NOT_FOUND`.
+
+  schemas:
+    Coach:
+      type: object
+      required: [firstName]
+      properties:
+        firstName: { type: string, description: 'The caller themself for a coach with own training.' }
+
+    Plan:
+      type: object
+      required: [today, coach, currentBlock, nextBlock]
+      properties:
+        today: { type: string, format: date, description: 'Today in logit.time-zone (research R4).' }
+        coach: { $ref: '#/components/schemas/Coach' }
+        currentBlock:
+          oneOf: [{ $ref: '#/components/schemas/ClientBlock' }, { type: 'null' }]
+          description: The block whose date range contains today.
+        nextBlock:
+          oneOf: [{ $ref: '#/components/schemas/ClientBlock' }, { type: 'null' }]
+          description: The block with the earliest start date after today.
+
+    ClientBlock:
+      type: object
+      required: [id, name, startDate, endDate, weeks, status, currentWeek, weekOverview, workouts]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        weeks: { type: integer, minimum: 1, maximum: 16 }
+        status: { type: string, enum: [CURRENT, UPCOMING] }
+        currentWeek: { type: [integer, 'null'], description: 'Null for an upcoming block.' }
+        weekOverview:
+          type: array
+          items: { $ref: '../../004-block-creation/contracts/blocks-api.yaml#/components/schemas/WeekStatus' }
+          description: Same shape as WeekStatus of feature 004; `done` is 0 until UC04.
+        workouts:
+          type: array
+          items: { $ref: '#/components/schemas/WorkoutSummary' }
+
+    WorkoutSummary:
+      type: object
+      required: [id, name, position, durationMinutes, exerciseCount, supersetCount, doneThisWeek]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        position: { type: integer, minimum: 0 }
+        durationMinutes: { type: [integer, 'null'] }
+        exerciseCount: { type: integer, description: 'Every planned exercise, superset members included.' }
+        supersetCount: { type: integer }
+        doneThisWeek: { type: boolean, description: 'False until UC04.' }
+
+    BlockContext:
+      type: object
+      required: [id, name, startDate, status, currentWeek]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        status: { type: string, enum: [CURRENT, UPCOMING] }
+        currentWeek: { type: [integer, 'null'] }
+
+    ClientExercise:
+      type: object
+      required: [id, exerciseName, supersetId, sets, unit, amount, rpe, weight, note]
+      properties:
+        id: { type: string, format: uuid }
+        exerciseName: { type: string }
+        supersetId: { type: [string, 'null'], format: uuid }
+        sets: { type: integer }
+        unit: { type: string, enum: [REPS, S, MIN, M, KM, KCAL] }
+        amount: { type: object, description: 'Amount of feature 004 ({ min, max }).' }
+        rpe: { type: [object, 'null'], description: 'Rpe of feature 004 ({ min, max }).' }
+        weight: { type: [object, 'null'], description: 'Weight of feature 004 ({ kg, mode }).' }
+        note: { type: [string, 'null'] }
+
+    ClientWorkout:
+      type: object
+      required: [id, name, durationMinutes, block, coach, supersets, exercises]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        durationMinutes: { type: [integer, 'null'] }
+        block: { $ref: '#/components/schemas/BlockContext' }
+        coach: { $ref: '#/components/schemas/Coach' }
+        supersets:
+          type: array
+          items:
+            type: object
+            required: [id, rounds]
+            properties:
+              id: { type: string, format: uuid }
+              rounds: { type: integer }
+        exercises:
+          type: array
+          description: In workout order.
+          items: { $ref: '#/components/schemas/ClientExercise' }

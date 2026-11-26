@@ -49,6 +49,8 @@ data class WorkoutInput(
     val name: String? = null,
     val supersets: List<SupersetInput> = emptyList(),
     val exercises: List<PlannedExerciseInput> = emptyList(),
+    /** Expected duration in minutes, 5–300 (005 data-model.md `workout.duration_minutes`). */
+    val durationMinutes: Int? = null,
 )
 
 /** `BlockInput`; the order of workouts and exercises is their position. */
@@ -75,7 +77,13 @@ data class PlannedExerciseDto(
 
 data class SupersetDto(val id: UUID, val rounds: Int)
 
-data class WorkoutDto(val id: UUID, val name: String, val supersets: List<SupersetDto>, val exercises: List<PlannedExerciseDto>)
+data class WorkoutDto(
+    val id: UUID,
+    val name: String,
+    val durationMinutes: Int?,
+    val supersets: List<SupersetDto>,
+    val exercises: List<PlannedExerciseDto>,
+)
 
 data class WeekStatusDto(
     val number: Int,

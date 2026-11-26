@@ -132,3 +132,14 @@ class FakeBlockApi : BlockApi {
         endDate = input.startDate, weeks = input.weeks, status = "UPCOMING",
     )
 }
+
+class FakePlanApi : com.logit.app.plan.PlanApi {
+    val calls = mutableListOf<String>()
+    var planResult: ApiResult<com.logit.app.plan.Plan> = ApiResult.NetworkError
+    var blockResult: ApiResult<com.logit.app.plan.ClientBlock> = ApiResult.NetworkError
+    var workoutResult: ApiResult<com.logit.app.plan.ClientWorkout> = ApiResult.NetworkError
+
+    override suspend fun plan() = planResult.also { calls += "plan" }
+    override suspend fun block(blockId: String) = blockResult.also { calls += "block:$blockId" }
+    override suspend fun workout(workoutId: String) = workoutResult.also { calls += "workout:$workoutId" }
+}

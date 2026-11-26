@@ -1,0 +1,63 @@
+package com.logit.backend.block.api
+
+import com.logit.backend.block.persistence.AmountUnit
+import java.time.LocalDate
+import java.util.UUID
+
+// Read models of the caller's own plan (005 contracts/plan-api.yaml, data-model.md Read models).
+
+data class CoachDto(val firstName: String)
+
+data class WorkoutSummaryDto(
+    val id: UUID,
+    val name: String,
+    val position: Int,
+    val durationMinutes: Int?,
+    val exerciseCount: Int,
+    val supersetCount: Int,
+    /** Completed in the current week; false until UC04 (005 research R3). */
+    val doneThisWeek: Boolean,
+)
+
+data class ClientBlockDto(
+    val id: UUID,
+    val name: String,
+    val startDate: LocalDate,
+    val endDate: LocalDate,
+    val weeks: Int,
+    val status: String,
+    val currentWeek: Int?,
+    val weekOverview: List<WeekStatusDto>,
+    val workouts: List<WorkoutSummaryDto>,
+)
+
+data class PlanDto(
+    val today: LocalDate,
+    val coach: CoachDto,
+    val currentBlock: ClientBlockDto?,
+    val nextBlock: ClientBlockDto?,
+)
+
+data class BlockContextDto(val id: UUID, val name: String, val startDate: LocalDate, val status: String, val currentWeek: Int?)
+
+data class ClientExerciseDto(
+    val id: UUID,
+    val exerciseName: String,
+    val supersetId: UUID?,
+    val sets: Int,
+    val unit: AmountUnit,
+    val amount: AmountDto,
+    val rpe: RpeDto?,
+    val weight: WeightDto?,
+    val note: String?,
+)
+
+data class ClientWorkoutDto(
+    val id: UUID,
+    val name: String,
+    val durationMinutes: Int?,
+    val block: BlockContextDto,
+    val coach: CoachDto,
+    val supersets: List<SupersetDto>,
+    val exercises: List<ClientExerciseDto>,
+)
