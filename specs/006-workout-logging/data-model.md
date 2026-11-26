@@ -15,7 +15,7 @@ One performed workout of a block in a week (FR-018).
 | `block_id` | `uuid NOT NULL` | FK `training_block` |
 | `workout_id` | `uuid NOT NULL` | FK `workout` (workouts are never deleted, `004` Out of Scope) |
 | `week_number` | `smallint NOT NULL` | derived from `log_date` and the block start (`004` R4) |
-| `log_date` | `date NOT NULL` | a day of the current week of the block, not in the future (FR-003) |
+| `log_date` | `date NOT NULL` | a day of the current week of the block, not in the future; on the first day of a week also a day of the previous week (FR-003) |
 | `started_at` | `timestamptz NOT NULL` | |
 | `finished_at` | `timestamptz NOT NULL` | `>= started_at` |
 | `duration_seconds` | `integer NOT NULL` | 60 – 43 200 (FR-016a) |
