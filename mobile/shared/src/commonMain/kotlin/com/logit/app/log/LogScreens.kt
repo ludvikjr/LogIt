@@ -250,11 +250,11 @@ fun WorkoutLogScreen(
         w.loggingFor?.let { LoggingForBanner(it.clientName, w.coachName, w.weekNumber) }
         val time = WorkoutSummaryRules.duration(w.elapsedSeconds(state.now))
         val subtitle = when {
-            w.manualDurationSeconds != null -> "Entered by hand · tap to change"
+            w.manualDurationSeconds != null -> "Entered by hand"
             w.loggingFor != null -> longDate(w.date)
             else -> w.startedAt?.let { "Started at ${clockTime(it)}" }.orEmpty()
         }
-        WorkoutTimerHero(time, subtitle, onTime = { editTime = true }, onDiscard = { confirmDiscard = true }.takeIf { w.loggingFor == null })
+        WorkoutTimerHero(time, subtitle, manual = w.manualDurationSeconds != null, onTime = { editTime = true }, onDiscard = { confirmDiscard = true }.takeIf { w.loggingFor == null })
         ContentSectionTitle("Exercises")
         val labels = w.labels
         val groups = mutableListOf<MutableList<Pair<String, ActiveExercise>>>()

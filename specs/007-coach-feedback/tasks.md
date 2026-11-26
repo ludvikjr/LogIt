@@ -143,7 +143,7 @@ opens its review; after reviewing, the count drops; the card is hidden with none
 
 - [X] T032 [US4] `ReviewCard` complete in the coach home (FR-027, FR-028): the three workouts waiting longest with client, workout and waiting time opening their review, the link to the overview, hidden with no workout awaiting review; refreshed when returning from a review [Figma: 148:10660]
 - [X] T033 [US4] Client detail opens the review (FR-029; research R7): `ThisWeekWorkout.reviewState` in `be/log/domain/CompletionService.kt` and `be/log/api/LogDtos.kt` with a test in `be-test/block/api/BlockApiIntegrationTest.kt`; `app/block/ClientDetailScreen.kt` opens `Route.WorkoutReview` for `WAITING` and `REVIEWED`, the summary otherwise [Figma: 150:11041]
-- [ ] T034 [US4] Design check of the home card [Figma: 148:10660]
+- [X] T034 [US4] Design check of the home card [Figma: 148:10660]
 
 **Checkpoint**: the coach finds the workouts to review from the home screen and the client detail
 
@@ -181,12 +181,12 @@ not change.
 **Purpose**: quick replies deferred, the review card as in Figma, the explicit manual time action
 and the feedback mark in the block detail (spec Clarifications 2026-11-27)
 
-- [ ] T043 [US1] Remove the quick replies from `app/feedback/FeedbackScreens.kt`, `app/feedback/FeedbackViewModels.kt` and `app/feedback/ReviewRules.kt` with their tests; remove `ic_trending_up_14` if unused (FR-016, research R11) [Figma: 261:13761]
-- [ ] T044 [US4] `ReviewCard` as in Figma below "Needs attention" in `app/App.kt`: avatars of up to three clients waiting longest, "{n} workouts to review", "{n} comments · oldest since {day}", the whole card opening the overview, and "0 workouts to review" / "Nothing is waiting for your feedback" with nothing waiting; texts in `app/feedback/ReviewRules.kt` with tests (FR-027, FR-028) [Figma: 148:10660, 376:17090]
-- [ ] T045 [P] [US3] `hasFeedback` in `WorkoutSummaryDto` and `LogRefDto` set by `be/block/domain/MyPlanService.kt` from the `feedback` repositories (research R13); test in `be-test/feedback/api/FeedbackApiIntegrationTest.kt`
-- [ ] T046 [US3] The chip "Feedback" in the completed rows of the current week and the past weeks in `app/plan/PlanScreens.kt` / `app/plan/PlanComponents.kt` (FR-037) [Figma: 376:17275]
-- [ ] T047 [P] "Enter time manually" / "Change time" pill in `WorkoutTimerHero` (`app/log/LogComponents.kt`) opening the workout time dialog (FR-036, research R14) [Figma: 259:12993, 354:15237]
-- [ ] T048 Design check of the changed screens and the tests of both parts [Figma: 148:10660, 376:17090, 376:17275, 259:12993, 354:15237, 261:13761]
+- [X] T043 [US1] Remove the quick replies from `app/feedback/FeedbackScreens.kt`, `app/feedback/FeedbackViewModels.kt` and `app/feedback/ReviewRules.kt` with their tests; remove `ic_trending_up_14` if unused (FR-016, research R11) [Figma: 261:13761]
+- [X] T044 [US4] `ReviewCard` as in Figma below "Needs attention" in `app/App.kt`: avatars of up to three clients waiting longest, "{n} workouts to review", "{n} comments · oldest since {day}", the whole card opening the overview, and "0 workouts to review" / "Nothing is waiting for your feedback" with nothing waiting; texts in `app/feedback/ReviewRules.kt` with tests (FR-027, FR-028) [Figma: 148:10660, 376:17090]
+- [X] T045 [P] [US3] `hasFeedback` in `WorkoutSummaryDto` and `LogRefDto` set by `be/block/domain/MyPlanService.kt` from the `feedback` repositories (research R13); test in `be-test/feedback/api/FeedbackApiIntegrationTest.kt`
+- [X] T046 [US3] The chip "Feedback" in the completed rows of the current week and the past weeks in `app/plan/PlanScreens.kt` / `app/plan/PlanComponents.kt` (FR-037) [Figma: 376:17275]
+- [X] T047 [P] "Enter time manually" / "Change time" pill in `WorkoutTimerHero` (`app/log/LogComponents.kt`) opening the workout time dialog (FR-036, research R14) [Figma: 259:12993, 354:15237]
+- [X] T048 Design check of the changed screens and the tests of both parts [Figma: 148:10660, 376:17090, 376:17275, 259:12993, 354:15237, 261:13761]
 
 ## Dependencies & Execution Order
 

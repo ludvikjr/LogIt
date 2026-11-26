@@ -33,6 +33,8 @@ data class WorkoutSummary(
     val completedOn: LocalDate? = null,
     val logId: String? = null,
     val loggedByCoach: Boolean = false,
+    /** Coach feedback on the log of the current week (007 FR-037). */
+    val hasFeedback: Boolean = false,
 )
 
 /** Values of `ClientBlock.status`. */

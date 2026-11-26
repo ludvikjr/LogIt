@@ -94,7 +94,7 @@ object LogTexts {
 
 /** Dark hero with the workout time (Figma 259:13002, 354:15237). */
 @Composable
-fun WorkoutTimerHero(time: String, subtitle: String, onTime: () -> Unit, onDiscard: (() -> Unit)?) {
+fun WorkoutTimerHero(time: String, subtitle: String, manual: Boolean, onTime: () -> Unit, onDiscard: (() -> Unit)?) {
     val colors = LogItTheme.colors
     val shape = RoundedCornerShape(28.dp)
     Column(
@@ -118,6 +118,16 @@ fun WorkoutTimerHero(time: String, subtitle: String, onTime: () -> Unit, onDisca
             Modifier.clickable(role = Role.Button, onClick = onTime).semantics { contentDescription = "Workout time $time" },
         )
         LogItText(subtitle, LogItTheme.typography.caption, colors.textOnHeroMuted)
+        // 007 FR-036: an explicit action for entering the time by hand (Figma 259:12993, 354:15237).
+        Row(
+            Modifier.clip(RoundedCornerShape(999.dp)).background(colors.textOnHero.copy(alpha = 0.08f))
+                .clickable(role = Role.Button, onClick = onTime).padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LogItIcon(Res.drawable.ic_edit_15, colors.textOnHero, Modifier.size(14.dp))
+            LogItText(if (manual) "Change time" else "Enter time manually", LogItTheme.typography.captionStrong, colors.textOnHero)
+        }
         if (onDiscard != null) {
             Row(
                 Modifier.clip(RoundedCornerShape(999.dp)).background(colors.textOnHero.copy(alpha = 0.08f))

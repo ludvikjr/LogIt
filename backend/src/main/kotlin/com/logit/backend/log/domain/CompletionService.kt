@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 /** Logs of one block by week and workout (006 research R7). */
-class BlockCompletion(logs: List<WorkoutLog>) {
+class BlockCompletion(logs: List<WorkoutLog>, private val withFeedback: Set<UUID> = emptySet()) {
     private val byWeek: Map<Int, List<WorkoutLog>> = logs.groupBy { it.weekNumber }
 
     fun done(week: Int): Int = byWeek[week].orEmpty().size
@@ -16,7 +16,10 @@ class BlockCompletion(logs: List<WorkoutLog>) {
     fun log(week: Int, workoutId: UUID): WorkoutLog? = byWeek[week].orEmpty().firstOrNull { it.workoutId == workoutId }
 
     fun refs(week: Int): List<LogRefDto> =
-        byWeek[week].orEmpty().sortedBy { it.logDate }.map { LogRefDto(it.workoutId, it.id, it.logDate, it.loggedByCoach) }
+        byWeek[week].orEmpty().sortedBy { it.logDate }.map { LogRefDto(it.workoutId, it.id, it.logDate, it.loggedByCoach, hasFeedback(it.id)) }
+
+    /** The log has a sent exercise comment or the overall feedback (007 FR-037). */
+    fun hasFeedback(logId: UUID): Boolean = logId in withFeedback
 
     /** Logged workouts in [fromWeek] and later weeks, for the workouts left of a current block. */
     fun doneFrom(fromWeek: Int): Int = byWeek.filterKeys { it >= fromWeek }.values.sumOf { it.size }
@@ -28,12 +31,21 @@ class BlockCompletion(logs: List<WorkoutLog>) {
 
 /** Completion of blocks from their logs, one query for all of them (006 research R7; constitution VII). */
 @Service
-class CompletionService(private val logs: WorkoutLogRepository) {
+class CompletionService(
+    private val logs: WorkoutLogRepository,
+    private val comments: com.logit.backend.feedback.persistence.ExerciseCommentRepository,
+    private val feedbacks: com.logit.backend.feedback.persistence.WorkoutFeedbackRepository,
+) {
 
     @Transactional(readOnly = true)
     fun forBlocks(blockIds: Collection<UUID>): Map<UUID, BlockCompletion> {
         if (blockIds.isEmpty()) return emptyMap()
-        val byBlock = logs.findByBlockIdIn(blockIds).groupBy { it.blockId }
-        return blockIds.associateWith { id -> byBlock[id]?.let(::BlockCompletion) ?: BlockCompletion.EMPTY }
+        val all = logs.findByBlockIdIn(blockIds)
+        val ids = all.map { it.id }
+        // 007 research R13: logs with coach feedback, read through the feedback repositories.
+        val withFeedback = if (ids.isEmpty()) emptySet() else
+            (comments.findByLogIdIn(ids).map { it.logId } + feedbacks.findByLogIdIn(ids).map { it.logId }).toSet()
+        val byBlock = all.groupBy { it.blockId }
+        return blockIds.associateWith { id -> byBlock[id]?.let { BlockCompletion(it, withFeedback) } ?: BlockCompletion.EMPTY }
     }
 }

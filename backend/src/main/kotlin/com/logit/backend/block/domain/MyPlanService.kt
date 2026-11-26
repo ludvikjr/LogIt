@@ -205,6 +205,7 @@ class MyPlanCalculator(private val calendar: BlockCalendar) {
                     completedOn = log?.logDate,
                     logId = log?.id,
                     loggedByCoach = log?.loggedByCoach ?: false,
+                    hasFeedback = log != null && done.hasFeedback(log.id),
                 )
             },
         )

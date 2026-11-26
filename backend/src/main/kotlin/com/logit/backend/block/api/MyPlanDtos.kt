@@ -20,6 +20,8 @@ data class WorkoutSummaryDto(
     val completedOn: LocalDate? = null,
     val logId: UUID? = null,
     val loggedByCoach: Boolean = false,
+    /** Coach feedback on the log of the current week (007 FR-037). */
+    val hasFeedback: Boolean = false,
 )
 
 data class ClientBlockDto(

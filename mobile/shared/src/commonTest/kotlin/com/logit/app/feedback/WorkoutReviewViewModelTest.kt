@@ -65,11 +65,10 @@ class WorkoutReviewViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun overallFeedbackWithAQuickReplyIsSentAndAFailureKeepsTheDraft() {
+    fun overallFeedbackIsSentAndAFailureKeepsTheDraft() {
         val vm = vm()
         assertFalse(vm.state.value.canSendFeedback)
-        vm.quickReply("Great work")
-        assertEquals("Great work.", vm.state.value.feedbackText)
+        vm.setFeedback("Great work.")
         api.feedbackResult = ApiResult.NetworkError
         vm.sendFeedback()
         assertTrue(vm.state.value.feedbackFailed)
