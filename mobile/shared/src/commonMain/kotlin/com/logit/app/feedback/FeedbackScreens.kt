@@ -25,7 +25,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.block.BlockTexts
-import com.logit.app.designsystem.components.ActionChip
 import com.logit.app.designsystem.components.Avatar
 import com.logit.app.designsystem.components.FieldMessage
 import com.logit.app.designsystem.components.IconTile
@@ -61,6 +60,7 @@ import com.logit.app.resources.ic_swap_14
 import com.logit.app.resources.ic_trash_14
 import com.logit.app.resources.ic_trending_up_14
 import com.logit.app.resources.ic_alert_14
+import com.logit.app.resources.ic_alert_18
 import com.logit.app.resources.ic_weight_14
 import com.logit.app.resources.ic_x_14
 import kotlinx.datetime.TimeZone
@@ -104,7 +104,6 @@ fun FeedbackInboxScreen(viewModel: FeedbackInboxViewModel, onBack: () -> Unit, o
             listOf(if (waiting.isNullOrEmpty()) "Waiting" else "Waiting · ${waiting.size}", if (reviewed.isNullOrEmpty()) "Reviewed" else "Reviewed · ${reviewed.size}"),
             state.tab,
             viewModel::select,
-            accent = true,
         )
         if (waiting == null || reviewed == null) {
             if (state.failed) LoadError(FeedbackTexts.LOAD_FAILED, viewModel::refresh)
@@ -115,11 +114,11 @@ fun FeedbackInboxScreen(viewModel: FeedbackInboxViewModel, onBack: () -> Unit, o
                 EmptyInbox()
             } else {
                 waiting.forEach { ReviewRowCard(it, now, reviewed = false) { onOpenReview(it.logId) } }
-                InfoNote(FeedbackTexts.WAITING_NOTE)
+                InfoNote(FeedbackTexts.WAITING_NOTE, icon = Res.drawable.ic_alert_18)
             }
         } else {
             reviewed.forEach { ReviewRowCard(it, now, reviewed = true) { onOpenReview(it.logId) } }
-            InfoNote(FeedbackTexts.REVIEWED_NOTE)
+            InfoNote(FeedbackTexts.REVIEWED_NOTE, icon = Res.drawable.ic_alert_18)
         }
     }
 }
@@ -249,7 +248,7 @@ fun WorkoutReviewScreen(viewModel: WorkoutReviewViewModel, coachInitial: String,
             if (state.loadFailed) LoadError(FeedbackTexts.REVIEW_FAILED, viewModel::refresh)
             return@LogItScreen
         }
-        if (state.alreadyReviewed) InfoNote(FeedbackTexts.ALREADY_REVIEWED)
+        if (state.alreadyReviewed) InfoNote(FeedbackTexts.ALREADY_REVIEWED, icon = Res.drawable.ic_alert_18)
         val log = review.log
         val summary = WorkoutSummaryRules.summary(log)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -309,7 +308,7 @@ fun WorkoutReviewScreen(viewModel: WorkoutReviewViewModel, coachInitial: String,
                     TextArea(state.feedbackText, viewModel::setFeedback, "How did the workout go overall?", "Overall feedback", maxLength = ReviewRules.TEXT_MAX)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         ReviewRules.QUICK_REPLIES.forEach { reply ->
-                            ActionChip(reply, QUICK_REPLY_ICONS.getValue(reply), { viewModel.quickReply(reply) })
+                            QuickReplyChip(reply, QUICK_REPLY_ICONS.getValue(reply)) { viewModel.quickReply(reply) }
                         }
                     }
                 }
@@ -430,4 +429,13 @@ fun SummaryFeedbackCard(summary: com.logit.app.log.FeedbackSummary, date: kotlin
         "${FeedbackTexts.weekday(date)}, ${BlockTexts.shortDate(date)} · ${ReviewRules.comments(summary.commentCount)}",
         onOpen,
     )
+}
+
+/** A quick reply of the overall feedback (Figma 261:13888): `accent/primary-soft` chip that appends its text (FR-016). */
+@Composable
+private fun QuickReplyChip(text: String, icon: org.jetbrains.compose.resources.DrawableResource, onClick: () -> Unit) {
+    val colors = LogItTheme.colors
+    Box(Modifier.clip(RoundedCornerShape(999.dp)).clickable(role = Role.Button, onClick = onClick)) {
+        StatusChip(text, colors.accentPrimarySoft, colors.accentPrimary, icon)
+    }
 }

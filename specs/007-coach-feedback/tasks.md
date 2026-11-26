@@ -93,7 +93,7 @@ the client reads the feedback from the summary.
 - [X] T020 [US1] `WorkoutReviewScreen` in `app/feedback/WorkoutReviewScreen.kt`: header, summary chips (duration, "N of M sets", volume, swaps) from `WorkoutSummaryRules`, "Before the workout" with `CheckInCard` (hidden for a skipped check-in), "Waiting for your feedback · N" with `ReviewExerciseCard`, "Other exercises" rows with the top set and "Not performed", "Overall feedback" field with quick-reply chips, "Send feedback" with "{client} gets a notification with your feedback." and the send error; read-only reviewed variant with "Sent · {date, time}" and "This workout has already been reviewed." [Figma: 261:13761, 361:16128, 361:15683, 361:15951]
 - [X] T021 [US1] Entry from the coach home: `ReviewCard` with the number of workouts awaiting review and the link to the overview in the coach home content (`app/home/RoleShell.kt` `coachHome` slot, `app/App.kt`) [Figma: 148:10660]
 - [X] T022 [US1] Client side: `CoachFeedbackViewModel` and `CoachFeedbackScreen` in `app/feedback/` ("Feedback"; `CoachMessageCard` with "{coach} reviewed your workout", workout · date, the text; "On your exercises" with the client's comment, "RPE {n} · {band} · 1 comment from {coach}" and the coach's comment; load error with retry) and the feedback card under the hero of `app/log/WorkoutSummaryScreen.kt` ("{coach} reviewed your workout" / "{date} · N comments", opens the coach feedback) [Figma: 195:12278, 361:16649]
-- [ ] T023 [US1] Design check of the overview, the review states, the coach feedback and the summary card [Figma: 195:12147, 198:12206, 361:14774, 261:13761, 361:16128, 361:15683, 361:15951, 195:12278, 361:16649]
+- [X] T023 [US1] Design check of the overview, the review states, the coach feedback and the summary card [Figma: 195:12147, 198:12206, 361:14774, 261:13761, 361:16128, 361:15683, 361:15951, 195:12278, 361:16649]
 
 **Checkpoint**: the coach reviews workouts with overall feedback and the client reads it
 
@@ -111,7 +111,7 @@ draft survives reopening, the retry sends it once; the client sees both comments
 - [X] T025 [US2] Comments in `WorkoutReviewViewModel` (`app/feedback/WorkoutReviewViewModel.kt`): "Reply" opens the field with the client's comment above it, send enabled with text, sent comment with its time and no reply (FR-012), failure kept in `FeedbackDraftStore` as "Not sent" with retry (same id) and delete (FR-014), drafts restored when the review opens, overall feedback blocked while a comment is unsent (FR-017); tests in `app-test/feedback/WorkoutReviewViewModelTest.kt`
 - [X] T026 [US2] Comment states in `ReviewExerciseCard` and `WorkoutReviewScreen`: "Reply", the comment field with "Cancel" / "Send", the sent coach comment with "Sent · {time}", the faded unsent comment with "Not sent", "Can't send the comment. Check your connection and try again.", "Retry" / "Delete", and "Send or delete the unsent comment before you send the feedback." above the disabled "Send feedback" [Figma: 361:15139, 361:15409]
 - [X] T027 [US2] Comments before the overall feedback on the client side (FR-024, FR-025): `CoachFeedbackScreen` without the coach message when the feedback is null, and the summary card "{coach} commented on your workout" / "{date} · N comment(s)" in `app/log/WorkoutSummaryScreen.kt`; backend test of `GET /me/logs/{id}/feedback` and `WorkoutLog.feedback` with comments only in `be-test/feedback/api/MyFeedbackApiIntegrationTest.kt` [Figma: 366:15180]
-- [ ] T028 [US2] Design check of the comment states [Figma: 361:15139, 361:15409, 366:15180]
+- [X] T028 [US2] Design check of the comment states [Figma: 361:15139, 361:15409, 366:15180]
 
 **Checkpoint**: exercise comments work with drafts and retries
 
@@ -127,7 +127,7 @@ opening it shows the feedback and the item is no longer new.
 
 - [X] T029 [US3] Recent activity and seen (research R8; FR-022): `GET /api/v1/me/activity` in `be/log/domain/WorkoutLogService.kt` merges `WORKOUT_REVIEWED` items (coach name, review date, comment count, `isNew` from data-model.md `workout_feedback.seen_at`) with the logged ones, newest first, at most 5, reading the feedback through the `feedback/persistence` repositories (no service calls between `log/` and `feedback/`); `POST /api/v1/me/logs/{logId}/feedback/seen` in `be/feedback/api/MyFeedbackController.kt`; tests in `be-test/feedback/api/MyFeedbackApiIntegrationTest.kt` and authorization cases in `be-test/feedback/api/FeedbackAuthorizationTest.kt`
 - [X] T030 [US3] Client home: the "{coach} reviewed your workout" item (date, workout name, comment count, the new mark) in `app/plan/RecentActivity.kt` opening `Route.CoachFeedback`; `CoachFeedbackViewModel` marks the feedback as seen when the screen opens; tests in `app-test/feedback/CoachFeedbackViewModelTest.kt` [Figma: 128:9299]
-- [ ] T031 [US3] Design check of the recent activity item and the coach feedback [Figma: 128:9299, 195:12278]
+- [X] T031 [US3] Design check of the recent activity item and the coach feedback [Figma: 128:9299, 195:12278]
 
 **Checkpoint**: the client is notified in the app
 
@@ -162,7 +162,7 @@ not change.
 - [X] T036 [US5] Answering (FR-030 – FR-033): `ExerciseCommentService` marks the exercise's pending request `ANSWERED` with data-model.md `change_request.answered_at`; the review and the client feedback return the request with its state; tests in `be-test/feedback/api/CommentApiIntegrationTest.kt` (answered, plan unchanged)
 - [X] T037 [US5] App: the change request kept in `ActiveWorkout` (`app/log/ActiveWorkout.kt`, data-model.md, Device: the workout in progress) and sent in `WorkoutLogInput`, dropped on discard; `WorkoutLogViewModel.sendRequest` replaced by adding the request without a network call; `RequestChangeSheet` with "Add request" and "{coach} gets the request when you finish the workout. Today's workout and your plan stay the same." and no send error; `FeedbackSheet` with "{coach} gets it when you finish the workout" / "Pending"; tests in `app-test/log/ActiveWorkoutTest.kt` and `app-test/log/WorkoutLogViewModelTest.kt` [Figma: 147:10696, 147:10576]
 - [X] T038 [US5] `ChangeRequestCard` in `app/feedback/FeedbackComponents.kt` ("{exercise} instead", the reason, "Pending" / "Answered") in the review card above the comment field and in the coach feedback [Figma: 361:15409, 361:15683, 361:16411]
-- [ ] T039 [US5] Design check of the request sheet, the feedback sheet and the request states [Figma: 147:10696, 147:10576, 361:15409, 361:15683, 361:16411]
+- [X] T039 [US5] Design check of the request sheet, the feedback sheet and the request states [Figma: 147:10696, 147:10576, 361:15409, 361:15683, 361:16411]
 
 **Checkpoint**: change requests are answered in the review
 
@@ -170,8 +170,8 @@ not change.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T040 [P] Documentation: KDoc of `006` code no longer describing immediate change requests or answers "in UC05"; `docs/design/figma-screens.md` updated if frames change during the design checks
-- [ ] T041 Security review: every new endpoint scoped (research R9), comment, feedback and reason texts not in logs, drafts encrypted on both platforms and cleared on logout, no secrets
+- [X] T040 [P] Documentation: KDoc of `006` code no longer describing immediate change requests or answers "in UC05"; `docs/design/figma-screens.md` updated if frames change during the design checks
+- [X] T041 Security review: every new endpoint scoped (research R9), comment, feedback and reason texts not in logs, drafts encrypted on both platforms and cleared on logout, no secrets
 - [ ] T042 Run the quickstart.md scenarios on the Android emulator (stop the emulator afterwards) and build the iOS app for the simulator; verify the migration of `schema 007` on the dev database (quickstart.md, Migration check)
 
 ---

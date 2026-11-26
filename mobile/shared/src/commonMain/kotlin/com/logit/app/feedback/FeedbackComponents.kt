@@ -44,11 +44,11 @@ import org.jetbrains.compose.resources.DrawableResource
 fun PillAction(text: String, icon: DrawableResource, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true) {
     val colors = LogItTheme.colors
     val content = if (primary) colors.textOnAccent else colors.accentPrimary
+    val background = if (primary) colors.accentPrimary else colors.accentPrimarySoft
     Row(
         modifier.clip(RoundedCornerShape(999.dp))
-            .background(if (primary) colors.accentPrimary else colors.accentPrimarySoft)
+            .background(if (enabled) background else background.copy(alpha = 0.4f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.4f)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
