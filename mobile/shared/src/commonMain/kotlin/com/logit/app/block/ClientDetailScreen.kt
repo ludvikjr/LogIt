@@ -33,6 +33,7 @@ import com.logit.app.designsystem.components.LogItIcon
 import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.LogItTopBar
+import com.logit.app.designsystem.components.NextBlockCard
 import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.components.drawHeroGlow
 import com.logit.app.designsystem.components.initialsOf
@@ -111,7 +112,9 @@ fun ClientDetailScreen(
         } else {
             NoBlockCard(detail.firstName)
         }
-        plan.nextBlock?.let { next -> NextBlockCard(next) { onOpenBlock(next.id) } }
+        plan.nextBlock?.let { next ->
+            NextBlockCard(next.name, "Starts ${BlockTexts.shortDate(next.startDate)} · ${BlockTexts.weeks(next.weeks)}") { onOpenBlock(next.id) }
+        }
         LogItButton("New block", { onNewBlock(detail) }, icon = Res.drawable.ic_plus_20)
     }
 }
@@ -192,23 +195,5 @@ private fun NoBlockCard(firstName: String) {
         LogItText("CURRENT BLOCK", LogItTheme.typography.overline, colors.accentSecondary)
         LogItText("No block planned", LogItTheme.typography.title1, colors.textOnHero)
         LogItText("Create a block to give $firstName a plan.", LogItTheme.typography.caption, colors.textOnHeroMuted)
-    }
-}
-
-/** "Next block" card of an upcoming block (Figma 333:13415). */
-@Composable
-private fun NextBlockCard(block: BlockSummary, onClick: () -> Unit) {
-    val colors = LogItTheme.colors
-    LogItCard(verticalPadding = 16.dp) {
-        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusChip("Next block", colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_calendar_14)
-                LogItText(block.name, LogItTheme.typography.title2, colors.textPrimary)
-                LogItText("Starts ${BlockTexts.shortDate(block.startDate)} · ${BlockTexts.weeks(block.weeks)}", LogItTheme.typography.caption, colors.textSecondary)
-            }
-            Box(Modifier.size(32.dp).clip(CircleShape).background(colors.bgInset), contentAlignment = Alignment.Center) {
-                LogItIcon(Res.drawable.ic_chevron_right_17, colors.textSecondary, Modifier.size(17.dp))
-            }
-        }
     }
 }

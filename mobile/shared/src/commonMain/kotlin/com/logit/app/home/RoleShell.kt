@@ -29,7 +29,6 @@ import com.logit.app.designsystem.components.LogItTabBar
 import com.logit.app.designsystem.components.ListSection
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.ModeSwitchRow
-import com.logit.app.designsystem.components.OwnPlanCard
 import com.logit.app.designsystem.components.TrainingModeBar
 import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.components.ScreenHeading
@@ -54,11 +53,13 @@ class ProfileViewModel(private val sessions: SessionManager) : ViewModel() {
 /**
  * Destination after login for both roles (FR-004): the role's tab bar with the Home header and
  * the Profile tab with logout. Coaches also get the Clients tab ([clientsTab], 002) and extra
- * home content below the header ([coachHome], invite requests). The content of the other tabs
- * belongs to UC03, UC05 and UC06; until they exist, their tabs are shown but inactive.
+ * home content below the header ([coachHome], invite requests and "Needs attention"). Clients get
+ * their plan on Home ([planHome]) and the Workouts tab ([workoutsTab], 005). The Progress tab
+ * belongs to UC06; until it exists, it is shown but inactive.
  *
  * A coach with own training uses the same shell in client mode ([mode], 003 research R3): the
- * client tab bar, the training mode bar above every tab and the own plan on Home. Coach-only
+ * client tab bar, the training mode bar above every tab and the own plan on Home and in the
+ * Workouts tab (005 FR-008). Coach-only
  * content is not composed there, so client mode loads no data of the coach's clients (003 FR-008).
  * Every switch opens the Home tab of the target mode.
  */
@@ -70,6 +71,8 @@ fun RoleShell(
     profileViewModel: ProfileViewModel,
     clientsTab: @Composable () -> Unit = {},
     coachHome: @Composable () -> Unit = {},
+    planHome: @Composable () -> Unit = {},
+    workoutsTab: @Composable () -> Unit = {},
     ownPlanSubtitle: String = "Your own plan",
 ) {
     val coachMode = user.isCoach && mode == AppMode.COACH
@@ -92,17 +95,15 @@ fun RoleShell(
                     onLogout = profileViewModel::logout,
                 )
                 Tab.Clients -> if (coachMode) clientsTab()
+                Tab.Workouts -> if (!coachMode) workoutsTab()
                 else -> HomeContent(user.firstName) {
-                    when {
-                        coachMode -> coachHome()
-                        clientMode -> OwnPlanCard()
-                    }
+                    if (coachMode) coachHome() else planHome()
                 }
             }
         }
         Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
             val role = if (coachMode) TabRole.Coach else TabRole.Client
-            val enabled = if (coachMode) setOf(Tab.Home, Tab.Clients, Tab.Profile) else setOf(Tab.Home, Tab.Profile)
+            val enabled = if (coachMode) setOf(Tab.Home, Tab.Clients, Tab.Profile) else setOf(Tab.Home, Tab.Workouts, Tab.Profile)
             LogItTabBar(role = role, active = tab, onSelect = { tab = it }, enabledTabs = enabled)
         }
     }

@@ -41,7 +41,7 @@ tested independently.
 
 **Purpose**: icons
 
-- [ ] T001 [P] Export the icons listed in plan.md (Design Mapping → Tokens) from the frames into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 128:9299, 132:9538, 261:12903]
+- [X] T001 [P] Export the icons listed in plan.md (Design Mapping → Tokens) from the frames into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 128:9299, 132:9538, 261:12903]
 
 ---
 
@@ -63,10 +63,10 @@ and the shell
 
 ### Mobile
 
-- [ ] T008 [P] `PlanApi` in `app/plan/PlanApi.kt` with the serializable models of contracts/plan-api.yaml (`Plan`, `ClientBlock`, `WorkoutSummary`, `ClientWorkout`, `ClientExercise`, `BlockContext`), calls through `authorized` like `BlockApi`, and `FakePlanApi` in `app-test/testing/Fakes.kt`
-- [ ] T009 [P] `PlanRules` in `app/plan/PlanRules.kt` (data-model.md, Derived values): Up next (first workout not done this week), the seven days of the current week from its start date with today marked, completion count and percentage, the counts line ("45 min · 7 exercises", without duration when null), "N superset(s)"; tests in `app-test/plan/PlanRulesTest.kt` (block starting on a Wednesday, last day of a week, workout without duration, one and two supersets)
-- [ ] T010 [P] Design system in `app/designsystem/components/`: generalize `OwnPlanCard` to `PlanHeroCard` (overline, title, subtitle, optional chevron and click; `OwnPlanCard` stays as its `003` use), move `NextBlockCard` from `app/block/ClientDetailScreen.kt` to `PlanCards.kt` (client detail unchanged), add a light variant of `WeeksProgress` [Figma: 345:13681, 345:13725, 333:13415, 132:9538]
-- [ ] T011 Navigation in `app/navigation/Route.kt` and `app/App.kt`: `Route.ClientBlock(blockId)` and `Route.WorkoutPreview(workoutId)` with the push transitions of `004`; in `app/home/RoleShell.kt` enable the Workouts tab for clients and for client mode and pass `onOpenBlock` / `onOpenWorkout` to the tab contents (the Progress tab stays disabled)
+- [X] T008 [P] `PlanApi` in `app/plan/PlanApi.kt` with the serializable models of contracts/plan-api.yaml (`Plan`, `ClientBlock`, `WorkoutSummary`, `ClientWorkout`, `ClientExercise`, `BlockContext`), calls through `authorized` like `BlockApi`, and `FakePlanApi` in `app-test/testing/Fakes.kt`
+- [X] T009 [P] `PlanRules` and `PlanTexts` in `app/plan/PlanRules.kt` (data-model.md, Derived values): Up next (first workout not done this week), the seven days of the current week from its start date with today marked, completion count and percentage, the counts line ("45 min · 7 exercises", without duration when null), "N superset(s)"; tests in `app-test/plan/PlanRulesTest.kt` (block starting on a Wednesday, last day of a week, workout without duration, one and two supersets)
+- [X] T010 [P] Design system in `app/designsystem/components/`: generalize `OwnPlanCard` to `PlanHeroCard` (overline, title, subtitle, optional chevron and click; `OwnPlanCard` stays as its `003` use), move `NextBlockCard` from `app/block/ClientDetailScreen.kt` to `PlanCards.kt` (client detail unchanged), add a light variant of `WeeksProgress` [Figma: 345:13681, 345:13725, 333:13415, 132:9538]
+- [X] T011 Navigation in `app/navigation/Route.kt` and `app/App.kt`: `Route.ClientBlock(blockId)` and `Route.WorkoutPreview(workoutId)` with the push transitions of `004`; in `app/home/RoleShell.kt` enable the Workouts tab for clients and for client mode and pass `onOpenBlock` / `onOpenWorkout` to the tab contents (the Progress tab stays disabled)
 
 **Checkpoint**: plan data and routes ready
 
@@ -86,12 +86,12 @@ prescription.
 
 ### Mobile for User Story 1
 
-- [ ] T014 [P] [US1] Components in `app/designsystem/components/`: `ThisWeekCard` with `CompletionRing`, `WeekCalendar` and the "Up next" row with the play button [Figma: 128:9299]
-- [ ] T015 [P] [US1] Preview components in `app/plan/WorkoutPreviewComponents.kt`: `PreviewHero` (chip, title, "About N min", "N exercises", "N supersets"), `PreviewExerciseCard` (badge, name, amount via `BlockTexts`, Goal/Cap and RPE chips, `CoachNote` with the coach's avatar), `PreviewSupersetCard` ("Superset · N rounds", rail, 1a, 1b … via the `004` numbering) [Figma: 261:12903]
-- [ ] T016 [US1] `PlanViewModel` in `app/plan/PlanViewModel.kt` (states loading, loaded, error; reload on every visit, FR-007) and `PlanHome` in `app/plan/PlanHome.kt` rendering `ThisWeekCard` for a current block; `RoleShell` shows `PlanHome` on Home for clients and in client mode (FR-008) [Figma: 128:9299, 184:12152]
-- [ ] T017 [US1] `WorkoutPreviewViewModel` in `app/plan/WorkoutPreviewViewModel.kt` and `WorkoutPreviewScreen` in `app/plan/WorkoutPreviewScreen.kt`: nav bar with back, hero, info note, "Exercises", cards in workout order; no progress icon, no "Start workout", no "more" button (spec, Out of Scope) [Figma: 261:12903]
-- [ ] T018 [P] [US1] Tests in `app-test/plan/PlanViewModelTest.kt` and `app-test/plan/WorkoutPreviewViewModelTest.kt`: loaded home with Up next, reload shows a changed plan, preview rows and grouping (1a–1c then 2), the chip "Week N · not done yet"
-- [ ] T019 [US1] Design check: compare the home card, the client-mode home and the preview with their frames and fix differences [Figma: 128:9299, 184:12152, 261:12903]
+- [X] T014 [P] [US1] `CompletionRing` in `app/designsystem/components/PlanCards.kt` and `ThisWeekCard` with the week calendar and the "Up next" row with the play button in `app/plan/PlanComponents.kt` [Figma: 128:9299]
+- [X] T015 [P] [US1] Preview components in `app/plan/WorkoutPreviewComponents.kt`: `PreviewHero` (chip, title, "About N min", "N exercises", "N supersets"), `PreviewExerciseCard` (badge, name, amount via `BlockTexts`, Goal/Cap and RPE chips, `CoachNote` with the coach's avatar), `PreviewSupersetCard` ("Superset · N rounds", rail, 1a, 1b … via the `004` numbering) [Figma: 261:12903]
+- [X] T016 [US1] `PlanViewModel` in `app/plan/PlanViewModel.kt` (states loading, loaded, error; reload on every visit, FR-007) and `PlanHome` in `app/plan/PlanHome.kt` rendering `ThisWeekCard` for a current block; `RoleShell` shows `PlanHome` on Home for clients and in client mode (FR-008) [Figma: 128:9299, 184:12152]
+- [X] T017 [US1] `WorkoutPreviewViewModel` in `app/plan/WorkoutPreviewViewModel.kt` and `WorkoutPreviewScreen` in `app/plan/WorkoutPreviewScreen.kt`: nav bar with back, hero, info note, "Exercises", cards in workout order; no progress icon, no "Start workout", no "more" button (spec, Out of Scope) [Figma: 261:12903]
+- [X] T018 [P] [US1] Tests in `app-test/plan/PlanViewModelTest.kt` and `app-test/plan/WorkoutPreviewViewModelTest.kt`: loaded home with Up next, reload shows a changed plan, preview rows and grouping (1a–1c then 2), the chip "Week N · not done yet"
+- [X] T019 [US1] Design check: compare the home card, the client-mode home and the preview with their frames and fix differences [Figma: 128:9299, 184:12152, 261:12903]
 
 **Checkpoint**: US1 works on its own (MVP)
 
@@ -104,11 +104,11 @@ prescription.
 **Independent Test**: quickstart scenarios 9–10.
 
 - [X] T020 [US2] `GET /api/v1/me/blocks/{blockId}` in `be/block/api/MyPlanController.kt` returning `ClientBlockDto` for the caller's current or next block, `404` otherwise; tests in `be-test/block/api/MyPlanApiIntegrationTest.kt` (current block with past, current and upcoming weeks; another client, the client's coach and a finished block get 404)
-- [ ] T021 [P] [US2] Components in `app/designsystem/components/`: client `CurrentBlockCard` (chip, chevron, name, "Week N of M · dates", weeks progress, "This week" row with dots and "N of M"), `BlockHeader`, `WeekCard` with ring, `WorkoutRow` (icon tile by position per research R8, name, counts line, "Start" pill / check / chevron), `PastWeekCard` (collapsible, "W{N}", "N of M", progress, workouts with status) [Figma: 131:9538, 132:9538, 132:9719]
-- [ ] T022 [US2] `WorkoutsTab` in `app/plan/WorkoutsTab.kt` ("YOUR TRAINING", "Workouts", the current block card opening the block detail; no calendar button, no past blocks) from `PlanViewModel` [Figma: 131:9538]
-- [ ] T023 [US2] `ClientBlockViewModel` in `app/plan/ClientBlockViewModel.kt` and `ClientBlockScreen` in `app/plan/ClientBlockScreen.kt` (reloads on every visit): header, current week with the workouts (row and "Start" open the preview, FR-012), past weeks latest first with the closed note, no section without past weeks [Figma: 132:9538, 132:9719]
-- [ ] T024 [P] [US2] Tests in `app-test/plan/ClientBlockViewModelTest.kt`: weeks order, past weeks only before the current week, first week without past weeks
-- [ ] T025 [US2] Design check of the Workouts tab and the block detail [Figma: 131:9538, 132:9538, 132:9719]
+- [X] T021 [P] [US2] Components in `app/plan/PlanComponents.kt`: client `CurrentBlockCard` (chip, chevron, name, "Week N of M · dates", weeks progress, "This week" row with dots and "N of M"), `BlockHeader`, `WeekCard` with ring, `WorkoutRow` (icon tile by position per research R8, name, counts line, "Start" pill / check / chevron), `PastWeekCard` (collapsible, "W{N}", "N of M", progress, workouts with status) [Figma: 131:9538, 132:9538, 132:9719]
+- [X] T022 [US2] `WorkoutsTab` in `app/plan/WorkoutsTab.kt` ("YOUR TRAINING", "Workouts", the current block card opening the block detail; no calendar button, no past blocks) from `PlanViewModel` [Figma: 131:9538]
+- [X] T023 [US2] `ClientBlockViewModel` in `app/plan/ClientBlockViewModel.kt` and `ClientBlockScreen` in `app/plan/ClientBlockScreen.kt` (reloads on every visit): header, current week with the workouts (row and "Start" open the preview, FR-012), past weeks latest first with the closed note, no section without past weeks [Figma: 132:9538, 132:9719]
+- [X] T024 [P] [US2] Tests in `app-test/plan/ClientBlockViewModelTest.kt`: weeks order, past weeks only before the current week, first week without past weeks
+- [X] T025 [US2] Design check of the Workouts tab and the block detail [Figma: 131:9538, 132:9538, 132:9719]
 
 **Checkpoint**: US1 and US2 work
 
@@ -120,10 +120,10 @@ prescription.
 
 **Independent Test**: quickstart scenarios 1, 3, 4, 11 and 13.
 
-- [ ] T026 [US3] Home and Workouts states in `app/plan/PlanHome.kt` and `app/plan/WorkoutsTab.kt`: no block ("Your plan" / "No block scheduled" / "Your coach hasn't scheduled your next block yet."), next block ("Next block" / name / "Starts {date} · N weeks", opens the block detail), the "Next block" card under the current block in Workouts (FR-022, FR-023); client mode shows the own-plan card of `003` only when neither block exists [Figma: 345:13681, 345:13725, 345:13809, 345:13917, 345:14027, 330:13132]
-- [ ] T027 [US3] Next block in `app/plan/ClientBlockScreen.kt` ("Starts {date}", "First week · Week 1", rows with a chevron, no "Start", no completion, no past weeks; FR-023a) and in `app/plan/WorkoutPreviewScreen.kt` (chip "Starts {date}", FR-023b) [Figma: 345:14691, 345:14855]
-- [ ] T028 [P] [US3] Tests in `app-test/plan/PlanViewModelTest.kt` and `app-test/plan/ClientBlockViewModelTest.kt`: no block, next block only, current and next block, next block detail and preview chip
-- [ ] T029 [US3] Design check of the no-block and next-block states [Figma: 345:13681, 345:13725, 345:13809, 345:13917, 345:14027, 345:14691, 345:14855]
+- [X] T026 [US3] Home and Workouts states in `app/plan/PlanHome.kt` and `app/plan/WorkoutsTab.kt`: no block ("Your plan" / "No block scheduled" / "Your coach hasn't scheduled your next block yet."), next block ("Next block" / name / "Starts {date} · N weeks", opens the block detail), the "Next block" card under the current block in Workouts (FR-022, FR-023); client mode shows the own-plan card of `003` only when neither block exists [Figma: 345:13681, 345:13725, 345:13809, 345:13917, 345:14027, 330:13132]
+- [X] T027 [US3] Next block in `app/plan/ClientBlockScreen.kt` ("Starts {date}", "First week · Week 1", rows with a chevron, no "Start", no completion, no past weeks; FR-023a) and in `app/plan/WorkoutPreviewScreen.kt` (chip "Starts {date}", FR-023b) [Figma: 345:14691, 345:14855]
+- [X] T028 [P] [US3] Tests in `app-test/plan/PlanViewModelTest.kt` and `app-test/plan/ClientBlockViewModelTest.kt`: no block, next block only, current and next block, next block detail and preview chip
+- [X] T029 [US3] Design check of the no-block and next-block states [Figma: 345:13681, 345:13725, 345:13809, 345:13917, 345:14027, 345:14691, 345:14855]
 
 **Checkpoint**: US1–US3 work
 
@@ -135,8 +135,8 @@ prescription.
 
 **Independent Test**: quickstart scenario 12.
 
-- [ ] T030 [US4] Error states with `FieldMessage` and "Try again" (Secondary): `WorkoutPreviewScreen` "Can't load this workout. Check your connection and try again." (FR-024); `PlanHome`, `WorkoutsTab` and `ClientBlockScreen` "Can't load your plan. Check your connection and try again." (FR-025); texts in `app/plan/PlanTexts.kt` [Figma: 345:15102, 345:13764]
-- [ ] T031 [P] [US4] Tests in the view model tests of `app-test/plan/`: a failed load shows the error, retry after success shows the content, back is not blocked
+- [X] T030 [US4] Error states with `FieldMessage` and "Try again" (Secondary): `WorkoutPreviewScreen` "Can't load this workout. Check your connection and try again." (FR-024); `PlanHome`, `WorkoutsTab` and `ClientBlockScreen` "Can't load your plan. Check your connection and try again." (FR-025); texts in `app/plan/PlanTexts.kt` [Figma: 345:15102, 345:13764]
+- [X] T031 [P] [US4] Tests in the view model tests of `app-test/plan/`: a failed load shows the error, retry after success shows the content, back is not blocked
 
 **Checkpoint**: US1–US4 work
 
@@ -153,7 +153,7 @@ prescription.
 - [X] T034 [US5] App: `durationMinutes` in `app/block/BlockApi.kt` models, `app/block/BlockDraft.kt` (draft, conversion, copy, FR-027) and `app/block/BlockRules.kt` (5–300 per data-model.md `workout.duration_minutes`)
 - [X] T035 [US5] "Duration (min)" field with the clock icon and placeholder "e.g. 45" in `app/block/WorkoutEditorScreen.kt`; workout rows "N min · N exercises · N supersets" in `app/block/BlockFormScreen.kt` (FR-028) [Figma: 153:11462, 259:12579, 153:11525]
 - [X] T036 [P] [US5] Tests in `app-test/block/BlockDraftTest.kt`, `app-test/block/BlockRulesTest.kt` and `app-test/block/BlockEditorViewModelTest.kt`: duration converted both ways, copied with the block, out-of-range and non-whole values refused, row text with and without duration
-- [ ] T037 [US5] Design check of the duration field and the block form rows [Figma: 153:11462, 259:12579, 153:11525]
+- [X] T037 [US5] Design check of the duration field and the block form rows [Figma: 153:11462, 259:12579, 153:11525]
 
 **Checkpoint**: all stories work
 
@@ -161,8 +161,8 @@ prescription.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T038 [P] Documentation: KDoc of `RoleShell` and `OwnPlanCard` no longer describing client mode as without a plan; `docs/design/figma-screens.md` updated if frames changed during the design checks; constitution text about UC09 4a still accurate (no change expected)
-- [ ] T039 Security review: every `/me` query scoped to the caller (research R1), no personal data in logs (`be-test/common/LogSafetyTest.kt`), no secrets
+- [X] T038 [P] Documentation: KDoc of `RoleShell` and `OwnPlanCard` no longer describing client mode as without a plan; `docs/design/figma-screens.md` updated if frames changed during the design checks; constitution text about UC09 4a still accurate (no change expected)
+- [X] T039 Security review: every `/me` query scoped to the caller (research R1), no personal data in logs (`be-test/common/LogSafetyTest.kt`), no secrets
 - [ ] T040 Run `cd backend && ./gradlew test` and `cd mobile && ./gradlew :shared:allTests`, build the iOS app in Xcode, then the quickstart.md validation on Android and iOS
 
 ---
