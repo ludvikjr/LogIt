@@ -123,3 +123,8 @@ CREATE TABLE change_request (
 
 CREATE INDEX ix_change_request_coach ON change_request (coach_id, created_at DESC);
 --rollback DROP TABLE change_request;
+
+--changeset logit:006-workout-logging-4
+--comment: The pre-workout check-in can be skipped, so the hours of sleep are optional
+ALTER TABLE workout_log ALTER COLUMN sleep_hours DROP NOT NULL;
+--rollback ALTER TABLE workout_log ALTER COLUMN sleep_hours SET NOT NULL;

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,8 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.block.BackHandlerCompat
+import com.logit.app.block.BlockTexts
+import com.logit.app.block.Exercise
 import com.logit.app.block.ExerciseFilterContent
 import com.logit.app.block.ExercisePickerContent
+import com.logit.app.block.typeIcon
 import com.logit.app.core.format.Dates
 import com.logit.app.designsystem.components.Appear
 import com.logit.app.designsystem.components.ButtonStyle
@@ -49,6 +53,7 @@ import com.logit.app.designsystem.components.LogItCard
 import com.logit.app.designsystem.components.LogItDialog
 import com.logit.app.designsystem.components.LogItDivider
 import com.logit.app.designsystem.components.LogItScreen
+import com.logit.app.designsystem.components.LogItIcon
 import com.logit.app.designsystem.components.LogItSheet
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.LogItTopBar
@@ -76,6 +81,7 @@ import com.logit.app.resources.ic_send_20
 import com.logit.app.resources.ic_swap_15
 import com.logit.app.resources.ic_swap_18
 import com.logit.app.resources.ic_trash_24
+import com.logit.app.resources.ic_x_14
 import com.logit.app.resources.ic_zap_15
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -120,7 +126,7 @@ fun CheckInSheet(viewModel: WorkoutLogViewModel, personName: String, onClose: ()
     var pain by remember { mutableStateOf("") }
     var other by remember { mutableStateOf("") }
     var pickDate by remember { mutableStateOf(false) }
-    val sleepValid = parseSleep(sleep) != null
+    val sleepValid = sleep.isBlank() || parseSleep(sleep) != null
     LogItSheet(
         title = "Before you start",
         onClose = onClose,
@@ -414,6 +420,33 @@ fun RequestChangeSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onFi
     var reason by remember(key) { mutableStateOf("") }
     LaunchedEffect(e.request) { if (e.request != null) onClose() }
     val proposed = state.proposed
+    val label = w.labels[w.exercises.indexOf(e)]
+    val reasonSection: @Composable () -> Unit = {
+        SectionLabel("Why?", Res.drawable.ic_message_15)
+        TextArea(reason, { reason = it }, "What bothers you about it?", "Reason")
+        InfoBanner("This only sends a request to ${w.coachName}. Today's workout and your plan stay the same.", Res.drawable.ic_alert_18)
+    }
+    val send: @Composable ColumnScope.() -> Unit = {
+        if (state.requestFailed) FieldMessage(LogTexts.REQUEST_FAILED, isError = true)
+        LogItButton(
+            "Send request",
+            { viewModel.sendRequest(reason) },
+            enabled = proposed != null && reason.isNotBlank(),
+            loading = state.requestSending,
+            icon = Res.drawable.ic_send_18,
+        )
+    }
+    // Once an exercise is chosen, the search closes and the reason follows right below it (006 FR-033).
+    if (proposed != null) {
+        LogItSheet(title = "Request change", onClose = onClose, footer = send) {
+            SectionHeader("In your plan")
+            ExerciseHeaderCard(e, label)
+            SectionHeader("Suggest instead")
+            ProposedExerciseCard(proposed, onChange = viewModel::clearProposed)
+            reasonSection()
+        }
+        return
+    }
     ExercisePickerContent(
         title = "Request change",
         ui = state.picker,
@@ -425,27 +458,36 @@ fun RequestChangeSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onFi
         onClose = onClose,
         header = {
             SectionHeader("In your plan")
-            ExerciseHeaderCard(e, w.labels[w.exercises.indexOf(e)])
+            ExerciseHeaderCard(e, label)
         },
-        footer = {
-            SectionLabel("Why?", Res.drawable.ic_message_15)
-            TextArea(reason, { reason = it }, "What bothers you about it?", "Reason")
-            InfoBanner("This only sends a request to ${w.coachName}. Today's workout and your plan stay the same.", Res.drawable.ic_alert_18)
-        },
+        footer = reasonSection,
         searchTitle = "Suggest instead",
-        selectable = true,
-        selectedId = proposed?.id,
-        sheetFooter = {
-            if (state.requestFailed) FieldMessage(LogTexts.REQUEST_FAILED, isError = true)
-            LogItButton(
-                "Send request",
-                { viewModel.sendRequest(reason) },
-                enabled = proposed != null && reason.isNotBlank(),
-                loading = state.requestSending,
-                icon = Res.drawable.ic_send_18,
-            )
-        },
+        sheetFooter = send,
+        pickIcon = null,
     )
+}
+
+/** The exercise chosen in the request sheet with a button to choose another one (006 FR-033). */
+@Composable
+private fun ProposedExerciseCard(exercise: Exercise, onChange: () -> Unit) {
+    val colors = LogItTheme.colors
+    LogItCard(horizontalPadding = 14.dp, verticalPadding = 14.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconTile(typeIcon(exercise.type), colors.accentPrimary, colors.accentPrimarySoft, 40.dp, 20.dp, 12.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogItText(exercise.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
+                LogItText(BlockTexts.exerciseLine(exercise), LogItTheme.typography.caption, colors.textSecondary)
+            }
+            Box(
+                Modifier.size(28.dp).clip(CircleShape).background(colors.bgInset)
+                    .clickable(role = Role.Button, onClick = onChange)
+                    .semantics { contentDescription = "Choose another exercise" },
+                contentAlignment = Alignment.Center,
+            ) {
+                LogItIcon(Res.drawable.ic_x_14, colors.textSecondary, Modifier.size(14.dp))
+            }
+        }
+    }
 }
 
 /** "Swap exercise" (Figma 147:10802, 147:10852; 006 FR-028 – FR-029). */

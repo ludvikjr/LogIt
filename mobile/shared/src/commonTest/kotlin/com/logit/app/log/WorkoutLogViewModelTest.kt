@@ -33,9 +33,9 @@ class WorkoutLogViewModelTest : MainDispatcherTest() {
     private fun started(): WorkoutLogViewModel = vm().also { assertTrue(it.start("7.5", "Knee", "", logToday)) }
 
     @Test
-    fun theCheckInNeedsTheSleepAndADateOfTheWeek() {
+    fun theCheckInNeedsAValidSleepAndADateOfTheWeek() {
         val vm = vm()
-        assertFalse(vm.start("", "", "", logToday))
+        assertFalse(vm.start("7.3", "", "", logToday))
         assertFalse(vm.start("7.5", "", "", LogValuesTest.dayBefore(vm.state.value.workout.minDate)))
         assertNull(text.text)
         assertTrue(vm.start("7.5", " Knee ", "", logToday))
@@ -43,6 +43,14 @@ class WorkoutLogViewModelTest : MainDispatcherTest() {
         assertEquals(CheckIn(7.5, "Knee", null), w.checkIn)
         assertEquals(startInstant, w.startedAt)
         assertNotNull(text.text) // stored as soon as the workout starts
+    }
+
+    @Test
+    fun theCheckInCanBeSkipped() {
+        val vm = vm()
+        assertTrue(vm.start("", " ", "", logToday))
+        assertEquals(CheckIn(), vm.state.value.workout.checkIn)
+        assertTrue(CheckIn().isEmpty)
     }
 
     @Test
@@ -113,6 +121,10 @@ class WorkoutLogViewModelTest : MainDispatcherTest() {
 
         vm.openPicker("p3", PickerPurpose.REQUEST)
         vm.pick(front)
+        vm.clearProposed()
+        assertNull(vm.state.value.proposed) // back to the search to choose another one
+        vm.pick(front)
+        assertEquals(front, vm.state.value.proposed)
         assertEquals("Deadlift", vm.state.value.workout.exercise("p3").exerciseName) // the plan and today's workout stay the same
         api.requestResult = ApiResult.NetworkError
         vm.sendRequest("Back")

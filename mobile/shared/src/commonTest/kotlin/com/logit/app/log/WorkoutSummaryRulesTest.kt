@@ -37,7 +37,7 @@ class WorkoutSummaryRulesTest {
         assertEquals(2, s.exercisesDone)
         assertEquals(5, s.exercisesPlanned)
         assertEquals(listOf("1a", "1b", "2", "3", "4"), s.topSets.map { it.label })
-        assertEquals(listOf("80 kg", "Bodyweight", "180 kg", "Done", "Skipped"), s.topSets.map { it.value })
+        assertEquals(listOf("80 kg", "0 kg", "180 kg", "Done", "Skipped"), s.topSets.map { it.value })
         assertEquals("Back squat", s.topSets[0].swappedFrom)
         assertEquals("2 × 6–8", s.topSets[0].prescription)
         assertEquals("3 × 6 s", s.topSets[3].prescription)

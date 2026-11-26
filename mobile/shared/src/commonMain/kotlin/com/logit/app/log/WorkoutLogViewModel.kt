@@ -79,9 +79,9 @@ class WorkoutLogViewModel(
 
     // Check-in (FR-004 – FR-005)
 
-    /** Starts the workout when the sleep is valid; returns false otherwise. */
+    /** Starts the workout; every answer is optional, but a sleep entered must be valid (returns false otherwise). */
     fun start(sleep: String, pain: String, otherFactors: String, date: LocalDate): Boolean {
-        val hours = parseSleep(sleep) ?: return false
+        val hours = if (sleep.isBlank()) null else parseSleep(sleep) ?: return false
         if (date !in workout.minDate..workout.maxDate) return false
         val checkIn = CheckIn(hours, pain.trim().take(TEXT_MAX).ifEmpty { null }, otherFactors.trim().take(TEXT_MAX).ifEmpty { null })
         change { it.start(checkIn, date, clock()) }
@@ -148,6 +148,9 @@ class WorkoutLogViewModel(
             PickerPurpose.REQUEST -> _state.update { it.copy(proposed = exercise) }
         }
     }
+
+    /** Back to the search in the request sheet, to choose another exercise (006 FR-033). */
+    fun clearProposed() = _state.update { it.copy(proposed = null) }
 
     /** Sends the change request immediately with the workout (FR-034 – FR-036). */
     @OptIn(ExperimentalUuidApi::class)

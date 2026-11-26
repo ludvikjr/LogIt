@@ -37,10 +37,10 @@ class LogRulesTest {
             prescription = PrescriptionDto(3, AmountUnit.REPS, AmountDto(BigDecimal(5)), weight = weight), sets = sets,
         )
 
-    private fun input(date: LocalDate = TODAY, vararg exercises: LoggedExerciseInput = arrayOf(exercise()), sleep: String = "7.5", duration: Int = 3600) =
+    private fun input(date: LocalDate = TODAY, vararg exercises: LoggedExerciseInput = arrayOf(exercise()), sleep: String? = "7.5", duration: Int = 3600, checkIn: Boolean = true) =
         WorkoutLogInput(
             UUID.randomUUID(), date, Instant.parse("2026-11-24T09:00:00Z"), Instant.parse("2026-11-24T10:00:00Z"), duration, false,
-            CheckInDto(BigDecimal(sleep), "Knee", null), exercises.toList(),
+            CheckInDto(sleep?.let(::BigDecimal), "Knee", null).takeIf { checkIn }, exercises.toList(),
         )
 
     private fun context(b: com.logit.backend.block.persistence.TrainingBlock, today: LocalDate = TODAY) =
@@ -72,6 +72,9 @@ class LogRulesTest {
         val b = block(TODAY)
         assertEquals(listOf("checkIn.sleepHours:CHECK_IN_INVALID"), codes(validator.validate(input(sleep = "7.3"), context(b))))
         assertEquals(listOf("checkIn.sleepHours:CHECK_IN_INVALID"), codes(validator.validate(input(sleep = "24.5"), context(b))))
+        // The check-in can be skipped: no sleep, or no check-in at all (FR-005).
+        assertEquals(emptyList(), codes(validator.validate(input(sleep = null), context(b))))
+        assertEquals(emptyList(), codes(validator.validate(input(checkIn = false), context(b))))
         assertEquals(listOf("durationSeconds:DURATION_INVALID"), codes(validator.validate(input(duration = 59), context(b))))
         assertEquals(
             listOf("exercises[0].sets[0].number:VALUE_OUT_OF_RANGE", "exercises[0].sets[1].amount:VALUE_OUT_OF_RANGE"),
