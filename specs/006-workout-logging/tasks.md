@@ -40,7 +40,7 @@ tested independently.
 
 **Purpose**: icons and the UI test dependency
 
-- [ ] T001 [P] Export the icons listed in plan.md (Design Mapping → Tokens) from the frames into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 259:12993, 261:13140, 354:14084]
+- [X] T001 [P] Export the icons listed in plan.md (Design Mapping → Tokens) from the frames into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 259:12993, 261:13140, 354:14084]
 - [X] T002 [P] Add `org.jetbrains.compose.ui:ui-test` to `commonTest` of `mobile/shared/build.gradle.kts` (version catalog `mobile/gradle/libs.versions.toml`) for the UI test of the main flow (constitution VII)
 
 ---
@@ -93,7 +93,7 @@ the workout in progress model and store, routes
 - [X] T020 [US1] `WorkoutLogScreen` in `app/log/WorkoutLogScreen.kt` with `WorkoutTimerHero`, `SupersetLogCard`, `ExerciseLogCard` (collapsed/expanded, counter, set table, "Fill remaining sets") and the save error; `WorkoutTimeDialog` in `app/log/WorkoutTimeDialog.kt` [Figma: 259:12993, 269:13789, 265:13328, 354:14084, 354:14381, 354:15237, 354:15379]
 - [X] T021 [US1] `WorkoutSummaryScreen` in `app/log/WorkoutSummaryScreen.kt`: hero, stat tiles, "This week", "Before the workout", "Exercises · top set", "Done" [Figma: 261:13140]
 - [X] T022 [P] [US1] UI test of the main flow in `mobile/shared/src/iosTest/kotlin/com/logit/app/log/LogWorkoutUiTest.kt` (runs on the iOS simulator; Android host tests have no UI environment): check-in, first set, "Fill remaining sets", finish, summary with fakes (constitution VII)
-- [ ] T023 [US1] Design check of the check-in, the workout detail states and the summary [Figma: 146:10494, 259:12993, 354:14084, 354:14381, 354:15237, 354:15379, 261:13140]
+- [X] T023 [US1] Design check of the check-in, the workout detail states and the summary [Figma: 146:10494, 259:12993, 354:14084, 354:14381, 354:15237, 354:15379, 261:13140]
 
 **Checkpoint**: US1 works on its own (MVP)
 
@@ -122,7 +122,7 @@ the workout in progress model and store, routes
 **Independent Test**: quickstart scenario 11.
 
 - [X] T029 [US3] `FeedbackSheet` in `app/log/FeedbackSheet.kt` with `ActualRpeField` (10 segments, "RPE 8 · Hard"), feedback in `ActiveWorkout` and its summary on the card ("Comment · RPE 8", "Your feedback"); band texts and tests in `app-test/log/ActiveWorkoutTest.kt` [Figma: 147:10461, 269:13789]
-- [ ] T030 [US3] Design check of the feedback sheet and the feedback states [Figma: 147:10461, 269:13789]
+- [X] T030 [US3] Design check of the feedback sheet and the feedback states [Figma: 147:10461, 269:13789]
 
 ---
 
@@ -133,7 +133,7 @@ the workout in progress model and store, routes
 **Independent Test**: quickstart scenario 12.
 
 - [X] T031 [US4] Swap mode of `ExercisePickerSheet` in `app/block/ExercisePickerScreens.kt` ("Swap exercise", "Replacing", the carry-over note) and the swap in `ActiveWorkout` (FR-029: same sets, amount, RPE, note, no weight, filled sets cleared, "Swapped from"); tests in `app-test/log/ActiveWorkoutTest.kt`; backend test of a swapped exercise in `be-test/log/api/MyLogApiIntegrationTest.kt` [Figma: 147:10802, 147:10852, 225:12636, 269:14069]
-- [ ] T032 [US4] Design check of the swap sheet and the swapped card [Figma: 147:10802, 147:10852, 269:14069]
+- [X] T032 [US4] Design check of the swap sheet and the swapped card [Figma: 147:10802, 147:10852, 269:14069]
 
 ---
 
@@ -174,8 +174,8 @@ the workout in progress model and store, routes
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T039 [P] Documentation: KDoc of the `005` screens no longer describing completion as coming with UC04; `docs/design/figma-screens.md` updated if frames changed during the design checks
-- [ ] T040 Security review: every new endpoint scoped (research R11), check-in values not in logs (`be-test/common/LogSafetyTest.kt`), the workout in progress encrypted on both platforms, no secrets
+- [X] T039 [P] Documentation: KDoc of the `005` screens no longer describing completion as coming with UC04; `docs/design/figma-screens.md` updated if frames changed during the design checks
+- [X] T040 Security review: every new endpoint scoped (research R11), check-in values not in logs (`be-test/common/LogSafetyTest.kt`), the workout in progress encrypted on both platforms, no secrets
 - [ ] T041 Run `cd backend && ./gradlew test` and `cd mobile && ./gradlew :shared:allTests`, build the iOS app in Xcode, then the quickstart.md validation on Android and iOS
 
 ---

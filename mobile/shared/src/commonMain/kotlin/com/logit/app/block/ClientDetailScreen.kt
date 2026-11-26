@@ -75,8 +75,8 @@ class ClientDetailViewModel(private val api: BlockApi, private val clientId: Str
 
 /**
  * Coach – Client detail (Figma 150:11041, 333:13264, 333:13415): header, the current block card
- * (or "No block planned"), the next block card and "New block". "This week", logging, past blocks,
- * messages and export belong to UC04 – UC07 (spec, Out of Scope).
+ * (or "No block planned"), "This week" with logging on behalf of the client (006 FR-037), the next
+ * block card and "New block". Past blocks, messages and export belong to UC05 – UC07.
  */
 @Composable
 fun ClientDetailScreen(
@@ -162,7 +162,7 @@ private fun CurrentBlockCard(block: BlockSummary, onClick: () -> Unit) {
 
 /**
  * Weeks of a block as segments: past weeks full, the current week outlined, later weeks faint.
- * The fill of the current week by completed workouts comes with UC04 (spec, Assumptions).
+ * The current week's completed workouts are shown in "This week", not in the segments.
  */
 @Composable
 fun WeeksProgress(weeks: Int, current: Int, modifier: Modifier = Modifier) {
