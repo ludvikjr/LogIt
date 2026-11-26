@@ -24,6 +24,8 @@ info:
     - 006 `ActivityItem.type` gets `WORKOUT_REVIEWED` with `coachName`, `commentCount` and
       `isNew`; the list holds both types, newest first, at most 5.
     - 006 `ThisWeekWorkout` gets `reviewState`.
+    - 005 `WorkoutSummary` and 006 `LogRef` get `hasFeedback` (boolean): the log has a sent exercise
+      comment or the overall feedback (FR-037).
 servers:
   - url: /api/v1
 tags:

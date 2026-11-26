@@ -176,6 +176,18 @@ not change.
 
 ---
 
+## Phase 9: Changes after the author's review (2026-11-27)
+
+**Purpose**: quick replies deferred, the review card as in Figma, the explicit manual time action
+and the feedback mark in the block detail (spec Clarifications 2026-11-27)
+
+- [ ] T043 [US1] Remove the quick replies from `app/feedback/FeedbackScreens.kt`, `app/feedback/FeedbackViewModels.kt` and `app/feedback/ReviewRules.kt` with their tests; remove `ic_trending_up_14` if unused (FR-016, research R11) [Figma: 261:13761]
+- [ ] T044 [US4] `ReviewCard` as in Figma below "Needs attention" in `app/App.kt`: avatars of up to three clients waiting longest, "{n} workouts to review", "{n} comments · oldest since {day}", the whole card opening the overview, and "0 workouts to review" / "Nothing is waiting for your feedback" with nothing waiting; texts in `app/feedback/ReviewRules.kt` with tests (FR-027, FR-028) [Figma: 148:10660, 376:17090]
+- [ ] T045 [P] [US3] `hasFeedback` in `WorkoutSummaryDto` and `LogRefDto` set by `be/block/domain/MyPlanService.kt` from the `feedback` repositories (research R13); test in `be-test/feedback/api/FeedbackApiIntegrationTest.kt`
+- [ ] T046 [US3] The chip "Feedback" in the completed rows of the current week and the past weeks in `app/plan/PlanScreens.kt` / `app/plan/PlanComponents.kt` (FR-037) [Figma: 376:17275]
+- [ ] T047 [P] "Enter time manually" / "Change time" pill in `WorkoutTimerHero` (`app/log/LogComponents.kt`) opening the workout time dialog (FR-036, research R14) [Figma: 259:12993, 354:15237]
+- [ ] T048 Design check of the changed screens and the tests of both parts [Figma: 148:10660, 376:17090, 376:17275, 259:12993, 354:15237, 261:13761]
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
