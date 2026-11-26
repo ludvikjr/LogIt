@@ -109,7 +109,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – All activity | 148:10875 | UC05 |
 | Coach – Clients | 148:11061 | UC01, UC06, UC09 (1a) |
 | Coach – Clients – own training without a block | 330:13247 | UC09 (1a) |
-| Coach – Clients – own training with Plan | 334:14425 | UC09 (1a), UC02 |
+| Coach – Clients – own training | 334:14425 | UC02 (the "(you)" item opens the own client detail) |
 | Coach – Client detail | 150:11041 | UC02, UC06 |
 | Coach – Client detail – no block | 333:13264 | UC02 |
 | Coach – Client detail – upcoming block | 333:13415 | UC02 |

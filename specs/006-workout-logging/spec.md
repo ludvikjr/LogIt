@@ -23,7 +23,7 @@
 - Q: Which set is the "top set" in the summary? → A: The set with the highest weight (ties: more reps); "0 kg" without weight, "Done" for timed and distance sets.
 - Q: Can the client skip the pre-workout check-in? → A: Yes. Every check-in answer is optional and "Start workout" is always possible; the summary shows only the answers given.
 - Q: What happens in the request sheet after the client chooses the proposed exercise? → A: The search and its results close and the chosen exercise is shown under "Suggest instead", so that the reason follows right below it; the client can choose another exercise.
-- Q: What does tapping the coach's own "(you)" item in the client list do? → A: It opens the coach's own client detail like any other client; switching to client mode stays in the profile. This replaces `003` FR-004 and `004` FR-042 for the item.
+- Q: What does tapping the coach's own "(you)" item in the client list do? → A: It opens the coach's own client detail like any other client, so the item no longer needs the "Plan" action; switching to client mode stays in the profile. This replaces `003` FR-004 and `004` FR-042 for the item.
 - Q: How is the rating in the exercise feedback named and described? → A: "Actual RPE" 1–10 (to distinguish it from the prescribed RPE), described in four bands: 1–3 Easy, 4–6 Moderate, 7–8 Hard, 9–10 Very hard.
 
 ## Use Case Coverage *(mandatory)*
@@ -301,7 +301,7 @@ In the client detail the coach sees "This week" with the workouts of the current
 - **FR-038**: "Log" MUST open the workout in the mode of logging on behalf of the client: "Logging for {client}", "Week N · {client} will see this was logged by {coach}.", the date (FR-003), the check-in (FR-004), the workout time, the exercises as in FR-008 – FR-016a with the swap and the feedback, and "Save workout for {client}". Change requests are not offered, because the coach changes the plan directly (`004`). In the coach's own training, "Log" opens the workout as the coach's own workout, as in US1.
 - **FR-039**: A log entry saved by the coach MUST be marked as filled in by the coach and shown as such to the client and the coach (summary, recent activity, client detail; FR-023, FR-024).
 - **FR-040**: Only the client and the coach of an active client (and a coach with own training for themselves) MUST be able to log a workout of the client; every other request MUST be refused.
-- **FR-040a**: Tapping the coach's own "(you)" item in the client list MUST open the coach's own client detail like any other client; switching to client mode stays in the profile (Clarifications; replaces `003` FR-004 and `004` FR-042 for the item).
+- **FR-040a**: Tapping the coach's own "(you)" item in the client list MUST open the coach's own client detail like any other client; switching to client mode stays in the profile. The item no longer has the "Plan" action (Clarifications; replaces `003` FR-004 and `004` FR-042 for the item).
 
 ### Key Entities
 

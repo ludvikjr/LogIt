@@ -240,7 +240,7 @@ fun App(container: AppContainer) {
                                 onResend = { nav.navigate(it.toResendRoute()) },
                                 self = user.takeIf { it.ownTrainingEnabled },
                                 onOpenClient = { nav.navigate(Route.ClientDetail(it)) },
-                                onPlanOwn = { nav.navigate(Route.ClientDetail(user.id)) },
+                                onOpenOwn = { nav.navigate(Route.ClientDetail(user.id)) },
                             )
                         },
                         coachHome = {
