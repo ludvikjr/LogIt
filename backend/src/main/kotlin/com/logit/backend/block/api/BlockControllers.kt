@@ -3,6 +3,7 @@ package com.logit.backend.block.api
 import com.logit.backend.auth.domain.AuthenticatedSession
 import com.logit.backend.block.domain.BlockService
 import com.logit.backend.block.domain.CoachClientAccess
+import com.logit.backend.block.domain.MyPlanService
 import com.logit.backend.block.domain.PlanStatusService
 import com.logit.backend.block.persistence.ExerciseRepository
 import org.springframework.http.HttpStatus
@@ -31,12 +32,12 @@ class ExerciseController(private val exercises: ExerciseRepository) {
 }
 
 @RestController
-class ClientDetailController(private val access: CoachClientAccess, private val plans: PlanStatusService) {
+class ClientDetailController(private val access: CoachClientAccess, private val plans: PlanStatusService, private val myPlans: MyPlanService) {
 
     @GetMapping("/api/v1/coach/clients/{clientId}")
     fun detail(@AuthenticationPrincipal session: AuthenticatedSession, @PathVariable clientId: UUID): ClientDetailDto {
         val client = access.client(session.user, clientId)
-        return ClientDetailDto(client.id, client.firstName, client.lastName, client.id == session.user.id, plans.status(client.id))
+        return ClientDetailDto(client.id, client.firstName, client.lastName, client.id == session.user.id, plans.status(client.id), myPlans.thisWeek(client.id))
     }
 }
 
