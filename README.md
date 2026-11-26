@@ -122,8 +122,11 @@ cd backend
 ```
 
 The API runs on http://localhost:8080. Liquibase creates the schema on start. The `dev` profile
-creates the client test account from `DEV_CLIENT_EMAIL` / `DEV_CLIENT_PASSWORD`. In IntelliJ IDEA,
-run `LogItApplication` with the active profile `dev` and the working directory `backend/`.
+creates the client test account from `DEV_CLIENT_EMAIL` / `DEV_CLIENT_PASSWORD` and loads the data
+inserts in `db/changelog/data/`, e.g. the exercise library (Liquibase context `data`). Without the
+`dev` profile only the schema runs and the exercise library stays empty; set
+`LIQUIBASE_CONTEXTS=default,data` to load it elsewhere on purpose. In IntelliJ IDEA, run
+`LogItApplication` with the active profile `dev` and the working directory `backend/`.
 
 Check: `curl http://localhost:8080/api/v1/legal` returns the current terms version.
 

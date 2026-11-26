@@ -60,16 +60,18 @@ private const val VISIBLE_ITEMS = 5
 internal fun daysInMonth(year: Int, month: Int): Int =
     LocalDate(year, month, 1).plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1)).day
 
-/** The date of [year], [month] and [day], with the day limited to the month and the result to [maxDate]. */
-internal fun clampedDate(year: Int, month: Int, day: Int, maxDate: LocalDate): LocalDate {
+/** The date of [year], [month] and [day], with the day limited to the month and the result to [minDate]–[maxDate]. */
+internal fun clampedDate(year: Int, month: Int, day: Int, maxDate: LocalDate, minDate: LocalDate = EARLIEST): LocalDate {
     val date = LocalDate(year, month, day.coerceIn(1, daysInMonth(year, month)))
-    return if (date > maxDate) maxDate else date
+    return date.coerceIn(minDate, maxDate)
 }
+
+internal val EARLIEST = LocalDate(1900, 1, 1)
 
 /**
  * Date picker of the design system (002 research R9): a bottom panel on `bg/surface` with
  * "Cancel", [title] and "Done" and three wheels (day, month, year) with the selected row on
- * `bg/inset`, in the layout of the iOS wheel picker. Years run from 1900 to [maxDate].
+ * `bg/inset`, in the layout of the iOS wheel picker. Years run from [minDate] to [maxDate].
  */
 @Composable
 fun WheelDatePickerSheet(
@@ -78,15 +80,16 @@ fun WheelDatePickerSheet(
     maxDate: LocalDate,
     onPicked: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
+    minDate: LocalDate = EARLIEST,
     /** Platforms may let the panel reach under the system bars (Android `decorFitsSystemWindows`). */
     properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
 ) {
     val colors = LogItTheme.colors
-    val start = if (initial > maxDate) maxDate else initial
+    val start = initial.coerceIn(minDate, maxDate)
     var year by remember { mutableStateOf(start.year) }
     var month by remember { mutableStateOf(start.month.ordinal + 1) }
     var day by remember { mutableStateOf(start.day) }
-    val years = remember(maxDate) { (1900..maxDate.year).toList() }
+    val years = remember(minDate, maxDate) { (minDate.year..maxDate.year).toList() }
 
     Dialog(onDismissRequest = onDismiss, properties = properties) {
         Box(
@@ -95,55 +98,57 @@ fun WheelDatePickerSheet(
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(colors.bgSurface)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                    .navigationBarsPadding()
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    LogItText(
-                        "Cancel",
-                        LogItTheme.typography.bodyStrong,
-                        colors.textSecondary,
-                        Modifier.clickable(role = Role.Button, onClick = onDismiss).padding(4.dp),
-                    )
-                    LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f), TextAlign.Center)
-                    LogItText(
-                        "Done",
-                        LogItTheme.typography.bodyStrong,
-                        colors.accentPrimary,
-                        Modifier.clickable(role = Role.Button) { onPicked(clampedDate(year, month, day, maxDate)) }.padding(4.dp),
-                    )
-                }
-                Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT * VISIBLE_ITEMS), contentAlignment = Alignment.Center) {
-                    Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT).clip(RoundedCornerShape(12.dp)).background(colors.bgInset))
-                    Row(Modifier.fillMaxSize()) {
-                        Wheel(
-                            items = (1..daysInMonth(year, month)).map(Int::toString),
-                            selected = day - 1,
-                            onSelected = { day = it + 1 },
-                            label = "Day",
-                            modifier = Modifier.weight(0.8f),
+            Appear(SheetPanelEnter) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(colors.bgSurface)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                        .navigationBarsPadding()
+                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        LogItText(
+                            "Cancel",
+                            LogItTheme.typography.bodyStrong,
+                            colors.textSecondary,
+                            Modifier.clickable(role = Role.Button, onClick = onDismiss).padding(4.dp),
                         )
-                        Wheel(
-                            items = MONTH_NAMES,
-                            selected = month - 1,
-                            onSelected = { month = it + 1 },
-                            label = "Month",
-                            modifier = Modifier.weight(1.6f),
+                        LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f), TextAlign.Center)
+                        LogItText(
+                            "Done",
+                            LogItTheme.typography.bodyStrong,
+                            colors.accentPrimary,
+                            Modifier.clickable(role = Role.Button) { onPicked(clampedDate(year, month, day, maxDate, minDate)) }.padding(4.dp),
                         )
-                        Wheel(
-                            items = years.map(Int::toString),
-                            selected = years.indexOf(year).coerceAtLeast(0),
-                            onSelected = { year = years[it] },
-                            label = "Year",
-                            modifier = Modifier.weight(1f),
-                        )
+                    }
+                    Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT * VISIBLE_ITEMS), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().height(ITEM_HEIGHT).clip(RoundedCornerShape(12.dp)).background(colors.bgInset))
+                        Row(Modifier.fillMaxSize()) {
+                            Wheel(
+                                items = (1..daysInMonth(year, month)).map(Int::toString),
+                                selected = day - 1,
+                                onSelected = { day = it + 1 },
+                                label = "Day",
+                                modifier = Modifier.weight(0.8f),
+                            )
+                            Wheel(
+                                items = MONTH_NAMES,
+                                selected = month - 1,
+                                onSelected = { month = it + 1 },
+                                label = "Month",
+                                modifier = Modifier.weight(1.6f),
+                            )
+                            Wheel(
+                                items = years.map(Int::toString),
+                                selected = years.indexOf(year).coerceAtLeast(0),
+                                onSelected = { year = years[it] },
+                                label = "Year",
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }

@@ -1,6 +1,7 @@
 package com.logit.backend.invite.api
 
 import com.logit.backend.auth.persistence.UserAccount
+import com.logit.backend.block.api.PlanStatusDto
 import com.logit.backend.invite.domain.InviteStatus
 import com.logit.backend.invite.domain.InvitedClient
 import java.time.Instant
@@ -34,11 +35,12 @@ data class InvitedClientDto(
     }
 }
 
-/** `ActiveClient` from contracts/invites-api.yaml. */
-data class ActiveClientDto(val clientId: UUID, val firstName: String, val lastName: String) {
+/** `ActiveClient` from 004 contracts/blocks-api.yaml: 002 `ActiveClient` with the plan status. */
+data class ActiveClientDto(val clientId: UUID, val firstName: String, val lastName: String, val plan: PlanStatusDto) {
     companion object {
-        fun from(account: UserAccount) = ActiveClientDto(account.id, account.firstName, account.lastName)
+        fun from(account: UserAccount, plan: PlanStatusDto) = ActiveClientDto(account.id, account.firstName, account.lastName, plan)
     }
 }
 
-data class CoachClientsDto(val invites: List<InvitedClientDto>, val active: List<ActiveClientDto>)
+/** `CoachClients` from 004 contracts/blocks-api.yaml; [ownTraining] is the coach with own training. */
+data class CoachClientsDto(val invites: List<InvitedClientDto>, val active: List<ActiveClientDto>, val ownTraining: ActiveClientDto?)

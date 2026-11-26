@@ -44,21 +44,25 @@ actual fun PlatformDatePicker(
     maxDate: LocalDate,
     onPicked: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
+    minDate: LocalDate,
+    title: String,
 ) {
     val picked = rememberUpdatedState(onPicked)
     val dismissed = rememberUpdatedState(onDismiss)
     val accent = LogItTheme.colors.accentPrimary
 
-    DisposableEffect(initial, maxDate) {
+    DisposableEffect(initial, minDate, maxDate) {
         val picker = UIDatePicker().apply {
             datePickerMode = UIDatePickerMode.UIDatePickerModeDate
             preferredDatePickerStyle = UIDatePickerStyle.UIDatePickerStyleWheels
             timeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)
+            minimumDate = minDate.toNSDate()
             maximumDate = maxDate.toNSDate()
             setDate(initial.toNSDate(), animated = false)
             translatesAutoresizingMaskIntoConstraints = false
         }
         val content = UIViewController().apply {
+            this.title = title
             view.backgroundColor = UIColor.systemBackgroundColor
             view.addSubview(picker)
             NSLayoutConstraint.activateConstraints(

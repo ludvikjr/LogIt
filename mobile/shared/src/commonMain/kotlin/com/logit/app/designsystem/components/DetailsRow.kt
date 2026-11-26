@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.resources.ic_chevron_right_18
 import com.logit.app.resources.ic_lock_16
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -39,6 +40,8 @@ fun DetailsRow(
     modifier: Modifier = Modifier,
     error: String? = null,
     onClick: (() -> Unit)? = null,
+    /** False when the message is shown elsewhere, e.g. below the card (Figma 333:13654). */
+    showErrorText: Boolean = true,
     value: @Composable RowScope.() -> Unit,
 ) {
     val colors = LogItTheme.colors
@@ -62,8 +65,10 @@ fun DetailsRow(
             LogItText(label, LogItTheme.typography.body, if (error != null) colors.statusDanger else colors.textSecondary)
             value()
         }
-        error?.let {
-            LogItText(it, LogItTheme.typography.caption, colors.statusDanger, Modifier.fillMaxWidth().padding(bottom = 10.dp))
+        if (showErrorText) {
+            error?.let {
+                LogItText(it, LogItTheme.typography.caption, colors.statusDanger, Modifier.fillMaxWidth().padding(bottom = 10.dp))
+            }
         }
     }
 }
@@ -116,26 +121,35 @@ fun DetailsTextRow(
     }
 }
 
-/** Value chosen elsewhere (date picker); tapping the row opens the chooser. */
+/**
+ * Value chosen elsewhere (date picker); tapping the row opens the chooser. With [chevron] the row
+ * ends with `icon/chevronRight` (block form, Figma 153:11358); without [onClick] it is read-only.
+ */
 @Composable
 fun DetailsPickerRow(
     label: String,
     icon: DrawableResource,
     value: String?,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     placeholder: String = "",
     error: String? = null,
+    chevron: Boolean = false,
 ) {
     val colors = LogItTheme.colors
     DetailsRow(label, icon, modifier, error, onClick = onClick) {
         LogItText(
             value ?: placeholder,
-            LogItTheme.typography.body,
-            if (value != null) colors.textPrimary else colors.textTertiary,
+            if (value != null) LogItTheme.typography.bodyStrong else LogItTheme.typography.body,
+            when {
+                error != null -> colors.statusDanger
+                value != null -> colors.textPrimary
+                else -> colors.textTertiary
+            },
             Modifier.weight(1f),
             TextAlign.End,
         )
+        if (chevron) LogItIcon(Res.drawable.ic_chevron_right_18, if (error != null) colors.statusDanger else colors.textTertiary, Modifier.size(18.dp))
     }
 }
 

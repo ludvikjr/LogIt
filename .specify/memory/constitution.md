@@ -113,6 +113,11 @@ UC05, UC06).
   and the UI are shared. Platform-specific code only where unavoidable (file sharing, video
   picking, notifications).
 - **Backend:** Kotlin, Spring Boot, PostgreSQL. Schema changes only through versioned migrations.
+- **Schema and data scripts:** schema changes (DDL) and data inserts are kept apart. Schema
+  changelogs live in `db/changelog/sql/` and always run. Data inserts (e.g. the content of the
+  exercise library, sample data) live in their own changelogs in `db/changelog/data/`, are never
+  mixed into schema changelogs, and run only when explicitly enabled: a Liquibase context that the
+  `dev` profile turns on; other environments enable it only on purpose.
 - **Build:** both the backend and the mobile app use Gradle with the Gradle Wrapper; each part has
   its own build. `gradle-wrapper.jar` is part of the repository.
 - **Interface:** REST API. The contract of each feature is described in `contracts/` of its plan
@@ -163,4 +168,4 @@ Rules:
 - Versioning: MAJOR for removing or redefining a principle, MINOR for a new principle or section
   or a materially changed rule, PATCH for wording clarifications.
 
-**Version**: 1.4.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-25
+**Version**: 1.5.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-26

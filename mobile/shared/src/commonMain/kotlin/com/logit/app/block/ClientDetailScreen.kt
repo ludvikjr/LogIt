@@ -1,0 +1,214 @@
+package com.logit.app.block
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.logit.app.core.network.ApiResult
+import com.logit.app.designsystem.components.Avatar
+import com.logit.app.designsystem.components.FieldMessage
+import com.logit.app.designsystem.components.LogItButton
+import com.logit.app.designsystem.components.LogItCard
+import com.logit.app.designsystem.components.LogItIcon
+import com.logit.app.designsystem.components.LogItScreen
+import com.logit.app.designsystem.components.LogItText
+import com.logit.app.designsystem.components.LogItTopBar
+import com.logit.app.designsystem.components.StatusChip
+import com.logit.app.designsystem.components.drawHeroGlow
+import com.logit.app.designsystem.components.initialsOf
+import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.resources.Res
+import com.logit.app.resources.ic_calendar_14
+import com.logit.app.resources.ic_chevron_right_17
+import com.logit.app.resources.ic_flame_14
+import com.logit.app.resources.ic_plus_20
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class ClientDetailState(val loading: Boolean = true, val failed: Boolean = false, val detail: ClientDetail? = null)
+
+/** Client detail (FR-001); reloaded whenever the screen is shown again, e.g. after saving a block. */
+class ClientDetailViewModel(private val api: BlockApi, private val clientId: String) : ViewModel() {
+    private val _state = MutableStateFlow(ClientDetailState())
+    val state: StateFlow<ClientDetailState> = _state.asStateFlow()
+
+    fun refresh() {
+        _state.update { it.copy(loading = it.detail == null, failed = false) }
+        viewModelScope.launch {
+            when (val result = api.clientDetail(clientId)) {
+                is ApiResult.Success -> _state.value = ClientDetailState(loading = false, detail = result.value)
+                else -> _state.update { it.copy(loading = false, failed = true) }
+            }
+        }
+    }
+}
+
+/**
+ * Coach – Client detail (Figma 150:11041, 333:13264, 333:13415): header, the current block card
+ * (or "No block planned"), the next block card and "New block". "This week", logging, past blocks,
+ * messages and export belong to UC04 – UC07 (spec, Out of Scope).
+ */
+@Composable
+fun ClientDetailScreen(
+    viewModel: ClientDetailViewModel,
+    onBack: () -> Unit,
+    onOpenBlock: (String) -> Unit,
+    onNewBlock: (ClientDetail) -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val colors = LogItTheme.colors
+    val detail = state.detail
+    LogItScreen(spacing = 16.dp) {
+        LogItTopBar("Client", onBack)
+        if (state.failed) FieldMessage(BlockTexts.CLIENT_FAILED, isError = true)
+        if (detail == null) return@LogItScreen
+        val plan = detail.plan
+        val current = plan.currentBlock
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(colors.accentSecondary).padding(3.dp)) {
+                Avatar(
+                    initialsOf(detail.firstName, if (detail.self) "" else detail.lastName),
+                    if (detail.self) colors.accentSecondary else colors.accentPrimary,
+                    colors.textOnAccent,
+                    size = 58.dp,
+                    textStyle = LogItTheme.typography.title1,
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogItText(if (detail.self) "${detail.firstName} (you)" else detail.firstName, LogItTheme.typography.displayL, colors.textPrimary)
+                LogItText(
+                    current?.let { "${it.name} · Week ${it.currentWeek} of ${it.weeks}" } ?: "No block planned",
+                    LogItTheme.typography.caption,
+                    colors.textSecondary,
+                )
+            }
+        }
+        if (current != null) {
+            CurrentBlockCard(current) { onOpenBlock(current.id) }
+        } else {
+            NoBlockCard(detail.firstName)
+        }
+        plan.nextBlock?.let { next -> NextBlockCard(next) { onOpenBlock(next.id) } }
+        LogItButton("New block", { onNewBlock(detail) }, icon = Res.drawable.ic_plus_20)
+    }
+}
+
+/** "Current block" hero card on `accent/primary` with the weeks progress (Figma 150:11064). */
+@Composable
+private fun CurrentBlockCard(block: BlockSummary, onClick: () -> Unit) {
+    val colors = LogItTheme.colors
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.accentPrimary)
+            .drawBehind { drawHeroGlow(colors.textOnAccent.copy(alpha = 0.5f), Offset(size.width - 40.dp.toPx(), 0f), 160.dp.toPx()) }
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StatusChip("Current block", colors.textOnAccent.copy(alpha = 0.18f), colors.textOnAccent, Res.drawable.ic_flame_14)
+            Box(Modifier.weight(1f))
+            Box(Modifier.size(32.dp).clip(CircleShape).background(colors.textOnAccent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                LogItIcon(Res.drawable.ic_chevron_right_17, colors.textOnAccent, Modifier.size(17.dp))
+            }
+        }
+        LogItText(block.name, LogItTheme.typography.title1, colors.textOnAccent)
+        LogItText(
+            "Week ${block.currentWeek} of ${block.weeks} · ${BlockTexts.dateRange(block.startDate, block.endDate)}",
+            LogItTheme.typography.caption,
+            colors.textOnAccent.copy(alpha = 0.8f),
+        )
+        WeeksProgress(block.weeks, block.currentWeek ?: 0)
+    }
+}
+
+/**
+ * Weeks of a block as segments: past weeks full, the current week outlined, later weeks faint.
+ * The fill of the current week by completed workouts comes with UC04 (spec, Assumptions).
+ */
+@Composable
+fun WeeksProgress(weeks: Int, current: Int, modifier: Modifier = Modifier) {
+    val colors = LogItTheme.colors
+    Row(modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        repeat(weeks) { i ->
+            val week = i + 1
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(
+                        when {
+                            week < current -> colors.textOnAccent
+                            week == current -> colors.textOnAccent.copy(alpha = 0.55f)
+                            else -> colors.textOnAccent.copy(alpha = 0.22f)
+                        },
+                    ),
+            )
+        }
+    }
+}
+
+/** "No block planned" (Figma 333:13264). */
+@Composable
+private fun NoBlockCard(firstName: String) {
+    val colors = LogItTheme.colors
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.bgHero)
+            .drawBehind { drawHeroGlow(colors.accentPrimary, Offset(size.width - 61.dp.toPx(), 20.dp.toPx()), 170.dp.toPx()) }
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        LogItText("CURRENT BLOCK", LogItTheme.typography.overline, colors.accentSecondary)
+        LogItText("No block planned", LogItTheme.typography.title1, colors.textOnHero)
+        LogItText("Create a block to give $firstName a plan.", LogItTheme.typography.caption, colors.textOnHeroMuted)
+    }
+}
+
+/** "Next block" card of an upcoming block (Figma 333:13415). */
+@Composable
+private fun NextBlockCard(block: BlockSummary, onClick: () -> Unit) {
+    val colors = LogItTheme.colors
+    LogItCard(verticalPadding = 16.dp) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatusChip("Next block", colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_calendar_14)
+                LogItText(block.name, LogItTheme.typography.title2, colors.textPrimary)
+                LogItText("Starts ${BlockTexts.shortDate(block.startDate)} · ${BlockTexts.weeks(block.weeks)}", LogItTheme.typography.caption, colors.textSecondary)
+            }
+            Box(Modifier.size(32.dp).clip(CircleShape).background(colors.bgInset), contentAlignment = Alignment.Center) {
+                LogItIcon(Res.drawable.ic_chevron_right_17, colors.textSecondary, Modifier.size(17.dp))
+            }
+        }
+    }
+}
