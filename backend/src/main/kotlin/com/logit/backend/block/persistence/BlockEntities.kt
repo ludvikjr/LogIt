@@ -104,6 +104,11 @@ class Workout(
     @JdbcTypeCode(Types.SMALLINT)
     @Column(name = "position", nullable = false)
     var position: Int,
+
+    /** Expected duration in minutes entered by the coach (005 data-model.md `workout.duration_minutes`). */
+    @JdbcTypeCode(Types.SMALLINT)
+    @Column(name = "duration_minutes")
+    var durationMinutes: Int? = null,
 ) : AssignedIdEntity(id)
 
 /** `superset` (data-model.md); every exercise of it has one set per round. */
