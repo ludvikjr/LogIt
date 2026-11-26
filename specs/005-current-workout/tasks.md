@@ -150,9 +150,9 @@ prescription.
 
 - [X] T032 [US5] Backend: `durationMinutes` in `WorkoutInput` and `WorkoutDto` in `be/block/api/BlockDtos.kt`, stored and returned by `be/block/domain/BlockService.kt`, validated in `be/block/domain/BlockValidator.kt` per data-model.md `workout.duration_minutes` (`VALUE_OUT_OF_RANGE` at `workouts[i].durationMinutes`)
 - [X] T033 [P] [US5] Tests: `be-test/block/domain/BlockValidatorTest.kt` (null, 5, 300 accepted; 4, 301 refused) and `be-test/block/api/BlockApiIntegrationTest.kt` (create and update keep the duration; the client's plan and preview show it)
-- [ ] T034 [US5] App: `durationMinutes` in `app/block/BlockApi.kt` models, `app/block/BlockDraft.kt` (draft, conversion, copy, FR-027) and `app/block/BlockRules.kt` (5–300 per data-model.md `workout.duration_minutes`)
-- [ ] T035 [US5] "Duration (min)" field with the clock icon and placeholder "e.g. 45" in `app/block/WorkoutEditorScreen.kt`; workout rows "N min · N exercises · N supersets" in `app/block/BlockFormScreen.kt` (FR-028) [Figma: 153:11462, 259:12579, 153:11525]
-- [ ] T036 [P] [US5] Tests in `app-test/block/BlockDraftTest.kt`, `app-test/block/BlockRulesTest.kt` and `app-test/block/BlockEditorViewModelTest.kt`: duration converted both ways, copied with the block, out-of-range and non-whole values refused, row text with and without duration
+- [X] T034 [US5] App: `durationMinutes` in `app/block/BlockApi.kt` models, `app/block/BlockDraft.kt` (draft, conversion, copy, FR-027) and `app/block/BlockRules.kt` (5–300 per data-model.md `workout.duration_minutes`)
+- [X] T035 [US5] "Duration (min)" field with the clock icon and placeholder "e.g. 45" in `app/block/WorkoutEditorScreen.kt`; workout rows "N min · N exercises · N supersets" in `app/block/BlockFormScreen.kt` (FR-028) [Figma: 153:11462, 259:12579, 153:11525]
+- [X] T036 [P] [US5] Tests in `app-test/block/BlockDraftTest.kt`, `app-test/block/BlockRulesTest.kt` and `app-test/block/BlockEditorViewModelTest.kt`: duration converted both ways, copied with the block, out-of-range and non-whole values refused, row text with and without duration
 - [ ] T037 [US5] Design check of the duration field and the block form rows [Figma: 153:11462, 259:12579, 153:11525]
 
 **Checkpoint**: all stories work

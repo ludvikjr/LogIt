@@ -23,6 +23,16 @@ class BlockRulesTest {
     }
 
     @Test
+    fun workoutDurationIsOptionalAndBetween5And300Minutes() {
+        val w = BlockDraft.newWorkout("A").addExercise(squat)
+        for (ok in listOf(null, 5, 300)) assertNull(BlockRules.validateWorkout(w.copy(durationMinutes = ok)))
+        for (bad in listOf(4, 301)) assertEquals(BlockTexts.DURATION_OUT_OF_RANGE, BlockRules.validateWorkout(w.copy(durationMinutes = bad)))
+        val draft = draftOf(w)
+        val server = BlockRules.fromServer(draft, listOf(FieldError("workouts[0].durationMinutes", "VALUE_OUT_OF_RANGE")))
+        assertEquals(BlockTexts.DURATION_OUT_OF_RANGE, server.workoutErrors[w.id])
+    }
+
+    @Test
     fun workoutNeedsANameAndAnExercise() {
         val empty = BlockDraft.newWorkout("")
         assertEquals(BlockTexts.WORKOUT_NAME_REQUIRED, BlockRules.validateWorkout(empty))

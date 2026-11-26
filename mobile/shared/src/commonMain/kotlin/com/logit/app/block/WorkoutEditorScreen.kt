@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,6 +67,7 @@ import com.logit.app.resources.ic_chevron_down_14
 import com.logit.app.resources.ic_chevron_down_15
 import com.logit.app.resources.ic_clock_18
 import com.logit.app.resources.ic_dumbbell_28
+import com.logit.app.resources.ic_clock_14
 import com.logit.app.resources.ic_edit_15
 import com.logit.app.resources.ic_flame_18
 import com.logit.app.resources.ic_link_14
@@ -77,6 +80,7 @@ import com.logit.app.resources.ic_swap_18
 import com.logit.app.resources.ic_timer_18
 import com.logit.app.resources.ic_trash_18
 import com.logit.app.resources.ic_trash_24
+import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * "New workout" / "Edit workout" (Figma 153:11462, 259:12579, 270:12954, 334:13445, 334:13884):
@@ -106,7 +110,16 @@ fun WorkoutEditorScreen(viewModel: BlockEditorViewModel, onLeave: () -> Unit, on
         },
     ) {
         LogItTopBar(if (state.workoutIsNew) "New workout" else "Edit workout", back, onConfirm = { if (viewModel.confirmWorkout()) onLeave() })
-        WorkoutNameField(workout.name, state.workoutError == BlockTexts.WORKOUT_NAME_REQUIRED, viewModel::onWorkoutName)
+        WorkoutTextField(
+            label = "Workout name",
+            value = workout.name,
+            placeholder = "e.g. Mobility & core",
+            icon = Res.drawable.ic_edit_15,
+            iconSize = 15.dp,
+            error = state.workoutError == BlockTexts.WORKOUT_NAME_REQUIRED,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            onValueChange = viewModel::onWorkoutName,
+        )
         Row(
             Modifier.clip(RoundedCornerShape(999.dp)).background(colors.accentPrimarySoft).padding(horizontal = 10.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -115,8 +128,19 @@ fun WorkoutEditorScreen(viewModel: BlockEditorViewModel, onLeave: () -> Unit, on
             LogItIcon(Res.drawable.ic_rotate_14, colors.accentPrimary, Modifier.size(14.dp))
             LogItText("$blockName · repeats every week", LogItTheme.typography.captionStrong, colors.accentPrimary)
         }
-        state.workoutError?.takeIf { it != BlockTexts.WORKOUT_NAME_REQUIRED }?.let { ErrorLine(it) }
         if (state.workoutError == BlockTexts.WORKOUT_NAME_REQUIRED) ErrorLine(BlockTexts.WORKOUT_NAME_REQUIRED)
+        // Expected duration (005 FR-026, Figma 153:11462, 259:12579)
+        WorkoutTextField(
+            label = "Duration (min)",
+            value = workout.durationMinutes?.toString().orEmpty(),
+            placeholder = "e.g. 45",
+            icon = Res.drawable.ic_clock_14,
+            iconSize = 14.dp,
+            error = state.workoutError == BlockTexts.DURATION_OUT_OF_RANGE,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            onValueChange = viewModel::onWorkoutDuration,
+        )
+        state.workoutError?.takeIf { it != BlockTexts.WORKOUT_NAME_REQUIRED }?.let { ErrorLine(it) }
 
         SectionTitle("Exercises")
         if (workout.exercises.isEmpty()) {
@@ -198,18 +222,28 @@ internal fun groupExercises(workout: DraftWorkout): List<List<Pair<Int, DraftExe
     return groups
 }
 
+/** Text field of the workout editor with an icon tile: the workout name and the duration. */
 @Composable
-private fun WorkoutNameField(name: String, error: Boolean, onName: (String) -> Unit) {
+private fun WorkoutTextField(
+    label: String,
+    value: String,
+    placeholder: String,
+    icon: DrawableResource,
+    iconSize: Dp,
+    error: Boolean,
+    keyboardOptions: KeyboardOptions,
+    onValueChange: (String) -> Unit,
+) {
     val colors = LogItTheme.colors
     val shape = RoundedCornerShape(14.dp)
-    LabeledField("Workout name") {
+    LabeledField(label) {
         BasicTextField(
-            value = name,
-            onValueChange = onName,
+            value = value,
+            onValueChange = onValueChange,
             singleLine = true,
             textStyle = LogItTheme.typography.body.copy(color = colors.textPrimary),
             cursorBrush = SolidColor(colors.accentPrimary),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            keyboardOptions = keyboardOptions,
             decorationBox = { inner ->
                 Row(
                     Modifier
@@ -222,9 +256,9 @@ private fun WorkoutNameField(name: String, error: Boolean, onName: (String) -> U
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconTile(Res.drawable.ic_edit_15, colors.accentPrimary, colors.accentPrimarySoft, 30.dp, 15.dp, 9.dp)
+                    IconTile(icon, colors.accentPrimary, colors.accentPrimarySoft, 30.dp, iconSize, 9.dp)
                     Box(Modifier.weight(1f)) {
-                        if (name.isEmpty()) LogItText("e.g. Mobility & core", LogItTheme.typography.body, colors.textTertiary)
+                        if (value.isEmpty()) LogItText(placeholder, LogItTheme.typography.body, colors.textTertiary)
                         inner()
                     }
                 }
