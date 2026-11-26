@@ -1,0 +1,302 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – workout logs (feature 006-workout-logging)
+  version: 1.0.0
+  description: |
+    Logging workouts by the client and by the coach, workout logs, recent activity and change
+    requests (UC04). Extends contracts/auth-api.yaml of 001 (base path, problem format, session
+    token), contracts/blocks-api.yaml of 004 (coach scoping, Amount, Rpe, Weight, Unit) and
+    contracts/plan-api.yaml of 005 (the caller's own plan). `/me/**` needs a session and no role
+    and is scoped to the caller as client; `/coach/**` needs the coach role and is scoped to the
+    caller's active clients and the caller with own training. Data of another user gets `404`.
+
+    Changes of earlier contracts:
+    - 005 `WeekStatus` gets `logs` (array of LogRef); `done` counts them.
+    - 005 `WorkoutSummary` gets `completedOn` (date or null) and `logId` (uuid or null); `doneThisWeek` is real.
+    - 004 `BlockSummary.workoutsLeft` subtracts logged workouts.
+    - 004 `ClientDetail` gets `thisWeek` (ThisWeek or null).
+servers:
+  - url: /api/v1
+tags:
+  - name: me
+  - name: coach
+
+paths:
+  /me/workouts/{workoutId}/logs:
+    post:
+      tags: [me]
+      summary: Save a logged workout of the caller (FR-018 – FR-020)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: workoutId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkoutLogInput' }
+      responses:
+        '201': { description: Saved., content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutLog' } } } }
+        '200': { description: A log with this id already exists (retry); it is returned unchanged., content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutLog' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'The workout is already logged in this week. Code `WORKOUT_ALREADY_LOGGED`.' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/logs/{logId}:
+    get:
+      tags: [me]
+      summary: A log of the caller (summary, FR-021, FR-023)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: logId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: The log., content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutLog' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/activity:
+    get:
+      tags: [me]
+      summary: The caller's latest logged workouts, at most 5 (FR-024)
+      security: [{ sessionToken: [] }]
+      responses:
+        '200':
+          description: Latest first.
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ActivityItem' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/change-requests:
+    post:
+      tags: [me]
+      summary: Send a change request for an exercise of the plan (FR-033 – FR-036)
+      security: [{ sessionToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangeRequestInput' }
+      responses:
+        '201': { description: Sent., content: { application/json: { schema: { $ref: '#/components/schemas/ChangeRequest' } } } }
+        '200': { description: Already sent with this id (retry)., content: { application/json: { schema: { $ref: '#/components/schemas/ChangeRequest' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /coach/clients/{clientId}/workouts/{workoutId}/logs:
+    post:
+      tags: [coach]
+      summary: Save a workout logged by the coach for a client (UC04 1a, FR-037 – FR-040)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: workoutId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkoutLogInput' }
+      responses:
+        '201': { description: Saved and marked as logged by the coach., content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutLog' } } } }
+        '200': { description: Retry of an existing id., content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutLog' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The caller is not a coach. Code `FORBIDDEN`. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'Already logged in this week. Code `WORKOUT_ALREADY_LOGGED`.' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /coach/logs/{logId}:
+    get:
+      tags: [coach]
+      summary: A log of one of the coach's clients (FR-027, FR-030, FR-037)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: logId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: The log., content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutLog' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The caller is not a coach. }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session. Code `UNAUTHENTICATED`.
+    NotFound:
+      description: The workout, client, log or block does not exist, is not accessible to the caller, or the block is not current. Code `NOT_FOUND`.
+    ValidationFailed:
+      description: |
+        Code `VALIDATION_FAILED` with `errors` (`field` is a path such as `exercises[1].sets[0].amount`):
+        - `LOG_DATE_INVALID` – the date is not a day of the current week or is in the future (FR-003)
+        - `CHECK_IN_INVALID` – sleep missing or outside 0–24 in steps of 0.5, a text over 500 characters
+        - `DURATION_INVALID` – duration outside 60 – 43 200 seconds or finish before start
+        - `EXERCISE_NOT_IN_WORKOUT` – a planned exercise id of another workout
+        - `EXERCISE_UNKNOWN` – an exercise id not in the library
+        - `VALUE_OUT_OF_RANGE` – a prescription, set, feedback or reason value outside data-model.md
+        - `NO_SETS` – no filled set in the whole log (FR-018)
+        - `SAME_EXERCISE` – a change request proposing the planned exercise
+
+  schemas:
+    Prescription:
+      type: object
+      description: Copy of the prescription the workout was logged against (research R2); the Amount, Rpe and Weight of 004.
+      required: [sets, unit, amount]
+      properties:
+        sets: { type: integer, minimum: 1, maximum: 20 }
+        unit: { type: string, enum: [REPS, S, MIN, M, KM, KCAL] }
+        amount: { type: object, description: 'Amount of 004 ({ min, max }).' }
+        rpe: { type: [object, 'null'], description: 'Rpe of 004.' }
+        weight: { type: [object, 'null'], description: 'Weight of 004; null for a swapped exercise.' }
+        note: { type: [string, 'null'], maxLength: 500 }
+
+    LoggedSet:
+      type: object
+      required: [number, amount]
+      properties:
+        number: { type: integer, minimum: 1, maximum: 20 }
+        amount: { type: number, exclusiveMinimum: 0, maximum: 99999.99 }
+        weightKg: { type: [number, 'null'], minimum: 0, maximum: 999.9 }
+
+    LoggedExerciseInput:
+      type: object
+      required: [originalExerciseId, exerciseId, prescription, sets]
+      properties:
+        plannedExerciseId: { type: [string, 'null'], format: uuid }
+        supersetKey: { type: [string, 'null'], format: uuid }
+        supersetRounds: { type: [integer, 'null'], minimum: 1, maximum: 20 }
+        originalExerciseId: { type: string, format: uuid }
+        exerciseId: { type: string, format: uuid, description: 'Differs from originalExerciseId when swapped.' }
+        prescription: { $ref: '#/components/schemas/Prescription' }
+        sets: { type: array, items: { $ref: '#/components/schemas/LoggedSet' }, description: 'Filled sets only; empty means skipped.' }
+        feedbackComment: { type: [string, 'null'], maxLength: 1000 }
+        actualRpe: { type: [integer, 'null'], minimum: 1, maximum: 10 }
+
+    CheckIn:
+      type: object
+      description: Health data (FR-006); never logged.
+      required: [sleepHours]
+      properties:
+        sleepHours: { type: number, minimum: 0, maximum: 24, multipleOf: 0.5 }
+        pain: { type: [string, 'null'], maxLength: 500 }
+        otherFactors: { type: [string, 'null'], maxLength: 500 }
+
+    WorkoutLogInput:
+      type: object
+      required: [id, date, startedAt, finishedAt, durationSeconds, durationManual, checkIn, exercises]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        durationSeconds: { type: integer, minimum: 60, maximum: 43200 }
+        durationManual: { type: boolean }
+        checkIn: { $ref: '#/components/schemas/CheckIn' }
+        exercises: { type: array, items: { $ref: '#/components/schemas/LoggedExerciseInput' }, description: 'In workout order.' }
+
+    LoggedExercise:
+      allOf:
+        - { $ref: '#/components/schemas/LoggedExerciseInput' }
+        - type: object
+          required: [id, exerciseName, originalExerciseName, swapped]
+          properties:
+            id: { type: string, format: uuid }
+            exerciseName: { type: string }
+            originalExerciseName: { type: string }
+            swapped: { type: boolean }
+
+    WeekProgress:
+      type: object
+      required: [number, startDate, endDate, done, planned]
+      properties:
+        number: { type: integer }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        done: { type: integer }
+        planned: { type: integer }
+
+    WorkoutLog:
+      type: object
+      required: [id, clientId, workoutId, workoutName, blockId, date, startedAt, finishedAt, durationSeconds, durationManual, loggedByCoach, loggedByName, checkIn, exercises, week]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        workoutId: { type: string, format: uuid }
+        workoutName: { type: string }
+        blockId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        durationSeconds: { type: integer }
+        durationManual: { type: boolean }
+        loggedByCoach: { type: boolean }
+        loggedByName: { type: string, description: 'First name of who logged it.' }
+        checkIn: { $ref: '#/components/schemas/CheckIn' }
+        exercises: { type: array, items: { $ref: '#/components/schemas/LoggedExercise' } }
+        week: { $ref: '#/components/schemas/WeekProgress' }
+
+    LogRef:
+      type: object
+      required: [workoutId, logId, date, loggedByCoach]
+      properties:
+        workoutId: { type: string, format: uuid }
+        logId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        loggedByCoach: { type: boolean }
+
+    ThisWeek:
+      type: object
+      required: [number, startDate, endDate, done, planned, workouts]
+      properties:
+        number: { type: integer }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        done: { type: integer }
+        planned: { type: integer }
+        workouts:
+          type: array
+          items:
+            type: object
+            required: [id, name, position]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              position: { type: integer }
+              completedOn: { type: [string, 'null'], format: date }
+              logId: { type: [string, 'null'], format: uuid }
+              loggedByCoach: { type: boolean }
+
+    ActivityItem:
+      type: object
+      required: [type, logId, date, workoutName, durationSeconds, exerciseCount, loggedByCoach, loggedByName]
+      properties:
+        type: { type: string, enum: [WORKOUT_LOGGED], description: 'UC05 and UC08 add other types.' }
+        logId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        workoutName: { type: string }
+        durationSeconds: { type: integer }
+        exerciseCount: { type: integer, description: 'Exercises with at least one filled set.' }
+        loggedByCoach: { type: boolean }
+        loggedByName: { type: string }
+
+    ChangeRequestInput:
+      type: object
+      required: [id, workoutId, originalExerciseId, proposedExerciseId, reason]
+      properties:
+        id: { type: string, format: uuid }
+        workoutId: { type: string, format: uuid }
+        plannedExerciseId: { type: [string, 'null'], format: uuid }
+        originalExerciseId: { type: string, format: uuid }
+        proposedExerciseId: { type: string, format: uuid }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+
+    ChangeRequest:
+      allOf:
+        - { $ref: '#/components/schemas/ChangeRequestInput' }
+        - type: object
+          required: [status, proposedExerciseName, createdAt]
+          properties:
+            status: { type: string, enum: [PENDING] }
+            proposedExerciseName: { type: string }
+            createdAt: { type: string, format: date-time }
