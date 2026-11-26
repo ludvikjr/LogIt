@@ -1,8 +1,15 @@
-# Master changelog: runs every SQL changelog in sql/ in alphabetical order.
-# Each feature adds one file named [001-999]-feature-name.sql (see CLAUDE.md, Database).
+# Master changelog: runs every schema changelog in sql/ and then every data changelog in data/,
+# each in alphabetical order. Each feature adds one file named [001-999]-feature-name.sql to sql/
+# and, if it inserts data, one file with the same name to data/ (see CLAUDE.md, Database).
+# Data changelogs run only under the "data" context (constitution, Technical Constraints).
 # Do not add per-feature entries here.
 databaseChangeLog:
   - includeAll:
       path: sql/
       relativeToChangelogFile: true
       errorIfMissingOrEmpty: true
+  - includeAll:
+      path: data/
+      relativeToChangelogFile: true
+      errorIfMissingOrEmpty: false
+      contextFilter: data

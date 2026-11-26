@@ -4,6 +4,9 @@ import com.logit.app.coach.CoachApi
 import com.logit.app.coach.KtorCoachApi
 import com.logit.app.auth.AuthApi
 import com.logit.app.auth.KtorAuthApi
+import com.logit.app.block.BlockApi
+import com.logit.app.block.ExerciseLibrary
+import com.logit.app.block.KtorBlockApi
 import com.logit.app.core.network.ApiClient
 import com.logit.app.core.session.SessionManager
 import com.logit.app.core.session.SessionStore
@@ -17,4 +20,8 @@ class AppContainer(apiBaseUrl: String, sessionStore: SessionStore) {
     val sessions = SessionManager(sessionStore, authApi)
     val coachApi: CoachApi = KtorCoachApi(apiClient, sessions)
     val inviteApi: InviteApi = KtorInviteApi(apiClient)
+    val blockApi: BlockApi = KtorBlockApi(apiClient, sessions)
+
+    /** Loaded once and searched locally (004 research R2). */
+    val exerciseLibrary = ExerciseLibrary(blockApi)
 }

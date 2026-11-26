@@ -1,6 +1,7 @@
 package com.logit.app.coach
 
 import com.logit.app.auth.CurrentUser
+import com.logit.app.block.PlanStatus
 import com.logit.app.core.network.ApiClient
 import com.logit.app.core.network.ApiResult
 import com.logit.app.core.session.SessionManager
@@ -36,11 +37,17 @@ data class InvitedClient(
     val canResend: Boolean get() = status != InviteStatus.PENDING
 }
 
+/** 004 `ActiveClient`: 002 fields with the plan status. */
 @Serializable
-data class ActiveClient(val clientId: String, val firstName: String, val lastName: String)
+data class ActiveClient(val clientId: String, val firstName: String, val lastName: String, val plan: PlanStatus? = null)
 
+/** 004 `CoachClients`: [ownTraining] is the coach themself when own training is on. */
 @Serializable
-data class CoachClients(val invites: List<InvitedClient> = emptyList(), val active: List<ActiveClient> = emptyList())
+data class CoachClients(
+    val invites: List<InvitedClient> = emptyList(),
+    val active: List<ActiveClient> = emptyList(),
+    val ownTraining: ActiveClient? = null,
+)
 
 /** Coach endpoints of contracts/invites-api.yaml, called with the current session. */
 interface CoachApi {

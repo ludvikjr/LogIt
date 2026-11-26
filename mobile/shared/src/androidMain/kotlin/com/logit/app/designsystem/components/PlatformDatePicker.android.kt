@@ -11,11 +11,14 @@ actual fun PlatformDatePicker(
     maxDate: LocalDate,
     onPicked: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
+    minDate: LocalDate,
+    title: String,
 ) {
     WheelDatePickerSheet(
-        title = "Date of birth",
+        title = title,
         initial = initial,
         maxDate = maxDate,
+        minDate = minDate,
         onPicked = onPicked,
         onDismiss = onDismiss,
         // Edge to edge, so the panel reaches the bottom of the screen under the navigation bar.

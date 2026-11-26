@@ -19,6 +19,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.LogItButton
+import com.logit.app.designsystem.components.LogItDialog
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.theme.LogItEffects.floatShadow
 import com.logit.app.designsystem.theme.LogItTheme
@@ -50,29 +51,17 @@ fun InviteEntryScreen(
 }
 
 /**
- * "Log out to accept this invite?" (research R10), a dialog in the style of the Figma confirmation
- * dialogs: surface card with `Redesign/Float`, title, text and two buttons.
+ * "Log out to accept this invite?" (research R10), the design-system confirmation dialog without
+ * an icon.
  */
 @Composable
 fun LogoutForInviteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val colors = LogItTheme.colors
-    val shape = RoundedCornerShape(28.dp)
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier.fillMaxWidth().floatShadow(shape).clip(shape).background(colors.bgSurface).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            LogItText("Log out to accept this invite?", LogItTheme.typography.title2, colors.textPrimary, Modifier.fillMaxWidth(), TextAlign.Center)
-            LogItText(
-                "You're logged in to another account on this device. Log out to continue with the invite.",
-                LogItTheme.typography.body,
-                colors.textSecondary,
-                Modifier.fillMaxWidth(),
-                TextAlign.Center,
-            )
-            LogItButton("Log out and continue", onConfirm, Modifier.padding(top = 4.dp), style = ButtonStyle.Destructive)
-            LogItButton("Cancel", onDismiss, style = ButtonStyle.Secondary)
-        }
-    }
+    LogItDialog(
+        title = "Log out to accept this invite?",
+        text = "You're logged in to another account on this device. Log out to continue with the invite.",
+        confirmText = "Log out and continue",
+        onConfirm = onConfirm,
+        dismissText = "Cancel",
+        onDismiss = onDismiss,
+    )
 }

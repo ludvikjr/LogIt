@@ -53,7 +53,7 @@ abstract class IntegrationTest {
             """
             SELECT table_name FROM information_schema.tables
             WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-              AND table_name NOT IN ('user_role', 'databasechangelog', 'databasechangeloglock')
+              AND table_name NOT IN ('user_role', 'exercise', 'exercise_muscle_group', 'databasechangelog', 'databasechangeloglock')
             """,
         ).query(String::class.java).list()
         if (tables.isNotEmpty()) jdbc.sql("TRUNCATE ${tables.joinToString()} CASCADE").update()
@@ -114,6 +114,8 @@ abstract class IntegrationTest {
             registry.add("spring.datasource.url", postgres::getJdbcUrl)
             registry.add("spring.datasource.username", postgres::getUsername)
             registry.add("spring.datasource.password", postgres::getPassword)
+            // Load the data inserts too, so the data changelogs are checked against the schema (004 research R1).
+            registry.add("spring.liquibase.contexts") { "default,data" }
         }
     }
 }

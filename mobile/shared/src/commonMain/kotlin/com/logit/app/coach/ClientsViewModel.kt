@@ -13,6 +13,7 @@ data class ClientsState(
     val loading: Boolean = true,
     val invites: List<InvitedClient> = emptyList(),
     val active: List<ActiveClient> = emptyList(),
+    val ownTraining: ActiveClient? = null,
     val loadFailed: Boolean = false,
 ) {
     val isEmpty: Boolean get() = !loading && !loadFailed && invites.isEmpty() && active.isEmpty()
@@ -35,6 +36,7 @@ class ClientsViewModel(private val api: CoachApi) : ViewModel() {
                     loading = false,
                     invites = result.value.invites,
                     active = result.value.active,
+                    ownTraining = result.value.ownTraining,
                 )
                 else -> _state.update { it.copy(loading = false, loadFailed = true) }
             }

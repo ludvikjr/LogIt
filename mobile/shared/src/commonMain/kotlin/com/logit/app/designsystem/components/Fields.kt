@@ -119,7 +119,7 @@ fun TileTextField(
     }
 }
 
-enum class BannerTone { PRIMARY, SECONDARY }
+enum class BannerTone { PRIMARY, SECONDARY, TERTIARY, DANGER }
 
 /**
  * Note with an icon on a soft accent background (Figma 149:10871 primary, 149:10956 secondary):
@@ -131,6 +131,8 @@ fun InfoBanner(text: String, icon: DrawableResource, modifier: Modifier = Modifi
     val (background, content) = when (tone) {
         BannerTone.PRIMARY -> colors.accentPrimarySoft to colors.accentPrimary
         BannerTone.SECONDARY -> colors.accentSecondarySoft to colors.accentSecondary
+        BannerTone.TERTIARY -> colors.accentTertiarySoft to colors.accentTertiary
+        BannerTone.DANGER -> colors.statusDangerSoft to colors.statusDanger
     }
     Row(
         modifier = modifier

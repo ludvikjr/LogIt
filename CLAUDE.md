@@ -48,6 +48,10 @@ free of internal notes.
   `001-login-coach-signup.sql`), starting with `--liquibase formatted sql`, with
   `--changeset logit:<file>-<n>` blocks and `--rollback` statements.
 - Never edit a changeset that has been applied; add a new changeset instead.
+- Data inserts (e.g. the exercise library content, sample data) never go into schema changelogs.
+  They live in `backend/src/main/resources/db/changelog/data/`, one file per feature named like
+  the schema changelog, and run only under the Liquibase context that the `dev` profile enables
+  (constitution, Technical Constraints).
 - Data access goes through Spring Data JPA (Hibernate); rules are in
   `specs/001-login-coach-signup/research.md` (R18). In short: `ddl-auto: validate`,
   `open-in-view: false`, entities extend `AssignedIdEntity` and are never data classes, new rows
