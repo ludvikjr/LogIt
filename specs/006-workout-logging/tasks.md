@@ -92,7 +92,7 @@ the workout in progress model and store, routes
 - [X] T019 [US1] "Start workout" in `app/plan/WorkoutPreviewScreen.kt` for a not completed workout of the current week only (FR-001) and `CheckInSheet` in `app/log/CheckInSheet.kt` [Figma: 261:12903, 146:10494]
 - [X] T020 [US1] `WorkoutLogScreen` in `app/log/WorkoutLogScreen.kt` with `WorkoutTimerHero`, `SupersetLogCard`, `ExerciseLogCard` (collapsed/expanded, counter, set table, "Fill remaining sets") and the save error; `WorkoutTimeDialog` in `app/log/WorkoutTimeDialog.kt` [Figma: 259:12993, 269:13789, 265:13328, 354:14084, 354:14381, 354:15237, 354:15379]
 - [X] T021 [US1] `WorkoutSummaryScreen` in `app/log/WorkoutSummaryScreen.kt`: hero, stat tiles, "This week", "Before the workout", "Exercises · top set", "Done" [Figma: 261:13140]
-- [ ] T022 [P] [US1] UI test of the main flow in `app-test/log/LogWorkoutUiTest.kt`: check-in, first set, "Fill remaining sets", finish, summary with fakes (constitution VII)
+- [X] T022 [P] [US1] UI test of the main flow in `mobile/shared/src/iosTest/kotlin/com/logit/app/log/LogWorkoutUiTest.kt` (runs on the iOS simulator; Android host tests have no UI environment): check-in, first set, "Fill remaining sets", finish, summary with fakes (constitution VII)
 - [ ] T023 [US1] Design check of the check-in, the workout detail states and the summary [Figma: 146:10494, 259:12993, 354:14084, 354:14381, 354:15237, 354:15379, 261:13140]
 
 **Checkpoint**: US1 works on its own (MVP)
