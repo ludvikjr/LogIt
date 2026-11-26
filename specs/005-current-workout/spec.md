@@ -230,15 +230,16 @@ In the workout editor of a block (`004`), the coach enters the expected duration
 | Client – Block detail | 132:9538 | US2 | Back, "{block}"; "{BLOCK}", "Week N of M"; chips "{dates}", "N workouts / week"; weeks progress; "CURRENT WEEK" "Week N · {dates}" with ring "N/M"; rows with workout icon, name, "{N} min · {N} exercises" and "Start", or "Completed {when}" with a check; "Past weeks" rows "W{N}" "Week N" "{dates}" "N of M" with chevron and progress; "Past weeks are closed. Workouts can no longer be logged." The "more" button belongs to no UC. |
 | Client – Block detail – past weeks expanded | 132:9719 | US2 | Expanded past week with its workouts, "{weekday, date}" or "Not completed" with a cross. |
 | Client – Workout preview | 261:12903 | US1 | Back, "{workout}"; chip "Week N · not done yet"; "{workout}"; chips "About N min", "N exercises", "N supersets"; info "You're only viewing this workout. Nothing is logged until you start it."; "Exercises"; superset card "Superset · N rounds" with rail and 1a, 1b…; exercise "{name}", "sets × amount", "Goal|Cap N kg" chip, "RPE …" chip, "Coach note" with avatar and text. The progress icon (UC06), "Start workout" (UC04) and the "more" button are not part of this feature. |
-| Client – Home – no block | to be designed | US3 | Card "YOUR PLAN" / "No block scheduled" / "Your coach hasn't scheduled your next block yet." in the style of the own-plan card (330:13132). |
-| Client – Home – next block | to be designed | US3 | Card "NEXT BLOCK" / "{block}" / "Starts {date} · N weeks" with a chevron, opens the block detail. |
-| Client – Workouts – no block, next block | to be designed | US3 | The same cards under the Workouts header; with a current block, the "Next block" card below it. |
-| Client – Block detail – next block | to be designed (based on 132:9538) | US3 | "{BLOCK}", "Starts {date}"; chips "{dates}", "N workouts / week"; "Week 1 · {dates}" with workout rows "{N} min · {N} exercises" and a chevron. |
-| Client – Workout preview – next block | to be designed (based on 261:12903) | US3 | Chip "Starts {date}" instead of "Week N · not done yet"; otherwise as the preview. |
-| Coach – Add workout / Workout builder – duration | to be designed (based on 153:11462, 259:12579) | US5 | Field "Duration (min)" next to "Workout name", placeholder "e.g. 45". |
-| Coach – Block builder – workout duration | to be designed (based on 153:11525) | US5 | Workout rows "N min · N exercises · N supersets". |
-| Client – Workout preview – can't load | to be designed | US4 | "Can't load this workout. Check your connection and try again." with "Try again". |
-| Client – Home / Workouts / Block detail – can't load | to be designed | US4 | "Can't load your plan. Check your connection and try again." with "Try again". |
+| Client – Home – no block | 345:13681 | US3 | Card "YOUR PLAN" / "No block scheduled" / "Your coach hasn't scheduled your next block yet." in the style of the own-plan card (330:13132). |
+| Client – Home – next block | 345:13725 | US3 | Card "NEXT BLOCK" / "{block}" / "Starts {date} · N weeks" with a chevron, opens the block detail. |
+| Client – Workouts – no block, next block | 345:13809, 345:13917 | US3 | The same cards under the Workouts header. |
+| Client – Workouts – current and next block | 345:14027 | US3 | Below the "Current block" card a "Next block" card: chip "Next block", "{block}", "Starts {date} · N weeks" with a chevron (as `004` 333:13415). |
+| Client – Block detail – next block | 345:14691 | US3 | "{BLOCK}", "Starts {date}"; chips "{dates}", "N workouts / week"; "FIRST WEEK" "Week 1 · {dates}" with workout rows "{N} min · {N} exercises" and a chevron. |
+| Client – Workout preview – next block | 345:14855 | US3 | Chip "Starts {date}" instead of "Week N · not done yet"; no "Start workout" button; otherwise as the preview. |
+| Coach – Add workout / Workout builder – duration | 153:11462, 259:12579 | US5 | Field "Duration (min)" with the clock icon below the workout name and its chip, placeholder "e.g. 45". |
+| Coach – Block builder – workout duration | 153:11525 | US5 | Workout rows "N min · N exercises · N supersets". |
+| Client – Workout preview – can't load | 345:15102 | US4 | "Can't load this workout. Check your connection and try again." with "Try again". |
+| Client – Home / Workouts / Block detail – can't load | 345:13764 | US4 | "Can't load your plan. Check your connection and try again." with "Try again". |
 
 **Figma components used**: Tab bar (Client), Training mode bar and own-plan card from `003`, chips, info banner, cards, avatar, `icon/*`.
 

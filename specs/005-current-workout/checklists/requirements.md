@@ -31,4 +31,4 @@
 
 ## Notes
 
-- States without a Figma frame (no block, next block, loading errors) are marked "to be designed" in the UI Reference and are designed in Figma from the existing components before implementation.
+- States missing in Figma (no block, next block, loading errors, the workout duration field) were designed from the existing components and are referenced in the UI Reference.
