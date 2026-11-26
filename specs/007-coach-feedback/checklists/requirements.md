@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Three [NEEDS CLARIFICATION] markers remain: the delivery of the video parts of UC05 (Out of Scope), the form of the client notification (FR-022) and the response to change requests (FR-032). They are resolved with `/speckit-clarify` before `/speckit-plan`.
+- The delivery of the video parts of UC05, the form of the client notification and the response to change requests were resolved in the Clarifications session of 2026-11-26.
 - States missing in Figma are marked [MISSING DESIGN] in the UI Reference; they are designed from the existing components before implementation.
