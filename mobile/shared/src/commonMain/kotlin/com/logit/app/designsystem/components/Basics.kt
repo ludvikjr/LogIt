@@ -143,7 +143,7 @@ fun LogItDivider(modifier: Modifier = Modifier) {
 
 /** Grey information note with a mail icon (login screen, invite information). */
 @Composable
-fun InfoNote(text: String, modifier: Modifier = Modifier) {
+fun InfoNote(text: String, modifier: Modifier = Modifier, icon: DrawableResource = Res.drawable.ic_mail_18) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -152,7 +152,7 @@ fun InfoNote(text: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        LogItIcon(Res.drawable.ic_mail_18, LogItTheme.colors.accentTertiary, Modifier.size(18.dp))
+        LogItIcon(icon, LogItTheme.colors.accentTertiary, Modifier.size(18.dp))
         LogItText(text, LogItTheme.typography.caption, LogItTheme.colors.accentTertiary, Modifier.weight(1f))
     }
 }
