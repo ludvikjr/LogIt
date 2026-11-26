@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -199,7 +200,9 @@ fun LabeledField(label: String, modifier: Modifier = Modifier, trailingLabel: (@
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth().height(20.dp), verticalAlignment = Alignment.CenterVertically) {
             MicroLabel(label, Modifier.weight(1f))
-            trailingLabel?.invoke()
+            // The trailing control (e.g. the Goal/Cap switch) may be taller than the label row; it
+            // overflows the row instead of being clipped, so fields in neighbouring columns stay aligned.
+            trailingLabel?.let { Box(Modifier.wrapContentHeight(unbounded = true)) { it() } }
         }
         field()
     }

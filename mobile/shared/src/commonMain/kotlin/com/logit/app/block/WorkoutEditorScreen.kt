@@ -1,5 +1,6 @@
 package com.logit.app.block
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.logit.app.designsystem.components.Appear
 import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.EmptyState
 import com.logit.app.designsystem.components.IconTile
@@ -280,7 +282,7 @@ private fun ExerciseCard(
     val colors = LogItTheme.colors
     val p = exercise.prescription
     var menu by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().animateContentSize().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
                 Modifier.size(26.dp).clip(CircleShape).background(if (error != null) colors.statusDanger else colors.accentPrimary),
@@ -485,20 +487,22 @@ private fun RpeDialog(min: Int?, max: Int?, onDone: (Int?, Int?) -> Unit, onDism
     val valid = fromValue == null && toValue == null || fromValue != null && fromValue in 1..10 && (toValue == null || toValue in 1..10 && toValue > fromValue)
     val shape = RoundedCornerShape(24.dp)
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.width(300.dp).floatShadow(shape).clip(shape).background(colors.bgSurface).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LogItText("RPE range", LogItTheme.typography.title2, colors.textPrimary, Modifier.weight(1f))
-                LogItText("Scale 1–10", LogItTheme.typography.caption, colors.textTertiary)
-            }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LabeledField("From", Modifier.weight(1f)) { com.logit.app.designsystem.components.NumberField(from, { from = it.take(2) }, error = from.isNotEmpty() && fromValue !in 1..10, label = "RPE from") }
-                LogItText("–", LogItTheme.typography.title1, colors.textTertiary, Modifier.padding(bottom = 8.dp))
-                LabeledField("To", Modifier.weight(1f)) { com.logit.app.designsystem.components.NumberField(to, { to = it.take(2) }, error = to.isNotEmpty() && !valid, label = "RPE to") }
-            }
-            LogItText("Leave “To” empty for a single value, e.g. RPE 8.", LogItTheme.typography.micro, colors.textSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LogItButton("Clear", { onDone(null, null) }, Modifier.weight(1f), style = ButtonStyle.Secondary)
-                LogItButton("Done", { onDone(fromValue, toValue) }, Modifier.weight(1f), enabled = valid)
+        Appear {
+            Column(Modifier.width(300.dp).floatShadow(shape).clip(shape).background(colors.bgSurface).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LogItText("RPE range", LogItTheme.typography.title2, colors.textPrimary, Modifier.weight(1f))
+                    LogItText("Scale 1–10", LogItTheme.typography.caption, colors.textTertiary)
+                }
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LabeledField("From", Modifier.weight(1f)) { com.logit.app.designsystem.components.NumberField(from, { from = it.take(2) }, error = from.isNotEmpty() && fromValue !in 1..10, label = "RPE from") }
+                    LogItText("–", LogItTheme.typography.title1, colors.textTertiary, Modifier.padding(bottom = 8.dp))
+                    LabeledField("To", Modifier.weight(1f)) { com.logit.app.designsystem.components.NumberField(to, { to = it.take(2) }, error = to.isNotEmpty() && !valid, label = "RPE to") }
+                }
+                LogItText("Leave “To” empty for a single value, e.g. RPE 8.", LogItTheme.typography.micro, colors.textSecondary)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LogItButton("Clear", { onDone(null, null) }, Modifier.weight(1f), style = ButtonStyle.Secondary)
+                    LogItButton("Done", { onDone(fromValue, toValue) }, Modifier.weight(1f), enabled = valid)
+                }
             }
         }
     }

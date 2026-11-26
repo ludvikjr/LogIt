@@ -1,5 +1,10 @@
 package com.logit.app.designsystem.components
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,6 +33,15 @@ import androidx.compose.ui.unit.dp
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_x_24
+
+/** Duration of the sheet's backdrop fade and panel slide. */
+const val SHEET_TRANSITION_MS = 300
+
+/**
+ * Visibility scope of the navigation destination that shows a sheet; when set, the panel slides up
+ * on enter and down on exit while the destination fades the backdrop.
+ */
+val LocalSheetTransition = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
 /**
  * Modal sheet from Figma 149:10835: dimmed backdrop (`bg/hero` at 50 %), canvas sheet with 28 dp
@@ -42,9 +57,17 @@ fun LogItSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LogItTheme.colors
+    val transition = LocalSheetTransition.current
+    val slide = transition?.run {
+        Modifier.animateEnterExit(
+            enter = slideInVertically(tween(SHEET_TRANSITION_MS, easing = FastOutSlowInEasing)) { it },
+            exit = slideOutVertically(tween(SHEET_TRANSITION_MS, easing = FastOutSlowInEasing)) { it },
+        )
+    } ?: Modifier
     Box(modifier.fillMaxSize().background(colors.bgCanvas).background(colors.bgHero.copy(alpha = 0.5f))) {
         Column(
             Modifier
+                .then(slide)
                 .fillMaxSize()
                 .statusBarsPadding()
                 .padding(top = 8.dp)
