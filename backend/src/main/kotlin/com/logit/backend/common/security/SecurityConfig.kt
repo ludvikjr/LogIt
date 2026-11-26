@@ -34,6 +34,8 @@ class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, "/api/v1/invites/**").permitAll()
                     // Coach endpoints; every query is additionally scoped by the caller (002 research R11).
                     .requestMatchers("/api/v1/coach/**").hasRole("COACH")
+                    // The caller's own data; scoped to the caller in the services, no role (005 research R1).
+                    .requestMatchers("/api/v1/me/**").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/v1/legal", "/r/**", "/.well-known/**", "/legal/**", "/email/**").permitAll()
                     .requestMatchers("/error").permitAll()
                     .anyRequest().authenticated()

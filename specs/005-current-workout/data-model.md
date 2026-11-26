@@ -7,7 +7,7 @@ this feature adds one column and read models.
 
 | Table | Column | Type | Rules |
 |-------|--------|------|-------|
-| `workout` | `duration_minutes` | `integer NULL` | `CHECK (duration_minutes BETWEEN 5 AND 300)`; the expected duration entered by the coach (FR-026); `NULL` = not set |
+| `workout` | `duration_minutes` | `smallint NULL` | `CHECK (duration_minutes BETWEEN 5 AND 300)`; the expected duration entered by the coach (FR-026); `NULL` = not set |
 
 Changeset `logit:005-current-workout-1` with a rollback dropping the column. No data insert.
 

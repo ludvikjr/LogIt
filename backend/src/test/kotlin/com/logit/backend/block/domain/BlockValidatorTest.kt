@@ -28,6 +28,16 @@ class BlockValidatorTest {
     private fun codes(errors: List<FieldError>) = errors.map { "${it.field}:${it.code}" }
 
     @Test
+    fun `workout duration is optional and between 5 and 300 minutes (005 FR-026)`() {
+        for (ok in listOf(null, 5, 300)) {
+            assertEquals(emptyList(), codes(validator.validate(input(workout(exercise()).copy(durationMinutes = ok)), context)), "$ok")
+        }
+        for (bad in listOf(4, 301)) {
+            assertEquals(listOf("workouts[0].durationMinutes:VALUE_OUT_OF_RANGE"), codes(validator.validate(input(workout(exercise()).copy(durationMinutes = bad)), context)))
+        }
+    }
+
+    @Test
     fun `a complete block is valid`() {
         assertEquals(emptyList(), validator.validate(input(workout(exercise())), context))
     }

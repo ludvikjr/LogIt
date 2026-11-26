@@ -54,12 +54,12 @@ and the shell
 
 ### Backend
 
-- [ ] T002 Create `schema 005` with the changeset `logit:005-current-workout-1` adding data-model.md `workout.duration_minutes` (with its check) and a rollback
-- [ ] T003 `Workout.durationMinutes` in `be/block/persistence/BlockEntities.kt` mapped to data-model.md `workout.duration_minutes` (nullable)
-- [ ] T004 `MyPlanService` in `be/block/domain/MyPlanService.kt` (research R1, R2, R4): blocks of the caller as client, the current block (date range contains today) and the next block (earliest start after today), `ClientBlock` with the weeks of `BlockCalendar` (`done` 0, research R3), workouts in block order with duration, exercise and superset counts and `doneThisWeek` false; finished blocks are never returned
-- [ ] T005 [P] Unit tests in `be-test/block/domain/MyPlanServiceTest.kt`: no block; a block starting tomorrow is the next block; on its start day it is current in week 1; on its last day it is current in the last week; the day after, it is neither; a current and a later block together; exercise and superset counts with a superset of three
-- [ ] T006 Client DTOs in `be/block/api/MyPlanDtos.kt` per contracts/plan-api.yaml (`PlanDto`, `ClientBlockDto`, `WorkoutSummaryDto`, `CoachDto`) and `GET /api/v1/me/plan` in `be/block/api/MyPlanController.kt` returning `today` and the coach's first name from `training_block.coach_id`; `/api/v1/me/**` requires an authenticated session in `be/common/security/SecurityConfig.kt` (no role)
-- [ ] T007 [P] Integration and authorization tests of `/me/plan` in `be-test/block/api/MyPlanApiIntegrationTest.kt`: no session 401; a client sees only their own blocks (another client's block of the same coach is absent); a coach with own training sees their own block; a coach without own training gets both blocks null; nothing is written by the call
+- [X] T002 Create `schema 005` with the changeset `logit:005-current-workout-1` adding data-model.md `workout.duration_minutes` (with its check) and a rollback
+- [X] T003 `Workout.durationMinutes` in `be/block/persistence/BlockEntities.kt` mapped to data-model.md `workout.duration_minutes` (nullable)
+- [X] T004 `MyPlanService` in `be/block/domain/MyPlanService.kt` (research R1, R2, R4): blocks of the caller as client, the current block (date range contains today) and the next block (earliest start after today), `ClientBlock` with the weeks of `BlockCalendar` (`done` 0, research R3), workouts in block order with duration, exercise and superset counts and `doneThisWeek` false; finished blocks are never returned
+- [X] T005 [P] Unit tests in `be-test/block/domain/MyPlanServiceTest.kt`: no block; a block starting tomorrow is the next block; on its start day it is current in week 1; on its last day it is current in the last week; the day after, it is neither; a current and a later block together; exercise and superset counts with a superset of three
+- [X] T006 Client DTOs in `be/block/api/MyPlanDtos.kt` per contracts/plan-api.yaml (`PlanDto`, `ClientBlockDto`, `WorkoutSummaryDto`, `CoachDto`) and `GET /api/v1/me/plan` in `be/block/api/MyPlanController.kt` returning `today` and the coach's first name from `training_block.coach_id`; `/api/v1/me/**` requires an authenticated session in `be/common/security/SecurityConfig.kt` (no role)
+- [X] T007 [P] Integration and authorization tests of `/me/plan` in `be-test/block/api/MyPlanApiIntegrationTest.kt`: no session 401; a client sees only their own blocks (another client's block of the same coach is absent); a coach with own training sees their own block; a coach without own training gets both blocks null; nothing is written by the call
 
 ### Mobile
 
@@ -81,8 +81,8 @@ prescription.
 
 ### Backend for User Story 1
 
-- [ ] T012 [US1] `GET /api/v1/me/workouts/{workoutId}` in `be/block/api/MyPlanController.kt` with `ClientWorkoutDto` per contracts/plan-api.yaml (research R6): workout, block context, coach first name, supersets, exercises in order with the exercise name; `404` for another user's workout or a finished block
-- [ ] T013 [P] [US1] Tests in `be-test/block/api/MyPlanApiIntegrationTest.kt`: a workout with a superset of three, all units, RPE value and range, Goal and Cap and notes is returned as saved by the coach (SC-002); authorization: no session 401, another client 404, the client's coach 404, a workout of a finished block 404
+- [X] T012 [US1] `GET /api/v1/me/workouts/{workoutId}` in `be/block/api/MyPlanController.kt` with `ClientWorkoutDto` per contracts/plan-api.yaml (research R6): workout, block context, coach first name, supersets, exercises in order with the exercise name; `404` for another user's workout or a finished block
+- [X] T013 [P] [US1] Tests in `be-test/block/api/MyPlanApiIntegrationTest.kt`: a workout with a superset of three, all units, RPE value and range, Goal and Cap and notes is returned as saved by the coach (SC-002); authorization: no session 401, another client 404, the client's coach 404, a workout of a finished block 404
 
 ### Mobile for User Story 1
 
@@ -103,7 +103,7 @@ prescription.
 
 **Independent Test**: quickstart scenarios 9–10.
 
-- [ ] T020 [US2] `GET /api/v1/me/blocks/{blockId}` in `be/block/api/MyPlanController.kt` returning `ClientBlockDto` for the caller's current or next block, `404` otherwise; tests in `be-test/block/api/MyPlanApiIntegrationTest.kt` (current block with past, current and upcoming weeks; another client, the client's coach and a finished block get 404)
+- [X] T020 [US2] `GET /api/v1/me/blocks/{blockId}` in `be/block/api/MyPlanController.kt` returning `ClientBlockDto` for the caller's current or next block, `404` otherwise; tests in `be-test/block/api/MyPlanApiIntegrationTest.kt` (current block with past, current and upcoming weeks; another client, the client's coach and a finished block get 404)
 - [ ] T021 [P] [US2] Components in `app/designsystem/components/`: client `CurrentBlockCard` (chip, chevron, name, "Week N of M · dates", weeks progress, "This week" row with dots and "N of M"), `BlockHeader`, `WeekCard` with ring, `WorkoutRow` (icon tile by position per research R8, name, counts line, "Start" pill / check / chevron), `PastWeekCard` (collapsible, "W{N}", "N of M", progress, workouts with status) [Figma: 131:9538, 132:9538, 132:9719]
 - [ ] T022 [US2] `WorkoutsTab` in `app/plan/WorkoutsTab.kt` ("YOUR TRAINING", "Workouts", the current block card opening the block detail; no calendar button, no past blocks) from `PlanViewModel` [Figma: 131:9538]
 - [ ] T023 [US2] `ClientBlockViewModel` in `app/plan/ClientBlockViewModel.kt` and `ClientBlockScreen` in `app/plan/ClientBlockScreen.kt` (reloads on every visit): header, current week with the workouts (row and "Start" open the preview, FR-012), past weeks latest first with the closed note, no section without past weeks [Figma: 132:9538, 132:9719]
@@ -148,8 +148,8 @@ prescription.
 
 **Independent Test**: quickstart scenarios 2 and 7.
 
-- [ ] T032 [US5] Backend: `durationMinutes` in `WorkoutInput` and `WorkoutDto` in `be/block/api/BlockDtos.kt`, stored and returned by `be/block/domain/BlockService.kt`, validated in `be/block/domain/BlockValidator.kt` per data-model.md `workout.duration_minutes` (`VALUE_OUT_OF_RANGE` at `workouts[i].durationMinutes`)
-- [ ] T033 [P] [US5] Tests: `be-test/block/domain/BlockValidatorTest.kt` (null, 5, 300 accepted; 4, 301 refused) and `be-test/block/api/BlockApiIntegrationTest.kt` (create and update keep the duration; the client's plan and preview show it)
+- [X] T032 [US5] Backend: `durationMinutes` in `WorkoutInput` and `WorkoutDto` in `be/block/api/BlockDtos.kt`, stored and returned by `be/block/domain/BlockService.kt`, validated in `be/block/domain/BlockValidator.kt` per data-model.md `workout.duration_minutes` (`VALUE_OUT_OF_RANGE` at `workouts[i].durationMinutes`)
+- [X] T033 [P] [US5] Tests: `be-test/block/domain/BlockValidatorTest.kt` (null, 5, 300 accepted; 4, 301 refused) and `be-test/block/api/BlockApiIntegrationTest.kt` (create and update keep the duration; the client's plan and preview show it)
 - [ ] T034 [US5] App: `durationMinutes` in `app/block/BlockApi.kt` models, `app/block/BlockDraft.kt` (draft, conversion, copy, FR-027) and `app/block/BlockRules.kt` (5–300 per data-model.md `workout.duration_minutes`)
 - [ ] T035 [US5] "Duration (min)" field with the clock icon and placeholder "e.g. 45" in `app/block/WorkoutEditorScreen.kt`; workout rows "N min · N exercises · N supersets" in `app/block/BlockFormScreen.kt` (FR-028) [Figma: 153:11462, 259:12579, 153:11525]
 - [ ] T036 [P] [US5] Tests in `app-test/block/BlockDraftTest.kt`, `app-test/block/BlockRulesTest.kt` and `app-test/block/BlockEditorViewModelTest.kt`: duration converted both ways, copied with the block, out-of-range and non-whole values refused, row text with and without duration

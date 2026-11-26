@@ -65,7 +65,7 @@ class BlockService(
         guardOverlap {
             blocks.insert(block)
             input.workouts.forEachIndexed { position, w ->
-                workouts.insert(Workout(w.id!!, block.id, w.name!!.trim(), position))
+                workouts.insert(Workout(w.id!!, block.id, w.name!!.trim(), position, w.durationMinutes))
                 w.supersets.forEach { supersets.insert(Superset(it.id!!, w.id, it.rounds!!)) }
                 w.exercises.forEachIndexed { index, e -> plannedExercises.insert(newPlanned(e, w.id, index)) }
             }
@@ -114,10 +114,11 @@ class BlockService(
             input.workouts.forEachIndexed { position, w ->
                 val workout = storedById[w.id]
                 if (workout == null) {
-                    workouts.insert(Workout(w.id!!, block.id, w.name!!.trim(), position))
+                    workouts.insert(Workout(w.id!!, block.id, w.name!!.trim(), position, w.durationMinutes))
                 } else {
                     workout.name = w.name!!.trim()
                     workout.position = position
+                    workout.durationMinutes = w.durationMinutes
                 }
                 w.supersets.forEach { s ->
                     val stored = storedSupersets[s.id]
@@ -210,6 +211,7 @@ class BlockService(
                 WorkoutDto(
                     id = w.id,
                     name = w.name,
+                    durationMinutes = w.durationMinutes,
                     supersets = blockSupersets[w.id].orEmpty().map { SupersetDto(it.id, it.rounds) },
                     exercises = byWorkout[w.id].orEmpty().map { p ->
                         PlannedExerciseDto(
