@@ -127,7 +127,7 @@ The client opens a workout without an internet connection. The app reports that 
 
 ### User Story 5 - The coach sets the expected duration of a workout (Priority: P5)
 
-In the workout editor of a block (`004`), the coach enters the expected duration of the workout in minutes next to its name. The client sees it on the home screen, in the block detail and in the preview.
+In the workout editor of a block (`004`), the coach enters the expected duration of the workout in minutes below its name. The client sees it on the home screen, in the block detail and in the preview.
 
 **Why this priority**: The duration is shown in all three client views of UC03 and only the coach can judge it; without it the views still work, only without the duration.
 
@@ -173,7 +173,7 @@ In the workout editor of a block (`004`), the coach enters the expected duration
 - **FR-005**: The card MUST show "Up next" with the first workout in the block's order that is not completed in the current week, with its duration (FR-016) and number of exercises ("45 min · 7 exercises").
 - **FR-006**: Choosing "Up next" MUST open the preview of that workout.
 - **FR-007**: The home screen and the Workouts tab MUST load the plan each time they are shown, so changes the coach made to the block are visible.
-- **FR-008**: For a coach in client mode, the same content MUST replace the own-plan card of `003` when they have a current own block.
+- **FR-008**: For a coach in client mode, the same content MUST replace the own-plan card of `003` when they have a current or next own block.
 
 **Workouts tab and block detail**
 

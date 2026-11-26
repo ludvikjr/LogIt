@@ -106,7 +106,7 @@ prescription.
 - [ ] T020 [US2] `GET /api/v1/me/blocks/{blockId}` in `be/block/api/MyPlanController.kt` returning `ClientBlockDto` for the caller's current or next block, `404` otherwise; tests in `be-test/block/api/MyPlanApiIntegrationTest.kt` (current block with past, current and upcoming weeks; another client, the client's coach and a finished block get 404)
 - [ ] T021 [P] [US2] Components in `app/designsystem/components/`: client `CurrentBlockCard` (chip, chevron, name, "Week N of M · dates", weeks progress, "This week" row with dots and "N of M"), `BlockHeader`, `WeekCard` with ring, `WorkoutRow` (icon tile by position per research R8, name, counts line, "Start" pill / check / chevron), `PastWeekCard` (collapsible, "W{N}", "N of M", progress, workouts with status) [Figma: 131:9538, 132:9538, 132:9719]
 - [ ] T022 [US2] `WorkoutsTab` in `app/plan/WorkoutsTab.kt` ("YOUR TRAINING", "Workouts", the current block card opening the block detail; no calendar button, no past blocks) from `PlanViewModel` [Figma: 131:9538]
-- [ ] T023 [US2] `ClientBlockViewModel` in `app/plan/ClientBlockViewModel.kt` and `ClientBlockScreen` in `app/plan/ClientBlockScreen.kt`: header, current week with the workouts (row and "Start" open the preview, FR-012), past weeks latest first with the closed note, no section without past weeks [Figma: 132:9538, 132:9719]
+- [ ] T023 [US2] `ClientBlockViewModel` in `app/plan/ClientBlockViewModel.kt` and `ClientBlockScreen` in `app/plan/ClientBlockScreen.kt` (reloads on every visit): header, current week with the workouts (row and "Start" open the preview, FR-012), past weeks latest first with the closed note, no section without past weeks [Figma: 132:9538, 132:9719]
 - [ ] T024 [P] [US2] Tests in `app-test/plan/ClientBlockViewModelTest.kt`: weeks order, past weeks only before the current week, first week without past weeks
 - [ ] T025 [US2] Design check of the Workouts tab and the block detail [Figma: 131:9538, 132:9538, 132:9719]
 
@@ -120,7 +120,7 @@ prescription.
 
 **Independent Test**: quickstart scenarios 1, 3, 4, 11 and 13.
 
-- [ ] T026 [US3] Home and Workouts states in `app/plan/PlanHome.kt` and `app/plan/WorkoutsTab.kt`: no block ("Your plan" / "No block scheduled" / "Your coach hasn't scheduled your next block yet."), next block ("Next block" / name / "Starts {date} · N weeks", opens the block detail), the "Next block" card under the current block in Workouts (FR-022, FR-023); client mode keeps the own-plan card of `003` [Figma: 345:13681, 345:13725, 345:13809, 345:13917, 345:14027, 330:13132]
+- [ ] T026 [US3] Home and Workouts states in `app/plan/PlanHome.kt` and `app/plan/WorkoutsTab.kt`: no block ("Your plan" / "No block scheduled" / "Your coach hasn't scheduled your next block yet."), next block ("Next block" / name / "Starts {date} · N weeks", opens the block detail), the "Next block" card under the current block in Workouts (FR-022, FR-023); client mode shows the own-plan card of `003` only when neither block exists [Figma: 345:13681, 345:13725, 345:13809, 345:13917, 345:14027, 330:13132]
 - [ ] T027 [US3] Next block in `app/plan/ClientBlockScreen.kt` ("Starts {date}", "First week · Week 1", rows with a chevron, no "Start", no completion, no past weeks; FR-023a) and in `app/plan/WorkoutPreviewScreen.kt` (chip "Starts {date}", FR-023b) [Figma: 345:14691, 345:14855]
 - [ ] T028 [P] [US3] Tests in `app-test/plan/PlanViewModelTest.kt` and `app-test/plan/ClientBlockViewModelTest.kt`: no block, next block only, current and next block, next block detail and preview chip
 - [ ] T029 [US3] Design check of the no-block and next-block states [Figma: 345:13681, 345:13725, 345:13809, 345:13917, 345:14027, 345:14691, 345:14855]
@@ -152,7 +152,7 @@ prescription.
 - [ ] T033 [P] [US5] Tests: `be-test/block/domain/BlockValidatorTest.kt` (null, 5, 300 accepted; 4, 301 refused) and `be-test/block/api/BlockApiIntegrationTest.kt` (create and update keep the duration; the client's plan and preview show it)
 - [ ] T034 [US5] App: `durationMinutes` in `app/block/BlockApi.kt` models, `app/block/BlockDraft.kt` (draft, conversion, copy, FR-027) and `app/block/BlockRules.kt` (5–300 per data-model.md `workout.duration_minutes`)
 - [ ] T035 [US5] "Duration (min)" field with the clock icon and placeholder "e.g. 45" in `app/block/WorkoutEditorScreen.kt`; workout rows "N min · N exercises · N supersets" in `app/block/BlockFormScreen.kt` (FR-028) [Figma: 153:11462, 259:12579, 153:11525]
-- [ ] T036 [P] [US5] Tests in `app-test/block/BlockDraftTest.kt`, `app-test/block/BlockRulesTest.kt` and `app-test/block/BlockEditorViewModelTest.kt`: duration converted both ways, copied with the block, out-of-range refused, row text with and without duration
+- [ ] T036 [P] [US5] Tests in `app-test/block/BlockDraftTest.kt`, `app-test/block/BlockRulesTest.kt` and `app-test/block/BlockEditorViewModelTest.kt`: duration converted both ways, copied with the block, out-of-range and non-whole values refused, row text with and without duration
 - [ ] T037 [US5] Design check of the duration field and the block form rows [Figma: 153:11462, 259:12579, 153:11525]
 
 **Checkpoint**: all stories work
