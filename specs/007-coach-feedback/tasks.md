@@ -172,7 +172,7 @@ not change.
 
 - [X] T040 [P] Documentation: KDoc of `006` code no longer describing immediate change requests or answers "in UC05"; `docs/design/figma-screens.md` updated if frames change during the design checks
 - [X] T041 Security review: every new endpoint scoped (research R9), comment, feedback and reason texts not in logs, drafts encrypted on both platforms and cleared on logout, no secrets
-- [ ] T042 Run the quickstart.md scenarios on the Android emulator (stop the emulator afterwards) and build the iOS app for the simulator; verify the migration of `schema 007` on the dev database (quickstart.md, Migration check)
+- [X] T042 Run the quickstart.md scenarios on the Android emulator (stop the emulator afterwards) and build the iOS app for the simulator; verify the migration of `schema 007` on the dev database (quickstart.md, Migration check)
 
 ---
 
