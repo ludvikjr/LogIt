@@ -27,7 +27,10 @@ import com.logit.app.designsystem.components.PlanHeroCard
 import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.resources.ic_alert_18
+import kotlinx.datetime.todayIn
+import com.logit.app.resources.ic_play_20
 
 /**
  * Plan content of the home screen for a client and for a coach in client mode (Figma 128:9299,
@@ -36,7 +39,14 @@ import com.logit.app.resources.ic_alert_18
  * other use cases.
  */
 @Composable
-fun PlanHome(viewModel: PlanViewModel, clientMode: Boolean, onOpenBlock: (String) -> Unit, onOpenWorkout: (String) -> Unit) {
+fun PlanHome(
+    viewModel: PlanViewModel,
+    clientMode: Boolean,
+    onOpenBlock: (String) -> Unit,
+    onOpenWorkout: (String) -> Unit,
+    activity: ActivityViewModel? = null,
+    onOpenLog: (String) -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val plan = state.value
@@ -53,6 +63,7 @@ fun PlanHome(viewModel: PlanViewModel, clientMode: Boolean, onOpenBlock: (String
         clientMode -> OwnPlanCard()
         else -> PlanHeroCard("Your plan", PlanTexts.NO_BLOCK_TITLE, PlanTexts.NO_BLOCK_TEXT)
     }
+    activity?.let { RecentActivity(it, onOpenLog) }
 }
 
 @Composable
@@ -103,7 +114,7 @@ fun WorkoutsTab(viewModel: PlanViewModel, clientMode: Boolean, onOpenBlock: (Str
  * FR-023a). Reloaded every time it is shown.
  */
 @Composable
-fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpenWorkout: (String) -> Unit) {
+fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpenWorkout: (String) -> Unit, onOpenLog: (String) -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val colors = LogItTheme.colors
@@ -134,9 +145,10 @@ fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpe
             completion = PlanRules.completion(block),
         ) {
             block.workouts.forEach { w ->
-                if (w.doneThisWeek) {
-                    // The date of completion comes with UC04 (spec, Out of Scope).
-                    WorkoutRow(w, "Completed", colors.accentPrimary, RowTrailing.Done, onClick = null)
+                val completedOn = w.completedOn
+                if (w.doneThisWeek && completedOn != null) {
+                    val today = kotlin.time.Clock.System.todayIn(kotlinx.datetime.TimeZone.currentSystemDefault())
+                    WorkoutRow(w, PlanTexts.completed(completedOn, today), colors.accentPrimary, RowTrailing.Done) { w.logId?.let(onOpenLog) }
                 } else {
                     WorkoutRow(w, PlanTexts.counts(w), colors.textSecondary, RowTrailing.Start) { onOpenWorkout(w.id) }
                 }
@@ -147,7 +159,7 @@ fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpe
             ContentSectionTitle("Past weeks")
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 past.forEach { wk ->
-                    PastWeekCard(wk, block.workouts, expanded[wk.number] == true) { expanded[wk.number] = expanded[wk.number] != true }
+                    PastWeekCard(wk, block.workouts, expanded[wk.number] == true, onToggle = { expanded[wk.number] = expanded[wk.number] != true }, onOpenLog = onOpenLog)
                 }
             }
             ClosedNote(PlanTexts.PAST_WEEKS_CLOSED)
@@ -160,11 +172,20 @@ fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpe
  * progress icon (UC06), "Start workout" (UC04) and the "more" button are not part of UC03.
  */
 @Composable
-fun WorkoutPreviewScreen(viewModel: WorkoutPreviewViewModel, onBack: () -> Unit) {
+fun WorkoutPreviewScreen(viewModel: WorkoutPreviewViewModel, onBack: () -> Unit, onStart: ((ClientWorkout) -> Unit)? = null) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val workout = state.value
-    LogItScreen(spacing = 16.dp) {
+    // "Start workout" for a not yet logged workout of the current week only (006 FR-001).
+    val startable = workout != null && onStart != null && workout.block.status == BlockStatus.CURRENT && !workout.doneThisWeek
+    LogItScreen(
+        spacing = 16.dp,
+        footer = if (startable) {
+            { LogItButton("Start workout", { onStart?.invoke(workout!!) }, icon = Res.drawable.ic_play_20) }
+        } else {
+            null
+        },
+    ) {
         LogItTopBar(workout?.name.orEmpty(), onBack)
         if (workout == null) {
             if (state.failed) LoadError(PlanTexts.WORKOUT_FAILED, viewModel::refresh)

@@ -38,6 +38,12 @@ class AppContainer(
     /** The workout in progress, encrypted on the device; deleted on logout (006 research R4). */
     val activeWorkouts = ActiveWorkoutStore(workoutStore).also { store -> sessions.onLogout = { store.clear() } }
 
+    /** A workout about to be started; the logging flow takes it, or the stored one when resuming. */
+    var pendingWorkout: com.logit.app.log.ActiveWorkout? = null
+
+    /** The stored workout in progress is opened once per app start (006 FR-017). */
+    var resumeChecked = false
+
     /** Loaded once and searched locally (004 research R2). */
     val exerciseLibrary = ExerciseLibrary(blockApi)
 }
