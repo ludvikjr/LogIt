@@ -34,8 +34,15 @@ interface SessionStore {
 
 /** Holds the current session; the app shows the login screen whenever it becomes null. */
 class SessionManager(private val store: SessionStore, private val api: AuthApi) {
-    /** Called on an explicit logout, e.g. to delete the workout in progress (006 FR-017). */
-    var onLogout: () -> Unit = {}
+    /**
+     * Called on an explicit logout, e.g. to delete the workout in progress (006 FR-017) and the
+     * coach's unsent feedback drafts (007 FR-014).
+     */
+    private val logoutListeners = mutableListOf<() -> Unit>()
+
+    fun onLogout(listener: () -> Unit) {
+        logoutListeners += listener
+    }
 
     private val _session = MutableStateFlow(store.load())
     val session: StateFlow<StoredSession?> = _session.asStateFlow()
@@ -74,7 +81,7 @@ class SessionManager(private val store: SessionStore, private val api: AuthApi) 
     suspend fun logout() {
         val current = _session.value ?: return
         clear()
-        onLogout()
+        logoutListeners.forEach { it() }
         api.logout(current.token)
     }
 

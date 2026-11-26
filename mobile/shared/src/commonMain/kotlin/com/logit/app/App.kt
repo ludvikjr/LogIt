@@ -70,6 +70,14 @@ import com.logit.app.designsystem.components.LogItTopBar
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import com.logit.app.coach.NeedsAttention
+import com.logit.app.feedback.CoachFeedbackScreen
+import com.logit.app.feedback.CoachFeedbackViewModel
+import com.logit.app.feedback.FeedbackInboxScreen
+import com.logit.app.feedback.FeedbackInboxViewModel
+import com.logit.app.feedback.ReviewCard
+import com.logit.app.feedback.ReviewCardViewModel
+import com.logit.app.feedback.WorkoutReviewScreen
+import com.logit.app.feedback.WorkoutReviewViewModel
 import androidx.navigation.compose.navigation
 import com.logit.app.core.session.AppMode
 import com.logit.app.coach.CoachMessages
@@ -244,6 +252,11 @@ fun App(container: AppContainer) {
                             )
                         },
                         coachHome = {
+                            ReviewCard(
+                                viewModel { ReviewCardViewModel(container.feedbackApi) },
+                                onOpenReview = { nav.navigate(Route.WorkoutReview(it)) },
+                                onOpenInbox = { nav.navigate(Route.FeedbackInbox) },
+                            )
                             NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
                             InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
                         },
@@ -255,6 +268,7 @@ fun App(container: AppContainer) {
                                 onOpenWorkout = { nav.navigate(Route.WorkoutPreview(it)) },
                                 activity = activity,
                                 onOpenLog = { nav.navigate(Route.LogSummary(it)) },
+                                onOpenFeedback = { nav.navigate(Route.CoachFeedback(it)) },
                             )
                         },
                         workoutsTab = { WorkoutsTab(plan, clientMode, onOpenBlock = { nav.navigate(Route.ClientBlock(it)) }) },
@@ -362,7 +376,37 @@ fun App(container: AppContainer) {
             }
             composable<Route.LogSummary> { entry ->
                 val route = entry.toRoute<Route.LogSummary>()
-                WorkoutSummaryScreen(viewModel { LogSummaryViewModel(container.logApi, route.logId, route.coach) }, onDone = { nav.popBackStack() })
+                WorkoutSummaryScreen(
+                    viewModel { LogSummaryViewModel(container.logApi, route.logId, route.coach) },
+                    onDone = { nav.popBackStack() },
+                    onOpenFeedback = if (route.coach) null else ({ nav.navigate(Route.CoachFeedback(it)) }),
+                )
+            }
+            composable<Route.FeedbackInbox> {
+                FeedbackInboxScreen(
+                    viewModel { FeedbackInboxViewModel(container.feedbackApi) },
+                    onBack = { nav.popBackStack() },
+                    onOpenReview = { nav.navigate(Route.WorkoutReview(it)) },
+                )
+            }
+            composable<Route.WorkoutReview> { entry ->
+                val logId = entry.toRoute<Route.WorkoutReview>().logId
+                val user = session?.user
+                if (user != null) {
+                    WorkoutReviewScreen(
+                        viewModel { WorkoutReviewViewModel(logId, container.feedbackApi, container.feedbackDrafts, user.id) },
+                        coachInitial = user.firstName.take(1),
+                        onBack = { nav.popBackStack() },
+                    )
+                }
+            }
+            composable<Route.CoachFeedback> { entry ->
+                val logId = entry.toRoute<Route.CoachFeedback>().logId
+                CoachFeedbackScreen(
+                    viewModel { CoachFeedbackViewModel(container.feedbackApi, logId) },
+                    clientInitial = session?.user?.firstName?.take(1).orEmpty(),
+                    onBack = { nav.popBackStack() },
+                )
             }
             composable<Route.ClientDetail> { entry ->
                 val clientId = entry.toRoute<Route.ClientDetail>().clientId
@@ -379,6 +423,7 @@ fun App(container: AppContainer) {
                         d.plan.currentBlock?.let { nav.navigate(Route.CoachLogStart(clientId, d.firstName, it.id, workoutId, self = d.self)) }
                     },
                     onOpenLog = { nav.navigate(Route.LogSummary(it, coach = true)) },
+                    onOpenReview = { nav.navigate(Route.WorkoutReview(it)) },
                 )
             }
             sheet<Route.NewBlock> { entry ->
@@ -557,7 +602,8 @@ private fun NavDestination.requiresSession(): Boolean =
     hasRoute<Route.Home>() || hasRoute<Route.AccountCreated>() || hasRoute<Route.InviteClient>() || hasRoute<Route.ResendInvite>() ||
         hasRoute<Route.InviteSent>() || hasRoute<Route.ClientDetail>() || hasRoute<Route.ClientBlock>() || hasRoute<Route.WorkoutPreview>() ||
         hasRoute<Route.WorkoutLog>() || hasRoute<Route.CheckIn>() || hasRoute<Route.LogFeedback>() || hasRoute<Route.LogSwap>() ||
-        hasRoute<Route.LogRequest>() || hasRoute<Route.LogFilter>() || hasRoute<Route.CoachLogStart>() || hasRoute<Route.LogSummary>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
+        hasRoute<Route.LogRequest>() || hasRoute<Route.LogFilter>() || hasRoute<Route.CoachLogStart>() || hasRoute<Route.LogSummary>() ||
+        hasRoute<Route.FeedbackInbox>() || hasRoute<Route.WorkoutReview>() || hasRoute<Route.CoachFeedback>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
         hasRoute<Route.WorkoutEditor>() || hasRoute<Route.ExercisePicker>() || hasRoute<Route.ExerciseFilter>() || hasRoute<Route.AdjustCopied>()
 
 /** Replaces the whole back stack with [route]. */

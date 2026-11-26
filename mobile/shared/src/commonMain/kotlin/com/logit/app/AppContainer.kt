@@ -14,6 +14,9 @@ import com.logit.app.core.session.SessionManager
 import com.logit.app.core.session.SessionStore
 import com.logit.app.core.storage.InMemoryTextStore
 import com.logit.app.core.storage.SecureTextStore
+import com.logit.app.feedback.FeedbackApi
+import com.logit.app.feedback.FeedbackDraftStore
+import com.logit.app.feedback.KtorFeedbackApi
 import com.logit.app.log.ActiveWorkoutStore
 import com.logit.app.log.KtorLogApi
 import com.logit.app.log.LogApi
@@ -25,6 +28,7 @@ class AppContainer(
     apiBaseUrl: String,
     sessionStore: SessionStore,
     workoutStore: SecureTextStore = InMemoryTextStore(),
+    draftStore: SecureTextStore = InMemoryTextStore(),
 ) {
     private val apiClient = ApiClient(apiBaseUrl)
     val authApi: AuthApi = KtorAuthApi(apiClient)
@@ -34,9 +38,13 @@ class AppContainer(
     val blockApi: BlockApi = KtorBlockApi(apiClient, sessions)
     val planApi: PlanApi = KtorPlanApi(apiClient, sessions)
     val logApi: LogApi = KtorLogApi(apiClient, sessions)
+    val feedbackApi: FeedbackApi = KtorFeedbackApi(apiClient, sessions)
 
     /** The workout in progress, encrypted on the device; deleted on logout (006 research R4). */
-    val activeWorkouts = ActiveWorkoutStore(workoutStore).also { store -> sessions.onLogout = { store.clear() } }
+    val activeWorkouts = ActiveWorkoutStore(workoutStore).also { store -> sessions.onLogout { store.clear() } }
+
+    /** The coach's unsent comments and feedback, encrypted on the device; deleted on logout (007 research R5). */
+    val feedbackDrafts = FeedbackDraftStore(draftStore).also { store -> sessions.onLogout { store.clear() } }
 
     /** A workout about to be started; the logging flow takes it, or the stored one when resuming. */
     var pendingWorkout: com.logit.app.log.ActiveWorkout? = null

@@ -45,8 +45,6 @@ data class WorkoutLogState(
     val selectedKey: String? = null,
     /** The exercise proposed in the change request sheet. */
     val proposed: Exercise? = null,
-    val requestSending: Boolean = false,
-    val requestFailed: Boolean = false,
 )
 
 /**
@@ -114,7 +112,7 @@ class WorkoutLogViewModel(
 
     // Feedback (FR-025 – FR-027)
 
-    fun select(key: String) = _state.update { it.copy(selectedKey = key, proposed = null, requestFailed = false) }
+    fun select(key: String) = _state.update { it.copy(selectedKey = key, proposed = null) }
 
     fun feedback(key: String, comment: String, actualRpe: Int?) = change { it.feedback(key, comment, actualRpe) }
 
@@ -152,25 +150,16 @@ class WorkoutLogViewModel(
     /** Back to the search in the request sheet, to choose another exercise (006 FR-033). */
     fun clearProposed() = _state.update { it.copy(proposed = null) }
 
-    /** Sends the change request immediately with the workout (FR-034 – FR-036). */
-    @OptIn(ExperimentalUuidApi::class)
-    fun sendRequest(reason: String) {
+    /**
+     * Adds the change request to the workout; it is sent with the saved log and dropped when the
+     * workout is discarded (007 FR-034, FR-035).
+     */
+    fun addRequest(reason: String) {
         val key = _state.value.selectedKey ?: return
         val proposed = _state.value.proposed ?: return
         val text = reason.trim()
-        if (text.isEmpty() || text.length > TEXT_MAX || _state.value.requestSending) return
-        val e = workout.exercise(key)
-        _state.update { it.copy(requestSending = true, requestFailed = false) }
-        viewModelScope.launch {
-            val input = ChangeRequestInput(Uuid.random().toString(), workout.workoutId, e.plannedExerciseId, e.originalExerciseId, proposed.id, text)
-            when (api.requestChange(input)) {
-                is ApiResult.Success -> {
-                    change { it.requestSent(key, SentRequest(proposed.name, text)) }
-                    _state.update { it.copy(requestSending = false) }
-                }
-                else -> _state.update { it.copy(requestSending = false, requestFailed = true) }
-            }
-        }
+        if (text.isEmpty() || text.length > TEXT_MAX) return
+        change { it.addRequest(key, AddedRequest(proposed.name, text, proposed.id)) }
     }
 
     // Finishing and discarding (FR-018 – FR-020, FR-032, FR-017a)

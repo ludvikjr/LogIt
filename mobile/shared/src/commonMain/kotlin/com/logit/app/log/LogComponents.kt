@@ -60,7 +60,6 @@ import com.logit.app.resources.ic_weight_14
 /** UI texts of the logging flow, as in the Figma frames of 006. English, prepared for localization. */
 object LogTexts {
     const val SAVE_FAILED = "Can't save the workout. Check your connection and try again."
-    const val REQUEST_FAILED = "Can't send the request. Check your connection and try again."
     const val WEEK_CLOSED = "This workout can no longer be saved. Its week has ended."
     const val ALREADY_LOGGED = "This workout has already been logged this week."
     const val LOG_FAILED = "Can't load the workout. Check your connection and try again."

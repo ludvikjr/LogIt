@@ -396,7 +396,7 @@ fun FeedbackSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onRequest
                         IconTile(Res.drawable.ic_send_20, colors.accentSecondary, colors.accentSecondarySoft, 40.dp, 20.dp, 12.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             LogItText("${request.proposedName} instead", LogItTheme.typography.bodyStrong, colors.textPrimary)
-                            LogItText("Sent to $coach · waiting for reply", LogItTheme.typography.caption, colors.textSecondary)
+                            LogItText("$coach gets it when you finish the workout", LogItTheme.typography.caption, colors.textSecondary)
                         }
                         StatusChip("Pending", colors.accentSecondarySoft, colors.accentSecondary, Res.drawable.ic_clock_14)
                     }
@@ -408,8 +408,8 @@ fun FeedbackSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onRequest
 }
 
 /**
- * "Request change" (Figma 147:10696, 354:14743; 006 FR-033 – FR-036): the exercise in the plan, the
- * proposed exercise from the library and the reason.
+ * "Request change" (Figma 147:10696; 006 FR-033, 007 FR-034): the exercise in the plan, the proposed
+ * exercise from the library and the reason. The request is added to the workout and sent with it.
  */
 @Composable
 fun RequestChangeSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onFilter: () -> Unit) {
@@ -424,15 +424,13 @@ fun RequestChangeSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onFi
     val reasonSection: @Composable () -> Unit = {
         SectionLabel("Why?", Res.drawable.ic_message_15)
         TextArea(reason, { reason = it }, "What bothers you about it?", "Reason")
-        InfoBanner("This only sends a request to ${w.coachName}. Today's workout and your plan stay the same.", Res.drawable.ic_alert_18)
+        InfoBanner("${w.coachName} gets the request when you finish the workout. Today's workout and your plan stay the same.", Res.drawable.ic_alert_18)
     }
     val send: @Composable ColumnScope.() -> Unit = {
-        if (state.requestFailed) FieldMessage(LogTexts.REQUEST_FAILED, isError = true)
         LogItButton(
-            "Send request",
-            { viewModel.sendRequest(reason) },
+            "Add request",
+            { viewModel.addRequest(reason) },
             enabled = proposed != null && reason.isNotBlank(),
-            loading = state.requestSending,
             icon = Res.drawable.ic_send_18,
         )
     }

@@ -27,9 +27,12 @@ data class ActiveSet(val amount: String = "", val weight: String = "") {
     val filled: Boolean get() = amountValue != null
 }
 
-/** A change request sent during the workout, shown as "Pending" (006 FR-034). */
+/**
+ * A change request added during the workout, shown as "Pending" and sent with the saved log
+ * (007 FR-034, FR-035); discarding the workout drops it.
+ */
 @Serializable
-data class SentRequest(val proposedName: String, val reason: String)
+data class AddedRequest(val proposedName: String, val reason: String, val proposedExerciseId: String = "")
 
 /** An exercise of the workout in progress with its prescription snapshot (006 FR-011). */
 @Serializable
@@ -47,7 +50,7 @@ data class ActiveExercise(
     val expanded: Boolean,
     val feedbackComment: String = "",
     val actualRpe: Int? = null,
-    val request: SentRequest? = null,
+    val request: AddedRequest? = null,
     /** The coach's weight target of the planned exercise, kept while it is swapped (006 FR-029). */
     val plannedWeight: Weight? = null,
 ) {
@@ -115,7 +118,7 @@ data class ActiveWorkout(
     fun feedback(key: String, comment: String, actualRpe: Int?) =
         update(key) { it.copy(feedbackComment = comment.take(COMMENT_MAX), actualRpe = actualRpe?.coerceIn(1, 10)) }
 
-    fun requestSent(key: String, request: SentRequest) = update(key) { it.copy(request = request) }
+    fun addRequest(key: String, request: AddedRequest) = update(key) { it.copy(request = request) }
 
     /**
      * Swaps the exercise for today only (006 FR-029): same sets, amount, unit, RPE and note, no weight
@@ -165,6 +168,8 @@ data class ActiveWorkout(
                     sets = e.sets.mapIndexedNotNull { i, s -> s.amountValue?.let { LoggedSet(i + 1, it, s.weightValue) } },
                     feedbackComment = e.feedbackComment.trim().ifEmpty { null },
                     actualRpe = e.actualRpe,
+                    changeRequest = e.request?.takeIf { it.proposedExerciseId.isNotEmpty() && !e.swapped }
+                        ?.let { ChangeRequestInput(it.proposedExerciseId, it.reason) },
                 )
             },
         )

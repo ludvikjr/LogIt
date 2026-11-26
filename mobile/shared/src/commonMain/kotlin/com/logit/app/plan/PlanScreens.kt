@@ -46,6 +46,7 @@ fun PlanHome(
     onOpenWorkout: (String) -> Unit,
     activity: ActivityViewModel? = null,
     onOpenLog: (String) -> Unit = {},
+    onOpenFeedback: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -63,7 +64,7 @@ fun PlanHome(
         clientMode -> OwnPlanCard()
         else -> PlanHeroCard("Your plan", PlanTexts.NO_BLOCK_TITLE, PlanTexts.NO_BLOCK_TEXT)
     }
-    activity?.let { RecentActivity(it, onOpenLog) }
+    activity?.let { RecentActivity(it, onOpenLog, onOpenFeedback) }
 }
 
 @Composable
