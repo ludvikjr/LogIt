@@ -303,7 +303,13 @@ In the client detail the coach sees "This week" with the workouts of the current
 | Coach – Client detail ("This week") | 150:11041 | US2, US7 | "This week" "{dates}" "N of M"; rows "{workout}" / "Completed {date}" or "Not done yet" with "Log"; "Tap a workout to log it for {client}, e.g. when you trained together." |
 | Client – Home (recent activity, completion) | 128:9299 | US2 | Week card with completion and checked days; "Recent activity" card "You logged a workout" / date / chips. Coach comments and video reviews belong to UC05, UC08. |
 | Client – Block detail (completed rows), past weeks expanded | 132:9538, 132:9719 | US2 | "Completed today" / "Completed 3 days ago" with a check; past week rows "{weekday, date}" with a check or "Not completed". |
-| States without a frame | to be designed | US1, US2, US6, US7 | "Fill remaining sets"; workout time entered by hand; save failed (8a); request send failed; "All workouts done this week"; "Logged by {coach}" on the summary and recent activity; the check-in in the coach's logging mode; the client detail "This week" without a current block is not shown. |
+| Workout detail – fill remaining sets | 354:14084 | US1 | First set filled ("45 s", weight "–"), "1/3", "Fill remaining sets" above "Add feedback". |
+| Workout detail – time entered by hand, workout time dialog | 354:15237, 354:15379 | US1 | Hero "52:00" / "Entered by hand · tap to change"; dialog "Workout time" / "Hours and minutes", "Hours" : "Minutes", "Enter the time if you forgot to finish the workout or log it later.", "Cancel", "Save". |
+| Workout detail – save failed | 354:14381 | US1 | "Can't save the workout. Check your connection and try again." above "Finish workout". |
+| Pre-workout check-in – coach | 354:14667 | US7 | The "Logging for {client}" banner above the check-in fields; "A quick check-in for {client} before the workout starts." |
+| Request change sheet – send failed | 354:14743 | US6 | "Can't send the request. Check your connection and try again." above "Send request". |
+| Workout summary – logged by coach | 354:14849 | US2, US7 | Chip "Logged by {coach}" under the title. |
+| Client – Home – all workouts done | 354:14989 | US2 | "4 of 4 workouts", 100 %; "This week" / "All workouts done" / "Next week starts {date}" without the play button. In recent activity a coach-logged workout reads "{coach} logged a workout for you". |
 
 **Figma components used**: Button (Primary, Secondary, Destructive), sheet, chips, filter chips, search field, dialog, `icon/*` and the components of `004` and `005`.
 
