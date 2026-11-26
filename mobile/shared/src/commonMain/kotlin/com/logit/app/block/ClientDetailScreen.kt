@@ -33,6 +33,12 @@ import com.logit.app.designsystem.components.LogItIcon
 import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.LogItTopBar
+import com.logit.app.designsystem.components.IconTile
+import com.logit.app.plan.PlanTexts
+import com.logit.app.plan.RowTrailing
+import com.logit.app.plan.WorkoutRow
+import com.logit.app.plan.WorkoutSummary
+import com.logit.app.resources.ic_calendar_20
 import com.logit.app.designsystem.components.NextBlockCard
 import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.components.drawHeroGlow
@@ -78,6 +84,8 @@ fun ClientDetailScreen(
     onBack: () -> Unit,
     onOpenBlock: (String) -> Unit,
     onNewBlock: (ClientDetail) -> Unit,
+    onLog: (ClientDetail, String) -> Unit = { _, _ -> },
+    onOpenLog: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -109,6 +117,7 @@ fun ClientDetailScreen(
         }
         if (current != null) {
             CurrentBlockCard(current) { onOpenBlock(current.id) }
+            detail.thisWeek?.let { ThisWeekCard(it, detail.firstName, onLog = { w -> onLog(detail, w) }, onOpenLog = onOpenLog) }
         } else {
             NoBlockCard(detail.firstName)
         }
@@ -195,5 +204,40 @@ private fun NoBlockCard(firstName: String) {
         LogItText("CURRENT BLOCK", LogItTheme.typography.overline, colors.accentSecondary)
         LogItText("No block planned", LogItTheme.typography.title1, colors.textOnHero)
         LogItText("Create a block to give $firstName a plan.", LogItTheme.typography.caption, colors.textOnHeroMuted)
+    }
+}
+
+/**
+ * "This week" of the client detail (Figma 150:11041; 006 FR-037): the week's workouts with "Completed
+ * {date}" or "Not done yet" and "Log" to log a workout on the client's behalf (UC04 1a).
+ */
+@Composable
+private fun ThisWeekCard(week: ThisWeek, clientName: String, onLog: (String) -> Unit, onOpenLog: (String) -> Unit) {
+    val colors = LogItTheme.colors
+    LogItCard(verticalPadding = 8.dp) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconTile(Res.drawable.ic_calendar_20, colors.accentPrimary, colors.accentPrimarySoft, 40.dp, 20.dp, 12.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogItText("This week", LogItTheme.typography.bodyStrong, colors.textPrimary)
+                LogItText(PlanTexts.range(week.startDate, week.endDate), LogItTheme.typography.caption, colors.textSecondary)
+            }
+            LogItText("${week.done} of ${week.planned}", LogItTheme.typography.bodyStrong, colors.textPrimary)
+        }
+        week.workouts.forEach { w ->
+            val summary = WorkoutSummary(w.id, w.name, w.position, null, 0, 0)
+            val logId = w.logId
+            val completedOn = w.completedOn
+            if (logId != null && completedOn != null) {
+                WorkoutRow(summary, "Completed ${BlockTexts.shortDate(completedOn)}", colors.accentPrimary, RowTrailing.Done) { onOpenLog(logId) }
+            } else {
+                WorkoutRow(summary, "Not done yet", colors.textSecondary, RowTrailing.Start, actionText = "Log") { onLog(w.id) }
+            }
+        }
+        LogItText(
+            "Tap a workout to log it for $clientName, e.g. when you trained together.",
+            LogItTheme.typography.caption,
+            colors.textTertiary,
+            Modifier.padding(vertical = 8.dp),
+        )
     }
 }

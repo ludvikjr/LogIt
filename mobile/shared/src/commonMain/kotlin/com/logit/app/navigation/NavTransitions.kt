@@ -43,7 +43,9 @@ object NavTransitions {
 
     fun NavBackStackEntry.isSheet(): Boolean = destination.let { d ->
         d.hasRoute<Route.InviteClient>() || d.hasRoute<Route.ResendInvite>() || d.hasRoute<Route.InviteSent>() ||
-            d.hasRoute<Route.NewBlock>() || d.hasRoute<Route.ExercisePicker>() || d.hasRoute<Route.ExerciseFilter>()
+            d.hasRoute<Route.NewBlock>() || d.hasRoute<Route.ExercisePicker>() || d.hasRoute<Route.ExerciseFilter>() ||
+            d.hasRoute<Route.CheckIn>() || d.hasRoute<Route.LogFeedback>() || d.hasRoute<Route.LogSwap>() ||
+            d.hasRoute<Route.LogRequest>() || d.hasRoute<Route.LogFilter>()
     }
 }
 

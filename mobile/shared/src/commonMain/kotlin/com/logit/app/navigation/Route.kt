@@ -46,6 +46,21 @@ sealed interface Route {
     @Serializable data class ClientBlock(val blockId: String) : Route
     @Serializable data class WorkoutPreview(val workoutId: String) : Route
 
+    /** Logging a workout (006): the graph owns one `WorkoutLogViewModel` for its screens and sheets. */
+    @Serializable data object LogFlow : Route
+    @Serializable data object WorkoutLog : Route
+    @Serializable data object CheckIn : Route
+    @Serializable data object LogFeedback : Route
+    @Serializable data object LogSwap : Route
+    @Serializable data object LogRequest : Route
+    @Serializable data object LogFilter : Route
+
+    /** The coach loads the client's block before logging a workout for them (UC04 1a). */
+    @Serializable data class CoachLogStart(val clientId: String, val clientName: String, val blockId: String, val workoutId: String) : Route
+
+    /** The summary of a saved workout (006 FR-021). */
+    @Serializable data class LogSummary(val logId: String, val coach: Boolean = false) : Route
+
     /** "New block" sheet: copy the previous block or start from scratch (004 FR-005). */
     @Serializable data class NewBlock(val clientId: String) : Route
 
