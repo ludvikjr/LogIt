@@ -8,7 +8,7 @@
 
 **Input**: Providing feedback to the client according to use case UC05 (full text in `docs/use-cases/UC05.md`). The coach opens the feedback overview from the home screen; it lists the workouts awaiting review, only those in which the client wrote a comment or uploaded a video, each with the client, the workout name, the waiting time and the number of comments and videos. The coach selects a workout and the workout review shows the summary (duration, number of sets, volume, exercise swaps), the pre-workout check-in answers (sleep, pain, other factors; health data), the exercises awaiting feedback with the client's comment, actual RPE and video, and the other exercises with the achieved values. The coach writes a comment on an exercise (on a video, or a reply to a comment without a video, 5a) and sends it; the comment is delivered to the client. The coach writes overall feedback on the workout, optionally with prepared quick replies, and sends it; the workout moves to the reviewed ones and the client is notified. If sending fails (6a), the app reports it, offers a retry and keeps the comment as an unsent draft that the client does not see. The client views the feedback, including the comments on exercises, and can reply. The change requests stored as pending by `006` are answered in the review. Uploading videos is UC08; one comment per video without time stamps replaces the deferred comments on the video timeline (`docs/use-cases/deferred.md`). Exercise progress opened from the review is UC06; exercise alternation is deferred. Terminology follows `006`: "check-in" for the pre-workout form and "actual RPE" for the difficulty rating. Builds on 001–006.
 
-**Use cases**: UC05; the response to change requests from UC04 6a
+**Use cases**: UC05 (including 5b, the response to change requests from UC04 6a)
 
 ## Use Case Coverage *(mandatory)*
 
@@ -25,11 +25,11 @@
 | UC05 | Main success scenario, step 9 – the client views the feedback and replies | US3 | FR-023 – FR-027 |
 | UC05 | 6a – the feedback could not be sent | US1, US2 | FR-014, FR-019 |
 | UC05 | Postconditions – feedback saved with the workout and the exercises, client notified, workout among the reviewed ones (30 days), unsent comments not shown, workout stays awaiting review on failure | US1, US2, US3, US4 | FR-003, FR-013, FR-014, FR-018, FR-019, FR-022, FR-031 |
-| UC04 | 6a – the change request awaits a response (left for UC05 by `006`) | US5 | FR-032 – FR-035 |
+| UC05 | 5b – responding to a change request (UC04 6a, left for UC05 by `006`) | US5 | FR-032 – FR-035 |
 
 ### Out of Scope
 
-- Videos in the feedback overview and the workout review: the number of videos, opening an exercise video, the coach's comment on each video, marking a video as reviewed and the client viewing the comments on videos (UC05 steps 5–6 and the video part of steps 2, 4 and 9; Figma 190:12239 and the video parts of 261:13761 and 195:12278) – delivered with uploading videos (UC08), because a workout has no videos before UC08 exists. [NEEDS CLARIFICATION: Are the video parts of UC05 delivered together with UC08 (videos do not exist before UC08), or does this feature already include the coach's video player and the comment on each video?]
+- Videos in the feedback overview and the workout review: the number of videos, opening an exercise video, the coach's comment on each video, marking a video as reviewed and the client viewing the comments on videos (UC05 steps 5–6 and the video part of steps 2, 4 and 9; Figma 190:12239 and the video parts of 261:13761 and 195:12278) – delivered with uploading videos (UC08), because a workout has no videos before UC08 exists.
 - Comments at specific moments of an exercise video (time stamps on the video timeline) – deferred (`docs/use-cases/deferred.md`).
 - Exercise alternation within a superset ("in which rounds they were performed", UC05 step 4) – deferred.
 - Opening the progress of an exercise from the workout review (UC05 step 4) – UC06.
@@ -38,8 +38,18 @@
 - Feedback on a workout in which the client wrote no comment (and uploaded no video) – not in UC05 (preconditions); the coach sees such a workout in its summary (`006`).
 - Editing or deleting a sent comment, overall feedback or reply – not in UC05.
 - Quick replies defined by the coach – UC05 mentions only prepared quick replies.
+- Push notifications – the client is notified in the app (Clarifications).
 - Changing the plan from a change request – the coach edits the plan in the block editor (UC02, `004`).
 - Past blocks in the client detail and in the client's Workouts tab – UC06.
+
+
+## Clarifications
+
+### Session 2026-11-26
+
+- Q: Are the video parts of UC05 delivered with this feature or with uploading videos (UC08)? → A: With UC08. This feature covers the client's comments and actual RPE; the number of videos, the video player, the comment on each video and marking a video as reviewed come together with uploading videos.
+- Q: How is the client notified about the feedback (UC05 step 8)? → A: In the app only: the client's "Recent activity" lists "{coach} reviewed your workout" marked as new until the client opens it. Push notifications are not part of this feature.
+- Q: How does the coach respond to a change request? → A: With the comment on the exercise; the request is then marked as answered and the client sees the reply. A pending request alone puts the workout among those awaiting review. The plan is changed only in the block editor (`004`). Added to UC05 as alternative flow 5b.
 
 ## Requirements Coverage *(mandatory)*
 
@@ -211,7 +221,7 @@ In the review, an exercise with the client's change request shows the planned ex
 
 **The client's view and reply**
 
-- **FR-022**: When the workout is reviewed, the client MUST be notified: the client's "Recent activity" (`006` FR-024) MUST list the review as "{coach} reviewed your workout" with the date and the workout name, marked as new until opened, and opening it MUST show the coach feedback. [NEEDS CLARIFICATION: Is the in-app item in "Recent activity" the notification required by UC05 step 8, or does the client also get a push notification, or a notification list behind the bell on the home screen?]
+- **FR-022**: When the workout is reviewed, the client MUST be notified: the client's "Recent activity" (`006` FR-024) MUST list the review as "{coach} reviewed your workout" with the date and the workout name, marked as new until opened, and opening it MUST show the coach feedback.
 - **FR-023**: The coach feedback screen MUST show the workout name and date, the coach's overall feedback with the coach's name and date, and the exercises with the client's comment, actual RPE and change request together with the coach's comment.
 - **FR-024**: The coach feedback MUST be reachable from the "Recent activity" item and from the summary of the workout opened from the block detail or the past weeks (`006` FR-023).
 - **FR-025**: Exercise comments sent before the overall feedback MUST be shown in the coach feedback; without the overall feedback, the screen MUST NOT offer a reply.
@@ -230,7 +240,7 @@ In the review, an exercise with the client's change request shows the planned ex
 
 **Change requests**
 
-- **FR-032**: A pending change request (`006` FR-034) MUST be shown with its exercise in the review: the planned exercise, "{exercise} instead", the reason and "Pending". [NEEDS CLARIFICATION: How does the coach respond to a change request – by the comment on the exercise, after which the request is marked as answered; by explicit Accept and Decline actions; or not in this feature at all?]
+- **FR-032**: A pending change request (`006` FR-034) MUST be shown with its exercise in the review: the planned exercise, "{exercise} instead", the reason and "Pending".
 - **FR-033**: Sending the coach's comment on an exercise with a pending change request MUST mark the request as answered with the comment and the time.
 - **FR-034**: The client MUST see an answered request with the coach's comment in the coach feedback instead of "Pending".
 - **FR-035**: Answering a change request MUST NOT change the plan or the logged workout; the coach changes the plan in the block editor (`004`).
