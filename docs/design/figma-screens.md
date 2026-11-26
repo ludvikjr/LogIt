@@ -100,6 +100,9 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Workout summary | 261:13140 | UC04, UC06 (also opened from a completed workout in the block detail) |
 | Exercise progress sheet | 278:13038 | UC06 |
 | Client – Coach feedback | 195:12278 | UC05 |
+| Client – Coach feedback – reply sent | 361:16411 | UC05 |
+| Client – Coach feedback – reply not sent | 361:16511 | UC05 (6a) |
+| Workout summary – reviewed | 361:16649 | UC05 (entry to the coach feedback) |
 
 ## Coach
 
@@ -144,6 +147,12 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Workout review | 261:13761 | UC05 |
 | Coach – Feedback inbox | 195:12147 | UC05 |
 | Coach – Feedback inbox – Reviewed | 198:12206 | UC05 |
+| Coach – Feedback inbox – empty | 361:14774 | UC05 |
+| Coach – Workout review – comment sent and not sent | 361:15139 | UC05 (5a, 6a) |
+| Coach – Workout review – change request and reply | 361:15409 | UC05 (5a, 5b) |
+| Coach – Workout review – reviewed | 361:15683 | UC05 |
+| Coach – Workout review – already reviewed | 361:15951 | UC05 |
+| Coach – Workout review – feedback not sent | 361:16128 | UC05 (6a) |
 | Coach – Video feedback | 190:12239 | UC05, UC08 |
 | Coach – Progress | 202:12288 | UC06 |
 | Coach – Export results sheet | 184:11927 | UC07 |

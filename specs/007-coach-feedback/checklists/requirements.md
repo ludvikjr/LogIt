@@ -32,4 +32,4 @@
 ## Notes
 
 - The delivery of the video parts of UC05, the form of the client notification and the response to change requests were resolved in the Clarifications session of 2026-11-26.
-- States missing in Figma are marked [MISSING DESIGN] in the UI Reference; they are designed from the existing components before implementation.
+- States missing in Figma were designed from the existing components and are referenced in the UI Reference.
