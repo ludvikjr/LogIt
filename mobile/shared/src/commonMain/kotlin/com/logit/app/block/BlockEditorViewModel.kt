@@ -154,6 +154,12 @@ class BlockEditorViewModel(
 
     fun onWorkoutName(value: String) = updateWorkout { it.copy(name = value) }
 
+    /** Digits only; an empty field clears the duration (005 FR-026). */
+    fun onWorkoutDuration(value: String) {
+        val digits = value.filter { it.isDigit() }.take(3)
+        updateWorkout { it.copy(durationMinutes = digits.toIntOrNull()) }
+    }
+
     fun updateExercise(exerciseId: String, change: (Prescription) -> Prescription) = updateWorkout { it.updatePrescription(exerciseId, change) }
 
     fun linkWithNext(index: Int) = updateWorkout { it.linkWithNext(index) }

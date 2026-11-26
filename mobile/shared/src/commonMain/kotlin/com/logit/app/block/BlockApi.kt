@@ -93,7 +93,14 @@ data class PlannedExerciseInput(
 data class SupersetInput(val id: String, val rounds: Int)
 
 @Serializable
-data class WorkoutInput(val id: String, val name: String, val supersets: List<SupersetInput>, val exercises: List<PlannedExerciseInput>)
+data class WorkoutInput(
+    val id: String,
+    val name: String,
+    val supersets: List<SupersetInput>,
+    val exercises: List<PlannedExerciseInput>,
+    /** Expected duration in minutes, 5–300 (005 FR-026). */
+    val durationMinutes: Int? = null,
+)
 
 @Serializable
 data class BlockInput(val id: String, val name: String, val startDate: LocalDate, val weeks: Int, val workouts: List<WorkoutInput>)
@@ -113,7 +120,13 @@ data class PlannedExercise(
 )
 
 @Serializable
-data class Workout(val id: String, val name: String, val supersets: List<SupersetInput> = emptyList(), val exercises: List<PlannedExercise> = emptyList())
+data class Workout(
+    val id: String,
+    val name: String,
+    val supersets: List<SupersetInput> = emptyList(),
+    val exercises: List<PlannedExercise> = emptyList(),
+    val durationMinutes: Int? = null,
+)
 
 @Serializable
 data class WeekStatus(val number: Int, val startDate: LocalDate, val endDate: LocalDate, val done: Int, val planned: Int, val status: String)

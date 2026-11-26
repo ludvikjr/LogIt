@@ -61,6 +61,22 @@ class BlockEditorViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun workoutDurationAcceptsOnlyWholeMinutesInRange() {
+        val vm = vm()
+        vm.newWorkout(); vm.onWorkoutName("Full body"); vm.openPicker(PickerTarget.Editor); vm.pick(squat)
+        vm.onWorkoutDuration("4.5")
+        assertEquals(45, vm.state.value.workout!!.durationMinutes) // only digits are kept
+        vm.onWorkoutDuration("3")
+        assertFalse(vm.confirmWorkout())
+        assertEquals(BlockTexts.DURATION_OUT_OF_RANGE, vm.state.value.workoutError)
+        vm.onWorkoutDuration("")
+        assertNull(vm.state.value.workout!!.durationMinutes)
+        vm.onWorkoutDuration("50")
+        assertTrue(vm.confirmWorkout())
+        assertEquals(50, vm.state.value.draft!!.workouts.single().durationMinutes)
+    }
+
+    @Test
     fun aValidBlockIsSavedAndAFailedSaveKeepsEverything() {
         val vm = vm()
         vm.onName("Strength Foundations")

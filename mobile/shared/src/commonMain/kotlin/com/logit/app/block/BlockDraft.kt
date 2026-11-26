@@ -38,6 +38,8 @@ data class DraftWorkout(
     val exercises: List<DraftExercise> = emptyList(),
     /** Rounds of the supersets of this workout, by superset id. */
     val rounds: Map<String, Int> = emptyMap(),
+    /** Expected duration in minutes entered by the coach (005 FR-026); null = not set. */
+    val durationMinutes: Int? = null,
 )
 
 /**
@@ -92,6 +94,7 @@ data class BlockDraft(
             WorkoutInput(
                 id = w.id,
                 name = w.name.trim(),
+                durationMinutes = w.durationMinutes,
                 supersets = w.rounds.map { (id, rounds) -> SupersetInput(id, rounds) },
                 exercises = w.exercises.map { e ->
                     val p = e.prescription
@@ -164,6 +167,7 @@ data class BlockDraft(
                     DraftWorkout(
                         id = w.id,
                         name = w.name,
+                        durationMinutes = w.durationMinutes,
                         rounds = w.supersets.associate { it.id to it.rounds },
                         exercises = w.exercises.map { p ->
                             DraftExercise(
@@ -286,20 +290,23 @@ fun DraftWorkout.deleteExercise(exerciseId: String): DraftWorkout {
 }
 
 /** Labels "1a", "1b", "2" of the exercises in order (FR-021). */
-fun DraftWorkout.labels(): List<String> {
+fun DraftWorkout.labels(): List<String> = exerciseLabels(exercises.map { it.supersetId })
+
+/** Labels "1a", "1b", "2" for exercises with these superset ids in workout order (004 FR-021). */
+fun exerciseLabels(supersetIds: List<String?>): List<String> {
     val labels = mutableListOf<String>()
     var number = 0
     var previous: String? = null
     var letter = 0
-    for (e in exercises) {
-        if (e.supersetId != null && e.supersetId == previous) {
+    for (supersetId in supersetIds) {
+        if (supersetId != null && supersetId == previous) {
             letter++
         } else {
             number++
             letter = 0
         }
-        labels += if (e.supersetId != null) "$number${'a' + letter}" else "$number"
-        previous = e.supersetId
+        labels += if (supersetId != null) "$number${'a' + letter}" else "$number"
+        previous = supersetId
     }
     return labels
 }
