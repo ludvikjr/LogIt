@@ -38,7 +38,8 @@ class LogValidator(private val blockValidator: BlockValidator) {
 
         val checkIn = input.checkIn
         val sleep = checkIn?.sleepHours
-        val sleepOk = sleep != null && sleep >= BigDecimal.ZERO && sleep <= SLEEP_MAX &&
+        // Every check-in answer is optional, the check-in can be skipped (006 FR-005).
+        val sleepOk = sleep == null || sleep >= BigDecimal.ZERO && sleep <= SLEEP_MAX &&
             sleep.multiply(BigDecimal(2)).stripTrailingZeros().scale() <= 0
         if (!sleepOk) err("checkIn.sleepHours", ProblemCode.CHECK_IN_INVALID)
         if ((checkIn?.pain?.length ?: 0) > TEXT_MAX) err("checkIn.pain", ProblemCode.CHECK_IN_INVALID)

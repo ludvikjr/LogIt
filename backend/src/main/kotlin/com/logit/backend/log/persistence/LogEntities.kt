@@ -45,7 +45,7 @@ class WorkoutLog(
     @Column(name = "logged_by_coach", nullable = false) var loggedByCoach: Boolean,
     /** Health data (constitution III): never written to logs. */
     @JavaType(SensitiveBigDecimalJavaType::class)
-    @Column(name = "sleep_hours", nullable = false, precision = 3, scale = 1) var sleepHours: BigDecimal,
+    @Column(name = "sleep_hours", precision = 3, scale = 1) var sleepHours: BigDecimal?,
     @JavaType(SensitiveStringJavaType::class) @Column(name = "pain", length = 500) var pain: String?,
     @JavaType(SensitiveStringJavaType::class) @Column(name = "other_factors", length = 500) var otherFactors: String?,
     @Column(name = "created_at", nullable = false, updatable = false) var createdAt: Instant,

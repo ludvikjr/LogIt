@@ -52,9 +52,9 @@ import com.logit.app.resources.ic_send_14
  * current block and open the client detail (004 FR-001, FR-002). The search field, the weeks
  * progress under a row and the "Needs attention" section of this frame belong to UC05/UC06.
  *
- * [self] is the logged-in coach when they have own training; tapping the item switches to client
- * mode ([onOpenOwnTraining], UC09 1a) and "Plan" opens their own client detail ([onPlanOwn], 004
- * FR-042). The coach is never counted among their clients.
+ * [self] is the logged-in coach when they have own training; tapping the item or "Plan" opens their
+ * own client detail like any other client ([onPlanOwn], 006 FR-040a). The coach is never counted
+ * among their clients.
  */
 @Composable
 fun ClientsScreen(
@@ -62,7 +62,6 @@ fun ClientsScreen(
     onInvite: () -> Unit,
     onResend: (InvitedClient) -> Unit,
     self: CurrentUser? = null,
-    onOpenOwnTraining: () -> Unit = {},
     onOpenClient: (String) -> Unit = {},
     onPlanOwn: () -> Unit = {},
 ) {
@@ -97,7 +96,7 @@ fun ClientsScreen(
             }
         }
 
-        if (self != null) OwnTrainingSection(self, state.ownTraining?.plan, onOpenOwnTraining, onPlanOwn)
+        if (self != null) OwnTrainingSection(self, state.ownTraining?.plan, onPlanOwn, onPlanOwn)
         if (state.loadFailed) FieldMessage(CoachMessages.LOAD_FAILED, isError = true)
         if (state.isEmpty) {
             LogItCard(verticalPadding = 16.dp) {

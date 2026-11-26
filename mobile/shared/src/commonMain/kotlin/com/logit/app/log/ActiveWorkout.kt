@@ -153,7 +153,7 @@ data class ActiveWorkout(
             finishedAt = maxOf(now, start),
             durationSeconds = duration,
             durationManual = manualDurationSeconds != null,
-            checkIn = checkIn ?: CheckIn(0.0),
+            checkIn = checkIn ?: CheckIn(),
             exercises = exercises.map { e ->
                 LoggedExerciseInput(
                     plannedExerciseId = e.plannedExerciseId,

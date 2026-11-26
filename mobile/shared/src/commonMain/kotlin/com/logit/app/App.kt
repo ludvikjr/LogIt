@@ -239,7 +239,6 @@ fun App(container: AppContainer) {
                                 onInvite = { nav.navigate(Route.InviteClient) },
                                 onResend = { nav.navigate(it.toResendRoute()) },
                                 self = user.takeIf { it.ownTrainingEnabled },
-                                onOpenOwnTraining = { container.sessions.setMode(AppMode.CLIENT) },
                                 onOpenClient = { nav.navigate(Route.ClientDetail(it)) },
                                 onPlanOwn = { nav.navigate(Route.ClientDetail(user.id)) },
                             )

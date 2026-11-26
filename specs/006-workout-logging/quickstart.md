@@ -21,7 +21,7 @@ single exercise with a range and a cap, and a timed exercise.
 
 | # | Story | Steps | Expected result |
 |---|-------|-------|-----------------|
-| 1 | US1 | As the client, Home → "Up next" → "Start workout" | Check-in "Before you start" with today, sleep required (146:10494) |
+| 1 | US1 | As the client, Home → "Up next" → "Start workout" | Check-in "Before you start" with today; every answer optional, "Start workout" also with nothing filled in (146:10494) |
 | 2 | US1 | Enter 7.5 h and a pain note, "Start workout" | Workout detail, time running from 0:00, superset collapsed, singles expanded (259:12993) |
 | 3 | US1 | In the single exercise enter 3 reps and 170 kg in set 1, "Fill remaining sets" | Sets 2 and 3 get 3 × 170, "3/3" with a check (354:14084) |
 | 4 | US1 | In the timed exercise fill only set 1 | "1/3"; set 2 and 3 stay empty |

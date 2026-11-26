@@ -53,7 +53,7 @@ abstract class LogApiTestSupport : BlockApiTestSupport() {
         id: UUID = UUID.randomUUID(),
         date: LocalDate = TODAY,
         exercises: List<LoggedEx>,
-        sleep: String = "7.5",
+        sleep: String? = "7.5",
         pain: String? = "Lower back is tight",
         durationSeconds: Int = 2852,
         manual: Boolean = false,
@@ -65,7 +65,7 @@ abstract class LogApiTestSupport : BlockApiTestSupport() {
         }
         val painJson = pain?.let { "\"$it\"" } ?: "null"
         return """{"id":"$id","date":"$date","startedAt":"2026-11-24T08:00:00Z","finishedAt":"2026-11-24T08:47:32Z",
-            "durationSeconds":$durationSeconds,"durationManual":$manual,"checkIn":{"sleepHours":$sleep,"pain":$painJson,"otherFactors":null},"exercises":[$es]}"""
+            "durationSeconds":$durationSeconds,"durationManual":$manual,"checkIn":{"sleepHours":${sleep ?: "null"},"pain":$painJson,"otherFactors":null},"exercises":[$es]}"""
     }
 
     fun postLog(token: String?, workoutId: UUID, json: String): ResultActionsDsl =

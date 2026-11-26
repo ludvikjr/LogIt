@@ -22,7 +22,7 @@ One performed workout of a block in a week (FR-018).
 | `duration_manual` | `boolean NOT NULL` | the time was entered by hand |
 | `logged_by` | `uuid NOT NULL` | FK `user_account`; the client or their coach |
 | `logged_by_coach` | `boolean NOT NULL` | FR-039 |
-| `sleep_hours` | `numeric(3,1) NOT NULL` | 0–24, step 0.5; health data (FR-004, FR-006) |
+| `sleep_hours` | `numeric(3,1)` | 0–24, step 0.5, optional (the check-in can be skipped, FR-005); health data (FR-004, FR-006) |
 | `pain` | `varchar(500)` | optional; health data |
 | `other_factors` | `varchar(500)` | optional; health data |
 | `created_at` | `timestamptz NOT NULL` | |

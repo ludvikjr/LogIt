@@ -132,7 +132,7 @@ components:
       description: |
         Code `VALIDATION_FAILED` with `errors` (`field` is a path such as `exercises[1].sets[0].amount`):
         - `LOG_DATE_INVALID` – the date is not a day of the current week (or of the previous week on the first day of a week) or is in the future (FR-003)
-        - `CHECK_IN_INVALID` – sleep missing or outside 0–24 in steps of 0.5, a text over 500 characters
+        - `CHECK_IN_INVALID` – sleep outside 0–24 in steps of 0.5, a text over 500 characters
         - `DURATION_INVALID` – duration outside 60 – 43 200 seconds or finish before start
         - `EXERCISE_NOT_IN_WORKOUT` – a planned exercise id of another workout
         - `EXERCISE_UNKNOWN` – an exercise id not in the library
@@ -177,10 +177,9 @@ components:
 
     CheckIn:
       type: object
-      description: Health data (FR-006); never logged.
-      required: [sleepHours]
+      description: Health data (FR-006); never logged. Every answer is optional, the check-in can be skipped (FR-005).
       properties:
-        sleepHours: { type: number, minimum: 0, maximum: 24, multipleOf: 0.5 }
+        sleepHours: { type: [number, 'null'], minimum: 0, maximum: 24, multipleOf: 0.5 }
         pain: { type: [string, 'null'], maxLength: 500 }
         otherFactors: { type: [string, 'null'], maxLength: 500 }
 

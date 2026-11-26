@@ -20,7 +20,10 @@
 - Q: Which date can a log entry have? → A: Today by default, or any day of the current week of the block that is not in the future.
 - Q: When is a change request sent? → A: Immediately after "Send request", together with the workout it was made in, so that the coach knows where to change it; it stays sent when the workout is discarded.
 - Q: What can the coach do when logging a workout for the client? → A: The same as the client (check-in, sets, swap, feedback), and the log entry is marked as filled in by the coach.
-- Q: Which set is the "top set" in the summary? → A: The set with the highest weight (ties: more reps); "Bodyweight" without weight, "Done" for timed and distance sets.
+- Q: Which set is the "top set" in the summary? → A: The set with the highest weight (ties: more reps); "0 kg" without weight, "Done" for timed and distance sets.
+- Q: Can the client skip the pre-workout check-in? → A: Yes. Every check-in answer is optional and "Start workout" is always possible; the summary shows only the answers given.
+- Q: What happens in the request sheet after the client chooses the proposed exercise? → A: The search and its results close and the chosen exercise is shown under "Suggest instead", so that the reason follows right below it; the client can choose another exercise.
+- Q: What does tapping the coach's own "(you)" item in the client list do? → A: It opens the coach's own client detail like any other client; switching to client mode stays in the profile. This replaces `003` FR-004 and `004` FR-042 for the item.
 - Q: How is the rating in the exercise feedback named and described? → A: "Actual RPE" 1–10 (to distinguish it from the prescribed RPE), described in four bands: 1–3 Easy, 4–6 Moderate, 7–8 Hard, 9–10 Very hard.
 
 ## Use Case Coverage *(mandatory)*
@@ -67,6 +70,7 @@ fulfil them.
 | FP09 | Pre-workout check-in visible to the coach | FR-004, FR-005 |
 | FP10 | Coach logs a workout on behalf of the client | FR-007, FR-037, FR-038, FR-039 |
 | FP11 | Comment, video and actual RPE on an exercise | FR-025, FR-026, FR-027 |
+| FP15 | Coach's own training | FR-040a |
 | NP02 | Access only to own data / own clients, checked on the server | FR-040, SC-005 |
 | NP10 | Health data, explicit consent, no health data in logs | FR-006 |
 | NP12 | No loss of entered values on failure, retry | FR-017, FR-017a, FR-019, FR-020, SC-003 |
@@ -77,7 +81,7 @@ fulfil them.
 
 ### User Story 1 - Log a workout (Priority: P1)
 
-The client opens the upcoming workout and chooses "Start workout". The pre-workout check-in asks for the date (today), the hours of sleep and, optionally, pain or soreness and anything else affecting today. After "Start workout" the workout detail shows the running workout time and the exercises: superset exercises collapsed with their prescription and the number of filled-in sets, other exercises expanded with the prescription, the coach's note and one row per set. The client fills in sets in any order by typing the reps (or time) and the weight; once the first set of an exercise is filled in, one button fills the remaining sets with the same values. Sets left empty are skipped. An exercise with all sets filled in is marked as completed. If the client forgets to finish the workout or logs it afterwards, they enter the workout time by hand. When done, the client chooses "Finish workout"; the workout is saved and the summary shows the duration, total volume, completed sets and exercises, the week's completion, the check-in answers and the best set of each exercise.
+The client opens the upcoming workout and chooses "Start workout". The pre-workout check-in asks for the date (today) and, optionally, the hours of sleep, pain or soreness and anything else affecting today; the client can also start the workout without answering. After "Start workout" the workout detail shows the running workout time and the exercises: superset exercises collapsed with their prescription and the number of filled-in sets, other exercises expanded with the prescription, the coach's note and one row per set. The client fills in sets in any order by typing the reps (or time) and the weight; once the first set of an exercise is filled in, one button fills the remaining sets with the same values. Sets left empty are skipped. An exercise with all sets filled in is marked as completed. If the client forgets to finish the workout or logs it afterwards, they enter the workout time by hand. When done, the client chooses "Finish workout"; the workout is saved and the summary shows the duration, total volume, completed sets and exercises, the week's completion, the check-in answers and the best set of each exercise.
 
 **Why this priority**: The main success scenario of UC04 and the core of the application: without it the plan has no results, and nothing for the coach to review.
 
@@ -86,7 +90,7 @@ The client opens the upcoming workout and chooses "Start workout". The pre-worko
 **Acceptance Scenarios**:
 
 1. **Given** the preview of a not yet completed workout of the current week, **When** the client chooses "Start workout", **Then** the check-in shows "Before you start", the workout name, the date (today), "Sleep last night" in hours 0–24 and the optional "Pain or soreness" and "Anything else affecting today?".
-2. **Given** the check-in, **When** the sleep is empty, **Then** the workout cannot be started; **When** the client enters 7.5 h and chooses "Start workout", **Then** the workout detail opens with the workout time running from 0:00 and "Started at {time}".
+2. **Given** the check-in, **When** nothing is filled in, **Then** "Start workout" is still possible and the summary later shows no "Before the workout"; **When** the client enters 7.5 h and chooses "Start workout", **Then** the workout detail opens with the workout time running from 0:00 and "Started at {time}".
 3. **Given** a workout with a superset of three exercises and three single exercises, **When** the workout detail opens, **Then** the superset exercises are collapsed showing "N sets · prescription" and "0/N", and the single exercises are expanded with the prescription, the coach's note and N set rows.
 4. **Given** an expanded exercise with 3 × 1–3 reps, Cap 180 kg, **When** it is shown, **Then** its set fields are empty with the hints "1–3" and "180", and "Fill remaining sets" is not available.
 5. **Given** the exercise, **When** the client enters 3 reps and 170 kg in set 1, **Then** the set is filled, the counter shows "1/3" and "Fill remaining sets" becomes available; **When** they choose it, **Then** sets 2 and 3 get 3 reps and 170 kg and the counter shows "3/3".
@@ -234,8 +238,8 @@ In the client detail the coach sees "This week" with the workouts of the current
 - **FR-001**: The workout preview of a not yet completed workout of the current block's current week MUST offer "Start workout"; the preview of a completed workout, of a past week or of the next block MUST NOT.
 - **FR-002**: A workout MUST be logged at most once per week of its block; a second log of the same workout in the same week MUST be refused.
 - **FR-003**: A log entry's date MUST be a day of the current week of the block that is not in the future; past weeks and finished blocks MUST NOT accept log entries. A workout of the previous week can still be saved on the first day of the next week (a workout finished after midnight), including on the day after the block's last day.
-- **FR-004**: The pre-workout check-in MUST show the workout name, the date (defaulting to today, changeable within FR-003), "Sleep last night" in hours (0–24, step 0.5, required), "Pain or soreness" (optional, at most 500 characters) and "Anything else affecting today?" (optional, at most 500 characters, e.g., stress, travel, illness, alcohol or nutrition).
-- **FR-005**: "Start workout" in the check-in MUST be possible only with the sleep filled in; it starts the workout time.
+- **FR-004**: The pre-workout check-in MUST show the workout name, the date (defaulting to today, changeable within FR-003), "Sleep last night" in hours (0–24, step 0.5, optional), "Pain or soreness" (optional, at most 500 characters) and "Anything else affecting today?" (optional, at most 500 characters, e.g., stress, travel, illness, alcohol or nutrition).
+- **FR-005**: "Start workout" in the check-in MUST be possible with any answers, including none (the check-in can be skipped); it starts the workout time.
 - **FR-006**: The check-in answers are health data: they MUST be visible only to the client and their coach and MUST NOT appear in application logs (constitution III).
 - **FR-007**: A workout logged by the coach MUST have the same check-in, filled in by the coach (Clarifications).
 
@@ -259,7 +263,7 @@ In the client detail the coach sees "This week" with the workouts of the current
 - **FR-018**: "Finish workout" MUST be possible with at least one filled set; it MUST save the log entry with the date, start and finish time, the check-in, the prescription the workout was logged against, the filled sets, the feedback and the swaps, and mark the workout as completed in the week of its date.
 - **FR-019**: If saving fails, the app MUST report "Can't save the workout. Check your connection and try again.", keep all values and offer a retry (8a; constitution IV).
 - **FR-020**: Saving MUST be idempotent: a retry after a save whose answer was lost MUST NOT create a second log entry.
-- **FR-021**: The summary MUST show "Workout complete", the workout name and date, the duration (finish minus start, or the time entered by hand, FR-016a), the total volume (sum of reps × weight over filled sets with reps and weight), "N of M" sets completed, "N of M" exercises completed, "This week" with the week and its completion, the check-in answers ("Before the workout") and, under "Exercises · top set", each exercise with its label and the best set: the set with the highest weight (ties: more reps), "Bodyweight" for sets without weight, "Done" for timed and distance sets.
+- **FR-021**: The summary MUST show "Workout complete", the workout name and date, the duration (finish minus start, or the time entered by hand, FR-016a), the total volume (sum of reps × weight over filled sets with reps and weight), "N of M" sets completed, "N of M" exercises completed, "This week" with the week and its completion, the check-in answers given ("Before the workout", hidden when none was given) and, under "Exercises · top set", each exercise with its label and the best set: the set with the highest weight (ties: more reps), "0 kg" for sets without weight, "Done" for timed and distance sets.
 
 **Completion**
 
@@ -286,7 +290,7 @@ In the client detail the coach sees "This week" with the workouts of the current
 
 **Change requests**
 
-- **FR-033**: The feedback sheet MUST offer "Request change" for an exercise of the plan (not for a swapped one); the request sheet MUST show the exercise "In your plan", "Suggest instead" with the library search, "Why?" (required, at most 500 characters) and "Send request", enabled with an exercise and a reason.
+- **FR-033**: The feedback sheet MUST offer "Request change" for an exercise of the plan (not for a swapped one); the request sheet MUST show the exercise "In your plan", "Suggest instead" with the library search, "Why?" (required, at most 500 characters) and "Send request", enabled with an exercise and a reason. Once an exercise is chosen, the search and its results MUST close and the chosen exercise MUST be shown under "Suggest instead" with the option to choose another one.
 - **FR-034**: Sending MUST immediately store the request for the coach with the workout and block it was made in, the planned exercise, the proposed exercise, the reason and the state "Pending"; the feedback sheet MUST then show "Change request" / "{exercise} instead" / "Sent to {coach} · waiting for reply" / "Pending".
 - **FR-035**: A sent request MUST stay sent when the workout is discarded; it MUST NOT change the plan or today's workout.
 - **FR-036**: If sending fails, the app MUST report "Can't send the request. Check your connection and try again." and keep the values.
@@ -297,11 +301,12 @@ In the client detail the coach sees "This week" with the workouts of the current
 - **FR-038**: "Log" MUST open the workout in the mode of logging on behalf of the client: "Logging for {client}", "Week N · {client} will see this was logged by {coach}.", the date (FR-003), the check-in (FR-004), the workout time, the exercises as in FR-008 – FR-016a with the swap and the feedback, and "Save workout for {client}". Change requests are not offered, because the coach changes the plan directly (`004`). In the coach's own training, "Log" opens the workout as the coach's own workout, as in US1.
 - **FR-039**: A log entry saved by the coach MUST be marked as filled in by the coach and shown as such to the client and the coach (summary, recent activity, client detail; FR-023, FR-024).
 - **FR-040**: Only the client and the coach of an active client (and a coach with own training for themselves) MUST be able to log a workout of the client; every other request MUST be refused.
+- **FR-040a**: Tapping the coach's own "(you)" item in the client list MUST open the coach's own client detail like any other client; switching to client mode stays in the profile (Clarifications; replaces `003` FR-004 and `004` FR-042 for the item).
 
 ### Key Entities
 
 - **Workout log (log entry)**: one performed workout of a block in a week: client, workout, week, date, start and finish time, duration (measured or entered by hand), who logged it (client or coach), the check-in, the logged exercises. Separate from the plan; never changed by plan edits.
-- **Check-in**: hours of sleep, pain or soreness, other factors; health data.
+- **Check-in**: hours of sleep, pain or soreness, other factors, each optional; health data.
 - **Logged exercise**: an exercise performed in a log entry with the copy of its prescription, the exercise performed (the swapped one) and the original planned exercise, its position and superset, the feedback (comment, actual RPE).
 - **Logged set**: number, achieved amount in the unit, weight.
 - **Change request**: client, the workout and block it was made in, planned exercise, proposed exercise, reason, state (Pending; the response is UC05), creation time.

@@ -129,12 +129,12 @@ class WorkoutLogService(
         val date = input.date!!
         val week = LogValidator.weekOf(block, date)
         if (logs.existsByWorkoutIdAndWeekNumber(workout.id, week)) throw ApiException(HttpStatus.CONFLICT, ProblemCode.WORKOUT_ALREADY_LOGGED)
-        val checkIn = input.checkIn!!
+        val checkIn = input.checkIn ?: CheckInDto()
         val log = WorkoutLog(
             id = input.id!!, clientId = clientId, blockId = block.id, workoutId = workout.id, weekNumber = week, logDate = date,
             startedAt = input.startedAt!!, finishedAt = input.finishedAt!!, durationSeconds = input.durationSeconds!!,
             durationManual = input.durationManual!!, loggedBy = caller.id, loggedByCoach = byCoach,
-            sleepHours = checkIn.sleepHours!!, pain = checkIn.pain?.trim()?.ifEmpty { null },
+            sleepHours = checkIn.sleepHours, pain = checkIn.pain?.trim()?.ifEmpty { null },
             otherFactors = checkIn.otherFactors?.trim()?.ifEmpty { null }, createdAt = clock.instant(),
         )
         try {
@@ -187,7 +187,7 @@ class WorkoutLogService(
             durationManual = log.durationManual,
             loggedByCoach = log.loggedByCoach,
             loggedByName = users.findByIdOrNull(log.loggedBy)?.firstName.orEmpty(),
-            checkIn = CheckInDto(log.sleepHours.stripTrailingZeros(), log.pain, log.otherFactors),
+            checkIn = CheckInDto(log.sleepHours?.stripTrailingZeros(), log.pain, log.otherFactors),
             exercises = items.map { e ->
                 LoggedExerciseDto(
                     id = e.id,

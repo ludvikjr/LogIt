@@ -47,6 +47,17 @@ class LogApiIntegrationTest : LogApiTestSupport() {
     }
 
     @Test
+    fun `a workout is logged with the check-in skipped`() {
+        val f = fixture()
+        postLog(f.clientToken, f.workoutId, logJson(exercises = listOf(LoggedEx(f.planned[0], sets = listOf("6" to "80"))), sleep = null, pain = null))
+            .andExpect {
+                status { isCreated() }
+                jsonPath("$.checkIn.sleepHours") { value(null as Any?) }
+                jsonPath("$.checkIn.pain") { value(null as Any?) }
+            }
+    }
+
+    @Test
     fun `a workout is logged once per week, only in the current week and not in the future`() {
         val f = fixture(startedDaysAgo = 9) // week 2 started 2 days ago
         postLog(f.clientToken, f.workoutId, simpleLog(f, date = TODAY.minusDays(3))).andExpect {

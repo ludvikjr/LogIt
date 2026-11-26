@@ -43,9 +43,11 @@ data class LoggedExerciseInput(
     val actualRpe: Int? = null,
 )
 
-/** Health data (006 FR-006): never printed. */
+/** Health data (006 FR-006): never printed. Every answer is optional, the check-in can be skipped (FR-005). */
 @Serializable
-data class CheckIn(val sleepHours: Double, val pain: String? = null, val otherFactors: String? = null) {
+data class CheckIn(val sleepHours: Double? = null, val pain: String? = null, val otherFactors: String? = null) {
+    val isEmpty: Boolean get() = sleepHours == null && pain == null && otherFactors == null
+
     override fun toString() = "CheckIn(***)"
 }
 

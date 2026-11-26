@@ -125,15 +125,23 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit) {
                 SegmentedProgress(List(log.week.planned) { if (it < log.week.done) colors.accentPrimary else colors.bgInset })
             }
         }
-        ContentSectionTitle("Before the workout")
-        LogItCard {
-            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconTile(Res.drawable.ic_moon_18, colors.accentPrimary, colors.accentPrimarySoft, 36.dp, 18.dp, 11.dp)
-                LogItText("Sleep last night", LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f))
-                StatusChip("${BlockTexts.number(log.checkIn.sleepHours)} h", colors.bgInset, colors.textPrimary)
+        // Only the answers given; a skipped check-in has no section (006 FR-021).
+        val checkIn = log.checkIn
+        if (!checkIn.isEmpty) {
+            ContentSectionTitle("Before the workout")
+            LogItCard {
+                checkIn.sleepHours?.let { hours ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconTile(Res.drawable.ic_moon_18, colors.accentPrimary, colors.accentPrimarySoft, 36.dp, 18.dp, 11.dp)
+                        LogItText("Sleep last night", LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f))
+                        StatusChip("${BlockTexts.number(hours)} h", colors.bgInset, colors.textPrimary)
+                    }
+                }
+                checkIn.pain?.let { CheckInRow(Res.drawable.ic_activity_18, "Pain or soreness", it, divider = checkIn.sleepHours != null) }
+                checkIn.otherFactors?.let {
+                    CheckInRow(Res.drawable.ic_message_18, "Anything else affecting today", it, divider = checkIn.sleepHours != null || checkIn.pain != null)
+                }
             }
-            log.checkIn.pain?.let { CheckInRow(Res.drawable.ic_activity_18, "Pain or soreness", it) }
-            log.checkIn.otherFactors?.let { CheckInRow(Res.drawable.ic_message_18, "Anything else affecting today", it) }
         }
         ContentSectionTitle("Exercises · top set")
         LogItCard {
@@ -146,7 +154,7 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit) {
                         LogItText(t.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
                         LogItText(listOfNotNull(t.prescription, t.swappedFrom?.let { "swapped from $it" }).joinToString(" · "), LogItTheme.typography.caption, colors.textSecondary)
                     }
-                    val muted = t.value == "Bodyweight" || t.value == "Done" || t.value == "Skipped"
+                    val muted = t.value == "Done" || t.value == "Skipped"
                     LogItText(t.value, LogItTheme.typography.bodyStrong, if (muted) colors.textSecondary else colors.textPrimary)
                 }
                 if (i < s.topSets.lastIndex) LogItDivider()
@@ -156,9 +164,9 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit) {
 }
 
 @Composable
-private fun CheckInRow(icon: org.jetbrains.compose.resources.DrawableResource, title: String, text: String) {
+private fun CheckInRow(icon: org.jetbrains.compose.resources.DrawableResource, title: String, text: String, divider: Boolean) {
     val colors = LogItTheme.colors
-    LogItDivider()
+    if (divider) LogItDivider()
     Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         IconTile(icon, colors.accentPrimary, colors.accentPrimarySoft, 36.dp, 18.dp, 11.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

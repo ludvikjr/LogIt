@@ -49,14 +49,14 @@ object WorkoutSummaryRules {
             .roundToLong()
 
     /**
-     * The best set: the highest weight, ties more reps; "Bodyweight" without a weight; "Done" for
+     * The best set: the highest weight, ties more reps; "0 kg" without a weight; "Done" for
      * timed, distance and calorie sets; "Skipped" without sets.
      */
     fun topSetValue(e: LoggedExercise): String {
         if (e.sets.isEmpty()) return "Skipped"
         if (e.prescription.unit != AmountUnit.REPS) return "Done"
         val best = e.sets.maxWith(compareBy<LoggedSet>({ it.weightKg ?: -1.0 }, { it.amount }))
-        return best.weightKg?.let { "${BlockTexts.number(it)} kg" } ?: "Bodyweight"
+        return "${BlockTexts.number(best.weightKg ?: 0.0)} kg"
     }
 
     private fun prescriptionText(e: LoggedExercise): String {
