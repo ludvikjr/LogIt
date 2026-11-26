@@ -25,8 +25,11 @@ import java.util.UUID
 @RestController
 class ExerciseController(private val exercises: ExerciseRepository) {
 
-    /** The whole library; the app searches and filters it locally (research R2). */
-    @GetMapping("/api/v1/coach/exercises")
+    /**
+     * The whole library; the app searches and filters it locally (research R2). Clients read it too,
+     * for swaps and change requests (006), so it is also served outside `/coach`.
+     */
+    @GetMapping("/api/v1/coach/exercises", "/api/v1/exercises")
     @Transactional(readOnly = true)
     fun all(): List<ExerciseDto> = exercises.findAllWithGroups().map(ExerciseDto::from)
 }

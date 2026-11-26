@@ -91,6 +91,7 @@ class MyPlanService(
             exercises = planned.map { p ->
                 ClientExerciseDto(
                     id = p.id,
+                    exerciseId = p.exerciseId,
                     exerciseName = names.getValue(p.exerciseId),
                     supersetId = p.supersetId,
                     sets = p.sets,

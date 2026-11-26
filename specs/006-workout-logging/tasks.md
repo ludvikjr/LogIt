@@ -41,7 +41,7 @@ tested independently.
 **Purpose**: icons and the UI test dependency
 
 - [ ] T001 [P] Export the icons listed in plan.md (Design Mapping → Tokens) from the frames into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 259:12993, 261:13140, 354:14084]
-- [ ] T002 [P] Add `org.jetbrains.compose.ui:ui-test` to `commonTest` of `mobile/shared/build.gradle.kts` (version catalog `mobile/gradle/libs.versions.toml`) for the UI test of the main flow (constitution VII)
+- [X] T002 [P] Add `org.jetbrains.compose.ui:ui-test` to `commonTest` of `mobile/shared/build.gradle.kts` (version catalog `mobile/gradle/libs.versions.toml`) for the UI test of the main flow (constitution VII)
 
 ---
 
@@ -64,9 +64,9 @@ the workout in progress model and store, routes
 
 ### Mobile
 
-- [ ] T010 [P] `LogApi` in `app/log/LogApi.kt` with the serializable models of contracts/logging-api.yaml, calls through `authorized`, and `FakeLogApi` in `app-test/testing/Fakes.kt`; new fields of the `005` models (`WeekStatus.logs`, `WorkoutSummary.completedOn`, `logId`) and `004` `ClientDetail.thisWeek`
-- [ ] T011 [P] `ActiveWorkout` model and rules in `app/log/ActiveWorkout.kt` (data-model.md, Device; research R4 – R6): created from the workout snapshot of the preview (or the coach's block), per exercise the performed exercise, set values, feedback; filling and clearing a set, "Fill remaining sets" from the first set, filled count and completion of an exercise, elapsed time and the time entered by hand, conversion to `WorkoutLogInput` with only filled sets; tests in `app-test/log/ActiveWorkoutTest.kt`
-- [ ] T012 [P] `ActiveWorkoutStore` in `app/log/ActiveWorkoutStore.kt` (interface, JSON, one per user) with `AndroidActiveWorkoutStore` in `mobile/shared/src/androidMain/kotlin/com/logit/app/log/` (Keystore AES-GCM as `AndroidSessionStore`) and `KeychainActiveWorkoutStore` in `mobile/shared/src/iosMain/kotlin/com/logit/app/log/` (as `KeychainSessionStore`), wired in `AppContainer` and the platform entry points; cleared on logout; round-trip test with an in-memory store in `app-test/log/ActiveWorkoutStoreTest.kt`
+- [X] T010 [P] `LogApi` in `app/log/LogApi.kt` with the serializable models of contracts/logging-api.yaml, calls through `authorized`, and `FakeLogApi` in `app-test/testing/Fakes.kt`; new fields of the `005` models (`WeekStatus.logs`, `WorkoutSummary.completedOn`, `logId`) and `004` `ClientDetail.thisWeek`
+- [X] T011 [P] `ActiveWorkout` model and rules in `app/log/ActiveWorkout.kt` (data-model.md, Device; research R4 – R6): created from the workout snapshot of the preview (or the coach's block), per exercise the performed exercise, set values, feedback; filling and clearing a set, "Fill remaining sets" from the first set, filled count and completion of an exercise, elapsed time and the time entered by hand, conversion to `WorkoutLogInput` with only filled sets; tests in `app-test/log/ActiveWorkoutTest.kt`
+- [X] T012 [P] `ActiveWorkoutStore` in `app/log/ActiveWorkoutStore.kt` (interface, JSON, one per user) with `AndroidActiveWorkoutStore` in `mobile/shared/src/androidMain/kotlin/com/logit/app/log/` (Keystore AES-GCM as `AndroidSessionStore`) and `KeychainActiveWorkoutStore` in `mobile/shared/src/iosMain/kotlin/com/logit/app/log/` (as `KeychainSessionStore`), wired in `AppContainer` and the platform entry points; cleared on logout; round-trip test with an in-memory store in `app-test/log/ActiveWorkoutStoreTest.kt`
 - [ ] T013 [P] Design-system components in `app/designsystem/components/`: `SetRow` (Empty and Logged, badge, amount field with unit, weight field with "kg", hints) and `TextArea` [Figma: 259:12993, 146:10494]
 - [ ] T014 Navigation in `app/navigation/Route.kt` and `app/App.kt`: `Route.LogFlow(workoutId, clientId?)` graph whose entry owns one `WorkoutLogViewModel` (check-in, workout, feedback, request change, swap picker), `Route.LogSummary(logId, coach)`; a workout in progress found at app start opens the workout; the routes require a session
 
@@ -87,7 +87,7 @@ the workout in progress model and store, routes
 
 ### Mobile for User Story 1
 
-- [ ] T017 [P] [US1] `WorkoutSummaryRules` in `app/log/WorkoutSummaryRules.kt` (research R8, FR-021): duration, total volume, sets and exercises completed, top set (highest weight, ties more reps, "Bodyweight", "Done"); tests in `app-test/log/WorkoutSummaryRulesTest.kt`
+- [X] T017 [P] [US1] `WorkoutSummaryRules` in `app/log/WorkoutSummaryRules.kt` (research R8, FR-021): duration, total volume, sets and exercises completed, top set (highest weight, ties more reps, "Bodyweight", "Done"); tests in `app-test/log/WorkoutSummaryRulesTest.kt`
 - [ ] T018 [US1] `WorkoutLogViewModel` in `app/log/WorkoutLogViewModel.kt`: start from the preview snapshot with the check-in (sleep required, date within FR-003), restore from the store, every change saved to the store, finish (at least one set) with save, failure with retry using the same id, clearing the store after the save, `409` and a closed week offering only discarding (FR-017a); tests in `app-test/log/WorkoutLogViewModelTest.kt`
 - [ ] T019 [US1] "Start workout" in `app/plan/WorkoutPreviewScreen.kt` for a not completed workout of the current week only (FR-001) and `CheckInSheet` in `app/log/CheckInSheet.kt` [Figma: 261:12903, 146:10494]
 - [ ] T020 [US1] `WorkoutLogScreen` in `app/log/WorkoutLogScreen.kt` with `WorkoutTimerHero`, `SupersetLogCard`, `ExerciseLogCard` (collapsed/expanded, counter, set table, "Fill remaining sets") and the save error; `WorkoutTimeDialog` in `app/log/WorkoutTimeDialog.kt` [Figma: 259:12993, 269:13789, 265:13328, 354:14084, 354:14381, 354:15237, 354:15379]

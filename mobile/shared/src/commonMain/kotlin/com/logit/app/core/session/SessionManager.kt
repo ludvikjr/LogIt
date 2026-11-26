@@ -34,6 +34,9 @@ interface SessionStore {
 
 /** Holds the current session; the app shows the login screen whenever it becomes null. */
 class SessionManager(private val store: SessionStore, private val api: AuthApi) {
+    /** Called on an explicit logout, e.g. to delete the workout in progress (006 FR-017). */
+    var onLogout: () -> Unit = {}
+
     private val _session = MutableStateFlow(store.load())
     val session: StateFlow<StoredSession?> = _session.asStateFlow()
 
@@ -71,6 +74,7 @@ class SessionManager(private val store: SessionStore, private val api: AuthApi) 
     suspend fun logout() {
         val current = _session.value ?: return
         clear()
+        onLogout()
         api.logout(current.token)
     }
 
@@ -83,4 +87,23 @@ class SessionManager(private val store: SessionStore, private val api: AuthApi) 
         store.clear()
         _session.value = null
     }
+}
+
+/** [SessionStore] on top of an encrypted text store; unreadable data is discarded. */
+class TextSessionStore(private val store: com.logit.app.core.storage.SecureTextStore) : SessionStore {
+    private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+
+    override fun load(): StoredSession? {
+        val text = store.read() ?: return null
+        return try {
+            json.decodeFromString(StoredSession.serializer(), text)
+        } catch (_: Exception) {
+            store.delete()
+            null
+        }
+    }
+
+    override fun save(session: StoredSession) = store.write(json.encodeToString(StoredSession.serializer(), session))
+
+    override fun clear() = store.delete()
 }

@@ -28,8 +28,11 @@ data class WorkoutSummary(
     val durationMinutes: Int? = null,
     val exerciseCount: Int,
     val supersetCount: Int,
-    /** False until UC04 (005 research R3). */
+    /** Logged in the current week (006 research R7). */
     val doneThisWeek: Boolean = false,
+    val completedOn: LocalDate? = null,
+    val logId: String? = null,
+    val loggedByCoach: Boolean = false,
 )
 
 /** Values of `ClientBlock.status`. */
@@ -80,6 +83,8 @@ data class ClientExercise(
     val rpe: Rpe? = null,
     val weight: Weight? = null,
     val note: String? = null,
+    /** Library exercise of the plan (needed to log and swap it, 006). */
+    val exerciseId: String = "",
 )
 
 @Serializable
@@ -91,6 +96,9 @@ data class ClientWorkout(
     val coach: Coach,
     val supersets: List<SupersetInput> = emptyList(),
     val exercises: List<ClientExercise> = emptyList(),
+    /** Logged in the current week; "Start workout" only when false (006 FR-001). */
+    val doneThisWeek: Boolean = false,
+    val logId: String? = null,
 )
 
 /** Endpoints of 005 contracts/plan-api.yaml, called with the current session. */
