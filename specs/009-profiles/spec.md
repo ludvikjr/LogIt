@@ -1,0 +1,194 @@
+# Feature Specification: Profile of the Client and the Coach
+
+**Feature ID**: `009-profiles`
+
+**Created**: 2026-11-27
+
+**Status**: Draft
+
+**Input**: Profile of the client and of the coach as designed in Figma (Profile 129:9625, Coach –
+Profile 202:12513), the screens not covered by any single use case (they host UC09 switching to own
+training and UC10 logging out). The coach profile has no Account section (moved to TBD,
+`docs/use-cases/deferred.md`); localization is deferred (constitution 1.5.1). Builds on 001–008.
+
+**Use cases**: UC09 (steps 1–2), UC10 (5a), UC01 (trigger)
+
+## Use Case Coverage *(mandatory)*
+
+The profile is the screen where UC09 starts and where UC10 5a logs the user out. Today it shows
+only the mode switch and "Log out" (`001`, `003`). This feature completes the screen as designed:
+it presents data that already exists (the user, the coach, the current block, the coach's clients)
+and links to functions delivered by other features. It adds no new function of its own
+(constitution I); functions shown in Figma without a use case are listed in Out of Scope.
+
+| UC | Scenario | Story | Requirements |
+|----|----------|-------|--------------|
+| UC09 | 1–2 – the coach goes to the profile; it shows the switch to own training and the current week of the own plan | US2 | FR-008, FR-009 |
+| UC10 | 5a – logout from the profile | US1, US2 | FR-006 |
+| UC01 | Trigger – the coach chooses to invite a new client (also from the profile) | US2 | FR-010 |
+
+### Out of Scope
+
+- The "Account" section of the coach's profile (Notifications, Units, Language) – no use case;
+  moved to the TBD page and `docs/use-cases/deferred.md`. Localization of the app is deferred
+  (constitution, Technical Constraints).
+- "Export all results" of the coach's profile – delivered with exporting results (UC07, 1a.1).
+- Editing the profile (the pencil button) – [NEEDS CLARIFICATION: Editing the profile has no use
+  case. Leave it out and move the button to TBD, or extend a use case (e.g. UC11) with editing the
+  name?]
+- The client's "Account" section (Notifications, Language) and the "Units" row of "Training" – [NEEDS
+  CLARIFICATION: Treat them like the coach's Account section (leave out, TBD), or keep "Units" as a
+  read-only "kg"?]
+- The message button on the client's coach card and the coach's "Exercise library" row – [NEEDS
+  CLARIFICATION: Both have no use case (there is no messaging; the library is browsed only while
+  building a block, UC02). Leave both out (TBD), or keep "Exercise library" with the number of
+  exercises opening the library for browsing?]
+- The profile of a coach in own training (client mode) – stays as in `003`: switching back is in the
+  training mode bar; the profile there shows "Log out" only.
+
+## Requirements Coverage *(mandatory)*
+
+Functional (FP) and non-functional (NP) requirements of the thesis (`docs/requirements.md`)
+covered by this feature, with the requirements and success criteria of this spec that
+fulfil them.
+
+| Requirement | Summary | Covered by |
+|-------------|---------|------------|
+| FP02 | Inviting a new client | FR-010 |
+| FP03 | Login, features of the user's role, password reset | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-009, FR-012 |
+| FP15 | Coach's own training | FR-008 |
+| NP02 | Access only to own data / own clients, checked on the server | FR-011 |
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The client sees their profile (Priority: P1)
+
+The client opens the Profile tab and sees who they are and since when they train in LogIt, who
+their coach is, which plan they follow, and can log out.
+
+**Why this priority**: the client's Profile tab is the only tab without content today; it carries
+the logout of UC10.
+
+**Independent Test**: as an active client with a current block, open the Profile tab: the card with
+the initials, the name and "Client since {month year}", the coach, "Current plan" with the block
+name opening the block detail, and "Log out".
+
+**Acceptance Scenarios**:
+
+1. **Given** an active client activated in July 2026, **When** they open the Profile tab, **Then**
+   the profile shows "Account", "Profile", the avatar with the initial, the first name and "Client
+   since July 2026".
+2. **Given** the client's coach David, **When** the profile is shown, **Then** the "Coach" section
+   shows David's initial, "David" and "Your coach".
+3. **Given** a current block "Strength Foundations", **When** the client taps "Current plan",
+   **Then** the block detail of `005` opens.
+4. **Given** no current block, **When** the profile is shown, **Then** "Current plan" shows "No
+   plan" and does not open anything.
+5. **Given** the profile, **When** the client taps "Log out", **Then** the client is logged out and
+   sees the login screen (UC10 5a).
+
+---
+
+### User Story 2 - The coach sees their profile (Priority: P1)
+
+The coach opens the Profile tab and sees their name, since when they coach, how many clients they
+have, how many blocks are running and how many workouts they have reviewed; they can switch to own
+training, invite a client and log out.
+
+**Why this priority**: the coach's profile hosts UC09 and UC10 5a.
+
+**Independent Test**: as a coach with clients, open the Profile tab and check the card, the totals,
+"Mode", "Coaching" and "Log out".
+
+**Acceptance Scenarios**:
+
+1. **Given** a coach David Černý registered in March 2026, **When** they open the Profile tab,
+   **Then** the card shows the avatar, "David Černý", "Coach since March 2026" and the tiles
+   "Clients", "Blocks running" and "Reviewed".
+2. **Given** 6 active clients, 5 of them with a current block, and 214 reviewed workouts, **When**
+   the profile is shown, **Then** the tiles show 6, 5 and 214.
+3. **Given** a coach with own training, **When** the profile is shown, **Then** "Mode" shows "Switch
+   to My training" with "Your own plan · Week 3 of 6" and switches to client mode (UC09).
+4. **Given** a coach without own training, **When** the profile is shown, **Then** the "Mode"
+   section is not shown.
+5. **Given** the profile, **When** the coach taps "Invite client", **Then** the invite sheet of `002`
+   opens (UC01).
+6. **Given** the profile, **When** the coach taps "Log out", **Then** they are logged out (UC10 5a).
+
+### Edge Cases
+
+- The coach's own training is not one of their clients: it counts neither in "Clients" nor in
+  "Blocks running".
+- A client whose collaboration ended (`004`) is not counted in "Clients" or "Blocks running".
+- A workout reviewed by the coach counts once in "Reviewed", however many comments it has.
+- The profile cannot be loaded (no connection): the header, the name from the login and "Log out"
+  stay available; the other sections show the load error with a retry, so the user can always log
+  out.
+- A user without a last name shown in the design (the client): the card shows the first name only,
+  as in Figma.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The client's profile MUST show the overline "Account", the title "Profile", a card with
+  the avatar (initial), the first name and "Client since {Month Year}" from the month the client's
+  account was activated.
+- **FR-002**: The client's profile MUST show the "Coach" section with the coach's initial, first name
+  and "Your coach".
+- **FR-003**: The client's profile MUST show the "Training" section with "Current plan" and the name
+  of the current block opening its detail (`005`), or "No plan" without a current block.
+- **FR-004**: The coach's profile MUST show the overline "Account", the title "Profile", a card with
+  the avatar, the full name, "Coach since {Month Year}" from the month of registration (UC11) and the
+  tiles "Clients" (active clients), "Blocks running" (active clients with a current block) and
+  "Reviewed" (workouts of the coach's clients with sent feedback, `007`).
+- **FR-005**: The totals MUST NOT count the coach's own training or clients whose collaboration
+  ended.
+- **FR-006**: Both profiles MUST end with "Log out", which logs the user out (UC10 5a); "Log out" MUST
+  stay available when the rest of the profile fails to load.
+- **FR-007**: Both profiles MUST be read-only: the data shown is changed only by the features that
+  own it.
+- **FR-008**: The coach's profile MUST show the "Mode" section with "Switch to My training" and the
+  own plan's block and week (`003`, `004`) only when the coach has own training (UC09 1–2).
+- **FR-009**: The coach's profile MUST NOT show the "Account" section (deferred).
+- **FR-010**: The coach's profile MUST show the "Coaching" section with "Invite client" opening the
+  invite sheet of `002` (UC01).
+- **FR-011**: The data of the profile MUST be available only to the user themselves; a coach's
+  totals cover only their own clients (constitution III).
+- **FR-012**: When the profile cannot be loaded, it MUST show the load error with a retry.
+
+### Key Entities
+
+- **Client profile**: first name, activation month, the coach's first name, the current block (id,
+  name) or none.
+- **Coach profile**: first and last name, registration month, the number of active clients, of
+  active clients with a current block and of reviewed workouts.
+
+## UI Reference *(mandatory if the feature has UI)*
+
+| Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
+|----------------|-------------------------|-------|-----------------------|
+| Client – Profile | 129:9625 | US1 | "Account", "Profile"; card: avatar, "{first name}", "Client since {Month Year}"; "Coach": avatar, "{coach first name}", "Your coach"; "Training": "Current plan" "{block name}"; "Log out" (destructive) |
+| Coach – Profile | 202:12513 | US2 | "Account", "Profile"; card: avatar, "{full name}", "Coach since {Month Year}", tiles "Clients", "Blocks running", "Reviewed"; "Mode": "Switch to My training", "Your own plan · Week {n} of {N}"; "Coaching": "Invite client"; "Log out" (secondary) |
+| Load error of the profile | [MISSING DESIGN: profile load error] | US1, US2 | the load error with a retry as on other tabs (`005`) |
+
+**Figma components used**: Screen heading, Card, List section and rows with icon tiles, Mode switch
+row, Avatar, Button (Destructive, Secondary), Tab bar.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A client finds the name of their coach and of their current plan on the Profile tab in
+  one tap from any tab.
+- **SC-002**: The coach's totals match the counts of active clients, running blocks and reviewed
+  workouts in 100 % of the checked test data sets.
+- **SC-003**: Logging out from the profile works in 100 % of attempts, including without a
+  connection to the server.
+
+## Assumptions
+
+- "Client since" uses the month the client activated the account (`002`); "Coach since" the month
+  the coach registered (`001`).
+- The coach's own training and its block are not a client of the coach (`003`).
+- Figma's numbers (6, 5, 214, "142 exercises") are sample data.
