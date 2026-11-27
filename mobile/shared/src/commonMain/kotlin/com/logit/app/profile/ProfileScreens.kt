@@ -44,7 +44,7 @@ fun ClientProfileScreen(viewModel: ClientProfileViewModel, firstName: String, on
     val colors = LogItTheme.colors
     val profile = state.value
     ProfileLayout {
-        ProfileCard(profile?.firstName ?: firstName, profileInitial(profile?.firstName ?: firstName), profile?.let { ProfileTexts.since("Client", it.clientSince) }, Res.drawable.ic_calendar_14)
+        ProfileCard(profile?.firstName ?: firstName, profileInitial(profile?.firstName ?: firstName), profile?.let { ProfileTexts.since("Client", it.clientSince) }, Res.drawable.ic_calendar_14, extraSpace = true)
         if (profile != null) {
             profile.coach?.let { coach ->
                 ListSection("Coach") {
