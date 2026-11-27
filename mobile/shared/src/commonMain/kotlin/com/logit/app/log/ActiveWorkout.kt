@@ -37,7 +37,15 @@ data class AddedRequest(val proposedName: String, val reason: String, val propos
 
 /** A video of an exercise of the workout in progress (010 FR-023). */
 @Serializable
-data class ActiveVideo(val id: String, val setNumber: Int, val durationSeconds: Int)
+data class ActiveVideo(
+    val id: String,
+    val setNumber: Int,
+    val durationSeconds: Int,
+    /** The picked file, so a failed upload can be retried after the app restarts (research R4). */
+    val source: String = "",
+    val created: Boolean = false,
+    val uploaded: Boolean = false,
+)
 
 /** An exercise of the workout in progress with its prescription snapshot (006 FR-011). */
 @Serializable
@@ -187,6 +195,13 @@ data class ActiveWorkout(
     fun addVideo(key: String, video: ActiveVideo) = update(key) { it.copy(videos = it.videos + video) }
 
     fun removeVideo(key: String, id: String) = update(key) { e -> e.copy(videos = e.videos.filterNot { it.id == id }) }
+
+    /** Keeps the upload progress of a video with the workout (research R4). */
+    fun markVideo(id: String, created: Boolean, uploaded: Boolean) = copy(
+        exercises = exercises.map { e ->
+            if (e.videos.none { it.id == id }) e else e.copy(videos = e.videos.map { if (it.id == id) it.copy(created = created, uploaded = uploaded) else it })
+        },
+    )
 
     private fun update(key: String, change: (ActiveExercise) -> ActiveExercise) =
         copy(exercises = exercises.map { if (it.key == key) change(it) else it })

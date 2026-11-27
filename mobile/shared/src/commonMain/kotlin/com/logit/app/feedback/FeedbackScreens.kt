@@ -81,7 +81,7 @@ object FeedbackTexts {
     const val FEEDBACK_FAILED = "Can't send the feedback. Check your connection and try again."
     const val ALREADY_REVIEWED = "This workout has already been reviewed."
     const val UNSENT_FIRST = "Send or delete the unsent comment before you send the feedback."
-    const val WAITING_NOTE = "A workout shows up here when the client leaves a comment or asks to change an exercise. Plain finished workouts don't."
+    const val WAITING_NOTE = "A workout shows up here when the client leaves a comment, uploads a video or asks to change an exercise. Plain finished workouts don't."
     const val REVIEWED_NOTE = "Reviewed workouts stay here for 30 days. Older feedback is in each client's past blocks."
 
     fun weekday(date: kotlinx.datetime.LocalDate) = date.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }

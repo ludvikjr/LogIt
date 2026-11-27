@@ -10,6 +10,7 @@ import com.logit.app.block.PickerUi
 import com.logit.app.core.network.ApiResult
 import com.logit.app.video.PickedVideo
 import com.logit.app.video.UploadQueue
+import com.logit.app.video.UploadStatus
 import com.logit.app.video.UploadState
 import com.logit.app.video.VideoRules
 import kotlin.time.Clock
@@ -77,6 +78,20 @@ class WorkoutLogViewModel(
     private val workout get() = _state.value.workout
 
     init {
+        // 010 research R4: videos of a restored workout get their upload state back, and the
+        // progress of every upload is kept with the workout.
+        uploads?.let { queue ->
+            initial.exercises.flatMap { it.videos }.forEach { v -> queue.restore(v.id, v.source, v.setNumber, v.durationSeconds, v.created, v.uploaded) }
+            viewModelScope.launch {
+                queue.states.collect { states ->
+                    workout.exercises.flatMap { it.videos }.forEach { v ->
+                        val u = states[v.id] ?: return@forEach
+                        val uploaded = u.status == UploadStatus.UPLOADED
+                        if (u.created != v.created || uploaded != v.uploaded) change { it.markVideo(v.id, u.created, uploaded) }
+                    }
+                }
+            }
+        }
         if (tick) viewModelScope.launch {
             while (isActive) {
                 delay(1_000)
@@ -149,7 +164,7 @@ class WorkoutLogViewModel(
         val id = newLogId()
         queue.add(id, picked.source, setNumber, picked.durationSeconds)
         _state.update { it.copy(pickedVideo = null) }
-        change { it.addVideo(key, ActiveVideo(id, setNumber, picked.durationSeconds)) }
+        change { it.addVideo(key, ActiveVideo(id, setNumber, picked.durationSeconds, picked.source)) }
     }
 
     fun removeVideo(key: String, id: String) {
@@ -217,7 +232,8 @@ class WorkoutLogViewModel(
             return
         }
         _state.update { it.copy(saving = true, saveFailed = false) }
-        val input = workout.toInput(clock()) { id -> uploads?.created(id) ?: false }
+        val created = workout.exercises.flatMap { it.videos }.filter { it.created }.map { it.id }.toSet()
+        val input = workout.toInput(clock()) { id -> id in created || uploads?.created(id) == true }
         viewModelScope.launch {
             val forClient = workout.loggingFor
             val result = if (forClient == null) api.saveOwn(workout.workoutId, input) else api.saveForClient(forClient.clientId, workout.workoutId, input)

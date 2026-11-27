@@ -24,10 +24,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.Clock
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.effect.Presentation
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultAssetLoaderFactory
+import androidx.media3.transformer.DefaultDecoderFactory
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
@@ -89,7 +95,10 @@ class AndroidVideoReducer(private val context: Context) : VideoReducer {
         val uri = Uri.parse(source)
         val dir = File(context.cacheDir, "videos").apply { mkdirs() }
         val output = File(dir, "${UUID.randomUUID()}.mp4")
-        withContext(Dispatchers.Main) { export(uri, output) }
+        // Some hardware decoders (e.g. of emulators) fail during the export; the second attempt prefers software ones.
+        withContext(Dispatchers.Main) {
+            runCatching { export(uri, output, preferSoftware = false) }.getOrElse { export(uri, output, preferSoftware = true) }
+        }
         return withContext(Dispatchers.IO) {
             MediaMetadataRetriever().use { r ->
                 r.setDataSource(output.absolutePath)
@@ -100,7 +109,7 @@ class AndroidVideoReducer(private val context: Context) : VideoReducer {
         }
     }
 
-    private suspend fun export(uri: Uri, output: File) = suspendCancellableCoroutine { cont ->
+    private suspend fun export(uri: Uri, output: File, preferSoftware: Boolean) = suspendCancellableCoroutine { cont ->
         val encoder = DefaultEncoderFactory.Builder(context)
             .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(BITRATE).build())
             .build()
@@ -108,6 +117,7 @@ class AndroidVideoReducer(private val context: Context) : VideoReducer {
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .setEncoderFactory(encoder)
+            .apply { if (preferSoftware) setAssetLoaderFactory(DefaultAssetLoaderFactory(context, softwareFirstDecoders(), Clock.DEFAULT, null)) }
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) = cont.resume(Unit)
                 override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
@@ -123,6 +133,13 @@ class AndroidVideoReducer(private val context: Context) : VideoReducer {
         cont.invokeOnCancellation { transformer.cancel(); output.delete() }
     }
 
+    private fun softwareFirstDecoders() = DefaultDecoderFactory.Builder(context)
+        .setEnableDecoderFallback(true)
+        .setMediaCodecSelector { mimeType, secure, tunneling ->
+            MediaCodecUtil.getDecoderInfos(mimeType, secure, tunneling).sortedBy { !it.softwareOnly }
+        }
+        .build()
+
     private fun jpeg(frame: Bitmap): ByteArray {
         val scale = THUMB_WIDTH.toFloat() / frame.width
         val small = Bitmap.createScaledBitmap(frame, THUMB_WIDTH, (frame.height * scale).toInt().coerceAtLeast(1), true)
@@ -136,10 +153,36 @@ class AndroidVideoReducer(private val context: Context) : VideoReducer {
     }
 }
 
-private class ExoPlayerState(val player: ExoPlayer) : VideoPlayerState {
+private fun exoPlayer(context: Context, url: String, softwareFirst: Boolean): ExoPlayer {
+    val renderers = DefaultRenderersFactory(context).setEnableDecoderFallback(true).apply {
+        if (softwareFirst) {
+            setMediaCodecSelector { mimeType, secure, tunneling ->
+                MediaCodecUtil.getDecoderInfos(mimeType, secure, tunneling).sortedBy { !it.softwareOnly }
+            }
+        }
+    }
+    return ExoPlayer.Builder(context, renderers).build().apply { setMediaItem(MediaItem.fromUri(url)); prepare() }
+}
+
+private class ExoPlayerState(private val context: Context, private val url: String) : VideoPlayerState {
+    var player by mutableStateOf(exoPlayer(context, url, softwareFirst = false))
+    private var softwareFirst = false
     override var playing by mutableStateOf(false)
     override var positionMs by mutableLongStateOf(0L)
     override var durationMs by mutableLongStateOf(0L)
+
+    /** Some hardware decoders (e.g. of emulators) fail while playing; the player is rebuilt preferring software ones. */
+    val listener = object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
+        override fun onPlayerError(error: PlaybackException) {
+            if (softwareFirst) return
+            softwareFirst = true
+            val position = player.currentPosition
+            player.removeListener(this)
+            player.release()
+            player = exoPlayer(context, url, softwareFirst = true).also { it.addListener(this); it.seekTo(position); it.play() }
+        }
+    }
 
     override fun toggle() {
         if (player.playbackState == Player.STATE_ENDED) player.seekTo(0)
@@ -152,15 +195,10 @@ private class ExoPlayerState(val player: ExoPlayer) : VideoPlayerState {
 @Composable
 actual fun rememberVideoPlayerState(url: String): VideoPlayerState {
     val context = LocalContext.current
-    val state = remember(url) {
-        ExoPlayerState(ExoPlayer.Builder(context).build().apply { setMediaItem(MediaItem.fromUri(url)); prepare() })
-    }
+    val state = remember(url) { ExoPlayerState(context, url) }
     DisposableEffect(state) {
-        val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { state.playing = isPlaying }
-        }
-        state.player.addListener(listener)
-        onDispose { state.player.removeListener(listener); state.player.release() }
+        state.player.addListener(state.listener)
+        onDispose { state.player.removeListener(state.listener); state.player.release() }
     }
     LaunchedEffect(state) {
         while (true) {
@@ -174,6 +212,10 @@ actual fun rememberVideoPlayerState(url: String): VideoPlayerState {
 
 @Composable
 actual fun VideoSurface(state: VideoPlayerState, modifier: Modifier) {
-    val player = (state as ExoPlayerState).player
-    AndroidView(factory = { PlayerView(it).apply { useController = false; this.player = player } }, modifier = modifier)
+    val exo = state as ExoPlayerState
+    AndroidView(
+        factory = { PlayerView(it).apply { useController = false; player = exo.player } },
+        update = { view -> if (view.player !== exo.player) view.player = exo.player },
+        modifier = modifier,
+    )
 }

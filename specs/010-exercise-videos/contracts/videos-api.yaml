@@ -36,7 +36,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/VideoInput' } } }
       responses:
         '201': { description: Created as `PENDING`; repeating the same id returns the video., content: { application/json: { schema: { $ref: '#/components/schemas/Video' } } } }
-        '400': { description: '`VALIDATION_FAILED` (duration over 180 s, set number < 1).' }
+        '422': { description: '`VALIDATION_FAILED` with `VIDEO_TOO_LONG` (over 180 s) or `VALUE_OUT_OF_RANGE`.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /me/videos/{videoId}/content:
