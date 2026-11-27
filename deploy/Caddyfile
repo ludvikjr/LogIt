@@ -1,0 +1,21 @@
+# Reverse proxy in front of the backend (deploy/compose.yml). TLS ends at Cloudflare; the tunnel
+# reaches Caddy over plain HTTP inside the Docker network.
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	encode gzip
+	request_body {
+		# Exercise videos are at most 100 MB (010 research R1).
+		max_size 101MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	reverse_proxy backend:8080
+}
