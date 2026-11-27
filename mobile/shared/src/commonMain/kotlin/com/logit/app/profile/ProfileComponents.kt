@@ -74,6 +74,8 @@ fun ProfileCard(
     since: String?,
     sinceIcon: DrawableResource,
     content: (@Composable () -> Unit)? = null,
+    /** The client's card has 4 dp more above the name (Figma 129:9638). */
+    extraSpace: Boolean = false,
 ) {
     val colors = LogItTheme.colors
     val shape = RoundedCornerShape(28.dp)
@@ -89,7 +91,7 @@ fun ProfileCard(
         ) {
             LogItText(initial, LogItTheme.typography.displayL, colors.textOnAccent)
         }
-        Spacer(Modifier.height(4.dp))
+        if (extraSpace) Spacer(Modifier.height(4.dp))
         LogItText(name, LogItTheme.typography.title1, colors.textPrimary, textAlign = TextAlign.Center)
         since?.let { StatusChip(it, colors.accentPrimarySoft, colors.accentPrimary, sinceIcon) }
         content?.invoke()

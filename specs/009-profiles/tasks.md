@@ -37,7 +37,7 @@ tested independently.
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Export the icons of the profile rows and chips missing in code (plan.md, Tokens) into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 129:9625, 202:12513]
+- [X] T001 [P] Export the icons of the profile rows and chips missing in code (plan.md, Tokens) into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 129:9625, 202:12513]
 
 ---
 
@@ -45,10 +45,10 @@ tested independently.
 
 **⚠️ CRITICAL**: No story work can begin until this phase is complete.
 
-- [ ] T002 [P] DTOs `ClientProfileDto` and `CoachProfileDto` in `be/profile/api/ProfileDtos.kt` per contracts/profile-api.yaml (data-model.md, Client profile, Coach profile)
-- [ ] T003 [P] `ProfileApi` (`myProfile()`, `coachProfile()`) with the models of contracts/profile-api.yaml in `app/profile/ProfileApi.kt`, `KtorProfileApi`, `AppContainer.profileApi`, `FakeProfileApi` in `app-test/testing/Fakes.kt`
-- [ ] T004 Shared profile components in `app/profile/ProfileComponents.kt`: `ProfileCard` (avatar with ring, name, "since" chip, optional content), `ProfileRow` (icon tile, title, optional subtitle and value, chevron), `ProfileStat`, the load error with "Try again", and the "Month Year" text (`ProfileTexts.since`) with tests in `app-test/profile/ProfileTextsTest.kt` [Figma: 129:9625, 202:12513, 391:17412]
-- [ ] T005 `RoleShell` in `app/home/RoleShell.kt`: the Profile tab renders a `profileTab` slot for the client and coach mode (`App.kt`); the client mode of a coach keeps "Log out" only (`003`); logout stays `ProfileViewModel.logout` (research R4)
+- [X] T002 [P] DTOs `ClientProfileDto` and `CoachProfileDto` in `be/profile/api/ProfileDtos.kt` per contracts/profile-api.yaml (data-model.md, Client profile, Coach profile)
+- [X] T003 [P] `ProfileApi` (`myProfile()`, `coachProfile()`) with the models of contracts/profile-api.yaml in `app/profile/ProfileApi.kt`, `KtorProfileApi`, `AppContainer.profileApi`, `FakeProfileApi` in `app-test/testing/Fakes.kt`
+- [X] T004 Shared profile components in `app/profile/ProfileComponents.kt`: `ProfileCard` (avatar with ring, name, "since" chip, optional content), `ProfileRow` (icon tile, title, optional subtitle and value, chevron), `ProfileStat`, the load error with "Try again", and the "Month Year" text (`ProfileTexts.since`) with tests in `app-test/profile/ProfileTextsTest.kt` [Figma: 129:9625, 202:12513, 391:17412]
+- [X] T005 `RoleShell` in `app/home/RoleShell.kt`: the Profile tab renders a `profileTab` slot for the client and coach mode (`App.kt`); the client mode of a coach keeps "Log out" only (`003`); logout stays `ProfileViewModel.logout` (research R4)
 
 **Checkpoint**: API models, components and the tab slot ready
 
@@ -60,10 +60,10 @@ tested independently.
 
 **Independent Test**: quickstart scenarios 1–3, 7 and 8 as a client.
 
-- [ ] T006 [US1] `GET /api/v1/me/profile` with `ProfileService.client` in `be/profile/domain/ProfileService.kt` and `ProfileController` in `be/profile/api/ProfileControllers.kt` (research R1, R2; data-model.md, Client profile): first name, `activated_at` else `created_at`, the coach's first name, the current block from `PlanStatusService`; tests in `be-test/profile/api/ProfileApiIntegrationTest.kt` (with and without a current block, the date fallback) and the no-session case in `be-test/profile/api/ProfileAuthorizationTest.kt`
-- [ ] T007 [US1] `ClientProfileViewModel` (`LoadingViewModel`) and `ClientProfileScreen` in `app/profile/ClientProfileScreen.kt`: header, `ProfileCard` with "Client since {Month Year}", "Coach" with the coach's avatar, name and "Your coach", "Training" with "Current plan" opening `Route.ClientBlock` or "No plan", "Log out" (Destructive) always available, the load error (FR-012); view model tests in `app-test/profile/ProfileViewModelsTest.kt` [Figma: 129:9625, 391:17412]
-- [ ] T008 [US1] Wiring in `app/App.kt`: the client's profile in the Profile tab, navigation to the block detail
-- [ ] T009 [US1] Design check [Figma: 129:9625, 391:17412]
+- [X] T006 [US1] `GET /api/v1/me/profile` with `ProfileService.client` in `be/profile/domain/ProfileService.kt` and `ProfileController` in `be/profile/api/ProfileControllers.kt` (research R1, R2; data-model.md, Client profile): first name, `activated_at` else `created_at`, the coach's first name, the current block from `PlanStatusService`; tests in `be-test/profile/api/ProfileApiIntegrationTest.kt` (with and without a current block, the date fallback) and the no-session case in `be-test/profile/api/ProfileAuthorizationTest.kt`
+- [X] T007 [US1] `ClientProfileViewModel` (`LoadingViewModel`) and `ClientProfileScreen` in `app/profile/ClientProfileScreen.kt`: header, `ProfileCard` with "Client since {Month Year}", "Coach" with the coach's avatar, name and "Your coach", "Training" with "Current plan" opening `Route.ClientBlock` or "No plan", "Log out" (Destructive) always available, the load error (FR-012); view model tests in `app-test/profile/ProfileViewModelsTest.kt` [Figma: 129:9625, 391:17412]
+- [X] T008 [US1] Wiring in `app/App.kt`: the client's profile in the Profile tab, navigation to the block detail
+- [X] T009 [US1] Design check [Figma: 129:9625, 391:17412]
 
 **Checkpoint**: the client's profile works on its own
 
@@ -75,10 +75,10 @@ tested independently.
 
 **Independent Test**: quickstart scenarios 4–9 as the coach.
 
-- [ ] T010 [US2] `GET /api/v1/coach/profile` with `ProfileService.coach` and `CoachProfileController` (research R1 – R3; data-model.md, Coach profile): full name, `created_at`, active clients without the own training, those with a current block, feedback of the coach on their logs; tests in `be-test/profile/api/ProfileApiIntegrationTest.kt` (own training, an invited client, a client without a block, a log without feedback, a log with comments only) and in `be-test/profile/api/ProfileAuthorizationTest.kt` (a client gets `403`, no session `401`)
-- [ ] T011 [US2] `CoachProfileViewModel` and `CoachProfileScreen` in `app/profile/CoachProfileScreen.kt`: header, `ProfileCard` with the full name, "Coach since {Month Year}" and the tiles "Clients", "Blocks running", "Reviewed"; "Mode" with `ModeSwitchRow` and the own plan subtitle only with own training (FR-008); "Coaching" with "Invite client" opening `Route.InviteClient`; "Log out" (Secondary) always available; the load error; view model tests in `app-test/profile/ProfileViewModelsTest.kt` [Figma: 202:12513, 391:17498]
-- [ ] T012 [US2] Wiring in `app/App.kt`: the coach's profile in the Profile tab, the mode switch (UC09) and the invite sheet
-- [ ] T013 [US2] Design check [Figma: 202:12513, 391:17498]
+- [X] T010 [US2] `GET /api/v1/coach/profile` with `ProfileService.coach` and `CoachProfileController` (research R1 – R3; data-model.md, Coach profile): full name, `created_at`, active clients without the own training, those with a current block, feedback of the coach on their logs; tests in `be-test/profile/api/ProfileApiIntegrationTest.kt` (own training, an invited client, a client without a block, a log without feedback, a log with comments only) and in `be-test/profile/api/ProfileAuthorizationTest.kt` (a client gets `403`, no session `401`)
+- [X] T011 [US2] `CoachProfileViewModel` and `CoachProfileScreen` in `app/profile/CoachProfileScreen.kt`: header, `ProfileCard` with the full name, "Coach since {Month Year}" and the tiles "Clients", "Blocks running", "Reviewed"; "Mode" with `ModeSwitchRow` and the own plan subtitle only with own training (FR-008); "Coaching" with "Invite client" opening `Route.InviteClient`; "Log out" (Secondary) always available; the load error; view model tests in `app-test/profile/ProfileViewModelsTest.kt` [Figma: 202:12513, 391:17498]
+- [X] T012 [US2] Wiring in `app/App.kt`: the coach's profile in the Profile tab, the mode switch (UC09) and the invite sheet
+- [X] T013 [US2] Design check [Figma: 202:12513, 391:17498]
 
 **Checkpoint**: both profiles work
 
@@ -86,8 +86,8 @@ tested independently.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T014 [P] Documentation: KDoc of `RoleShell` and the profile of `001`/`003` updated; `docs/design/figma-screens.md` updated if frames change during the design checks
-- [ ] T015 Security review: both endpoints return the caller's data only, no identifier accepted, no secrets
+- [X] T014 [P] Documentation: KDoc of `RoleShell` and the profile of `001`/`003` updated; `docs/design/figma-screens.md` updated if frames change during the design checks
+- [X] T015 Security review: both endpoints return the caller's data only, no identifier accepted, no secrets
 - [ ] T016 Run the quickstart.md scenarios on the Android emulator (stop the emulator afterwards), the shared tests on the iOS simulator and build the iOS app
 
 ---
