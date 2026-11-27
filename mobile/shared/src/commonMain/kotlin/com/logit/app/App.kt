@@ -67,6 +67,7 @@ import com.logit.app.log.WorkoutLogViewModel
 import com.logit.app.log.WorkoutSummaryScreen
 import com.logit.app.log.toActiveWorkout
 import com.logit.app.log.WorkoutSummaryRules
+import com.logit.app.log.toPrescription
 import com.logit.app.core.network.ApiResult
 import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItTopBar
@@ -435,7 +436,7 @@ fun App(container: AppContainer) {
                     onProgress = { log, e, label ->
                         // The goal belongs to the planned exercise, so a swapped exercise shows none (008 FR-009).
                         val target = ProgressTarget(
-                            e.exerciseId, label, WorkoutSummaryRules.prescription(e), e.plannedExerciseId.takeUnless { e.swapped },
+                            e.exerciseId, label, BlockTexts.summary(e.prescription.toPrescription()), e.plannedExerciseId.takeUnless { e.swapped },
                             log.clientId.takeIf { route.coach },
                         )
                         nav.navigate(target.route())

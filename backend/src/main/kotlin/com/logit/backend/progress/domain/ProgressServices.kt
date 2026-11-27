@@ -219,7 +219,6 @@ class CoachProgressService(
             val sessions = sessionsOf(list, logMap)
             sessions.mapIndexedNotNull { i, (s, record) ->
                 if (!record || YearMonth.from(s.log.logDate) != month) return@mapIndexedNotNull null
-                val previous = sessions.take(i).maxOf { ProgressRules.score(it.first.top) }
                 PersonalRecordDto(
                     clientId = key.first,
                     clientFirstName = byClient[key.first]?.firstName.orEmpty(),
@@ -229,7 +228,7 @@ class CoachProgressService(
                     unit = s.exercise.unit,
                     amount = s.top.amount.stripTrailingZeros(),
                     weightKg = s.top.weightKg?.stripTrailingZeros(),
-                    gain = (ProgressRules.score(s.top) - previous).stripTrailingZeros(),
+                    gain = ProgressRules.gain(s.top, sessions.take(i).map { it.first.top })?.stripTrailingZeros(),
                 )
             }
         }.sortedWith(compareByDescending<PersonalRecordDto> { it.date })

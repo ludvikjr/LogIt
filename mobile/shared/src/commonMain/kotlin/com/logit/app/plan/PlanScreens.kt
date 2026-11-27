@@ -257,10 +257,10 @@ private fun FinishedBlock(block: ClientBlock, clientName: String?, expanded: and
                 if (clientName != null) " · $done of $planned workouts" else ""
             LogItText(caption, LogItTheme.typography.caption, colors.textOnHeroMuted)
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            CompletionRing(pct / 100f, "$pct%", colors.textOnHero.copy(alpha = 0.12f), colors.accentSecondary, colors.textOnHero, 72.dp, 8.dp)
-            LogItText("$done / $planned", LogItTheme.typography.micro, colors.textOnHeroMuted)
-        }
+        CompletionRing(
+            pct / 100f, "$pct%", colors.textOnHero.copy(alpha = 0.12f), colors.accentSecondary, colors.textOnHero, 80.dp, 9.dp,
+            labelStyle = LogItTheme.typography.bodyStrong, caption = "$done / $planned", captionColor = colors.textOnHeroMuted,
+        )
     }
     ContentSectionTitle("Weeks")
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +21,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,14 +46,17 @@ import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.plan.LoadError
 import com.logit.app.resources.Res
-import com.logit.app.resources.ic_rotate_16
+import com.logit.app.resources.ic_dumbbell_16
 import com.logit.app.resources.ic_trending_up_14
 import com.logit.app.resources.ic_trending_up_16
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlin.math.abs
-import kotlin.time.Clock
 
 private const val PROGRESS_FAILED = "Can't load the progress. Check your connection and try again."
 
@@ -69,7 +79,7 @@ fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, p
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     LogItText(p?.exerciseName.orEmpty(), LogItTheme.typography.bodyStrong, colors.textPrimary)
-                    LogItText(prescription, LogItTheme.typography.caption, colors.textSecondary)
+                    LogItText("$label · $prescription", LogItTheme.typography.caption, colors.textSecondary)
                 }
             }
         }
@@ -88,35 +98,43 @@ fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, p
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         val sessions = HistoryRules.inPeriod(p.sessions, state.period, today)
         SegmentedControl(Period.entries.map { it.label }, state.period.ordinal, { viewModel.period(Period.entries[it]) })
-        val selected = sessions.firstOrNull { it.logId == state.selectedLogId } ?: sessions.lastOrNull()
         val withWeight = sessions.any { it.topSet.weightKg != null }
+        // With weight the chart shows only the sessions with weight (spec, Edge Cases).
+        val charted = if (withWeight) sessions.filter { it.topSet.weightKg != null } else sessions
+        val selected = charted.firstOrNull { it.logId == state.selectedLogId } ?: charted.lastOrNull()
         LogItCard(verticalPadding = 16.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         LogItText(if (withWeight) "Top set weight" else "Top set", LogItTheme.typography.caption, colors.textSecondary)
-                        LogItText(selected?.let { HistoryRules.value(it.topSet, p.unit) } ?: "–", LogItTheme.typography.numberM, colors.textPrimary)
-                        selected?.let { LogItText("${HistoryRules.day(it.date)} · ${HistoryRules.sets(it)}", LogItTheme.typography.caption, colors.textSecondary) }
+                        val (number, unit) = selected?.let { HistoryRules.valueParts(it.topSet, p.unit) } ?: ("–" to "")
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                            LogItText(number, LogItTheme.typography.numberM, colors.textPrimary)
+                            LogItText(unit, LogItTheme.typography.bodyStrong, colors.textSecondary, Modifier.padding(bottom = 2.dp))
+                        }
+                        selected?.let { LogItText("${HistoryRules.day(it.date)} · ${HistoryRules.sets(it)}", LogItTheme.typography.caption, colors.textTertiary) }
                     }
-                    HistoryRules.change(sessions, p.unit)?.let { StatusChip(it, colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_trending_up_14) }
+                    HistoryRules.change(charted, p.unit)?.let { StatusChip(it, colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_trending_up_14) }
                 }
-                TopSetChart(sessions, p, state.period, today, selected?.logId, viewModel::select)
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Legend(colors.accentPrimary, "Top set", dashed = false)
-                    p.goal?.let { Legend(colors.accentSecondary, "${if (it.mode == WeightMode.CAP) "Cap" else "Goal"} ${BlockTexts.number(it.kg)} kg", dashed = true) }
-                    Legend(colors.statusDanger, "New block", dashed = true)
+                TopSetChart(charted, p, selected?.logId, viewModel::select)
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Legend(colors.accentPrimary, "Top set", LegendMark.LINE)
+                    p.goal?.takeIf { withWeight }?.let { Legend(colors.accentSecondary, "${if (it.mode == WeightMode.CAP) "Cap" else "Goal"} ${BlockTexts.number(it.kg)} kg", LegendMark.DASHED) }
+                    if (p.blockStarts.any { d -> charted.isNotEmpty() && d > charted.first().date && d <= charted.last().date }) {
+                        Legend(colors.accentSecondary, "New block", LegendMark.VERTICAL)
+                    }
                 }
             }
         }
         val oneRm = HistoryRules.oneRepMax(sessions)
-        val toGoal = HistoryRules.toGoal(p, sessions)
+        val toGoal = HistoryRules.toGoal(p, charted)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             oneRm?.let { Stat("$it", "kg", "Est. 1RM", Modifier.weight(1f)) }
             Stat("${sessions.size}", null, "Sessions", Modifier.weight(1f))
             toGoal?.let { Stat(BlockTexts.number(it), "kg", "To goal", Modifier.weight(1f)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconTile(Res.drawable.ic_rotate_16, colors.accentPrimary, colors.accentPrimarySoft, 24.dp, 14.dp, 8.dp)
+            IconTile(Res.drawable.ic_dumbbell_16, colors.accentPrimary, colors.accentPrimarySoft, 28.dp, 16.dp, 8.dp)
             LogItText("Recent sessions", LogItTheme.typography.bodyStrong, colors.textPrimary)
         }
         LogItCard {
@@ -139,7 +157,7 @@ fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, p
     }
 }
 
-private const val RECENT = 5
+private const val RECENT = 3
 
 @Composable
 private fun Stat(value: String, unit: String?, label: String, modifier: Modifier) {
@@ -153,79 +171,128 @@ private fun Stat(value: String, unit: String?, label: String, modifier: Modifier
     }
 }
 
+private enum class LegendMark { LINE, DASHED, VERTICAL }
+
 @Composable
-private fun Legend(color: androidx.compose.ui.graphics.Color, text: String, dashed: Boolean) {
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(width = 12.dp, height = 2.dp)) {
-            drawLine(color, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = size.height,
-                pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(3f, 3f)) else null)
+private fun Legend(color: Color, text: String, mark: LegendMark) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        when (mark) {
+            LegendMark.LINE -> Box(Modifier.size(width = 14.dp, height = 3.dp).clip(RoundedCornerShape(2.dp)).background(color))
+            LegendMark.DASHED -> Canvas(Modifier.size(width = 14.dp, height = 2.dp)) {
+                drawLine(color, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx())))
+            }
+            LegendMark.VERTICAL -> Canvas(Modifier.size(width = 2.dp, height = 12.dp)) {
+                drawLine(color, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), strokeWidth = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx())))
+            }
         }
-        LogItText(text, LogItTheme.typography.micro, LogItTheme.colors.textSecondary)
+        LogItText(text, LogItTheme.typography.caption, LogItTheme.colors.textSecondary)
     }
 }
 
 /**
- * The top set of each session (Figma 278:13145): a line with points, the goal or cap as a dashed
- * line and the block starts as dashed verticals; tapping a point selects its session (FR-012).
+ * The top set of each session (Figma 278:13145): the value axis with grid lines, the line with its
+ * area and points, the goal or cap as a dashed line, the block starts as dashed verticals with their
+ * dates; tapping a point selects its session (FR-012).
  */
 @Composable
-private fun TopSetChart(
-    sessions: List<Session>,
-    p: ExerciseProgress,
-    period: Period,
-    today: LocalDate,
-    selected: String?,
-    onSelect: (String) -> Unit,
-) {
+private fun TopSetChart(sessions: List<Session>, p: ExerciseProgress, selected: String?, onSelect: (String) -> Unit) {
     val colors = LogItTheme.colors
     if (sessions.isEmpty()) {
         LogItText("No sessions in this period.", LogItTheme.typography.caption, colors.textSecondary)
         return
     }
     val values = sessions.map { HistoryRules.score(it.topSet) }
-    val goal = p.goal?.kg?.takeIf { sessions.any { s -> s.topSet.weightKg != null } }
-    val minV = (listOfNotNull(values.min(), goal).min()) * 0.9
-    val maxV = (listOfNotNull(values.max(), goal).max()) * 1.05
-    val first = sessions.first().date.toEpochDays()
-    val last = today.toEpochDays().coerceAtLeast(sessions.last().date.toEpochDays())
-    val start = if (period == Period.ALL) first else minOf(first, HistoryRules.inPeriod(sessions, period, today).first().date.toEpochDays())
-    val span = (last - start).coerceAtLeast(1)
-    val starts = p.blockStarts.filter { it.toEpochDays() in start..last }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val goal = p.goal?.takeIf { sessions.any { s -> s.topSet.weightKg != null } }
+    val axis = ChartAxis.of(listOfNotNull(values.min(), goal?.kg).min(), listOfNotNull(values.max(), goal?.kg).max())
+    val start = sessions.first().date.toEpochDays()
+    val end = sessions.last().date.toEpochDays()
+    val span = (end - start).coerceAtLeast(1)
+    val starts = p.blockStarts.filter { it.toEpochDays() in (start + 1)..end }
+    BoxWithConstraints(Modifier.fillMaxWidth().height(CHART_HEIGHT + 22.dp)) {
+        val density = LocalDensity.current
+        val width = with(density) { maxWidth.toPx() }
+        val plotLeft = with(density) { (GUTTER + INSET).toPx() }
+        val plotRight = width - with(density) { INSET.toPx() }
+        val top = with(density) { 10.dp.toPx() }
+        val bottom = with(density) { (CHART_HEIGHT - 35.dp).toPx() }
+        fun x(day: Long) = if (end == start) (plotLeft + plotRight) / 2 else plotLeft + (plotRight - plotLeft) * (day - start).toFloat() / span.toFloat()
+        fun y(v: Double) = (bottom - (bottom - top) * (v - axis.min) / (axis.max - axis.min)).toFloat()
+        val points = sessions.map { Offset(x(it.date.toEpochDays()), y(HistoryRules.score(it.topSet))) }
         Canvas(
-            Modifier.fillMaxWidth().height(150.dp).pointerInput(sessions) {
-                detectTapGestures { tap ->
-                    val nearest = sessions.minByOrNull { s -> abs(x(s.date.toEpochDays(), start, span, size.width.toFloat()) - tap.x) }
-                    nearest?.let { onSelect(it.logId) }
-                }
+            Modifier.fillMaxWidth().height(CHART_HEIGHT).pointerInput(sessions) {
+                detectTapGestures { tap -> points.indices.minByOrNull { abs(points[it].x - tap.x) }?.let { onSelect(sessions[it].logId) } }
             },
         ) {
-            fun y(v: Double) = (size.height * (1 - (v - minV) / (maxV - minV))).toFloat()
-            for (i in 0..3) {
-                val gy = size.height * i / 3f
-                drawLine(colors.bgInset, Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1.dp.toPx())
-            }
+            val gutter = GUTTER.toPx()
+            axis.ticks.forEach { t -> drawLine(colors.borderSubtle, Offset(gutter, y(t)), Offset(size.width, y(t)), strokeWidth = 1.dp.toPx()) }
+            val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
             starts.forEach { d ->
-                val sx = x(d.toEpochDays(), start, span, size.width)
-                drawLine(colors.statusDanger, Offset(sx, 0f), Offset(sx, size.height), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+                val sx = x(d.toEpochDays())
+                drawLine(colors.accentSecondary, Offset(sx, 2.dp.toPx()), Offset(sx, size.height), strokeWidth = 1.5.dp.toPx(), pathEffect = dash)
             }
-            goal?.let { g ->
-                drawLine(colors.accentSecondary, Offset(0f, y(g)), Offset(size.width, y(g)), strokeWidth = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)))
+            val line = Path().apply { points.forEachIndexed { i, pt -> if (i == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y) } }
+            val area = Path().apply {
+                addPath(line)
+                lineTo(points.last().x, size.height)
+                lineTo(points.first().x, size.height)
+                close()
             }
-            val points = sessions.map { Offset(x(it.date.toEpochDays(), start, span, size.width), y(HistoryRules.score(it.topSet))) }
-            val path = Path().apply { points.forEachIndexed { i, pt -> if (i == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y) } }
-            drawPath(path, colors.accentPrimary, style = Stroke(width = 2.dp.toPx()))
+            drawPath(area, Brush.verticalGradient(listOf(colors.accentPrimary.copy(alpha = 0.16f), colors.accentPrimary.copy(alpha = 0f))))
+            goal?.let { g -> drawLine(colors.accentSecondary, Offset(gutter, y(g.kg)), Offset(size.width, y(g.kg)), strokeWidth = 1.5.dp.toPx(), pathEffect = dash) }
+            drawPath(line, colors.accentPrimary, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             sessions.forEachIndexed { i, s ->
-                val sel = s.logId == selected
-                drawCircle(colors.bgSurface, radius = (if (sel) 6 else 4).dp.toPx(), center = points[i])
-                drawCircle(colors.accentPrimary, radius = (if (sel) 6 else 4).dp.toPx(), center = points[i], style = Stroke(width = 2.dp.toPx()))
+                if (s.logId == selected) {
+                    drawCircle(colors.accentPrimary.copy(alpha = 0.18f), radius = 11.dp.toPx(), center = points[i])
+                    drawCircle(colors.bgSurface, radius = 6.dp.toPx(), center = points[i])
+                    drawCircle(colors.accentPrimary, radius = 4.5.dp.toPx(), center = points[i])
+                } else {
+                    drawCircle(colors.bgSurface, radius = 4.dp.toPx(), center = points[i])
+                    drawCircle(colors.accentPrimary, radius = 3.dp.toPx(), center = points[i], style = Stroke(width = 2.dp.toPx()))
+                }
             }
         }
-        Row {
-            LogItText(BlockTexts.shortDate(LocalDate.fromEpochDays(start)), LogItTheme.typography.micro, colors.textTertiary, Modifier.weight(1f))
-            LogItText(BlockTexts.shortDate(LocalDate.fromEpochDays(last)), LogItTheme.typography.micro, colors.textTertiary)
+        axis.ticks.forEach { t ->
+            AxisLabel(BlockTexts.number(t), colors.textTertiary, 0f, y(t), centered = false, vertical = true)
+        }
+        goal?.let { g -> AxisLabel(if (g.mode == WeightMode.CAP) "Cap" else "Goal", colors.accentSecondary, plotLeft - with(density) { INSET.toPx() }, y(g.kg) - with(density) { 16.dp.toPx() }, centered = false) }
+        val labelY = with(density) { (CHART_HEIGHT + 6.dp).toPx() }
+        val blockXs = starts.map { x(it.toEpochDays()) }
+        val minGap = with(density) { 44.dp.toPx() }
+        listOf(points.first().x to start, points.last().x to end).distinctBy { it.second }.forEach { (lx, day) ->
+            if (blockXs.none { abs(it - lx) < minGap }) AxisLabel(BlockTexts.shortDate(LocalDate.fromEpochDays(day)), colors.textTertiary, lx, labelY, centered = true)
+        }
+        starts.forEachIndexed { i, d -> AxisLabel(BlockTexts.shortDate(d), colors.accentSecondary, blockXs[i], labelY, centered = true) }
+    }
+}
+
+/** A text of the chart placed at [x] (its center when [centered]) and [y] (its middle when [vertical]). */
+@Composable
+private fun AxisLabel(text: String, color: Color, x: Float, y: Float, centered: Boolean, vertical: Boolean = false) {
+    Layout({ LogItText(text, LogItTheme.typography.micro, color) }) { measurables, constraints ->
+        val placeable = measurables.single().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        layout(0, 0) {
+            val px = if (centered) x - placeable.width / 2f else x
+            val py = if (vertical) y - placeable.height / 2f else y
+            placeable.place(px.roundToInt().coerceIn(0, (constraints.maxWidth - placeable.width).coerceAtLeast(0)), py.roundToInt())
         }
     }
 }
 
-private fun x(day: Long, start: Long, span: Long, width: Float): Float = width * (day - start).toFloat() / span.toFloat()
+/** The value axis: round bounds and up to five ticks (Figma: 60, 70, 80, 90). */
+internal data class ChartAxis(val min: Double, val max: Double, val ticks: List<Double>) {
+    companion object {
+        private val STEPS = listOf(0.5, 1.0, 2.0, 2.5, 5.0, 10.0, 20.0, 25.0, 50.0, 100.0, 200.0, 250.0, 500.0, 1000.0)
+
+        fun of(low: Double, high: Double): ChartAxis {
+            val step = STEPS.firstOrNull { st -> floor(low / st) * st + 4 * st >= high && high > floor(low / st) * st } ?: STEPS.last()
+            val min = floor(low / step) * step
+            val max = (ceil(high / step) * step).let { if (it <= min) min + step else it }
+            val ticks = generateSequence(min) { it + step }.takeWhile { it <= max + step / 1000 }.toList()
+            return ChartAxis(min, max, ticks)
+        }
+    }
+}
+
+private val CHART_HEIGHT = 150.dp
+private val GUTTER = 30.dp
+private val INSET = 10.dp

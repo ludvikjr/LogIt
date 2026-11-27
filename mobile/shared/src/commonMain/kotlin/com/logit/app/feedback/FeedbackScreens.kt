@@ -43,6 +43,7 @@ import com.logit.app.designsystem.components.TextArea
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.log.CheckInCard
 import com.logit.app.log.WorkoutSummaryRules
+import com.logit.app.log.toPrescription
 import com.logit.app.log.rpeBand
 import com.logit.app.plan.LoadError
 import com.logit.app.progress.ProgressTarget
@@ -343,7 +344,7 @@ private fun AwaitingExercise(e: ReviewExercise, review: WorkoutReview, state: Re
 private fun progressTarget(e: ReviewExercise, clientId: String) = ProgressTarget(
     e.exercise.exerciseId,
     e.label,
-    WorkoutSummaryRules.prescription(e.exercise),
+    BlockTexts.summary(e.exercise.prescription.toPrescription()),
     e.exercise.plannedExerciseId.takeUnless { e.exercise.swapped },
     clientId,
 )
