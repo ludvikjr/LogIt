@@ -162,8 +162,9 @@ private fun CurrentBlockCard(block: BlockSummary, onClick: () -> Unit) {
 }
 
 /**
- * Weeks of a block as segments: past weeks full, the current week outlined, later weeks faint.
- * The current week's completed workouts are shown in "This week", not in the segments.
+ * Weeks of a block as segments (Figma 150:11041): past weeks in `accent/secondary`, the current week
+ * at 45 %, later weeks faint. The segments show the elapsed weeks; the current week's completed
+ * workouts are shown in "This week", not in the segments.
  */
 @Composable
 fun WeeksProgress(weeks: Int, current: Int, modifier: Modifier = Modifier) {
@@ -178,9 +179,9 @@ fun WeeksProgress(weeks: Int, current: Int, modifier: Modifier = Modifier) {
                     .clip(RoundedCornerShape(3.dp))
                     .background(
                         when {
-                            week < current -> colors.textOnAccent
-                            week == current -> colors.textOnAccent.copy(alpha = 0.55f)
-                            else -> colors.textOnAccent.copy(alpha = 0.22f)
+                            week < current -> colors.accentSecondary
+                            week == current -> colors.accentSecondary.copy(alpha = 0.45f)
+                            else -> colors.textOnAccent.copy(alpha = 0.25f)
                         },
                     ),
             )

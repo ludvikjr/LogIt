@@ -251,10 +251,14 @@ fun WorkoutLogScreen(
         val time = WorkoutSummaryRules.duration(w.elapsedSeconds(state.now))
         val subtitle = when {
             w.manualDurationSeconds != null -> "Entered by hand"
-            w.loggingFor != null -> longDate(w.date)
             else -> w.startedAt?.let { "Started at ${clockTime(it)}" }.orEmpty()
         }
-        WorkoutTimerHero(time, subtitle, manual = w.manualDurationSeconds != null, onTime = { editTime = true }, onDiscard = { confirmDiscard = true }.takeIf { w.loggingFor == null })
+        WorkoutTimerHero(
+            time, subtitle, manual = w.manualDurationSeconds != null, onTime = { editTime = true },
+            onDiscard = { confirmDiscard = true }.takeIf { w.loggingFor == null },
+            // The date chosen in the coach's check-in (Figma 261:13316; 006 FR-038).
+            date = w.loggingFor?.let { longDate(w.date) },
+        )
         ContentSectionTitle("Exercises")
         val labels = w.labels
         val groups = mutableListOf<MutableList<Pair<String, ActiveExercise>>>()
