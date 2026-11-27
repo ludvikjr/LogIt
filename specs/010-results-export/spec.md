@@ -1,0 +1,190 @@
+# Feature Specification: Exporting Workout Results
+
+**Feature ID**: `010-results-export`
+
+**Created**: 2026-11-27
+
+**Status**: Draft
+
+**Input**: Exporting workout results according to use case UC07 (`docs/use-cases/UC07.md`): the coach
+exports a client's results (or all clients' results, 1a) for a period into a PDF report or CSV data
+and shares the file. Figma: Coach – Export results sheet 184:11927; entry points in the client
+detail, the coach profile ("Export all results", 202:12513) and the coach Progress tab (export
+icon). Builds on 001–009.
+
+**Use cases**: UC07
+
+## Use Case Coverage *(mandatory)*
+
+| UC | Scenario | Story | Requirements |
+|----|----------|-------|--------------|
+| UC07 | Main success scenario 1–6 – export of one client from the client detail | US1 | FR-001 – FR-010 |
+| UC07 | 1a – export of all clients from the profile or the Progress tab | US2 | FR-011, FR-012 |
+| UC07 | 3a – custom range | US1 | FR-004 |
+| UC07 | 6a – no log entries in the period or the file cannot be created | US1, US2 | FR-013 |
+
+### Out of Scope
+
+- Video links in the export (step 4) – [NEEDS CLARIFICATION: Videos are uploaded with UC08, which is
+  not implemented yet. Hide the "Video links" switch until UC08, or show it disabled?]
+- Scheduled or automatic exports, exports by the client – not in UC07.
+- Importing data – not in any use case.
+
+## Requirements Coverage *(mandatory)*
+
+Functional (FP) and non-functional (NP) requirements of the thesis (`docs/requirements.md`)
+covered by this feature, with the requirements and success criteria of this spec that
+fulfil them.
+
+| Requirement | Summary | Covered by |
+|-------------|---------|------------|
+| FP14 | Export of results to a file | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-009, FR-010, FR-011, FR-012, FR-013, SC-002, SC-003 |
+| NP02 | Access only to own data / own clients, checked on the server | FR-014 |
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The coach exports a client's results (Priority: P1)
+
+In the client detail the coach opens "Export results", chooses the period, what to include and the
+format, and shares the created file by email or saves it.
+
+**Why this priority**: the main scenario of UC07; respondents keep working in spreadsheets (CSV)
+and share reports (PDF).
+
+**Independent Test**: as a coach with a client who has logged workouts, export the current block
+as PDF and all blocks as CSV and open both files.
+
+**Acceptance Scenarios**:
+
+1. **Given** a client with 3 blocks and 46 logged workouts, **When** the coach chooses to export
+   results in the client detail, **Then** the sheet "Export results" shows the client with "3
+   blocks · 46 workouts logged" and the period, content and format choices (UC07 1–2).
+2. **Given** the sheet, **When** it opens, **Then** "Current block" with the block name and dates is
+   selected, "Sets, reps & weights", "RPE & exercise ratings" and "Comments & check-ins" are on and
+   "PDF report" is selected with the button "Export PDF".
+3. **Given** "CSV data" is selected, **When** the coach taps "Export CSV", **Then** a CSV file with
+   one row per performed set of the period is created and the system share menu opens (UC07 6).
+4. **Given** "PDF report", **When** the coach exports, **Then** a PDF with the client, the period,
+   a summary, charts and the workouts of the period is created and the share menu opens.
+5. **Given** "Custom range", **When** the coach picks a start and an end date, **Then** only workouts
+   logged in that range are exported (UC07 3a).
+6. **Given** a content switch turned off, **When** the file is created, **Then** it does not contain
+   that content.
+7. **Given** no logged workout in the selected period, **When** the coach exports, **Then** the sheet
+   says that there is nothing to export in the period and the coach can change the settings or
+   close the sheet (UC07 6a).
+
+---
+
+### User Story 2 - The coach exports the results of all clients (Priority: P2)
+
+From the profile ("Export all results") or the Progress tab, the coach exports the results of all
+active clients with the same choices.
+
+**Why this priority**: alternative flow 1a; useful for a periodic overview, but the single-client
+export is enough on its own.
+
+**Independent Test**: as a coach with two clients with logs, export all clients as CSV and as PDF.
+
+**Acceptance Scenarios**:
+
+1. **Given** the coach's profile, **When** the coach taps "Export all results", **Then** the export
+   sheet opens for all clients with the number of active clients and their logged workouts (UC07
+   1a).
+2. **Given** the Progress tab, **When** the coach taps the export icon, **Then** the same sheet
+   opens.
+3. **Given** two clients with logs, **When** the coach exports, **Then** the file contains the
+   results of both – [NEEDS CLARIFICATION: One file for all clients (PDF with a section per client,
+   CSV with a client column), or a separate file per client?]
+4. **Given** a client without logs in the period, **When** all clients are exported, **Then** that
+   client is left out; when no client has logs in the period, the sheet says so (6a).
+
+### Edge Cases
+
+- "Current block" for a client without a current block: the option is not offered; "All blocks" is
+  selected instead. For all clients, "Current block" means each client's current block.
+- A custom range with the end before the start: the export is not possible until the range is
+  valid.
+- Swapped exercises are exported as performed, with the planned exercise next to them (`006`).
+- Exercises without weight or in time, distance or calories export the amount with its unit and an
+  empty weight.
+- Check-in answers are health data (constitution III): they are exported only with "Comments &
+  check-ins" on, the file is created for the coach's device and is not stored on the server.
+- A client whose collaboration ended is not offered (`004` research R9).
+- Creating the file fails (e.g. no connection): the sheet keeps the settings and offers to try again
+  (6a).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The client detail MUST offer "Export results" for an active client with at least one
+  logged workout.
+- **FR-002**: The export sheet MUST show the client's initial and name with "{n} blocks · {m}
+  workouts logged".
+- **FR-003**: The period MUST be one of "Current block" ("{block} · {start} – {end}"), "All blocks"
+  ("Since {Month Year} · {n} blocks") and "Custom range" ("Pick a start and end date").
+- **FR-004**: "Custom range" MUST let the coach pick a start and an end date; workouts are included by
+  their logged date, both dates inclusive.
+- **FR-005**: The content switches MUST be "Sets, reps & weights", "RPE & exercise ratings" and
+  "Comments & check-ins", all on by default; at least one MUST be on to export.
+- **FR-006**: The format MUST be "PDF report" ("Summary with charts, easy to read") or "CSV data"
+  ("Raw numbers for Excel or Sheets"); the button reads "Export PDF" or "Export CSV".
+- **FR-007**: The CSV MUST contain one row per performed set with the client, date, block, week,
+  workout, exercise, planned exercise when swapped, set number, amount, unit and weight, and, when
+  switched on, the actual RPE, the exercise comment and the check-in answers of the workout; the
+  first row holds the column names.
+- **FR-008**: The PDF MUST contain the client, the period and the date of creation, a summary
+  (workouts done of planned, completion, personal records of the period), a chart of the top set
+  over the period for the most performed exercises, and the workouts of the period with their
+  exercises and the content switched on.
+- **FR-009**: The created file MUST be named after the client, the period and the format and MUST be
+  handed to the system share menu (email, save to files).
+- **FR-010**: The export MUST NOT change any data (UC07 postconditions).
+- **FR-011**: The coach's profile ("Export all results") and the Progress tab (export icon) MUST open
+  the export sheet for all active clients with "{n} clients · {m} workouts logged".
+- **FR-012**: The export of all clients MUST contain only the coach's active clients, without the
+  coach's own training, and leave out clients without logs in the period.
+- **FR-013**: With no logs in the period the sheet MUST say "No workouts logged in this period." and
+  keep the settings; when the file cannot be created it MUST say so and offer "Try again" (UC07 6a).
+- **FR-014**: Only the coach of an active client MUST be able to export that client's results
+  (constitution III).
+
+### Key Entities
+
+- **Export request**: the client (or all clients), the period (current block, all blocks or a date
+  range), the content switches and the format.
+- **Export file**: a PDF report or CSV data created from the logs of `006`, the feedback of `007` and
+  the progress rules of `008`; not stored by the system.
+
+## UI Reference *(mandatory if the feature has UI)*
+
+| Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
+|----------------|-------------------------|-------|-----------------------|
+| Export results sheet | 184:11927 | US1 | "Export results"; avatar, "{name}", "{n} blocks · {m} workouts logged"; "Period": "Current block", "All blocks", "Custom range"; "Include": "Sets, reps & weights", "RPE & exercise ratings", "Comments & check-ins", ("Video links"); "Format": "PDF report", "CSV data"; "Export PDF"; "Opens the share sheet: email it, save to Files…" |
+| Export entry in the client detail | 150:11041 | US1 | the export (upload) icon in the header |
+| Export all results (profile) | 202:12513 | US2 | "Export all results", "PDF or CSV for every client" |
+| Export icon (Progress tab) | 202:12288 | US2 | the export icon next to the title |
+| Custom range with dates | [MISSING DESIGN: custom range selected with the start and end date] | US1 | |
+| All clients | [MISSING DESIGN: the sheet for all clients] | US2 | |
+| Nothing to export / failure | [MISSING DESIGN: the 6a states of the sheet] | US1, US2 | |
+
+**Figma components used**: Sheet header, Radio list rows, Switch rows, Format cards, Button
+(Primary with icon), Avatar.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A coach exports a client's current block as PDF in under 30 seconds from the client
+  detail.
+- **SC-002**: A CSV export opens in a spreadsheet editor with one row per performed set and the
+  values matching the logs in 100 % of the checked workouts.
+- **SC-003**: An export with content switched off contains none of that content in 100 % of checks.
+
+## Assumptions
+
+- The share menu is the system one of iOS and Android; the app does not send emails itself.
+- The PDF uses the app's English texts and units (kilograms); localization is deferred.
+- "RPE & exercise ratings" covers the actual RPE of the client (`006`); "Comments & check-ins" covers
+  the client's exercise comments, the coach's comments and feedback (`007`) and the check-in answers.
