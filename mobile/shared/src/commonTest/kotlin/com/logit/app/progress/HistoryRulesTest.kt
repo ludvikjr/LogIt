@@ -58,10 +58,11 @@ class HistoryRulesTest {
     }
 
     @Test
-    fun toGoalIsShownForAGoalOnlyAndNeverBelowZero() {
+    fun toGoalIsShownForAGoalOnlyAndIsNegativeOverTheGoal() {
         fun progress(goal: Goal?) = ExerciseProgress("e1", "Barbell back squat", AmountUnit.REPS, goal)
         assertEquals(2.5, HistoryRules.toGoal(progress(Goal(80.0, WeightMode.GOAL)), sessions))
-        assertEquals(0.0, HistoryRules.toGoal(progress(Goal(70.0, WeightMode.GOAL)), sessions))
+        assertEquals(-7.5, HistoryRules.toGoal(progress(Goal(70.0, WeightMode.GOAL)), sessions))
+        assertEquals(0.0, HistoryRules.toGoal(progress(Goal(77.5, WeightMode.GOAL)), sessions))
         assertNull(HistoryRules.toGoal(progress(Goal(80.0, WeightMode.CAP)), sessions))
         assertNull(HistoryRules.toGoal(progress(null), sessions))
         assertNull(HistoryRules.toGoal(progress(Goal(80.0, WeightMode.GOAL)), listOf(session(today, null))))

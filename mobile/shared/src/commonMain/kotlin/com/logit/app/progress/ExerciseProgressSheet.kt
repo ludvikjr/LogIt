@@ -63,7 +63,7 @@ private const val PROGRESS_FAILED = "Can't load the progress. Check your connect
 /**
  * "Progress" of an exercise (Figma 278:13038, 384:15914, 384:16056; 008 FR-009 – FR-012): the
  * exercise, the period, the top set of the selected session, the chart with the goal and block
- * starts, the 1RM, the sessions, "To goal" and the recent sessions with records.
+ * starts, the 1RM, the sessions, "To goal" or "Over goal" and the recent sessions with records.
  */
 @Composable
 fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, prescription: String, onClose: () -> Unit) {
@@ -130,7 +130,7 @@ fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, p
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             oneRm?.let { Stat("$it", "kg", "Est. 1RM", Modifier.weight(1f)) }
             Stat("${sessions.size}", null, "Sessions", Modifier.weight(1f))
-            toGoal?.let { Stat(BlockTexts.number(it), "kg", "To goal", Modifier.weight(1f)) }
+            toGoal?.let { Stat(BlockTexts.number(abs(it)), "kg", if (it < 0) "Over goal" else "To goal", Modifier.weight(1f)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconTile(Res.drawable.ic_dumbbell_16, colors.accentPrimary, colors.accentPrimarySoft, 28.dp, 16.dp, 8.dp)

@@ -72,11 +72,14 @@ object HistoryRules {
         return if (withWeight) "$sign$number kg" else "$sign${amount(abs(diff), unit)}"
     }
 
-    /** The goal weight minus the latest top set weight; null for a cap, without a goal or without weight (FR-010). */
+    /**
+     * The goal weight minus the latest top set weight: positive below the goal ("To goal"),
+     * negative above it ("Over goal"); null for a cap, without a goal or without weight (FR-010).
+     */
     fun toGoal(progress: ExerciseProgress, sessions: List<Session>): Double? {
         val goal = progress.goal?.takeIf { it.mode == WeightMode.GOAL } ?: return null
         val last = sessions.lastOrNull()?.topSet?.weightKg ?: return null
-        return (goal.kg - last).coerceAtLeast(0.0)
+        return goal.kg - last
     }
 
     /** The 1RM of the latest session that has one. */
