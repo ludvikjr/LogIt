@@ -13,13 +13,13 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
@@ -31,7 +31,7 @@
 
 ## Notes
 
-- Three questions are open: the video limits, how long videos are kept and how a video is linked to
-  a set.
-- States without a Figma frame ([MISSING DESIGN]): the upload in progress and failed, the coach's
-  video after the review, the client's coach feedback with a video.
+- The three questions were answered on 2026-11-27 (spec, Clarifications).
+- States without a Figma frame ([MISSING DESIGN]) are designed before planning: the upload in
+  progress and failed, picking the set, the coach's video after the review, the client's coach
+  feedback with a video and a video no longer available.
