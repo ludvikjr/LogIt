@@ -70,7 +70,15 @@ class MyPlanService(
     @Transactional(readOnly = true)
     fun block(user: UserAccount, blockId: UUID): ClientBlockDto {
         val today = calendar.today()
-        val block = ownVisibleBlock(user, blockId, today)
+        // 008 research R2: finished blocks are shown too, with every week in the past.
+        val block = blocks.findById(blockId).orElseThrow(::notFound).takeIf { it.clientId == user.id } ?: throw notFound()
+        return history(block)
+    }
+
+    /** A block of a client with its weeks and logs, also finished (008 FR-005, FR-018); access is checked by the caller. */
+    @Transactional(readOnly = true)
+    fun history(block: TrainingBlock): ClientBlockDto {
+        val today = calendar.today()
         return calculator.clientBlock(block, workoutsOf(listOf(block.id))[block.id].orEmpty(), today, completion.forBlocks(listOf(block.id)).getValue(block.id))
     }
 
