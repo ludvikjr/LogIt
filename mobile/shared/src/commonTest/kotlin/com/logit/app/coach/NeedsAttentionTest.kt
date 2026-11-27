@@ -33,4 +33,33 @@ class NeedsAttentionTest {
         assertEquals(listOf(true, true, false), rows.map { it.urgent })
         assertEquals(listOf(0, 2, 3), rows.map { it.workoutsLeft })
     }
+
+    @Test
+    fun theHeroCountsClientsAndInviteRequestsAndHidesEmptyChips() {
+        val rows = listOf(
+            AttentionRow("1", "A", "", 0, AttentionKind.ENDED),
+            AttentionRow("2", "B", "", 0, AttentionKind.ENDED),
+            AttentionRow("3", "C", "", 2, AttentionKind.LAST_WEEK),
+            AttentionRow("4", "D", "", 1, AttentionKind.LAST_WEEK),
+            AttentionRow("5", "E", "", 4, AttentionKind.ENDING),
+        )
+        val summary = attentionSummary(rows, requests = 1)!!
+        assertEquals(6, summary.clients)
+        assertEquals(listOf("2 blocks ended", "2 ending this week", "1 invite expired"), summary.chips().map { it.first })
+        assertEquals(listOf("1 block ended"), attentionSummary(rows.take(1), requests = 0)!!.chips().map { it.first })
+        assertEquals(null, attentionSummary(emptyList(), requests = 0))
+    }
+
+    @Test
+    fun rowsKnowWhyTheClientNeedsAttention() {
+        val lastWeek = client(
+            "2",
+            PlanStatus(currentBlock = BlockSummary("b2", "Base", start, LocalDate(2026, 11, 22), 3, 4, currentWeek = 3, workoutsLeft = 2), suggestedStartDate = start, attention = Attention.ENDING),
+        )
+        val soon = client(
+            "3",
+            PlanStatus(currentBlock = BlockSummary("b3", "Base", start, LocalDate(2026, 11, 29), 4, 2, currentWeek = 3, workoutsLeft = 3), suggestedStartDate = start, attention = Attention.ENDING),
+        )
+        assertEquals(listOf(AttentionKind.LAST_WEEK, AttentionKind.ENDING), attentionRows(listOf(lastWeek, soon)).map { it.kind })
+    }
 }

@@ -73,6 +73,7 @@ import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItTopBar
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import com.logit.app.coach.AttentionHero
 import com.logit.app.coach.NeedsAttention
 import com.logit.app.feedback.CoachFeedbackScreen
 import com.logit.app.progress.ActivityFeedViewModel
@@ -272,6 +273,8 @@ fun App(container: AppContainer) {
                             )
                         },
                         coachHome = {
+                            // 009 FR-013: the hero above the clients that need attention (Figma 148:10671).
+                            AttentionHero(clients)
                             NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
                             InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
                             // 007 FR-027: below "Needs attention" (Figma 148:10660).
