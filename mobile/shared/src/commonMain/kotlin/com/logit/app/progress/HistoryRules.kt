@@ -113,6 +113,7 @@ object HistoryRules {
         "COMMENTED" -> "${e.clientFirstName} commented on ${e.exerciseName}"
         "RATED" -> "${e.clientFirstName} rated ${e.exerciseName} RPE ${e.actualRpe}"
         "SWAPPED" -> "${e.clientFirstName} swapped ${e.originalExerciseName}"
+        "UPLOADED" -> (e.videoCount ?: 0).let { n -> "${e.clientFirstName} uploaded $n ${if (n == 1) "video" else "videos"}" }
         else -> "${e.clientFirstName} logged ${e.workoutName}"
     }
 

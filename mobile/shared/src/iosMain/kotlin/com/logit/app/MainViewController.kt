@@ -15,6 +15,7 @@ private val container: AppContainer by lazy {
         KeychainSessionStore(),
         KeychainTextStore("com.logit.app.workout", "current"),
         KeychainTextStore("com.logit.app.feedback", "drafts"),
+        com.logit.app.video.IosVideoReducer(),
     )
 }
 

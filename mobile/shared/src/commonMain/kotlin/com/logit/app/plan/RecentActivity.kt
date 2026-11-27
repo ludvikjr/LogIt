@@ -42,7 +42,7 @@ private fun longWeekday(item: ActivityItem): String {
 
 /**
  * "Recent activity" with the client's logged workouts (Figma 128:9400; 006 FR-024) and the coach's
- * reviews, marked as new until opened (Figma 128:9388; 007 FR-022). Video reviews belong to UC08.
+ * reviews and video reviews, marked as new until opened (Figma 128:9388; 007 FR-022, 010 FR-016).
  * Nothing is shown without items.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -88,7 +88,7 @@ private fun ReviewedItem(item: ActivityItem, onClick: () -> Unit) {
     val colors = LogItTheme.colors
     val comments = if (item.commentCount == 0) null else com.logit.app.feedback.ReviewRules.comments(item.commentCount)
     com.logit.app.feedback.FeedbackEntryCard(
-        "${item.coachName} reviewed your workout",
+        "${item.coachName} reviewed your ${if (item.type == ActivityItem.VIDEO_REVIEWED) "video" else "workout"}",
         listOfNotNull(longWeekday(item), item.workoutName, comments).joinToString(" · "),
         onClick,
         trailing = if (item.isNew) ({ StatusChip("New", colors.accentSecondarySoft, colors.accentSecondary) }) else null,
