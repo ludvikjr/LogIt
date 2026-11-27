@@ -39,6 +39,7 @@ class AppContainer(
     val planApi: PlanApi = KtorPlanApi(apiClient, sessions)
     val logApi: LogApi = KtorLogApi(apiClient, sessions)
     val feedbackApi: FeedbackApi = KtorFeedbackApi(apiClient, sessions)
+    val progressApi: com.logit.app.progress.ProgressApi = com.logit.app.progress.KtorProgressApi(apiClient, sessions)
 
     /** The workout in progress, encrypted on the device; deleted on logout (006 research R4). */
     val activeWorkouts = ActiveWorkoutStore(workoutStore).also { store -> sessions.onLogout { store.clear() } }

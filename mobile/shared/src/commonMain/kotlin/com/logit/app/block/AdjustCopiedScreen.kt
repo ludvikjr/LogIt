@@ -39,6 +39,7 @@ import com.logit.app.designsystem.components.SegmentedControl
 import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.components.Stepper
 import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.progress.TrendButton
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_check_14
 import com.logit.app.resources.ic_chevron_down_15
@@ -50,11 +51,17 @@ import com.logit.app.resources.ic_trash_14
 /**
  * "Adjust exercises" for a copied block (Figma 154:11383, FR-036 – FR-039): one workout at a time,
  * each copied exercise with Replace, delete and steppers for weight, RPE, sets and the amount, the
- * resulting values or "No change", and the exercises added to the new block. The "Last: …" lines
- * and progress chips of the frame belong to UC06.
+ * resulting values or "No change", and the exercises added to the new block. The trend icon opens
+ * the client's progress of the exercise (008 FR-008); the "Last: …" lines are not implemented.
  */
 @Composable
-fun AdjustCopiedScreen(viewModel: BlockEditorViewModel, onBack: () -> Unit, onAddExercise: () -> Unit, onReplace: () -> Unit) {
+fun AdjustCopiedScreen(
+    viewModel: BlockEditorViewModel,
+    onBack: () -> Unit,
+    onAddExercise: () -> Unit,
+    onReplace: () -> Unit,
+    onProgress: (DraftExercise, String) -> Unit = { _, _ -> },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val draft = state.draft ?: return
     val colors = LogItTheme.colors
@@ -79,6 +86,7 @@ fun AdjustCopiedScreen(viewModel: BlockEditorViewModel, onBack: () -> Unit, onAd
                 onReplace = { viewModel.openPicker(PickerTarget.Copy(workout.id), e); onReplace() },
                 onDelete = { viewModel.removeFromCopy(workout.id, e.id) },
                 onChange = { change -> viewModel.updateCopiedExercise(workout.id, e.id, change) },
+                onProgress = { onProgress(e, labels[index]) },
             )
         }
         if (added.isNotEmpty()) {
@@ -119,6 +127,7 @@ private fun AdjustCard(
     onReplace: () -> Unit,
     onDelete: () -> Unit,
     onChange: ((Prescription) -> Prescription) -> Unit,
+    onProgress: (() -> Unit)? = null,
 ) {
     val colors = LogItTheme.colors
     val p = e.prescription
@@ -185,6 +194,8 @@ private fun AdjustCard(
             }
         }
         error?.let { ErrorLine(it) }
+        // The trend icon above the change line opens the client's progress (Figma 154:11383, 008 FR-008).
+        onProgress?.let { open -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { TrendButton(e.exercise.name, open) } }
         if (!isNew && origin != null) {
             val changed = p != origin || e.replaces != null
             Row(

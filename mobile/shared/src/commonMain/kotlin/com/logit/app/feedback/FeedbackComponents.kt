@@ -137,11 +137,15 @@ fun ChangeRequestCard(proposedName: String, reason: String?, answered: Boolean, 
 
 /** An exercise card of the review (Figma 261:13792): badge, name, prescription, the RPE chip and the content below. */
 @Composable
-fun ReviewExerciseCard(label: String, name: String, prescription: String, rpe: Int?, content: @Composable ColumnScope.() -> Unit) {
+fun ReviewExerciseCard(label: String, name: String, prescription: String, rpe: Int?, onOpen: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val colors = LogItTheme.colors
     LogItCard(verticalPadding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 ExerciseBadge(label)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     LogItText(name, LogItTheme.typography.bodyStrong, colors.textPrimary)

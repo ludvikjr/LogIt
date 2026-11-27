@@ -59,6 +59,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Block detail – past weeks expanded | 132:9719 | UC03, UC06 |
 | Block detail – past block | 132:9991 | UC06 |
 | Progress | 131:9679 | UC06 |
+| Client – Progress – empty | 384:15337 | UC06 (2a) |
+| Block detail – past block – week expanded | 384:15619 | UC06 |
 | Profile | 129:9625 | UC09, UC10 |
 | Client – My training (coach) | 184:12152 | UC09 |
 | Client – My training (coach) – no block | 330:13132 | UC09 (4a) |
@@ -99,6 +101,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Discard workout alert | 146:10576 | UC04 |
 | Workout summary | 261:13140 | UC04, UC06 (also opened from a completed workout in the block detail) |
 | Exercise progress sheet | 278:13038 | UC06 |
+| Exercise progress sheet – no sessions | 384:15914 | UC06 (1d) |
+| Exercise progress sheet – without weight | 384:16056 | UC06 (1d) |
 | Client – Coach feedback | 195:12278 | UC05 |
 | Client – Coach feedback – change request answered | 361:16411 | UC05 (5b) |
 | Workout summary – reviewed | 361:16649 | UC05 (entry to the coach feedback) |
@@ -156,6 +160,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Workout review – feedback not sent | 361:16128 | UC05 (6a) |
 | Coach – Video feedback | 190:12239 | UC05, UC08 |
 | Coach – Progress | 202:12288 | UC06 |
+| Coach – Progress – empty | 384:15431 | UC06 (2a) |
+| Coach – All activity – logged workout | 384:16366 | UC06 (1b) |
 | Coach – Export results sheet | 184:11927 | UC07 |
 | Coach – Profile | 202:12513 | UC09, UC10 |
 

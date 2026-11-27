@@ -103,6 +103,9 @@ fun CompletionRing(
     size: Dp,
     strokeWidth: Dp,
     labelStyle: TextStyle = LogItTheme.typography.captionStrong,
+    /** A second line under the label, e.g. "21 / 24" (Figma "Completed" hero 132:9991). */
+    caption: String? = null,
+    captionColor: Color = labelColor,
 ) {
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
@@ -114,7 +117,10 @@ fun CompletionRing(
                 drawArc(progress, -90f, 360f * fraction.coerceIn(0f, 1f), false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Butt))
             }
         }
-        LogItText(label, labelStyle, labelColor)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            LogItText(label, labelStyle, labelColor)
+            caption?.let { LogItText(it, LogItTheme.typography.micro, captionColor) }
+        }
     }
 }
 

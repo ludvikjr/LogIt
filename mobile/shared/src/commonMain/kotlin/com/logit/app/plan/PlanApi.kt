@@ -41,6 +41,7 @@ data class WorkoutSummary(
 object BlockStatus {
     const val CURRENT = "CURRENT"
     const val UPCOMING = "UPCOMING"
+    const val FINISHED = "FINISHED"
 }
 
 /** Values of `WeekStatus.status`. */
@@ -48,6 +49,7 @@ object WeekState {
     const val PAST = "PAST"
     const val CURRENT = "CURRENT"
     const val UPCOMING = "UPCOMING"
+    const val FINISHED = "FINISHED"
 }
 
 @Serializable

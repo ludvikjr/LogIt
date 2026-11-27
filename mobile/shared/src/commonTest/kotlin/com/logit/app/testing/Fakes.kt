@@ -195,3 +195,20 @@ class FakeFeedbackApi : com.logit.app.feedback.FeedbackApi {
     override suspend fun clientFeedback(logId: String) = clientResult.also { calls += "client:$logId" }
     override suspend fun markSeen(logId: String): ApiResult<Unit> = ApiResult.Success(Unit).also { calls += "seen:$logId" }
 }
+
+/** [com.logit.app.progress.ProgressApi] with programmable results (008). */
+class FakeProgressApi : com.logit.app.progress.ProgressApi {
+    val calls = mutableListOf<String>()
+    var myProgressResult: ApiResult<com.logit.app.progress.ClientProgress> = ApiResult.Success(com.logit.app.progress.ClientProgress())
+    var exerciseResult: ApiResult<com.logit.app.progress.ExerciseProgress> = ApiResult.NetworkError
+    var coachResult: ApiResult<com.logit.app.progress.CoachProgress> = ApiResult.NetworkError
+    var activityResult: ApiResult<com.logit.app.progress.Activity> = ApiResult.Success(com.logit.app.progress.Activity())
+    var historyResult: ApiResult<com.logit.app.plan.ClientBlock> = ApiResult.NetworkError
+
+    override suspend fun myProgress() = myProgressResult.also { calls += "me" }
+    override suspend fun exerciseProgress(exerciseId: String, clientId: String?, plannedExerciseId: String?) =
+        exerciseResult.also { calls += "exercise:$exerciseId:$clientId" }
+    override suspend fun coachProgress() = coachResult.also { calls += "coach" }
+    override suspend fun activity(limit: Int?) = activityResult.also { calls += "activity:$limit" }
+    override suspend fun blockHistory(blockId: String) = historyResult.also { calls += "history:$blockId" }
+}

@@ -138,4 +138,6 @@ data class ClientDetailDto(
     val plan: PlanStatusDto,
     /** "This week" of a client with a current block (006 FR-037). */
     val thisWeek: com.logit.backend.log.api.ThisWeekDto? = null,
+    /** Finished blocks, newest first (008 FR-018). */
+    val pastBlocks: List<com.logit.backend.progress.api.FinishedBlockDto> = emptyList(),
 )
