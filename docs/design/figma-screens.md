@@ -70,6 +70,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Client – Workouts – current and next block | 345:14027 | UC03 |
 | Client – Block detail – next block | 345:14691 | UC03 (2a) |
 | Client – Home – all workouts done | 354:14989 | UC03, UC04 |
+| Client – Block detail – feedback | 376:17275 | UC05 (workouts with coach feedback) |
 
 ## Client – Workout
 
@@ -83,7 +84,6 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Workout detail – time entered by hand | 354:15237 | UC04 (5c) |
 | Workout time dialog | 354:15379 | UC04 (5c) |
 | Pre-workout check-in – coach | 354:14667 | UC04 (1a) |
-| Request change sheet – send failed | 354:14743 | UC04 (6a) |
 | Workout summary – logged by coach | 354:14849 | UC04 (1a) |
 | Pre-workout check-in | 146:10494 | UC04 |
 | Workout detail | 259:12993 | UC04 |
@@ -100,6 +100,9 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Workout summary | 261:13140 | UC04, UC06 (also opened from a completed workout in the block detail) |
 | Exercise progress sheet | 278:13038 | UC06 |
 | Client – Coach feedback | 195:12278 | UC05 |
+| Client – Coach feedback – change request answered | 361:16411 | UC05 (5b) |
+| Workout summary – reviewed | 361:16649 | UC05 (entry to the coach feedback) |
+| Workout summary – commented | 366:15180 | UC05 (entry to the coach feedback before the review) |
 
 ## Coach
 
@@ -144,6 +147,13 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Workout review | 261:13761 | UC05 |
 | Coach – Feedback inbox | 195:12147 | UC05 |
 | Coach – Feedback inbox – Reviewed | 198:12206 | UC05 |
+| Coach – Feedback inbox – empty | 361:14774 | UC05 |
+| Coach – Home – nothing to review | 376:17090 | UC05 |
+| Coach – Workout review – comment sent and not sent | 361:15139 | UC05 (5a, 6a) |
+| Coach – Workout review – change request and reply | 361:15409 | UC05 (5a, 5b) |
+| Coach – Workout review – reviewed | 361:15683 | UC05 |
+| Coach – Workout review – already reviewed | 361:15951 | UC05 |
+| Coach – Workout review – feedback not sent | 361:16128 | UC05 (6a) |
 | Coach – Video feedback | 190:12239 | UC05, UC08 |
 | Coach – Progress | 202:12288 | UC06 |
 | Coach – Export results sheet | 184:11927 | UC07 |
@@ -158,7 +168,9 @@ the frame on **App design v2**; the frames on **App design v2** are binding.
 | Original frame | Original node-id | Deferred functionality |
 |----------------|------------------|------------------------|
 | Coach – Video feedback | 190:12239 | comments on the video timeline |
-| Client – Coach feedback | 195:12278 | comments on the video timeline |
+| Client – Coach feedback | 195:12278 | comments on the video timeline; the client's reply to the feedback |
+| Coach – Feedback inbox – Reviewed | 198:12206 | the client's reply to the feedback ("{client} replied" mark) |
+| Coach – Workout review | 261:13761 | prepared quick replies for the overall feedback |
 | Coach – Workout builder, – 1a expanded, – superset without alternation | 259:12579, 270:12954, 269:13383 | exercise alternation in a superset |
 | Workout preview | 261:12903 | exercise alternation in a superset |
 | Workout detail and its variants | 259:12993, 269:13789, 265:13328, 269:14069 | exercise alternation in a superset |

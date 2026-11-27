@@ -46,6 +46,7 @@ fun PlanHome(
     onOpenWorkout: (String) -> Unit,
     activity: ActivityViewModel? = null,
     onOpenLog: (String) -> Unit = {},
+    onOpenFeedback: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -63,7 +64,7 @@ fun PlanHome(
         clientMode -> OwnPlanCard()
         else -> PlanHeroCard("Your plan", PlanTexts.NO_BLOCK_TITLE, PlanTexts.NO_BLOCK_TEXT)
     }
-    activity?.let { RecentActivity(it, onOpenLog) }
+    activity?.let { RecentActivity(it, onOpenLog, onOpenFeedback) }
 }
 
 @Composable
@@ -148,7 +149,7 @@ fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpe
                 val completedOn = w.completedOn
                 if (w.doneThisWeek && completedOn != null) {
                     val today = kotlin.time.Clock.System.todayIn(kotlinx.datetime.TimeZone.currentSystemDefault())
-                    WorkoutRow(w, PlanTexts.completed(completedOn, today), colors.accentPrimary, RowTrailing.Done) { w.logId?.let(onOpenLog) }
+                    WorkoutRow(w, PlanTexts.completed(completedOn, today), colors.accentPrimary, RowTrailing.Done, feedback = w.hasFeedback) { w.logId?.let(onOpenLog) }
                 } else {
                     WorkoutRow(w, PlanTexts.counts(w), colors.textSecondary, RowTrailing.Start) { onOpenWorkout(w.id) }
                 }

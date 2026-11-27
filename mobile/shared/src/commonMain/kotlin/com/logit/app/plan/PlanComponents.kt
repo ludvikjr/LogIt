@@ -39,6 +39,7 @@ import com.logit.app.designsystem.components.drawHeroGlow
 import com.logit.app.designsystem.theme.LogItEffects.glowShadow
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.resources.ic_message_15
 import com.logit.app.resources.ic_calendar_14
 import com.logit.app.resources.ic_calendar_20
 import com.logit.app.resources.ic_check_14
@@ -297,7 +298,7 @@ enum class RowTrailing { Start, Done, Missed, Chevron }
 
 /** A workout in a week (Figma 132:9601 – 132:9634, 132:9880): icon tile, name, caption and the trailing state. */
 @Composable
-fun WorkoutRow(workout: WorkoutSummary, caption: String, captionColor: Color, trailing: RowTrailing, actionText: String = "Start", onClick: (() -> Unit)?) {
+fun WorkoutRow(workout: WorkoutSummary, caption: String, captionColor: Color, trailing: RowTrailing, actionText: String = "Start", feedback: Boolean = false, onClick: (() -> Unit)?) {
     val colors = LogItTheme.colors
     Row(
         Modifier
@@ -312,6 +313,8 @@ fun WorkoutRow(workout: WorkoutSummary, caption: String, captionColor: Color, tr
             LogItText(workout.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
             LogItText(caption, LogItTheme.typography.caption, captionColor)
         }
+        // 007 FR-037: a completed workout with coach feedback (Figma 376:17275).
+        if (feedback) StatusChip("Feedback", colors.accentSecondarySoft, colors.accentSecondary, Res.drawable.ic_message_15)
         when (trailing) {
             RowTrailing.Start -> Row(
                 Modifier.clip(RoundedCornerShape(999.dp)).background(colors.accentPrimarySoft).padding(horizontal = 10.dp, vertical = 6.dp),
@@ -364,7 +367,7 @@ fun PastWeekCard(week: WeekStatus, workouts: List<WorkoutSummary>, expanded: Boo
                     workouts.forEach { w ->
                         val log = week.logs.firstOrNull { it.workoutId == w.id }
                         if (log != null) {
-                            WorkoutRow(w, PlanTexts.dayAndDate(log.date), colors.textSecondary, RowTrailing.Done) { onOpenLog(log.logId) }
+                            WorkoutRow(w, PlanTexts.dayAndDate(log.date), colors.textSecondary, RowTrailing.Done, feedback = log.hasFeedback) { onOpenLog(log.logId) }
                         } else {
                             WorkoutRow(w, "Not completed", colors.statusDanger, RowTrailing.Missed, onClick = null)
                         }
