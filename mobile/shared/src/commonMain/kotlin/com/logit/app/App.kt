@@ -73,6 +73,7 @@ import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItTopBar
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import com.logit.app.coach.AttentionHero
 import com.logit.app.coach.NeedsAttention
 import com.logit.app.feedback.CoachFeedbackScreen
 import com.logit.app.progress.ActivityFeedViewModel
@@ -81,6 +82,10 @@ import com.logit.app.progress.BlockHistoryViewModel
 import com.logit.app.progress.ClientProgressViewModel
 import com.logit.app.progress.CoachProgressScreen
 import com.logit.app.progress.CoachProgressViewModel
+import com.logit.app.profile.ClientProfileScreen
+import com.logit.app.profile.ClientProfileViewModel
+import com.logit.app.profile.CoachProfileScreen
+import com.logit.app.profile.CoachProfileViewModel
 import com.logit.app.progress.ExerciseProgressSheet
 import com.logit.app.progress.ExerciseProgressViewModel
 import com.logit.app.progress.ProgressScreen
@@ -251,11 +256,12 @@ fun App(container: AppContainer) {
                         }
                     }
                     val clientMode = current.effectiveMode == AppMode.CLIENT && user.isCoach
+                    val profileViewModel = viewModel { ProfileViewModel(container.sessions) }
                     RoleShell(
                         user,
                         mode = current.effectiveMode,
                         onSwitchMode = container.sessions::setMode,
-                        profileViewModel = viewModel { ProfileViewModel(container.sessions) },
+                        profileViewModel = profileViewModel,
                         clientsTab = {
                             ClientsScreen(
                                 clients,
@@ -267,6 +273,8 @@ fun App(container: AppContainer) {
                             )
                         },
                         coachHome = {
+                            // 009 FR-013: the hero above the clients that need attention (Figma 148:10671).
+                            AttentionHero(clients)
                             NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
                             InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
                             // 007 FR-027: below "Needs attention" (Figma 148:10660).
@@ -297,8 +305,32 @@ fun App(container: AppContainer) {
                                 ProgressScreen(viewModel { ClientProgressViewModel(container.progressApi) }, onOpenBlock = { nav.navigate(Route.ClientBlock(it)) })
                             }
                         },
-                        ownPlanSubtitle = clientsState.ownTraining?.plan?.currentBlock
-                            ?.let { "Your own plan · Week ${it.currentWeek} of ${it.weeks}" } ?: "Your own plan",
+                        profileTab = {
+                            // 009: the profile of the coach and of the client (Figma 202:12513, 129:9625).
+                            if (current.effectiveMode == AppMode.COACH && user.isCoach) {
+                                CoachProfileScreen(
+                                    viewModel { CoachProfileViewModel(container.profileApi) },
+                                    firstName = user.firstName,
+                                    lastName = user.lastName,
+                                    modeSubtitle = if (user.ownTrainingEnabled) {
+                                        clientsState.ownTraining?.plan?.currentBlock
+                                            ?.let { "Your own plan · Week ${it.currentWeek} of ${it.weeks}" } ?: "Your own plan"
+                                    } else {
+                                        null
+                                    },
+                                    onSwitchToClient = { container.sessions.setMode(AppMode.CLIENT) },
+                                    onInvite = { nav.navigate(Route.InviteClient) },
+                                    onLogout = profileViewModel::logout,
+                                )
+                            } else {
+                                ClientProfileScreen(
+                                    viewModel { ClientProfileViewModel(container.profileApi) },
+                                    firstName = user.firstName,
+                                    onOpenBlock = { nav.navigate(Route.ClientBlock(it)) },
+                                    onLogout = profileViewModel::logout,
+                                )
+                            }
+                        },
                     )
                 }
             }

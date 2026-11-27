@@ -62,7 +62,7 @@ free of internal notes.
 
 - Everything in the repository is in English: constitution, specs, clarifications, checklists,
   plans, research, data models, quickstarts, contracts, tasks, documentation including use cases,
-  code, identifiers, commit messages and UI texts (as in Figma, prepared for localization).
+  code, identifiers, commit messages and UI texts (as in Figma). Localization is deferred to a later version.
 - The thesis text is written in Czech outside the repository. Use cases in `docs/use-cases/` are
   English versions of the use cases in the thesis; when a use case changes here, remind the
   author to update the thesis as well.

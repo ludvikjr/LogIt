@@ -10,6 +10,8 @@ The use cases in this directory describe the scope of the first version.
 | Exercise alternation within a superset (two-level superset) | UC02, UC03, UC04, UC05 | Regular supersets: every exercise of a superset is performed in each round |
 | The client's reply to the coach's feedback | UC05 | The client reads the feedback; the conversation continues with the feedback on the next workout |
 | Prepared quick replies for the overall feedback | UC05 | The coach writes the overall feedback as text |
+| Account settings of the profile: notifications, units, language | – (design only) | Notifications only in the app (`007`), weights in kilograms, the app in English |
+| Editing the profile, messages to the coach, browsing the exercise library from the profile | – (design only) | The profile is read-only; the library is browsed while building a block (UC02) |
 
 The original Figma frames are kept on the page **TBD** of the Figma file, each with a note on what
 was changed in the current design (see `docs/design/figma-screens.md`).
@@ -33,6 +35,17 @@ on the videos, and can reply to it."
 
 Original step 7 of the main success scenario: "The coach writes overall feedback on the workout,
 optionally using prepared quick replies, and sends it."
+
+## Account settings and editing of the profile
+
+The Figma design of the profile includes an "Account" section with notification settings, the
+choice of units (kg) and the app language. No use case covers them. Localization of the app (the
+language setting) is planned for a later version; until then the app is in English.
+
+The profile also shows a pencil button for editing the profile, a message button on the client's
+coach card and, for the coach, an "Exercise library" row with the number of exercises. No use case
+covers editing the profile, messages or browsing the library outside building a block, so the first
+version shows the profile read-only.
 
 ## Exercise alternation within a superset
 
