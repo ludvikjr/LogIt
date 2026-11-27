@@ -212,3 +212,12 @@ class FakeProgressApi : com.logit.app.progress.ProgressApi {
     override suspend fun activity(limit: Int?) = activityResult.also { calls += "activity:$limit" }
     override suspend fun blockHistory(blockId: String) = historyResult.also { calls += "history:$blockId" }
 }
+
+class FakeProfileApi : com.logit.app.profile.ProfileApi {
+    val calls = mutableListOf<String>()
+    var clientResult: ApiResult<com.logit.app.profile.ClientProfile> = ApiResult.NetworkError
+    var coachResult: ApiResult<com.logit.app.profile.CoachProfile> = ApiResult.NetworkError
+
+    override suspend fun myProfile() = clientResult.also { calls += "me" }
+    override suspend fun coachProfile() = coachResult.also { calls += "coach" }
+}
