@@ -36,6 +36,14 @@
 - Editing logged workouts or feedback from the history – UC06 postconditions: the data does not change.
 - Statistics of the coach's own training in the coach's overview – the overview covers the coach's clients; the coach sees their own results in client mode (`003`).
 
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: Which planned workouts count into the coach's current month? → A: The block weeks that start in the month, so that every block week belongs to exactly one month (FR-014).
+- Q: When is a top set a personal record? → A: When its weight is higher than every earlier top set of the exercise; for exercises without weight a higher amount (FR-011).
+- Q: Where does the client reach finished blocks? → A: Only in the Progress tab; the Workouts tab keeps the current and the next block (FR-003).
+
 ## Requirements Coverage *(mandatory)*
 
 Functional (FP) and non-functional (NP) requirements of the thesis (`docs/requirements.md`)
@@ -148,7 +156,7 @@ The coach's home shows the latest activities of the clients – logged workouts,
 
 - **FR-001**: The client's Progress tab MUST show "All completed plans" with the number of workouts done in finished blocks, the number of finished blocks and the average completion, and "Since {month year}" of the first finished block.
 - **FR-002**: A block MUST count as finished from the day after its last day (`004` research R4); the completion of a block is its logged workouts divided by its planned workouts (workouts per week × weeks), rounded to whole percent; the average completion is the sum of logged divided by the sum of planned workouts of all finished blocks.
-- **FR-003**: The Progress tab MUST list the finished blocks, the newest first, each with its name, "{start} – {end} · N weeks", the completion in percent with a bar and "N of M workouts completed".
+- **FR-003**: The Progress tab, the only place where the client reaches finished blocks, MUST list them, the newest first, each with its name, "{start} – {end} · N weeks", the completion in percent with a bar and "N of M workouts completed".
 - **FR-004**: Without a finished block, the Progress tab MUST say that no results are available yet (2a).
 - **FR-005**: The detail of a finished block MUST show "Completed", the name, the dates and weeks, the completion ring with "{done} / {planned}", and the weeks newest first, each with "Week N", its dates, "N of M" and a check when every workout of the week was done.
 - **FR-006**: A week of a finished block MUST expand to its workouts with the day they were completed or "Not completed"; a completed workout MUST open its summary (`006` FR-021, including the check-in) and, for the coach, its review when it awaits or had one (`007` FR-029).
