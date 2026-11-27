@@ -91,7 +91,11 @@ object LogTexts {
 
     /** Summary of an exercise's feedback, e.g. "Comment · RPE 8" (006 FR-026). */
     fun feedbackSummary(e: ActiveExercise): String =
-        listOfNotNull("Comment".takeIf { e.feedbackComment.isNotBlank() }, e.actualRpe?.let { "RPE $it" }).joinToString(" · ")
+        listOfNotNull(
+            "Comment".takeIf { e.feedbackComment.isNotBlank() },
+            e.videos.size.takeIf { it > 0 }?.let { if (it == 1) "1 video" else "$it videos" },
+            e.actualRpe?.let { "RPE $it" },
+        ).joinToString(" · ")
 }
 
 /** Dark hero with the workout time (Figma 259:13002, 354:15237). */

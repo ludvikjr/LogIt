@@ -91,6 +91,8 @@ data class CoachProgress(
     val planned: Int = 0,
     val activeClients: Int = 0,
     val newRecords: Int = 0,
+    /** 010 FR-017. */
+    val videosReviewed: Int = 0,
     val weeks: List<WeekBar> = emptyList(),
     val clients: List<ClientCompletion> = emptyList(),
     val records: List<PersonalRecord> = emptyList(),
@@ -109,6 +111,8 @@ data class ActivityEntry(
     val comment: String? = null,
     val actualRpe: Int? = null,
     val exerciseCount: Int? = null,
+    /** 010 FR-018: videos of an `UPLOADED` item. */
+    val videoCount: Int? = null,
     val reviewState: String = "NONE",
 ) {
     val hasReview: Boolean get() = reviewState != "NONE"

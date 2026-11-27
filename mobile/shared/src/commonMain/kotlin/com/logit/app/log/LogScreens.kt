@@ -52,13 +52,16 @@ import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.designsystem.components.LogItCard
 import com.logit.app.designsystem.components.LogItDialog
 import com.logit.app.designsystem.components.LogItDivider
-import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItIcon
+import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItSheet
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.LogItTopBar
+import com.logit.app.designsystem.components.MenuItem
 import com.logit.app.designsystem.components.NumberField
 import com.logit.app.designsystem.components.PlatformDatePicker
+import com.logit.app.designsystem.components.PopoverMenu
+import com.logit.app.designsystem.components.RadioRow
 import com.logit.app.designsystem.components.SectionHeader
 import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.components.TextArea
@@ -82,8 +85,15 @@ import com.logit.app.resources.ic_send_20
 import com.logit.app.resources.ic_swap_15
 import com.logit.app.resources.ic_swap_18
 import com.logit.app.resources.ic_trash_24
+import com.logit.app.resources.ic_upload_18
+import com.logit.app.resources.ic_video_15
+import com.logit.app.resources.ic_video_18
 import com.logit.app.resources.ic_x_14
 import com.logit.app.resources.ic_zap_15
+import com.logit.app.video.AddVideoButton
+import com.logit.app.video.VideoRow
+import com.logit.app.video.VideoRules
+import com.logit.app.video.rememberVideoPicker
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -378,8 +388,12 @@ private fun ActualRpeField(value: Int?, onValue: (Int?) -> Unit) {
  * for the coach, the actual RPE and the change request. Videos belong to UC08.
  */
 @Composable
-fun FeedbackSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onRequestChange: () -> Unit) {
+fun FeedbackSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onRequestChange: () -> Unit, onPickSet: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val uploads by viewModel.uploadStates.collectAsStateWithLifecycle()
+    val picker = rememberVideoPicker(viewModel::pickVideo)
+    var sourceMenu by remember { mutableStateOf(false) }
+    LaunchedEffect(state.pickedVideo) { if (state.pickedVideo != null) onPickSet() }
     val colors = LogItTheme.colors
     val w = state.workout
     val key = state.selectedKey ?: return
@@ -396,6 +410,34 @@ fun FeedbackSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onRequest
         ExerciseHeaderCard(e, label)
         SectionLabel(if (w.loggingFor == null) "Comment for $coach" else "Comment", Res.drawable.ic_message_15)
         TextArea(comment, { comment = it }, "How did it go?", "Comment", maxLength = ActiveWorkout.COMMENT_MAX)
+        // 010 FR-001 – FR-006: videos of the client's own workout, not when the coach logs for a client.
+        if (w.loggingFor == null) {
+            SectionLabel("Videos", Res.drawable.ic_video_15)
+            LogItCard(horizontalPadding = 10.dp, verticalPadding = 10.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    e.videos.forEach { v ->
+                        VideoRow(
+                            v.setNumber, v.durationSeconds, uploads[v.id],
+                            onRetry = { viewModel.retryVideo(v.id) },
+                            onRemove = { viewModel.removeVideo(key, v.id) },
+                        )
+                    }
+                    Box {
+                        AddVideoButton { viewModel.clearVideoError(); sourceMenu = true }
+                        if (sourceMenu) {
+                            PopoverMenu(
+                                listOf(
+                                    MenuItem("Choose from library", Res.drawable.ic_video_18, { sourceMenu = false; picker.pickFromGallery() }),
+                                    MenuItem("Record video", Res.drawable.ic_video_18, { sourceMenu = false; picker.record() }),
+                                ),
+                                onDismiss = { sourceMenu = false },
+                            )
+                        }
+                    }
+                }
+            }
+            state.videoError?.let { FieldMessage(it, isError = true) }
+        }
         SectionLabel("How hard was it?", Res.drawable.ic_gauge_15)
         ActualRpeField(rpe) { rpe = it }
         if (w.loggingFor == null && !e.swapped) {
@@ -540,4 +582,45 @@ fun SwapSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onFilter: () 
 fun LogFilterSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ExerciseFilterContent(state.picker.types, state.picker.groups, state.picker.library, onApply = viewModel::applyFilter, onClose = onClose)
+}
+
+/**
+ * "Add video" – the set of the picked video (Figma 395:16026; 010 FR-023): the sets of the exercise
+ * with their values, the last filled one preselected.
+ */
+@Composable
+fun VideoSetSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val key = state.selectedKey
+    val picked = state.pickedVideo
+    if (key == null || picked == null) {
+        LaunchedEffect(Unit) { onClose() }
+        return
+    }
+    val e = state.workout.exercise(key)
+    var selected by remember(key, picked) { mutableStateOf(VideoRules.preselectedSet(e)) }
+    val lastFilled = e.sets.indexOfLast { it.filled } + 1
+    val close = { viewModel.cancelVideo(); onClose() }
+    LogItSheet(
+        title = "Add video",
+        onClose = close,
+        footer = {
+            LogItButton("Add video", { viewModel.addVideo(selected); onClose() }, icon = Res.drawable.ic_upload_18)
+            Hint("The video uploads as soon as you add it.")
+        },
+    ) {
+        LogItText("WHICH SET IS IN THE VIDEO?", LogItTheme.typography.overline, LogItTheme.colors.textSecondary, Modifier.padding(horizontal = 4.dp))
+        LogItCard {
+            e.sets.forEachIndexed { i, s ->
+                if (i > 0) LogItDivider()
+                val values = listOfNotNull(s.weightValue?.let { "${BlockTexts.number(it)} kg" }, s.amountValue?.let { BlockTexts.number(it) }).joinToString(" × ")
+                val subtitle = when {
+                    !s.filled -> "Not filled yet"
+                    i + 1 == lastFilled -> "$values · last filled"
+                    else -> values
+                }
+                RadioRow("Set ${i + 1}", subtitle, selected == i + 1) { selected = i + 1 }
+            }
+        }
+    }
 }

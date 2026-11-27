@@ -1,23 +1,25 @@
 package com.logit.app
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.logit.app.navigation.NavTransitions
-import com.logit.app.navigation.sheet
 import com.logit.app.auth.login.LoginScreen
 import com.logit.app.auth.login.LoginViewModel
 import com.logit.app.auth.reset.ForgotPasswordScreen
@@ -34,24 +36,49 @@ import com.logit.app.auth.signup.SignupViewModel
 import com.logit.app.block.AdjustCopiedScreen
 import com.logit.app.block.BlockEditorViewModel
 import com.logit.app.block.BlockFormScreen
+import com.logit.app.block.BlockTexts
 import com.logit.app.block.ClientDetailScreen
 import com.logit.app.block.ClientDetailViewModel
+import com.logit.app.block.DraftExercise
 import com.logit.app.block.ExerciseFilterSheet
 import com.logit.app.block.ExercisePickerSheet
 import com.logit.app.block.NewBlockSheet
 import com.logit.app.block.WorkoutEditorScreen
-import com.logit.app.block.DraftExercise
-import com.logit.app.block.BlockTexts
+import com.logit.app.coach.AttentionHero
 import com.logit.app.coach.ClientsScreen
-import com.logit.app.plan.ClientBlockScreen
-import com.logit.app.plan.ClientBlockViewModel
-import com.logit.app.plan.PlanHome
-import com.logit.app.plan.PlanViewModel
-import com.logit.app.plan.WorkoutPreviewScreen
-import com.logit.app.plan.WorkoutPreviewViewModel
-import com.logit.app.plan.WorkoutsTab
-import com.logit.app.plan.ActivityViewModel
-import com.logit.app.plan.LoadError
+import com.logit.app.coach.ClientsViewModel
+import com.logit.app.coach.CoachMessages
+import com.logit.app.coach.InviteClientSheet
+import com.logit.app.coach.InviteClientViewModel
+import com.logit.app.coach.InviteRequest
+import com.logit.app.coach.InviteRequests
+import com.logit.app.coach.InviteSentScreen
+import com.logit.app.coach.InviteStatus
+import com.logit.app.coach.InvitedClient
+import com.logit.app.coach.NeedsAttention
+import com.logit.app.core.network.ApiResult
+import com.logit.app.core.session.AppMode
+import com.logit.app.designsystem.components.LogItScreen
+import com.logit.app.designsystem.components.LogItTopBar
+import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.feedback.CoachFeedbackScreen
+import com.logit.app.feedback.CoachFeedbackViewModel
+import com.logit.app.feedback.FeedbackInboxScreen
+import com.logit.app.feedback.FeedbackInboxViewModel
+import com.logit.app.feedback.ReviewCard
+import com.logit.app.feedback.ReviewCardViewModel
+import com.logit.app.feedback.WorkoutReviewScreen
+import com.logit.app.feedback.WorkoutReviewViewModel
+import com.logit.app.home.ProfileViewModel
+import com.logit.app.home.RoleShell
+import com.logit.app.invite.AccountActivatedScreen
+import com.logit.app.invite.ActivationViewModel
+import com.logit.app.invite.InviteDetailsScreen
+import com.logit.app.invite.InviteEntryScreen
+import com.logit.app.invite.InviteLinkGate
+import com.logit.app.invite.InvitePasswordScreen
+import com.logit.app.invite.LinkState
+import com.logit.app.invite.LogoutForInviteDialog
 import com.logit.app.log.ActiveWorkout
 import com.logit.app.log.CheckInSheet
 import com.logit.app.log.FeedbackSheet
@@ -62,71 +89,48 @@ import com.logit.app.log.LoggingFor
 import com.logit.app.log.PickerPurpose
 import com.logit.app.log.RequestChangeSheet
 import com.logit.app.log.SwapSheet
+import com.logit.app.log.VideoSetSheet
 import com.logit.app.log.WorkoutLogScreen
 import com.logit.app.log.WorkoutLogViewModel
+import com.logit.app.log.WorkoutSummaryRules
 import com.logit.app.log.WorkoutSummaryScreen
 import com.logit.app.log.toActiveWorkout
-import com.logit.app.log.WorkoutSummaryRules
 import com.logit.app.log.toPrescription
-import com.logit.app.core.network.ApiResult
-import com.logit.app.designsystem.components.LogItScreen
-import com.logit.app.designsystem.components.LogItTopBar
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
-import com.logit.app.coach.AttentionHero
-import com.logit.app.coach.NeedsAttention
-import com.logit.app.feedback.CoachFeedbackScreen
+import com.logit.app.navigation.DeepLinks
+import com.logit.app.navigation.NavTransitions
+import com.logit.app.navigation.PendingLink
+import com.logit.app.navigation.Route
+import com.logit.app.navigation.sheet
+import com.logit.app.plan.ActivityViewModel
+import com.logit.app.plan.ClientBlockScreen
+import com.logit.app.plan.ClientBlockViewModel
+import com.logit.app.plan.LoadError
+import com.logit.app.plan.PlanHome
+import com.logit.app.plan.PlanViewModel
+import com.logit.app.plan.WorkoutPreviewScreen
+import com.logit.app.plan.WorkoutPreviewViewModel
+import com.logit.app.plan.WorkoutsTab
+import com.logit.app.profile.ClientProfileScreen
+import com.logit.app.profile.ClientProfileViewModel
+import com.logit.app.profile.CoachProfileScreen
+import com.logit.app.profile.CoachProfileViewModel
 import com.logit.app.progress.ActivityFeedViewModel
 import com.logit.app.progress.AllActivityScreen
 import com.logit.app.progress.BlockHistoryViewModel
 import com.logit.app.progress.ClientProgressViewModel
 import com.logit.app.progress.CoachProgressScreen
 import com.logit.app.progress.CoachProgressViewModel
-import com.logit.app.profile.ClientProfileScreen
-import com.logit.app.profile.ClientProfileViewModel
-import com.logit.app.profile.CoachProfileScreen
-import com.logit.app.profile.CoachProfileViewModel
 import com.logit.app.progress.ExerciseProgressSheet
 import com.logit.app.progress.ExerciseProgressViewModel
 import com.logit.app.progress.ProgressScreen
-import com.logit.app.progress.RecentActivityCard
 import com.logit.app.progress.ProgressTarget
-import com.logit.app.feedback.CoachFeedbackViewModel
-import com.logit.app.feedback.FeedbackInboxScreen
-import com.logit.app.feedback.FeedbackInboxViewModel
-import com.logit.app.feedback.ReviewCard
-import com.logit.app.feedback.ReviewCardViewModel
-import com.logit.app.feedback.WorkoutReviewScreen
-import com.logit.app.feedback.WorkoutReviewViewModel
-import androidx.navigation.compose.navigation
-import com.logit.app.core.session.AppMode
-import com.logit.app.coach.CoachMessages
-import com.logit.app.coach.InviteRequests
-import com.logit.app.coach.ClientsViewModel
-import com.logit.app.coach.InviteClientSheet
-import com.logit.app.coach.InviteClientViewModel
-import com.logit.app.coach.InviteRequest
-import com.logit.app.coach.InviteSentScreen
-import com.logit.app.coach.InviteStatus
-import com.logit.app.coach.InvitedClient
-import com.logit.app.designsystem.theme.LogItTheme
-import com.logit.app.invite.AccountActivatedScreen
-import com.logit.app.invite.ActivationViewModel
-import com.logit.app.invite.InviteDetailsScreen
-import com.logit.app.invite.InviteEntryScreen
-import com.logit.app.invite.InviteLinkGate
-import com.logit.app.invite.InvitePasswordScreen
-import com.logit.app.invite.LinkState
-import com.logit.app.invite.LogoutForInviteDialog
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.navigation.NavBackStackEntry
+import com.logit.app.progress.RecentActivityCard
+import com.logit.app.video.VideoReviewScreen
+import com.logit.app.video.VideoReviewViewModel
+import com.logit.app.video.WatchVideoScreen
 import kotlinx.coroutines.launch
-import com.logit.app.home.ProfileViewModel
-import com.logit.app.home.RoleShell
-import com.logit.app.navigation.DeepLinks
-import com.logit.app.navigation.PendingLink
-import com.logit.app.navigation.Route
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 /**
  * Root of the app: theme, navigation and session routing (research R11). A stored session opens
@@ -414,12 +418,17 @@ fun App(container: AppContainer) {
                     val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@sheet
                     FeedbackSheet(
                         log,
+                        onPickSet = { nav.navigate(Route.LogVideoSet) },
                         onClose = { nav.popBackStack() },
                         onRequestChange = {
                             log.state.value.selectedKey?.let { log.openPicker(it, PickerPurpose.REQUEST) }
                             nav.navigate(Route.LogRequest)
                         },
                     )
+                }
+                sheet<Route.LogVideoSet> { entry ->
+                    val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@sheet
+                    VideoSetSheet(log, onClose = { nav.popBackStack() })
                 }
                 sheet<Route.LogSwap> { entry ->
                     val log = nav.workoutLog(entry, container, session?.user?.id) ?: return@sheet
@@ -473,6 +482,8 @@ fun App(container: AppContainer) {
                         )
                         nav.navigate(target.route())
                     },
+                    videoApi = container.videoApi,
+                    onWatch = { url, label -> nav.navigate(Route.WatchVideo(url, label)) },
                 )
             }
             composable<Route.FeedbackInbox> {
@@ -490,9 +501,24 @@ fun App(container: AppContainer) {
                         viewModel { WorkoutReviewViewModel(logId, container.feedbackApi, container.feedbackDrafts, user.id) },
                         coachInitial = user.firstName.take(1),
                         onBack = { nav.popBackStack() },
+                        videoApi = container.videoApi,
+                        onReviewVideo = { nav.navigate(Route.VideoReview(logId, it)) },
                         onProgress = { nav.navigate(it.route()) },
                     )
                 }
+            }
+            composable<Route.VideoReview> { entry ->
+                val route = entry.toRoute<Route.VideoReview>()
+                VideoReviewScreen(
+                    viewModel { VideoReviewViewModel(container.feedbackApi, container.videoApi, route.logId, route.videoId) },
+                    container.videoApi,
+                    coachInitial = session?.user?.firstName?.take(1).orEmpty(),
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable<Route.WatchVideo> { entry ->
+                val route = entry.toRoute<Route.WatchVideo>()
+                WatchVideoScreen(route.streamUrl, route.label, onClose = { nav.popBackStack() })
             }
             composable<Route.CoachFeedback> { entry ->
                 val logId = entry.toRoute<Route.CoachFeedback>().logId
@@ -500,6 +526,8 @@ fun App(container: AppContainer) {
                     viewModel { CoachFeedbackViewModel(container.feedbackApi, logId) },
                     clientInitial = session?.user?.firstName?.take(1).orEmpty(),
                     onBack = { nav.popBackStack() },
+                    videoApi = container.videoApi,
+                    onWatch = { url, label -> nav.navigate(Route.WatchVideo(url, label)) },
                 )
             }
             composable<Route.ClientDetail> { entry ->
@@ -677,7 +705,7 @@ private fun NavHostController.workoutLog(entry: NavBackStackEntry, container: Ap
         LaunchedEffect(Unit) { popBackStack<Route.LogFlow>(inclusive = true) }
         return null
     }
-    return viewModel(parent) { WorkoutLogViewModel(initial, container.logApi, container.activeWorkouts, container.exerciseLibrary) }
+    return viewModel(parent) { WorkoutLogViewModel(initial, container.logApi, container.activeWorkouts, container.exerciseLibrary, uploads = container.uploads) }
 }
 
 /** The workout a [Route.LogFlow] started from: the one being started, or the stored workout in progress. */
@@ -702,7 +730,8 @@ private fun NavDestination.requiresSession(): Boolean =
         hasRoute<Route.LogRequest>() || hasRoute<Route.LogFilter>() || hasRoute<Route.CoachLogStart>() || hasRoute<Route.LogSummary>() ||
         hasRoute<Route.FeedbackInbox>() || hasRoute<Route.WorkoutReview>() || hasRoute<Route.CoachFeedback>() ||
         hasRoute<Route.ExerciseProgress>() || hasRoute<Route.CoachBlockHistory>() || hasRoute<Route.Activity>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
-        hasRoute<Route.WorkoutEditor>() || hasRoute<Route.ExercisePicker>() || hasRoute<Route.ExerciseFilter>() || hasRoute<Route.AdjustCopied>()
+        hasRoute<Route.WorkoutEditor>() || hasRoute<Route.ExercisePicker>() || hasRoute<Route.ExerciseFilter>() || hasRoute<Route.AdjustCopied>() ||
+        hasRoute<Route.LogVideoSet>() || hasRoute<Route.VideoReview>() || hasRoute<Route.WatchVideo>()
 
 /** Replaces the whole back stack with [route]. */
 private fun NavHostController.resetTo(route: Route) {

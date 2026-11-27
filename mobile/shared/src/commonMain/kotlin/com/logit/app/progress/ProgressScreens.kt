@@ -30,11 +30,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.block.BlockTexts
 import com.logit.app.designsystem.components.Avatar
+import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.CompletionRing
 import com.logit.app.designsystem.components.ContentSectionTitle
 import com.logit.app.designsystem.components.IconTile
 import com.logit.app.designsystem.components.LogItButton
-import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.LogItCard
 import com.logit.app.designsystem.components.LogItDivider
 import com.logit.app.designsystem.components.LogItIcon
@@ -49,19 +49,20 @@ import com.logit.app.plan.LoadError
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_chart_22
 import com.logit.app.resources.ic_check_16
+import com.logit.app.resources.ic_check_20
 import com.logit.app.resources.ic_dumbbell_16
+import com.logit.app.resources.ic_flame_18
 import com.logit.app.resources.ic_heart_22
 import com.logit.app.resources.ic_message_20
 import com.logit.app.resources.ic_sparkle_22
 import com.logit.app.resources.ic_swap_20
 import com.logit.app.resources.ic_target_16
-import com.logit.app.resources.ic_check_20
-import com.logit.app.resources.ic_flame_18
-import com.logit.app.resources.ic_trophy_40
 import com.logit.app.resources.ic_trending_up_16
+import com.logit.app.resources.ic_trophy_40
+import com.logit.app.resources.ic_video_18
+import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
 import org.jetbrains.compose.resources.DrawableResource
 
 /** Texts of the history screens (Figma 131:9679, 202:12288, 148:10875; 008 spec UI Reference). */
@@ -232,6 +233,7 @@ fun CoachProgressScreen(viewModel: CoachProgressViewModel, onOpenClient: (String
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HeroStat("${p.activeClients}", "Active clients", Modifier.weight(1f))
+                HeroStat("${p.videosReviewed}", "Videos reviewed", Modifier.weight(1f))
                 HeroStat("${p.newRecords}", "New PRs", Modifier.weight(1f))
             }
         }
@@ -359,6 +361,7 @@ private fun ActivityRow(e: ActivityEntry, onClick: () -> Unit) {
     val colors = LogItTheme.colors
     val (icon, tint, bg) = when (e.type) {
         "COMMENTED" -> Triple(Res.drawable.ic_message_20, colors.accentSecondary, colors.accentSecondarySoft)
+        "UPLOADED" -> Triple(Res.drawable.ic_video_18, colors.accentPrimary, colors.accentPrimarySoft)
         "RATED" -> Triple(Res.drawable.ic_flame_18, colors.accentTertiary, colors.accentTertiarySoft)
         "SWAPPED" -> Triple(Res.drawable.ic_swap_20, colors.accentTertiary, colors.accentTertiarySoft)
         else -> Triple(Res.drawable.ic_check_20, colors.accentPrimary, colors.accentPrimarySoft)

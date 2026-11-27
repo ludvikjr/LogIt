@@ -32,6 +32,8 @@ data class ReviewListItem(
     val firstComment: String? = null,
     val firstCommentRpe: Int? = null,
     val reviewedAt: Instant? = null,
+    /** 010 FR-010. */
+    val videoCount: Int = 0,
 ) {
     val clientName: String get() = "$clientFirstName $clientLastName"
 
@@ -69,6 +71,8 @@ data class ExerciseFeedback(
     val actualRpe: Int? = null,
     val changeRequest: ChangeRequest? = null,
     val coachComment: CoachComment? = null,
+    /** 010 FR-011. */
+    val videos: List<com.logit.app.video.Video> = emptyList(),
 ) {
     override fun toString() = "ExerciseFeedback(exercise=$logExerciseId)"
 }
@@ -96,6 +100,8 @@ data class ClientExerciseFeedback(
     val actualRpe: Int? = null,
     val changeRequest: ChangeRequest? = null,
     val coachComment: CoachComment? = null,
+    /** 010 FR-015. */
+    val videos: List<com.logit.app.video.Video> = emptyList(),
 ) {
     override fun toString() = "ClientExerciseFeedback(exercise=$logExerciseId)"
 }

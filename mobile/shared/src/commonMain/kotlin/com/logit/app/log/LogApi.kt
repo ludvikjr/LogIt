@@ -43,6 +43,8 @@ data class LoggedExerciseInput(
     val actualRpe: Int? = null,
     /** Sent with the saved log (007 FR-035). */
     val changeRequest: ChangeRequestInput? = null,
+    /** 010 research R3: videos uploaded during the workout. */
+    val videos: List<com.logit.app.video.LoggedVideoInput> = emptyList(),
 )
 
 /** Health data (006 FR-006): never printed. Every answer is optional, the check-in can be skipped (FR-005). */
@@ -80,6 +82,8 @@ data class LoggedExercise(
     val sets: List<LoggedSet> = emptyList(),
     val feedbackComment: String? = null,
     val actualRpe: Int? = null,
+    /** 010: videos with signed playback URLs. */
+    val videos: List<com.logit.app.video.Video> = emptyList(),
 )
 
 @Serializable
@@ -127,10 +131,13 @@ data class ActivityItem(
     val commentCount: Int = 0,
     val isNew: Boolean = false,
 ) {
-    val reviewed: Boolean get() = type == REVIEWED
+    val reviewed: Boolean get() = type == REVIEWED || type == VIDEO_REVIEWED
 
     companion object {
         const val REVIEWED = "WORKOUT_REVIEWED"
+
+        /** 010 FR-016: "{coach} reviewed your video". */
+        const val VIDEO_REVIEWED = "VIDEO_REVIEWED"
     }
 }
 

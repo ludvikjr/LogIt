@@ -8,6 +8,14 @@ import com.logit.app.block.ExerciseType
 import com.logit.app.block.MuscleGroup
 import com.logit.app.block.PickerUi
 import com.logit.app.core.network.ApiResult
+import com.logit.app.video.PickedVideo
+import com.logit.app.video.UploadQueue
+import com.logit.app.video.UploadState
+import com.logit.app.video.VideoRules
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,10 +26,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
-import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 /** Why a workout in progress can no longer be saved (006 FR-017a). */
 enum class Blocked { WEEK_CLOSED, ALREADY_LOGGED }
@@ -45,6 +49,10 @@ data class WorkoutLogState(
     val selectedKey: String? = null,
     /** The exercise proposed in the change request sheet. */
     val proposed: Exercise? = null,
+    /** A picked video waiting for its set (010 FR-023). */
+    val pickedVideo: PickedVideo? = null,
+    /** "Videos can be at most 3 minutes long." (FR-020). */
+    val videoError: String? = null,
 )
 
 /**
@@ -60,6 +68,8 @@ class WorkoutLogViewModel(
     private val clock: () -> Instant = { Clock.System.now() },
     private val today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
     tick: Boolean = true,
+    /** Video uploads of the session (010 research R3, R4). */
+    private val uploads: UploadQueue? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(WorkoutLogState(initial, clock(), blocked = if (initial.saveableOn(today())) null else Blocked.WEEK_CLOSED))
     val state: StateFlow<WorkoutLogState> = _state.asStateFlow()
@@ -115,6 +125,41 @@ class WorkoutLogViewModel(
     fun select(key: String) = _state.update { it.copy(selectedKey = key, proposed = null) }
 
     fun feedback(key: String, comment: String, actualRpe: Int?) = change { it.feedback(key, comment, actualRpe) }
+
+    // Videos (010 FR-001 – FR-006, FR-020, FR-023)
+
+    /** Upload states of the session (Figma 395:15900). */
+    val uploadStates: StateFlow<Map<String, UploadState>> = uploads?.states ?: MutableStateFlow(emptyMap())
+
+    /** A video picked for the selected exercise, waiting for its set (Figma 395:16026). */
+    fun pickVideo(video: PickedVideo?) {
+        if (video == null) return
+        if (!VideoRules.allowed(video.durationSeconds)) return _state.update { it.copy(videoError = VideoRules.TOO_LONG) }
+        _state.update { it.copy(pickedVideo = video, videoError = null) }
+    }
+
+    fun cancelVideo() = _state.update { it.copy(pickedVideo = null) }
+
+    /** Adds the picked video with its set; the upload starts at once (UC08 4). */
+    fun addVideo(setNumber: Int) {
+        val s = _state.value
+        val key = s.selectedKey ?: return
+        val picked = s.pickedVideo ?: return
+        val queue = uploads ?: return
+        val id = newLogId()
+        queue.add(id, picked.source, setNumber, picked.durationSeconds)
+        _state.update { it.copy(pickedVideo = null) }
+        change { it.addVideo(key, ActiveVideo(id, setNumber, picked.durationSeconds)) }
+    }
+
+    fun removeVideo(key: String, id: String) {
+        uploads?.remove(id)
+        change { it.removeVideo(key, id) }
+    }
+
+    fun retryVideo(id: String) = uploads?.retry(id)
+
+    fun clearVideoError() = _state.update { it.copy(videoError = null) }
 
     // Library picker for swaps and change requests (FR-028 – FR-029, FR-033)
 
@@ -172,7 +217,7 @@ class WorkoutLogViewModel(
             return
         }
         _state.update { it.copy(saving = true, saveFailed = false) }
-        val input = workout.toInput(clock())
+        val input = workout.toInput(clock()) { id -> uploads?.created(id) ?: false }
         viewModelScope.launch {
             val forClient = workout.loggingFor
             val result = if (forClient == null) api.saveOwn(workout.workoutId, input) else api.saveForClient(forClient.clientId, workout.workoutId, input)
@@ -191,6 +236,8 @@ class WorkoutLogViewModel(
 
     /** Ends the workout without saving anything (FR-032). */
     fun discard() {
+        // FR-019: the videos of a discarded workout are deleted.
+        workout.exercises.flatMap { it.videos }.forEach { uploads?.remove(it.id) }
         store.clear()
         _state.update { it.copy(ended = true) }
     }
