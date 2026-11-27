@@ -54,8 +54,8 @@ class ProfileViewModel(private val sessions: SessionManager) : ViewModel() {
  * Destination after login for both roles (FR-004): the role's tab bar with the Home header and
  * the Profile tab with logout. Coaches also get the Clients tab ([clientsTab], 002) and extra
  * home content below the header ([coachHome], invite requests and "Needs attention"). Clients get
- * their plan on Home ([planHome]) and the Workouts tab ([workoutsTab], 005). The Progress tab
- * belongs to UC06; until it exists, it is shown but inactive.
+ * their plan on Home ([planHome]) and the Workouts tab ([workoutsTab], 005). Both roles get the
+ * Progress tab ([progressTab], 008).
  *
  * A coach with own training uses the same shell in client mode ([mode], 003 research R3): the
  * client tab bar, the training mode bar above every tab and the own plan on Home and in the

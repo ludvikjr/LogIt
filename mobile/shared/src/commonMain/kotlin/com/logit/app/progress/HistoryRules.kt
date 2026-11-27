@@ -31,6 +31,15 @@ object HistoryRules {
         return sessions.filter { it.date >= from }
     }
 
+    /**
+     * The sessions of the chart: those with weight or those without, whichever are more in the
+     * period, with weight on a tie (spec, Edge Cases).
+     */
+    fun charted(sessions: List<Session>): List<Session> {
+        val (weighted, plain) = sessions.partition { it.topSet.weightKg != null }
+        return if (weighted.size >= plain.size) weighted else plain
+    }
+
     /** The value records and the chart compare: the weight, or the amount without weight (FR-010). */
     fun score(top: TopSet): Double = top.weightKg ?: top.amount
 
