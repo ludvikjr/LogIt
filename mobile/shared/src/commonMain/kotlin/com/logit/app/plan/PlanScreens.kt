@@ -1,36 +1,51 @@
 package com.logit.app.plan
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.logit.app.block.BlockTexts
+import com.logit.app.designsystem.components.BannerTone
+import com.logit.app.designsystem.components.CompletionRing
 import com.logit.app.designsystem.components.ContentSectionTitle
 import com.logit.app.designsystem.components.FieldMessage
 import com.logit.app.designsystem.components.InfoBanner
-import com.logit.app.designsystem.components.BannerTone
+import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.LogItTopBar
 import com.logit.app.designsystem.components.NextBlockCard
 import com.logit.app.designsystem.components.OwnPlanCard
 import com.logit.app.designsystem.components.PlanHeroCard
+import com.logit.app.designsystem.components.StatusChip
+import com.logit.app.designsystem.components.drawHeroGlow
 import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.progress.ProgressTarget
 import com.logit.app.resources.Res
-import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.resources.ic_alert_18
-import kotlinx.datetime.todayIn
 import com.logit.app.resources.ic_play_20
+import com.logit.app.resources.ic_trophy_40
+import kotlin.math.roundToInt
+import kotlinx.datetime.todayIn
 
 /**
  * Plan content of the home screen for a client and for a coach in client mode (Figma 128:9299,
@@ -115,7 +130,14 @@ fun WorkoutsTab(viewModel: PlanViewModel, clientMode: Boolean, onOpenBlock: (Str
  * FR-023a). Reloaded every time it is shown.
  */
 @Composable
-fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpenWorkout: (String) -> Unit, onOpenLog: (String) -> Unit = {}) {
+fun ClientBlockScreen(
+    viewModel: LoadingViewModel<ClientBlock>,
+    onBack: () -> Unit,
+    onOpenWorkout: (String) -> Unit,
+    onOpenLog: (String) -> Unit = {},
+    /** The client's name when the coach looks at a finished block (008 FR-007). */
+    clientName: String? = null,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val colors = LogItTheme.colors
@@ -128,6 +150,10 @@ fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpe
             return@LogItScreen
         }
         if (state.failed) FieldMessage(PlanTexts.PLAN_FAILED, isError = true)
+        if (block.status == BlockStatus.FINISHED) {
+            FinishedBlock(block, clientName, expanded, onOpenLog)
+            return@LogItScreen
+        }
         if (block.status == BlockStatus.UPCOMING) {
             BlockHeader(block, PlanTexts.starts(block.startDate), showProgress = false)
             val first = block.weekOverview.firstOrNull()
@@ -169,11 +195,16 @@ fun ClientBlockScreen(viewModel: ClientBlockViewModel, onBack: () -> Unit, onOpe
 }
 
 /**
- * Workout preview (Figma 261:12903, 345:14855, 345:15102; FR-014 – FR-021, FR-023b, FR-024). The
- * progress icon (UC06), "Start workout" (UC04) and the "more" button are not part of UC03.
+ * Workout preview (Figma 261:12903, 345:14855, 345:15102; FR-014 – FR-021, FR-023b, FR-024) with the
+ * trend icon opening the progress of an exercise (008 FR-008). The "more" button is not implemented.
  */
 @Composable
-fun WorkoutPreviewScreen(viewModel: WorkoutPreviewViewModel, onBack: () -> Unit, onStart: ((ClientWorkout) -> Unit)? = null) {
+fun WorkoutPreviewScreen(
+    viewModel: WorkoutPreviewViewModel,
+    onBack: () -> Unit,
+    onStart: ((ClientWorkout) -> Unit)? = null,
+    onProgress: (ProgressTarget) -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val workout = state.value
@@ -196,6 +227,46 @@ fun WorkoutPreviewScreen(viewModel: WorkoutPreviewViewModel, onBack: () -> Unit,
         InfoBanner(PlanTexts.VIEW_ONLY, Res.drawable.ic_alert_18, tone = BannerTone.PRIMARY)
         ContentSectionTitle("Exercises")
         val initial = initialsOf(workout.coach.firstName, "")
-        PlanRules.previewGroups(workout).forEach { PreviewCard(it, initial) }
+        PlanRules.previewGroups(workout).forEach { group ->
+            PreviewCard(group, initial) { e -> onProgress(ProgressTarget(e.exerciseId, e.label, BlockTexts.summary(e.prescription), e.plannedExerciseId)) }
+        }
     }
+}
+
+/**
+ * A finished block (Figma 132:9991, 384:15619, 150:11230; 008 FR-005 – FR-007): the completed hero
+ * with the ring, the weeks newest first expanding to their workouts, and the closed note.
+ */
+@Composable
+private fun FinishedBlock(block: ClientBlock, clientName: String?, expanded: androidx.compose.runtime.snapshots.SnapshotStateMap<Int, Boolean>, onOpenLog: (String) -> Unit) {
+    val colors = LogItTheme.colors
+    val done = block.weekOverview.sumOf { it.done }
+    val planned = block.weekOverview.sumOf { it.planned }
+    val pct = if (planned == 0) 0 else (done * 100.0 / planned).roundToInt()
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(colors.bgHero)
+            .drawBehind { drawHeroGlow(colors.accentPrimary, Offset(size.width - 40.dp.toPx(), 20.dp.toPx()), 150.dp.toPx()) }
+            .padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatusChip("Completed", colors.accentSecondary, colors.textOnSecondary, Res.drawable.ic_trophy_40)
+            LogItText(block.name, LogItTheme.typography.title1, colors.textOnHero)
+            val caption = "${BlockTexts.dateRange(block.startDate, block.endDate)} · ${BlockTexts.weeks(block.weeks)}" +
+                if (clientName != null) " · $done of $planned workouts" else ""
+            LogItText(caption, LogItTheme.typography.caption, colors.textOnHeroMuted)
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            CompletionRing(pct / 100f, "$pct%", colors.textOnHero.copy(alpha = 0.12f), colors.accentSecondary, colors.textOnHero, 72.dp, 8.dp)
+            LogItText("$done / $planned", LogItTheme.typography.micro, colors.textOnHeroMuted)
+        }
+    }
+    ContentSectionTitle("Weeks")
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        block.weekOverview.sortedByDescending { it.number }.forEach { wk ->
+            PastWeekCard(wk, block.workouts, expanded[wk.number] == true, onToggle = { expanded[wk.number] = expanded[wk.number] != true }, onOpenLog = onOpenLog)
+        }
+    }
+    ClosedNote(if (clientName != null) "$clientName finished this block. Workouts can no longer be logged." else "This block is finished. Workouts can no longer be logged.")
 }

@@ -40,6 +40,8 @@ import com.logit.app.block.ExerciseFilterSheet
 import com.logit.app.block.ExercisePickerSheet
 import com.logit.app.block.NewBlockSheet
 import com.logit.app.block.WorkoutEditorScreen
+import com.logit.app.block.DraftExercise
+import com.logit.app.block.BlockTexts
 import com.logit.app.coach.ClientsScreen
 import com.logit.app.plan.ClientBlockScreen
 import com.logit.app.plan.ClientBlockViewModel
@@ -64,6 +66,7 @@ import com.logit.app.log.WorkoutLogScreen
 import com.logit.app.log.WorkoutLogViewModel
 import com.logit.app.log.WorkoutSummaryScreen
 import com.logit.app.log.toActiveWorkout
+import com.logit.app.log.WorkoutSummaryRules
 import com.logit.app.core.network.ApiResult
 import com.logit.app.designsystem.components.LogItScreen
 import com.logit.app.designsystem.components.LogItTopBar
@@ -71,6 +74,17 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import com.logit.app.coach.NeedsAttention
 import com.logit.app.feedback.CoachFeedbackScreen
+import com.logit.app.progress.ActivityFeedViewModel
+import com.logit.app.progress.AllActivityScreen
+import com.logit.app.progress.BlockHistoryViewModel
+import com.logit.app.progress.ClientProgressViewModel
+import com.logit.app.progress.CoachProgressScreen
+import com.logit.app.progress.CoachProgressViewModel
+import com.logit.app.progress.ExerciseProgressSheet
+import com.logit.app.progress.ExerciseProgressViewModel
+import com.logit.app.progress.ProgressScreen
+import com.logit.app.progress.RecentActivityCard
+import com.logit.app.progress.ProgressTarget
 import com.logit.app.feedback.CoachFeedbackViewModel
 import com.logit.app.feedback.FeedbackInboxScreen
 import com.logit.app.feedback.FeedbackInboxViewModel
@@ -256,6 +270,12 @@ fun App(container: AppContainer) {
                             InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
                             // 007 FR-027: below "Needs attention" (Figma 148:10660).
                             ReviewCard(viewModel { ReviewCardViewModel(container.feedbackApi) }, onOpenInbox = { nav.navigate(Route.FeedbackInbox) })
+                            // 008 FR-021: recent activity below the review card (Figma 148:10660).
+                            RecentActivityCard(
+                                viewModel(key = "activity-home") { ActivityFeedViewModel(container.progressApi, HOME_ACTIVITY) },
+                                onOpenAll = { nav.navigate(Route.Activity) },
+                                onOpenItem = { nav.navigate(if (it.hasReview) Route.WorkoutReview(it.logId) else Route.LogSummary(it.logId, coach = true)) },
+                            )
                         },
                         planHome = {
                             PlanHome(
@@ -269,10 +289,43 @@ fun App(container: AppContainer) {
                             )
                         },
                         workoutsTab = { WorkoutsTab(plan, clientMode, onOpenBlock = { nav.navigate(Route.ClientBlock(it)) }) },
+                        progressTab = {
+                            if (current.effectiveMode == AppMode.COACH && user.isCoach) {
+                                CoachProgressScreen(viewModel { CoachProgressViewModel(container.progressApi) }, onOpenClient = { nav.navigate(Route.ClientDetail(it)) })
+                            } else {
+                                ProgressScreen(viewModel { ClientProgressViewModel(container.progressApi) }, onOpenBlock = { nav.navigate(Route.ClientBlock(it)) })
+                            }
+                        },
                         ownPlanSubtitle = clientsState.ownTraining?.plan?.currentBlock
                             ?.let { "Your own plan · Week ${it.currentWeek} of ${it.weeks}" } ?: "Your own plan",
                     )
                 }
+            }
+            composable<Route.Activity> {
+                AllActivityScreen(
+                    viewModel(key = "activity-all") { ActivityFeedViewModel(container.progressApi, null) },
+                    onBack = { nav.popBackStack() },
+                    onOpenItem = { nav.navigate(if (it.hasReview) Route.WorkoutReview(it.logId) else Route.LogSummary(it.logId, coach = true)) },
+                )
+            }
+            composable<Route.CoachBlockHistory> { entry ->
+                val route = entry.toRoute<Route.CoachBlockHistory>()
+                ClientBlockScreen(
+                    viewModel { BlockHistoryViewModel(container.progressApi, route.blockId) },
+                    onBack = { nav.popBackStack() },
+                    onOpenWorkout = {},
+                    onOpenLog = { nav.navigate(Route.LogSummary(it, coach = true)) },
+                    clientName = route.clientName,
+                )
+            }
+            sheet<Route.ExerciseProgress> { entry ->
+                val route = entry.toRoute<Route.ExerciseProgress>()
+                ExerciseProgressSheet(
+                    viewModel { ExerciseProgressViewModel(container.progressApi, route.exerciseId, route.clientId, route.plannedExerciseId) },
+                    label = route.label,
+                    prescription = route.prescription,
+                    onClose = { nav.popBackStack() },
+                )
             }
             composable<Route.ClientBlock> { entry ->
                 val blockId = entry.toRoute<Route.ClientBlock>().blockId
@@ -295,6 +348,7 @@ fun App(container: AppContainer) {
                             nav.navigate(Route.LogFlow)
                         }
                     },
+                    onProgress = { nav.navigate(it.route()) },
                 )
             }
             navigation<Route.LogFlow>(startDestination = Route.WorkoutLog) {
@@ -310,6 +364,7 @@ fun App(container: AppContainer) {
                         onEnded = { nav.popBackStack<Route.LogFlow>(inclusive = true) },
                         onFeedback = { log.select(it); nav.navigate(Route.LogFeedback) },
                         onSwap = { log.openPicker(it, PickerPurpose.SWAP); nav.navigate(Route.LogSwap) },
+                        onProgress = { nav.navigate(it.route()) },
                     )
                 }
                 sheet<Route.CheckIn> { entry ->
@@ -377,6 +432,14 @@ fun App(container: AppContainer) {
                     viewModel { LogSummaryViewModel(container.logApi, route.logId, route.coach) },
                     onDone = { nav.popBackStack() },
                     onOpenFeedback = if (route.coach) null else ({ nav.navigate(Route.CoachFeedback(it)) }),
+                    onProgress = { log, e, label ->
+                        // The goal belongs to the planned exercise, so a swapped exercise shows none (008 FR-009).
+                        val target = ProgressTarget(
+                            e.exerciseId, label, WorkoutSummaryRules.prescription(e), e.plannedExerciseId.takeUnless { e.swapped },
+                            log.clientId.takeIf { route.coach },
+                        )
+                        nav.navigate(target.route())
+                    },
                 )
             }
             composable<Route.FeedbackInbox> {
@@ -394,6 +457,7 @@ fun App(container: AppContainer) {
                         viewModel { WorkoutReviewViewModel(logId, container.feedbackApi, container.feedbackDrafts, user.id) },
                         coachInitial = user.firstName.take(1),
                         onBack = { nav.popBackStack() },
+                        onProgress = { nav.navigate(it.route()) },
                     )
                 }
             }
@@ -421,6 +485,7 @@ fun App(container: AppContainer) {
                     },
                     onOpenLog = { nav.navigate(Route.LogSummary(it, coach = true)) },
                     onOpenReview = { nav.navigate(Route.WorkoutReview(it)) },
+                    onOpenPastBlock = { id -> detail.state.value.detail?.let { nav.navigate(Route.CoachBlockHistory(id, it.firstName)) } },
                 )
             }
             sheet<Route.NewBlock> { entry ->
@@ -459,6 +524,7 @@ fun App(container: AppContainer) {
                         onLeave = { nav.popBackStack() },
                         onAddExercise = { nav.navigate(Route.ExercisePicker) },
                         onReplace = { nav.navigate(Route.ExercisePicker) },
+                        onProgress = { e, label -> nav.navigate(editorProgress(editor.clientId, e, label).route()) },
                     )
                 }
                 sheet<Route.ExercisePicker> { entry ->
@@ -476,6 +542,7 @@ fun App(container: AppContainer) {
                         onBack = { nav.popBackStack() },
                         onAddExercise = { nav.navigate(Route.ExercisePicker) },
                         onReplace = { nav.navigate(Route.ExercisePicker) },
+                        onProgress = { e, label -> nav.navigate(editorProgress(editor.clientId, e, label).route()) },
                     )
                 }
             }
@@ -600,7 +667,8 @@ private fun NavDestination.requiresSession(): Boolean =
         hasRoute<Route.InviteSent>() || hasRoute<Route.ClientDetail>() || hasRoute<Route.ClientBlock>() || hasRoute<Route.WorkoutPreview>() ||
         hasRoute<Route.WorkoutLog>() || hasRoute<Route.CheckIn>() || hasRoute<Route.LogFeedback>() || hasRoute<Route.LogSwap>() ||
         hasRoute<Route.LogRequest>() || hasRoute<Route.LogFilter>() || hasRoute<Route.CoachLogStart>() || hasRoute<Route.LogSummary>() ||
-        hasRoute<Route.FeedbackInbox>() || hasRoute<Route.WorkoutReview>() || hasRoute<Route.CoachFeedback>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
+        hasRoute<Route.FeedbackInbox>() || hasRoute<Route.WorkoutReview>() || hasRoute<Route.CoachFeedback>() ||
+        hasRoute<Route.ExerciseProgress>() || hasRoute<Route.CoachBlockHistory>() || hasRoute<Route.Activity>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
         hasRoute<Route.WorkoutEditor>() || hasRoute<Route.ExercisePicker>() || hasRoute<Route.ExerciseFilter>() || hasRoute<Route.AdjustCopied>()
 
 /** Replaces the whole back stack with [route]. */
@@ -610,3 +678,10 @@ private fun NavHostController.resetTo(route: Route) {
 
 /** Back to a fresh login screen, optionally with the email prefilled (FR-023). */
 private fun NavHostController.backToLogin(email: String?) = resetTo(Route.Login(email))
+
+/** Items of recent activity on the coach's home (008 FR-021). */
+private const val HOME_ACTIVITY = 4
+
+/** The client's progress of an exercise of the block editor; the goal is the one being edited, so the latest prescription is used (008 FR-008). */
+private fun editorProgress(clientId: String, e: DraftExercise, label: String) =
+    ProgressTarget(e.exercise.id, label, BlockTexts.summary(e.prescription), clientId = clientId)

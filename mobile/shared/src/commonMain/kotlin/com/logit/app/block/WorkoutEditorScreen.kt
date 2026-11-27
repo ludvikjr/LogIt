@@ -61,6 +61,7 @@ import com.logit.app.designsystem.components.Stepper
 import com.logit.app.designsystem.components.ValueBox
 import com.logit.app.designsystem.theme.LogItEffects.floatShadow
 import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.progress.TrendButton
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_activity_18
 import com.logit.app.resources.ic_chevron_down_14
@@ -88,7 +89,13 @@ import org.jetbrains.compose.resources.DrawableResource
  * "Link as superset" between exercises and "Add exercise" (FR-014 – FR-024, FR-033, FR-034).
  */
 @Composable
-fun WorkoutEditorScreen(viewModel: BlockEditorViewModel, onLeave: () -> Unit, onAddExercise: () -> Unit, onReplace: () -> Unit) {
+fun WorkoutEditorScreen(
+    viewModel: BlockEditorViewModel,
+    onLeave: () -> Unit,
+    onAddExercise: () -> Unit,
+    onReplace: () -> Unit,
+    onProgress: (DraftExercise, String) -> Unit = { _, _ -> },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val workout = state.workout
     var confirmLeave by remember { mutableStateOf(false) }
@@ -173,6 +180,7 @@ fun WorkoutEditorScreen(viewModel: BlockEditorViewModel, onLeave: () -> Unit, on
                             onChange = { change -> viewModel.updateExercise(e.id, change) },
                             onReplace = { viewModel.openPicker(PickerTarget.Editor, e); onReplace() },
                             onDelete = { deleting = e },
+                            onProgress = { onProgress(e, labels[index]) },
                         )
                     }
                 }
@@ -189,6 +197,7 @@ fun WorkoutEditorScreen(viewModel: BlockEditorViewModel, onLeave: () -> Unit, on
                         onChange = { change -> viewModel.updateExercise(e.id, change) },
                         onReplace = { viewModel.openPicker(PickerTarget.Editor, e); onReplace() },
                         onDelete = { deleting = e },
+                        onProgress = { onProgress(e, labels[index]) },
                     )
                 }
             }
@@ -312,6 +321,7 @@ private fun ExerciseCard(
     onChange: ((Prescription) -> Prescription) -> Unit,
     onReplace: () -> Unit,
     onDelete: () -> Unit,
+    onProgress: () -> Unit,
 ) {
     val colors = LogItTheme.colors
     val p = exercise.prescription
@@ -344,7 +354,7 @@ private fun ExerciseCard(
                 RoundSmallButton(Res.drawable.ic_chevron_down_15, if (expanded) "Collapse" else "Expand", onToggle)
             }
         }
-        if (expanded) PrescriptionFields(p, error != null && inSuperset, onChange)
+        if (expanded) PrescriptionFields(p, error != null && inSuperset, onChange) { TrendButton(exercise.exercise.name, onProgress) }
         error?.let { ErrorLine(it) }
     }
 }
@@ -362,7 +372,12 @@ private fun RoundSmallButton(icon: org.jetbrains.compose.resources.DrawableResou
 
 /** Fields of an expanded exercise: sets × amount with unit, RPE, weight Goal/Cap, note. */
 @Composable
-internal fun PrescriptionFields(p: Prescription, setsError: Boolean, onChange: ((Prescription) -> Prescription) -> Unit) {
+internal fun PrescriptionFields(
+    p: Prescription,
+    setsError: Boolean,
+    onChange: ((Prescription) -> Prescription) -> Unit,
+    progress: (@Composable () -> Unit)? = null,
+) {
     val colors = LogItTheme.colors
     var unitMenu by remember { mutableStateOf(false) }
     var rpeDialog by remember { mutableStateOf(false) }
@@ -411,6 +426,7 @@ internal fun PrescriptionFields(p: Prescription, setsError: Boolean, onChange: (
                 )
             }
         }
+        progress?.let { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { it() } }
         NoteField(p.note) { n -> onChange { it.copy(note = n) } }
     }
     if (rpeDialog) {

@@ -65,6 +65,7 @@ import com.logit.app.designsystem.components.TextArea
 import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItEffects.floatShadow
 import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.progress.ProgressTarget
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_activity_15
 import com.logit.app.resources.ic_alert_18
@@ -205,6 +206,7 @@ fun WorkoutLogScreen(
     onEnded: () -> Unit,
     onFeedback: (String) -> Unit,
     onSwap: (String) -> Unit,
+    onProgress: (ProgressTarget) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -222,6 +224,15 @@ fun WorkoutLogScreen(
         onFillRemaining = viewModel::fillRemaining,
         onSwap = onSwap,
         onFeedback = onFeedback,
+        onProgress = { e, label ->
+            // The goal belongs to the planned exercise, so a swapped exercise shows none (008 FR-009).
+            onProgress(
+                ProgressTarget(
+                    e.exerciseId, label, BlockTexts.summary(e.prescription.toPrescription()),
+                    e.plannedExerciseId.takeUnless { e.swapped }, w.loggingFor?.clientId,
+                ),
+            )
+        },
     )
     val coachInitial = initialsOf(w.coachName, "")
     LogItScreen(
