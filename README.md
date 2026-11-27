@@ -99,6 +99,9 @@ cp .env.example .env
 
 Fill in the two values marked *required* in `.env`: `POSTGRES_PASSWORD` (any local password) and
 `DEV_CLIENT_PASSWORD` (password of the prepared client test account, at least 8 characters).
+`LOGIT_VIDEOS_SECRET` signs the playback links of exercise videos; without it the backend uses a
+random key per run, so the links stop working after a restart. Uploaded videos are stored in
+`LOGIT_VIDEOS_DIR` (`backend/videos/` locally, git-ignored).
 The other values are ready for local development. `.env` is git-ignored and must never be
 committed.
 

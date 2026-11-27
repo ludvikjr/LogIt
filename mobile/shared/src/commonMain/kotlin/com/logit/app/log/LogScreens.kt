@@ -385,7 +385,7 @@ private fun ActualRpeField(value: Int?, onValue: (Int?) -> Unit) {
 
 /**
  * "Feedback" for an exercise (Figma 147:10461, 147:10576; 006 FR-025 – FR-027, FR-033): a comment
- * for the coach, the actual RPE and the change request. Videos belong to UC08.
+ * for the coach, the videos (010, Figma 395:15900), the actual RPE and the change request.
  */
 @Composable
 fun FeedbackSheet(viewModel: WorkoutLogViewModel, onClose: () -> Unit, onRequestChange: () -> Unit, onPickSet: () -> Unit = {}) {

@@ -47,8 +47,16 @@ class UploadQueue(private val api: VideoApi, private val reducer: VideoReducer, 
         start(id)
     }
 
+    /** A video of a workout restored after a restart: uploaded, or failed and waiting for a retry (research R4). */
+    fun restore(id: String, source: String, setNumber: Int, durationSeconds: Int, created: Boolean, uploaded: Boolean) {
+        if (id in _states.value) return
+        if (source.isNotEmpty()) sources[id] = source
+        val status = if (uploaded) UploadStatus.UPLOADED else UploadStatus.FAILED
+        _states.update { it + (id to UploadState(id, setNumber, durationSeconds, status, if (uploaded) 1f else 0f, created = created)) }
+    }
+
     fun retry(id: String) {
-        if (_states.value[id]?.status == UploadStatus.FAILED) start(id)
+        if (_states.value[id]?.status == UploadStatus.FAILED && (id in locals || id in sources)) start(id)
     }
 
     /** Removes a video from the workout and from the server (5a, FR-019). */
