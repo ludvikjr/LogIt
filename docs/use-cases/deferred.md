@@ -8,6 +8,8 @@ The use cases in this directory describe the scope of the first version.
 |---------------|-----------|----------------------------------|
 | Comments at specific moments of an exercise video (time stamps on the video timeline) | UC05 | One comment from the coach on each video, without a time stamp |
 | Exercise alternation within a superset (two-level superset) | UC02, UC03, UC04, UC05 | Regular supersets: every exercise of a superset is performed in each round |
+| The client's reply to the coach's feedback | UC05 | The client reads the feedback; the conversation continues with the feedback on the next workout |
+| Prepared quick replies for the overall feedback | UC05 | The coach writes the overall feedback as text |
 
 The original Figma frames are kept on the page **TBD** of the Figma file, each with a note on what
 was changed in the current design (see `docs/design/figma-screens.md`).
@@ -21,6 +23,16 @@ Original steps of the main success scenario:
   the video as reviewed.
 - 9\. The client views the feedback, including the comments on the video timeline, and can reply
   to it.
+
+## The client's reply to the feedback (UC05)
+
+Original step 9 of the main success scenario: "The client views the feedback, including the comments
+on the videos, and can reply to it."
+
+## Quick replies for the overall feedback (UC05)
+
+Original step 7 of the main success scenario: "The coach writes overall feedback on the workout,
+optionally using prepared quick replies, and sends it."
 
 ## Exercise alternation within a superset
 

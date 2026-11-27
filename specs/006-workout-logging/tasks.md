@@ -109,7 +109,7 @@ the workout in progress model and store, routes
 - [X] T025 [US2] Client completion in `app/plan/PlanComponents.kt` and `app/plan/PlanScreens.kt`: checked days in the week calendar, "All workouts done" / "Next week starts {date}", completed rows ("Completed today/yesterday/N days ago" with a check) opening the summary, past weeks with dates and checks; `PlanTexts.completed` and its tests in `app-test/plan/PlanRulesTest.kt` [Figma: 128:9299, 354:14989, 132:9538, 132:9719]
 - [X] T026 [US2] `RecentActivity` on the client home in `app/plan/RecentActivity.kt` ("You logged a workout" / "{coach} logged a workout for you", date, chips; opens the summary) [Figma: 128:9299, 354:14989]
 - [X] T027 [US2] Coach "This week" in `app/block/ClientDetailScreen.kt` ("Completed {date}" / "Not done yet", opens the summary through `GET /coach/logs/{id}`) and `GET /api/v1/coach/logs/{logId}` in `be/log/api/CoachLogController.kt` with authorization tests in `be-test/log/api/CoachLogApiIntegrationTest.kt` [Figma: 150:11041]
-- [ ] T028 [US2] Design check of the completion states [Figma: 128:9299, 354:14989, 132:9538, 132:9719, 150:11041]
+- [X] T028 [US2] Design check of the completion states [Figma: 128:9299, 354:14989, 132:9538, 132:9719, 150:11041]
 
 **Checkpoint**: US1 and US2 work
 
@@ -166,7 +166,7 @@ the workout in progress model and store, routes
 
 - [X] T036 [US7] `POST /api/v1/coach/clients/{clientId}/workouts/{workoutId}/logs` in `be/log/api/CoachLogController.kt` (logged by the coach, `CoachClientAccess` scoping); tests and authorization in `be-test/log/api/CoachLogApiIntegrationTest.kt`
 - [X] T037 [US7] "Log" in the coach's "This week" (`app/block/ClientDetailScreen.kt`) opening `Route.LogFlow` in coach mode: `LoggingForBanner`, check-in and workout as for the client, "Save workout for {client}", no "Request change"; "Logged by {coach}" on the summary and in recent activity [Figma: 150:11041, 354:14667, 261:13316, 354:14849]
-- [ ] T038 [US7] Design check of the coach logging states [Figma: 354:14667, 261:13316, 354:14849]
+- [X] T038 [US7] Design check of the coach logging states [Figma: 354:14667, 261:13316, 354:14849]
 
 **Checkpoint**: all stories work
 

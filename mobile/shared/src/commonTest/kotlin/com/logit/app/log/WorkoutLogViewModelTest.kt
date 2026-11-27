@@ -126,15 +126,13 @@ class WorkoutLogViewModelTest : MainDispatcherTest() {
         vm.pick(front)
         assertEquals(front, vm.state.value.proposed)
         assertEquals("Deadlift", vm.state.value.workout.exercise("p3").exerciseName) // the plan and today's workout stay the same
-        api.requestResult = ApiResult.NetworkError
-        vm.sendRequest("Back")
-        assertTrue(vm.state.value.requestFailed)
-        assertNull(vm.state.value.workout.exercise("p3").request)
-        api.requestResult = null
-        vm.sendRequest("Back")
-        assertEquals(SentRequest("Front squat", "Back"), vm.state.value.workout.exercise("p3").request)
+        vm.addRequest("Back")
+        // 007 FR-034: the request stays with the workout; nothing is sent before the workout is saved.
+        assertEquals(AddedRequest("Front squat", "Back", front.id), vm.state.value.workout.exercise("p3").request)
+        assertEquals(ChangeRequestInput(front.id, "Back"), vm.state.value.workout.toInput(vm.state.value.now).exercises.first { it.plannedExerciseId == "p3" }.changeRequest)
+        assertTrue(api.calls.none { it.startsWith("save") })
         vm.discard()
-        assertEquals(2, api.calls.count { it.startsWith("request:") }) // sent requests stay sent
+        assertTrue(api.calls.none { it.startsWith("save") }) // 007 FR-035: a discarded workout sends no request
     }
 
     @Test

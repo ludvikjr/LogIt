@@ -61,6 +61,15 @@ sealed interface Route {
      */
     @Serializable data class CoachLogStart(val clientId: String, val clientName: String, val blockId: String, val workoutId: String, val self: Boolean = false) : Route
 
+    /** "To review": the workouts awaiting review and the reviewed ones (007 FR-002, FR-003). */
+    @Serializable data object FeedbackInbox : Route
+
+    /** The coach's review of a logged workout (007 FR-006). */
+    @Serializable data class WorkoutReview(val logId: String) : Route
+
+    /** The coach feedback on a workout for the client (007 FR-023). */
+    @Serializable data class CoachFeedback(val logId: String) : Route
+
     /** The summary of a saved workout (006 FR-021). */
     @Serializable data class LogSummary(val logId: String, val coach: Boolean = false) : Route
 

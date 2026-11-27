@@ -34,7 +34,7 @@ object WorkoutSummaryRules {
                 TopSet(
                     label = labels[i],
                     name = e.exerciseName,
-                    prescription = prescriptionText(e),
+                    prescription = prescription(e),
                     value = topSetValue(e),
                     swappedFrom = e.originalExerciseName.takeIf { e.swapped },
                 )
@@ -59,7 +59,8 @@ object WorkoutSummaryRules {
         return "${BlockTexts.number(best.weightKg ?: 0.0)} kg"
     }
 
-    private fun prescriptionText(e: LoggedExercise): String {
+    /** "4 × 6" or "3 × 45 s": the sets and the amount of the prescription. */
+    fun prescription(e: LoggedExercise): String {
         val p = e.prescription
         val value = BlockTexts.range(p.amount.min, p.amount.max)
         return if (p.unit == AmountUnit.REPS) "${p.sets} × $value" else "${p.sets} × $value ${BlockTexts.unitShort(p.unit)}"

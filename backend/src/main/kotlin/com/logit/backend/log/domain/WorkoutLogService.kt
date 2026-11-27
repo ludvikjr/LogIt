@@ -17,13 +17,18 @@ import com.logit.backend.common.api.ApiException
 import com.logit.backend.common.api.ProblemCode
 import com.logit.backend.common.api.ValidationException
 import com.logit.backend.log.api.ActivityItemDto
+import com.logit.backend.feedback.persistence.ExerciseCommentRepository
+import com.logit.backend.feedback.persistence.WorkoutFeedbackRepository
 import com.logit.backend.log.api.CheckInDto
+import com.logit.backend.log.api.FeedbackSummaryDto
 import com.logit.backend.log.api.LoggedExerciseDto
 import com.logit.backend.log.api.LoggedSetDto
 import com.logit.backend.log.api.PrescriptionDto
 import com.logit.backend.log.api.WeekProgressDto
 import com.logit.backend.log.api.WorkoutLogDto
 import com.logit.backend.log.api.WorkoutLogInput
+import com.logit.backend.log.persistence.ChangeRequest
+import com.logit.backend.log.persistence.ChangeRequestRepository
 import com.logit.backend.log.persistence.LoggedSet
 import com.logit.backend.log.persistence.WorkoutLog
 import com.logit.backend.log.persistence.WorkoutLogExercise
@@ -53,6 +58,9 @@ class WorkoutLogService(
     private val exercises: ExerciseRepository,
     private val logs: WorkoutLogRepository,
     private val logExercises: WorkoutLogExerciseRepository,
+    private val changeRequests: ChangeRequestRepository,
+    private val coachComments: ExerciseCommentRepository,
+    private val feedbacks: WorkoutFeedbackRepository,
     private val users: UserAccountRepository,
     private val completion: CompletionService,
     private val validator: LogValidator,
@@ -91,16 +99,37 @@ class WorkoutLogService(
         return dto(log)
     }
 
-    /** The caller's latest logged workouts (FR-024, research R10). */
+    /** A log read by the review of `007` (research R6); access is checked by the caller. */
+    @Transactional(readOnly = true)
+    fun read(log: WorkoutLog): WorkoutLogDto = dto(log)
+
+    /**
+     * The caller's latest logged and reviewed workouts, newest first, at most 5 (006 FR-024, research
+     * R10; 007 FR-022, research R8). Reviews are read through the `feedback` repositories.
+     */
     @Transactional(readOnly = true)
     fun activity(user: UserAccount): List<ActivityItemDto> {
         val latest = logs.findTop5ByClientIdOrderByLogDateDescCreatedAtDesc(user.id)
-        if (latest.isEmpty()) return emptyList()
-        val names = workouts.findAllById(latest.map { it.workoutId }.toSet()).associate { it.id to it.name }
+        val reviews = feedbacks.latestForClient(user.id, org.springframework.data.domain.PageRequest.of(0, ACTIVITY_SIZE))
+        if (latest.isEmpty() && reviews.isEmpty()) return emptyList()
+        val reviewedLogs = logs.findAllById(reviews.map { it.logId }).associateBy { it.id }
+        val names = workouts.findAllById((latest.map { it.workoutId } + reviewedLogs.values.map { it.workoutId }).toSet()).associate { it.id to it.name }
         val performed = logExercises.performedCounts(latest.map { it.id }).associate { (it[0] as UUID) to (it[1] as Number).toInt() }
-        val people = users.findAllById(latest.map { it.loggedBy }.toSet()).associate { it.id to it.firstName }
-        return latest.map {
-            ActivityItemDto(
+        val people = users.findAllById((latest.map { it.loggedBy } + reviews.map { it.coachId }).toSet()).associate { it.id to it.firstName }
+        val commentCounts = coachComments.findByLogIdIn(reviews.map { it.logId }).groupingBy { it.logId }.eachCount()
+        val reviewed = reviews.map {
+            it.sentAt to ActivityItemDto(
+                type = "WORKOUT_REVIEWED",
+                logId = it.logId,
+                date = calendar.dateOf(it.sentAt),
+                workoutName = reviewedLogs[it.logId]?.let { l -> names[l.workoutId] }.orEmpty(),
+                coachName = people[it.coachId].orEmpty(),
+                commentCount = commentCounts[it.logId] ?: 0,
+                isNew = it.seenAt == null,
+            )
+        }
+        val logged = latest.map {
+            it.createdAt to ActivityItemDto(
                 type = "WORKOUT_LOGGED",
                 logId = it.id,
                 date = it.logDate,
@@ -111,6 +140,11 @@ class WorkoutLogService(
                 loggedByName = people[it.loggedBy].orEmpty(),
             )
         }
+        // Items are ordered by their day (the log date or the review date), then by the time they happened.
+        return (reviewed + logged)
+            .sortedWith(compareByDescending<Pair<java.time.Instant, ActivityItemDto>> { it.second.date }.thenByDescending { it.first })
+            .take(ACTIVITY_SIZE)
+            .map { it.second }
     }
 
     private fun save(caller: UserAccount, clientId: UUID, block: TrainingBlock, workout: Workout, input: WorkoutLogInput, byCoach: Boolean): SavedLog {
@@ -121,7 +155,7 @@ class WorkoutLogService(
             }
         }
         val planned = plannedExercises.findByWorkoutIdInOrderByPosition(listOf(workout.id)).map { it.id }.toSet()
-        val referenced = input.exercises.flatMap { listOfNotNull(it.exerciseId, it.originalExerciseId) }.toSet()
+        val referenced = input.exercises.flatMap { listOfNotNull(it.exerciseId, it.originalExerciseId, it.changeRequest?.proposedExerciseId) }.toSet()
         val known = if (referenced.isEmpty()) emptySet() else exercises.findAllById(referenced).map { it.id }.toSet()
         val context = LogValidationContext(calendar.today(), block, planned, known)
         validator.validate(input, context).takeIf { it.isNotEmpty() }?.let { throw ValidationException(it) }
@@ -136,15 +170,22 @@ class WorkoutLogService(
             durationManual = input.durationManual!!, loggedBy = caller.id, loggedByCoach = byCoach,
             sleepHours = checkIn.sleepHours, pain = checkIn.pain?.trim()?.ifEmpty { null },
             otherFactors = checkIn.otherFactors?.trim()?.ifEmpty { null }, createdAt = clock.instant(),
+            needsReview = ReviewRules.needsReview(
+                loggedByCoach = byCoach,
+                ownTraining = block.clientId == block.coachId,
+                comments = input.exercises.map { it.feedbackComment },
+                changeRequests = input.exercises.count { it.changeRequest != null },
+            ),
         )
         try {
             logs.insert(log)
             input.exercises.forEachIndexed { position, e ->
                 val p = e.prescription!!
                 val performed = e.exerciseId ?: e.originalExerciseId!!
+                val logExerciseId = UUID.randomUUID()
                 logExercises.insert(
                     WorkoutLogExercise(
-                        id = UUID.randomUUID(), logId = log.id, position = position, plannedExerciseId = e.plannedExerciseId,
+                        id = logExerciseId, logId = log.id, position = position, plannedExerciseId = e.plannedExerciseId,
                         supersetKey = e.supersetKey, supersetRounds = e.supersetRounds, originalExerciseId = e.originalExerciseId!!,
                         exerciseId = performed, swapped = performed != e.originalExerciseId, sets = p.sets!!, unit = p.unit!!,
                         amountMin = p.amount!!.min!!, amountMax = p.amount.max, rpeMin = p.rpe?.min, rpeMax = p.rpe?.max,
@@ -153,6 +194,17 @@ class WorkoutLogService(
                         loggedSets = e.sets.sortedBy { it.number }.map { LoggedSet(it.number!!, it.amount!!, it.weightKg) }.toMutableList(),
                     ),
                 )
+                // 007 FR-035: change requests reach the coach only with the saved log.
+                e.changeRequest?.let { r ->
+                    changeRequests.insert(
+                        ChangeRequest(
+                            id = UUID.randomUUID(), clientId = clientId, coachId = block.coachId, blockId = block.id, workoutId = workout.id,
+                            plannedExerciseId = e.plannedExerciseId, originalExerciseId = e.originalExerciseId!!,
+                            proposedExerciseId = r.proposedExerciseId!!, reason = r.reason!!.trim(), status = PENDING,
+                            createdAt = log.createdAt, logExerciseId = logExerciseId,
+                        ),
+                    )
+                }
             }
             logs.flush()
         } catch (ex: DataIntegrityViolationException) {
@@ -212,6 +264,7 @@ class WorkoutLogService(
                     actualRpe = e.actualRpe,
                 )
             },
+            feedback = feedbackSummary(log),
             week = WeekProgressDto(
                 number = log.weekNumber,
                 startDate = weekStart,
@@ -222,5 +275,23 @@ class WorkoutLogService(
         )
     }
 
+    private fun feedbackSummary(log: WorkoutLog): FeedbackSummaryDto? {
+        val feedback = feedbacks.findByLogId(log.id)
+        val comments = coachComments.findByLogId(log.id)
+        if (feedback == null && comments.isEmpty()) return null
+        val coachId = feedback?.coachId ?: comments.first().coachId
+        return FeedbackSummaryDto(
+            state = if (feedback == null) "COMMENTED" else "REVIEWED",
+            coachFirstName = users.findByIdOrNull(coachId)?.firstName.orEmpty(),
+            commentCount = comments.size,
+        )
+    }
+
     private fun notFound() = ApiException(HttpStatus.NOT_FOUND, ProblemCode.NOT_FOUND)
+
+    companion object {
+        const val ACTIVITY_SIZE = 5
+        const val PENDING = "PENDING"
+        const val ANSWERED = "ANSWERED"
+    }
 }

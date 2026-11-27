@@ -47,6 +47,7 @@ import com.logit.app.resources.ic_chevron_down_16
 import com.logit.app.resources.ic_chevron_right_16
 import com.logit.app.resources.ic_chevron_right_18
 import com.logit.app.resources.ic_copy_18
+import com.logit.app.resources.ic_calendar_14
 import com.logit.app.resources.ic_edit_15
 import com.logit.app.resources.ic_gauge_14
 import com.logit.app.resources.ic_link_14
@@ -60,7 +61,6 @@ import com.logit.app.resources.ic_weight_14
 /** UI texts of the logging flow, as in the Figma frames of 006. English, prepared for localization. */
 object LogTexts {
     const val SAVE_FAILED = "Can't save the workout. Check your connection and try again."
-    const val REQUEST_FAILED = "Can't send the request. Check your connection and try again."
     const val WEEK_CLOSED = "This workout can no longer be saved. Its week has ended."
     const val ALREADY_LOGGED = "This workout has already been logged this week."
     const val LOG_FAILED = "Can't load the workout. Check your connection and try again."
@@ -95,7 +95,7 @@ object LogTexts {
 
 /** Dark hero with the workout time (Figma 259:13002, 354:15237). */
 @Composable
-fun WorkoutTimerHero(time: String, subtitle: String, onTime: () -> Unit, onDiscard: (() -> Unit)?) {
+fun WorkoutTimerHero(time: String, subtitle: String, manual: Boolean, onTime: () -> Unit, onDiscard: (() -> Unit)?, date: String? = null) {
     val colors = LogItTheme.colors
     val shape = RoundedCornerShape(28.dp)
     Column(
@@ -119,6 +119,26 @@ fun WorkoutTimerHero(time: String, subtitle: String, onTime: () -> Unit, onDisca
             Modifier.clickable(role = Role.Button, onClick = onTime).semantics { contentDescription = "Workout time $time" },
         )
         LogItText(subtitle, LogItTheme.typography.caption, colors.textOnHeroMuted)
+        // 007 FR-036: an explicit action for entering the time by hand (Figma 259:12993, 354:15237).
+        Row(
+            Modifier.clip(RoundedCornerShape(999.dp)).background(colors.textOnHero.copy(alpha = 0.08f))
+                .clickable(role = Role.Button, onClick = onTime).padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LogItIcon(Res.drawable.ic_edit_15, colors.textOnHero, Modifier.size(14.dp))
+            LogItText(if (manual) "Change time" else "Enter time manually", LogItTheme.typography.captionStrong, colors.textOnHero)
+        }
+        if (date != null) {
+            Row(
+                Modifier.clip(RoundedCornerShape(999.dp)).background(colors.textOnHero.copy(alpha = 0.08f)).padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LogItIcon(Res.drawable.ic_calendar_14, colors.textOnHero, Modifier.size(14.dp))
+                LogItText(date, LogItTheme.typography.caption, colors.textOnHero)
+            }
+        }
         if (onDiscard != null) {
             Row(
                 Modifier.clip(RoundedCornerShape(999.dp)).background(colors.textOnHero.copy(alpha = 0.08f))

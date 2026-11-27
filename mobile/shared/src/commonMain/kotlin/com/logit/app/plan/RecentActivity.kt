@@ -30,7 +30,7 @@ import com.logit.app.resources.ic_clock_14
 import com.logit.app.resources.ic_dumbbell_16
 import com.logit.app.resources.ic_zap_15
 
-/** The client's latest logged workouts (006 FR-024, research R10). */
+/** The client's latest logged and reviewed workouts (006 FR-024, research R10; 007 FR-022). */
 class ActivityViewModel(api: LogApi) : LoadingViewModel<List<ActivityItem>>({ api.activity() })
 
 private fun longWeekday(item: ActivityItem): String {
@@ -41,12 +41,13 @@ private fun longWeekday(item: ActivityItem): String {
 }
 
 /**
- * "Recent activity" with the client's logged workouts (Figma 128:9400; 006 FR-024). Coach comments
- * and video reviews belong to UC05 and UC08. Nothing is shown without logged workouts.
+ * "Recent activity" with the client's logged workouts (Figma 128:9400; 006 FR-024) and the coach's
+ * reviews, marked as new until opened (Figma 128:9388; 007 FR-022). Video reviews belong to UC08.
+ * Nothing is shown without items.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RecentActivity(viewModel: ActivityViewModel, onOpenLog: (String) -> Unit) {
+fun RecentActivity(viewModel: ActivityViewModel, onOpenLog: (String) -> Unit, onOpenFeedback: (String) -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val items = state.value.orEmpty()
@@ -54,6 +55,10 @@ fun RecentActivity(viewModel: ActivityViewModel, onOpenLog: (String) -> Unit) {
     val colors = LogItTheme.colors
     ContentSectionTitle("Recent activity")
     items.forEach { item ->
+        if (item.reviewed) {
+            ReviewedItem(item) { onOpenFeedback(item.logId) }
+            return@forEach
+        }
         LogItCard(verticalPadding = 16.dp, modifier = Modifier.clickable(role = Role.Button) { onOpenLog(item.logId) }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -75,4 +80,17 @@ fun RecentActivity(viewModel: ActivityViewModel, onOpenLog: (String) -> Unit) {
             }
         }
     }
+}
+
+/** "{coach} reviewed your workout" with the date, the workout and the comments; "New" until opened (007 FR-022). */
+@Composable
+private fun ReviewedItem(item: ActivityItem, onClick: () -> Unit) {
+    val colors = LogItTheme.colors
+    val comments = if (item.commentCount == 0) null else com.logit.app.feedback.ReviewRules.comments(item.commentCount)
+    com.logit.app.feedback.FeedbackEntryCard(
+        "${item.coachName} reviewed your workout",
+        listOfNotNull(longWeekday(item), item.workoutName, comments).joinToString(" · "),
+        onClick,
+        trailing = if (item.isNew) ({ StatusChip("New", colors.accentSecondarySoft, colors.accentSecondary) }) else null,
+    )
 }
