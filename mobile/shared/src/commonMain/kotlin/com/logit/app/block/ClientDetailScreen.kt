@@ -1,5 +1,9 @@
 package com.logit.app.block
 
+import com.logit.app.resources.ic_chevron_right_18
+import com.logit.app.resources.ic_trophy_40
+import com.logit.app.designsystem.components.LogItDivider
+import com.logit.app.designsystem.components.ContentSectionTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +48,7 @@ import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.components.drawHeroGlow
 import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.progress.finishedBlockIcon
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_calendar_14
 import com.logit.app.resources.ic_chevron_right_17
@@ -76,7 +81,7 @@ class ClientDetailViewModel(private val api: BlockApi, private val clientId: Str
 /**
  * Coach – Client detail (Figma 150:11041, 333:13264, 333:13415): header, the current block card
  * (or "No block planned"), "This week" with logging on behalf of the client (006 FR-037), the next
- * block card and "New block". Past blocks, messages and export belong to UC05 – UC07.
+ * block card, past blocks (008) and "New block". Messages and export are not implemented.
  */
 @Composable
 fun ClientDetailScreen(
@@ -87,6 +92,7 @@ fun ClientDetailScreen(
     onLog: (ClientDetail, String) -> Unit = { _, _ -> },
     onOpenLog: (String) -> Unit = {},
     onOpenReview: (String) -> Unit = onOpenLog,
+    onOpenPastBlock: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -124,6 +130,28 @@ fun ClientDetailScreen(
         }
         plan.nextBlock?.let { next ->
             NextBlockCard(next.name, "Starts ${BlockTexts.shortDate(next.startDate)} · ${BlockTexts.weeks(next.weeks)}") { onOpenBlock(next.id) }
+        }
+        // 008 FR-018: finished blocks (Figma 150:11041).
+        if (detail.pastBlocks.isNotEmpty()) {
+            ContentSectionTitle("Past blocks")
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                detail.pastBlocks.forEachIndexed { i, b ->
+                    LogItCard(Modifier.clickable(role = Role.Button) { onOpenPastBlock(b.id) }) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            IconTile(finishedBlockIcon(i), colors.accentPrimary, colors.accentPrimarySoft, 40.dp, 20.dp, 12.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                LogItText(b.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
+                                LogItText("${BlockTexts.dateRange(b.startDate, b.endDate)} · ${b.done} of ${b.planned} workouts", LogItTheme.typography.caption, colors.textSecondary)
+                            }
+                            LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
         }
         LogItButton("New block", { onNewBlock(detail) }, icon = Res.drawable.ic_plus_20)
     }

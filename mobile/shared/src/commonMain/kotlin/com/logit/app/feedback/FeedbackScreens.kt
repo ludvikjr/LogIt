@@ -43,8 +43,10 @@ import com.logit.app.designsystem.components.TextArea
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.log.CheckInCard
 import com.logit.app.log.WorkoutSummaryRules
+import com.logit.app.log.toPrescription
 import com.logit.app.log.rpeBand
 import com.logit.app.plan.LoadError
+import com.logit.app.progress.ProgressTarget
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_check_14
 import com.logit.app.resources.ic_check_20
@@ -213,7 +215,12 @@ fun ReviewCard(viewModel: ReviewCardViewModel, onOpenInbox: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WorkoutReviewScreen(viewModel: WorkoutReviewViewModel, coachInitial: String, onBack: () -> Unit) {
+fun WorkoutReviewScreen(
+    viewModel: WorkoutReviewViewModel,
+    coachInitial: String,
+    onBack: () -> Unit,
+    onProgress: (ProgressTarget) -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val colors = LogItTheme.colors
@@ -261,11 +268,12 @@ fun WorkoutReviewScreen(viewModel: WorkoutReviewViewModel, coachInitial: String,
             }
         }
         val (awaiting, others) = ReviewRules.exercises(review)
+        val open = { e: ReviewExercise -> onProgress(progressTarget(e, log.clientId)) }
         if (awaiting.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val title = if (review.reviewed) "Comments on exercises · ${awaiting.size}" else "Waiting for your feedback · ${awaiting.size}"
                 LogItText(title.uppercase(), LogItTheme.typography.overline, if (review.reviewed) colors.textSecondary else colors.accentSecondary, Modifier.padding(horizontal = 4.dp))
-                awaiting.forEach { AwaitingExercise(it, review, state, viewModel, coachInitial) }
+                awaiting.forEach { AwaitingExercise(it, review, state, viewModel, coachInitial) { open(it) } }
             }
         }
         if (others.isNotEmpty()) {
@@ -274,7 +282,7 @@ fun WorkoutReviewScreen(viewModel: WorkoutReviewViewModel, coachInitial: String,
                 LogItCard {
                     others.forEachIndexed { i, e ->
                         if (i > 0) LogItDivider()
-                        OtherExerciseRow(e)
+                        OtherExerciseRow(e) { open(e) }
                     }
                 }
             }
@@ -300,10 +308,10 @@ fun WorkoutReviewScreen(viewModel: WorkoutReviewViewModel, coachInitial: String,
 
 /** An exercise awaiting feedback with its comments, change request and the reply (FR-008, FR-011 – FR-014, FR-030). */
 @Composable
-private fun AwaitingExercise(e: ReviewExercise, review: WorkoutReview, state: ReviewState, viewModel: WorkoutReviewViewModel, coachInitial: String) {
+private fun AwaitingExercise(e: ReviewExercise, review: WorkoutReview, state: ReviewState, viewModel: WorkoutReviewViewModel, coachInitial: String, onOpen: () -> Unit) {
     val colors = LogItTheme.colors
     val f = e.feedback ?: return
-    ReviewExerciseCard(e.label, e.exercise.exerciseName, prescription(e), f.actualRpe) {
+    ReviewExerciseCard(e.label, e.exercise.exerciseName, prescription(e), f.actualRpe, onOpen) {
         f.clientComment?.takeIf { it.isNotBlank() }?.let { CommentBubble(review.clientFirstName.take(1), quoted(it), coach = false) }
         f.changeRequest?.let { ChangeRequestCard(it.proposedExerciseName, it.reason, it.answered) }
         val sent = f.coachComment
@@ -332,6 +340,15 @@ private fun AwaitingExercise(e: ReviewExercise, review: WorkoutReview, state: Re
     }
 }
 
+/** The progress of the performed exercise; a swapped exercise has no goal of the plan (008 FR-008, FR-009). */
+private fun progressTarget(e: ReviewExercise, clientId: String) = ProgressTarget(
+    e.exercise.exerciseId,
+    e.label,
+    BlockTexts.summary(e.exercise.prescription.toPrescription()),
+    e.exercise.plannedExerciseId.takeUnless { e.exercise.swapped },
+    clientId,
+)
+
 private fun prescription(e: ReviewExercise): String {
     val p = e.exercise.prescription
     val base = WorkoutSummaryRules.prescription(e.exercise)
@@ -341,11 +358,14 @@ private fun prescription(e: ReviewExercise): String {
     return listOfNotNull(swapped, base, top, rpe).joinToString(" · ")
 }
 
-/** A row of the other exercises (Figma 261:13940): label, name, prescription and the top set (FR-009). */
+/**
+ * A row of the other exercises (Figma 261:13940): label, name, prescription and the top set (FR-009);
+ * it opens the progress of the exercise (008 FR-008).
+ */
 @Composable
-private fun OtherExerciseRow(e: ReviewExercise) {
+private fun OtherExerciseRow(e: ReviewExercise, onOpen: () -> Unit) {
     val colors = LogItTheme.colors
-    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(28.dp).clip(CircleShape).background(colors.accentPrimarySoft), contentAlignment = Alignment.Center) {
             LogItText(e.label, LogItTheme.typography.micro, colors.accentPrimary)
         }
@@ -356,6 +376,7 @@ private fun OtherExerciseRow(e: ReviewExercise) {
         }
         val value = if (e.notPerformed) "Not performed" else e.topSet
         LogItText(value, LogItTheme.typography.bodyStrong, if (e.notPerformed || value == "Done") colors.textSecondary else colors.textPrimary)
+        LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
     }
 }
 

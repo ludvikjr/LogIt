@@ -70,6 +70,21 @@ sealed interface Route {
     /** The coach feedback on a workout for the client (007 FR-023). */
     @Serializable data class CoachFeedback(val logId: String) : Route
 
+    /** The progress of an exercise; [clientId] for the coach (008 FR-008). */
+    @Serializable data class ExerciseProgress(
+        val exerciseId: String,
+        val label: String,
+        val prescription: String,
+        val clientId: String? = null,
+        val plannedExerciseId: String? = null,
+    ) : Route
+
+    /** A client's block for the coach, also finished (008 FR-018). */
+    @Serializable data class CoachBlockHistory(val blockId: String, val clientName: String) : Route
+
+    /** All activity of the coach's clients (008 FR-023). */
+    @Serializable data object Activity : Route
+
     /** The summary of a saved workout (006 FR-021). */
     @Serializable data class LogSummary(val logId: String, val coach: Boolean = false) : Route
 

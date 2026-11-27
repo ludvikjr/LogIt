@@ -35,12 +35,20 @@ class ExerciseController(private val exercises: ExerciseRepository) {
 }
 
 @RestController
-class ClientDetailController(private val access: CoachClientAccess, private val plans: PlanStatusService, private val myPlans: MyPlanService) {
+class ClientDetailController(
+    private val access: CoachClientAccess,
+    private val plans: PlanStatusService,
+    private val myPlans: MyPlanService,
+    private val progress: com.logit.backend.progress.domain.ClientProgressService,
+) {
 
     @GetMapping("/api/v1/coach/clients/{clientId}")
     fun detail(@AuthenticationPrincipal session: AuthenticatedSession, @PathVariable clientId: UUID): ClientDetailDto {
         val client = access.client(session.user, clientId)
-        return ClientDetailDto(client.id, client.firstName, client.lastName, client.id == session.user.id, plans.status(client.id), myPlans.thisWeek(client.id))
+        return ClientDetailDto(
+            client.id, client.firstName, client.lastName, client.id == session.user.id, plans.status(client.id), myPlans.thisWeek(client.id),
+            pastBlocks = progress.finishedBlocks(client.id),
+        )
     }
 }
 

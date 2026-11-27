@@ -29,6 +29,7 @@ import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.StatusChip
 import com.logit.app.designsystem.components.drawHeroGlow
 import com.logit.app.designsystem.theme.LogItTheme
+import com.logit.app.progress.TrendButton
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_calendar_14
 import com.logit.app.resources.ic_clock_14
@@ -72,13 +73,13 @@ private fun HeroChip(icon: DrawableResource, text: String) {
 
 /** A preview card: one exercise, or a superset with its rounds and rail (Figma 261:12933, 261:12966; FR-018, FR-019). */
 @Composable
-fun PreviewCard(group: PreviewGroup, coachInitial: String) {
+fun PreviewCard(group: PreviewGroup, coachInitial: String, onProgress: ((PreviewExercise) -> Unit)? = null) {
     val colors = LogItTheme.colors
     LogItCard(verticalPadding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             group.rounds?.let { StatusChip("Superset · $it rounds", colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_link_14) }
             group.exercises.forEachIndexed { i, e ->
-                PreviewExerciseRow(e, coachInitial, rail = group.rounds != null && i < group.exercises.lastIndex)
+                PreviewExerciseRow(e, coachInitial, rail = group.rounds != null && i < group.exercises.lastIndex, onProgress)
             }
         }
     }
@@ -86,7 +87,7 @@ fun PreviewCard(group: PreviewGroup, coachInitial: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PreviewExerciseRow(e: PreviewExercise, coachInitial: String, rail: Boolean) {
+private fun PreviewExerciseRow(e: PreviewExercise, coachInitial: String, rail: Boolean, onProgress: ((PreviewExercise) -> Unit)?) {
     val colors = LogItTheme.colors
     val p = e.prescription
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -101,6 +102,7 @@ private fun PreviewExerciseRow(e: PreviewExercise, coachInitial: String, rail: B
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 LogItText(PlanTexts.amount(p), LogItTheme.typography.bodyStrong, colors.accentPrimary)
                 BlockTexts.weight(p)?.let { StatusChip(it, colors.bgInset, colors.textSecondary, Res.drawable.ic_weight_14) }
+                onProgress?.let { TrendButton(e.name) { it(e) } }
             }
             BlockTexts.rpe(p)?.let { StatusChip(it, colors.bgInset, colors.textSecondary, Res.drawable.ic_gauge_14) }
             if (p.note.isNotBlank()) CoachNote(coachInitial, p.note)

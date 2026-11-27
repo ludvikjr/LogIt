@@ -1,6 +1,7 @@
 package com.logit.app.log
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.block.BlockTexts
@@ -43,6 +45,7 @@ import com.logit.app.resources.Res
 import com.logit.app.resources.ic_activity_18
 import com.logit.app.resources.ic_calendar_20
 import com.logit.app.resources.ic_check_16
+import com.logit.app.resources.ic_chevron_right_16
 import com.logit.app.resources.ic_dumbbell_16
 import com.logit.app.resources.ic_edit_15
 import com.logit.app.resources.ic_message_18
@@ -63,10 +66,16 @@ private fun weekday(day: DayOfWeek) = day.name.lowercase().replaceFirstChar { it
 
 /**
  * "Workout complete" (Figma 261:13140, 354:14849; 006 FR-021): duration, volume, sets and exercises,
- * the week, the check-in and the top set of each exercise. Opening the progress belongs to UC06.
+ * the week, the check-in and the top set of each exercise; a top-set row opens the progress of the
+ * exercise (008 FR-008).
  */
 @Composable
-fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit, onOpenFeedback: ((String) -> Unit)? = null) {
+fun WorkoutSummaryScreen(
+    viewModel: LogSummaryViewModel,
+    onDone: () -> Unit,
+    onOpenFeedback: ((String) -> Unit)? = null,
+    onProgress: ((WorkoutLog, LoggedExercise, String) -> Unit)? = null,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val colors = LogItTheme.colors
@@ -139,7 +148,12 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit, onO
         ContentSectionTitle("Exercises · top set")
         LogItCard {
             s.topSets.forEachIndexed { i, t ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val exercise = log.exercises[i]
+                val open = onProgress?.let { { it(log, exercise, t.label) } }
+                Row(
+                    Modifier.fillMaxWidth().then(if (open != null) Modifier.clickable(role = Role.Button, onClick = open) else Modifier)
+                        .padding(vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(32.dp).clip(CircleShape).background(colors.accentPrimarySoft), contentAlignment = Alignment.Center) {
                         LogItText(t.label, LogItTheme.typography.captionStrong, colors.accentPrimary)
                     }
@@ -149,6 +163,7 @@ fun WorkoutSummaryScreen(viewModel: LogSummaryViewModel, onDone: () -> Unit, onO
                     }
                     val muted = t.value == "Done" || t.value == "Skipped"
                     LogItText(t.value, LogItTheme.typography.bodyStrong, if (muted) colors.textSecondary else colors.textPrimary)
+                    if (open != null) LogItIcon(Res.drawable.ic_chevron_right_16, colors.textTertiary, Modifier.size(16.dp))
                 }
                 if (i < s.topSets.lastIndex) LogItDivider()
             }
