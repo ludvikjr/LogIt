@@ -113,8 +113,8 @@ training, invite a client and log out.
 - A workout reviewed by the coach counts once in "Reviewed", however many comments it has.
 - The profile cannot be loaded (no connection): the card with the name from the login, the error
   with "Try again" and "Log out" are shown, so the user can always log out (FR-012).
-- A user without a last name shown in the design (the client): the card shows the first name only,
-  as in Figma.
+- The client's card shows the first name only, as in Figma; the coach's card shows the full name.
+- A user without a coach (not expected for an activated client): the "Coach" section is not shown.
 
 ## Requirements *(mandatory)*
 
@@ -179,7 +179,7 @@ row, Avatar, Button (Destructive, Secondary), Tab bar.
 
 ## Assumptions
 
-- "Client since" uses the month the client activated the account (`002`); "Coach since" the month
-  the coach registered (`001`).
+- "Client since" uses the month the client activated the account (`002`), or the month the account
+  was created when no activation is recorded; "Coach since" the month the coach registered (`001`).
 - The coach's own training and its block are not a client of the coach (`003`).
 - Figma's numbers (6, 5, 214, "142 exercises") are sample data.
