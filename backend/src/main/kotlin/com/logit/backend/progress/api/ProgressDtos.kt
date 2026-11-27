@@ -81,6 +81,8 @@ data class CoachProgressDto(
     val planned: Int,
     val activeClients: Int,
     val newRecords: Int,
+    /** 010 FR-017: reviews of videos sent by the coach in the month. */
+    val videosReviewed: Int = 0,
     val weeks: List<WeekBarDto>,
     val clients: List<ClientCompletionDto>,
     val records: List<PersonalRecordDto>,
@@ -99,6 +101,8 @@ data class ActivityItemDto(
     val comment: String? = null,
     val actualRpe: Int? = null,
     val exerciseCount: Int? = null,
+    /** 010 FR-018: the number of videos of an `UPLOADED` item. */
+    val videoCount: Int? = null,
     val reviewState: String,
 ) {
     override fun toString() = "ActivityItemDto(type=$type, log=$logId)"

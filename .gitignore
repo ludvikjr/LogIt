@@ -40,3 +40,6 @@ google-services.json
 GoogleService-Info.plist
 application-local.*
 secrets.*
+
+# Uploaded exercise videos of the local backend (010)
+backend/videos/

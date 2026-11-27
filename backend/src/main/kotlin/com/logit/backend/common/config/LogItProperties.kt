@@ -16,7 +16,15 @@ data class LogItProperties(
     val devClient: DevClient = DevClient(),
     /** Zone of the calendar days of blocks (004 research R4). */
     val timeZone: ZoneId = ZoneId.of("Europe/Prague"),
+    /** Exercise videos (010 research R1, R5). */
+    val videos: Videos = Videos(),
 ) {
+    /**
+     * [dir] holds the video files and thumbnails; [secret] signs the playback URLs. A blank secret
+     * makes the backend use a random key per run, so URLs stop working after a restart.
+     */
+    data class Videos(val dir: String = "videos", val secret: String = "", val maxBytes: Long = 100L * 1024 * 1024)
+
     data class Legal(val version: String)
 
     data class Android(val packageName: String = "", val certSha256: String = "")
