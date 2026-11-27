@@ -32,6 +32,4 @@
 ## Notes
 
 - The three questions were answered on 2026-11-27 (spec, Clarifications).
-- States without a Figma frame ([MISSING DESIGN]) are designed before planning: the upload in
-  progress and failed, picking the set, the coach's video after the review, the client's coach
-  feedback with a video and a video no longer available.
+- The missing states were designed on 2026-11-27 (395:15900, 395:16026, 395:16161, 395:16236).

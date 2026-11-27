@@ -229,15 +229,15 @@ uploaded videos.
 | Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
 |----------------|-------------------------|-------|-----------------------|
 | Exercise feedback sheet | 147:10461 | US1 | "Videos": the video row with the thumbnail and play icon, "Set 2 video", "0:24 · uploaded", remove; "Add video" |
-| Upload in progress / failed | [MISSING DESIGN: the video row uploading with progress, and failed with "Retry"] | US1 | |
-| Set of a new video | [MISSING DESIGN: picking the set of a video when adding it] | US1 | |
-| Video no longer available | [MISSING DESIGN: a deleted video after the retention period] | US2, US3 | |
+| Upload in progress / failed | 395:15900 | US1 | "{duration} · uploading {n}%" with the progress bar; "Upload failed" with "Retry" and the dimmed thumbnail |
+| Set of a new video | 395:16026 | US1 | sheet "Add video", "Which set is in the video?", "Set {n}" with "{kg} kg × {reps}", "· last filled" or "Not filled yet"; "Add video"; "The video uploads as soon as you add it." |
+| Video no longer available | 395:16236 | US2, US3 | dimmed thumbnail, "Video no longer available", "Videos are kept for 90 days after the review." |
 | Workout detail – feedback summary | 269:13789 | US1 | "Your feedback" with the number of videos |
 | Coach – Feedback inbox | 195:12147 | US2 | "{n} videos" on the waiting rows |
 | Coach – Workout review | 261:13761 | US2 | "Set 3 video", "0:18 · uploaded today", "Review video", "Reply" |
 | Coach – Video feedback | 190:12239 | US2 | exercise name; the player with "Set 2 · 80 kg × 6", the time line; the client's comment; the review field; "Send review"; "{client} gets your comment and the video is marked as reviewed." |
-| Coach – Video reviewed | [MISSING DESIGN: the video screen after the review is sent] | US2 | |
-| Client – Coach feedback | 195:12278 | US3 | the reviewed video with the coach's comment [MISSING DESIGN: the current frame shows no video after the timeline comments were deferred] |
+| Coach – Video reviewed | 395:16161 | US2 | chip "Reviewed" on the player; the coach's comment with "Sent · {day}, {time}" instead of the field and "Send review" |
+| Client – Coach feedback | 195:12278 | US3 | "Set 2 video · 1 comment from {coach}", "Watch video" with the duration, the coach's comment |
 | Client – Home recent activity | 128:9299 | US3 | "{coach} reviewed your video" |
 | Coach – Progress | 202:12288 | US4 | tile "Videos reviewed" |
 | Coach – Home / All activity | 148:10660, 148:10875 | US4 | "{client} uploaded {n} videos" with the video icon tile |
