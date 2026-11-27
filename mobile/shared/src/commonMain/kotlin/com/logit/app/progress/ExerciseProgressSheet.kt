@@ -98,9 +98,8 @@ fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, p
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         val sessions = HistoryRules.inPeriod(p.sessions, state.period, today)
         SegmentedControl(Period.entries.map { it.label }, state.period.ordinal, { viewModel.period(Period.entries[it]) })
-        val withWeight = sessions.any { it.topSet.weightKg != null }
-        // With weight the chart shows only the sessions with weight (spec, Edge Cases).
-        val charted = if (withWeight) sessions.filter { it.topSet.weightKg != null } else sessions
+        val charted = HistoryRules.charted(sessions)
+        val withWeight = charted.any { it.topSet.weightKg != null }
         val selected = charted.firstOrNull { it.logId == state.selectedLogId } ?: charted.lastOrNull()
         LogItCard(verticalPadding = 16.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -50,6 +50,14 @@ class HistoryRulesTest {
     }
 
     @Test
+    fun theChartShowsTheKindWithMoreSessions() {
+        val plain = listOf(session(today, null, 10.0), session(today, null, 12.0))
+        assertEquals(plain, HistoryRules.charted(plain + session(today, 5.0)))
+        assertEquals(sessions, HistoryRules.charted(sessions + plain.take(1)))
+        assertEquals(5.0, HistoryRules.charted(listOf(session(today, null, 8.0), session(today, 5.0))).single().topSet.weightKg)
+    }
+
+    @Test
     fun toGoalIsShownForAGoalOnlyAndNeverBelowZero() {
         fun progress(goal: Goal?) = ExerciseProgress("e1", "Barbell back squat", AmountUnit.REPS, goal)
         assertEquals(2.5, HistoryRules.toGoal(progress(Goal(80.0, WeightMode.GOAL)), sessions))

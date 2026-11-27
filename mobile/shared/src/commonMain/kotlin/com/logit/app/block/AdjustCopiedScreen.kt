@@ -51,8 +51,8 @@ import com.logit.app.resources.ic_trash_14
 /**
  * "Adjust exercises" for a copied block (Figma 154:11383, FR-036 – FR-039): one workout at a time,
  * each copied exercise with Replace, delete and steppers for weight, RPE, sets and the amount, the
- * resulting values or "No change", and the exercises added to the new block. The "Last: …" lines
- * and progress chips of the frame belong to UC06.
+ * resulting values or "No change", and the exercises added to the new block. The trend icon opens
+ * the client's progress of the exercise (008 FR-008); the "Last: …" lines are not implemented.
  */
 @Composable
 fun AdjustCopiedScreen(
