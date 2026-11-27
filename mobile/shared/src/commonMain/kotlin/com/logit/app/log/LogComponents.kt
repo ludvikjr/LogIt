@@ -47,6 +47,7 @@ import com.logit.app.resources.ic_chevron_down_16
 import com.logit.app.resources.ic_chevron_right_16
 import com.logit.app.resources.ic_chevron_right_18
 import com.logit.app.resources.ic_copy_18
+import com.logit.app.resources.ic_calendar_14
 import com.logit.app.resources.ic_edit_15
 import com.logit.app.resources.ic_gauge_14
 import com.logit.app.resources.ic_link_14
@@ -94,7 +95,7 @@ object LogTexts {
 
 /** Dark hero with the workout time (Figma 259:13002, 354:15237). */
 @Composable
-fun WorkoutTimerHero(time: String, subtitle: String, manual: Boolean, onTime: () -> Unit, onDiscard: (() -> Unit)?) {
+fun WorkoutTimerHero(time: String, subtitle: String, manual: Boolean, onTime: () -> Unit, onDiscard: (() -> Unit)?, date: String? = null) {
     val colors = LogItTheme.colors
     val shape = RoundedCornerShape(28.dp)
     Column(
@@ -127,6 +128,16 @@ fun WorkoutTimerHero(time: String, subtitle: String, manual: Boolean, onTime: ()
         ) {
             LogItIcon(Res.drawable.ic_edit_15, colors.textOnHero, Modifier.size(14.dp))
             LogItText(if (manual) "Change time" else "Enter time manually", LogItTheme.typography.captionStrong, colors.textOnHero)
+        }
+        if (date != null) {
+            Row(
+                Modifier.clip(RoundedCornerShape(999.dp)).background(colors.textOnHero.copy(alpha = 0.08f)).padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LogItIcon(Res.drawable.ic_calendar_14, colors.textOnHero, Modifier.size(14.dp))
+                LogItText(date, LogItTheme.typography.caption, colors.textOnHero)
+            }
         }
         if (onDiscard != null) {
             Row(
