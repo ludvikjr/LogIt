@@ -35,6 +35,12 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Record a video of an exercise for your coach.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record the sound of an exercise video for your coach.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a video of an exercise for your coach.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

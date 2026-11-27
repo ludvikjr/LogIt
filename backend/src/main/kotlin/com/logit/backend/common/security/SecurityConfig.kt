@@ -38,6 +38,8 @@ class SecurityConfig {
                     .requestMatchers("/api/v1/me/**").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/v1/legal", "/r/**", "/.well-known/**", "/legal/**", "/email/**").permitAll()
                     .requestMatchers("/error").permitAll()
+                    // Video playback carries a signed token instead of the session (010 research R5).
+                    .requestMatchers(HttpMethod.GET, "/api/v1/videos/*/stream", "/api/v1/videos/*/thumbnail").permitAll()
                     .anyRequest().authenticated()
             }
             // Spring Security's default headers include `Cache-Control: no-cache, no-store`, so
