@@ -34,4 +34,13 @@ class ProgressRulesTest {
         assertEquals(listOf(false, true, false, false, false, true), ProgressRules.records(tops))
         assertEquals(listOf(false, true, false), ProgressRules.records(listOf(s("8"), s("10"), s("9"))))
     }
+
+    @Test
+    fun `top sets with and without weight are compared only with their own kind`() {
+        val tops = listOf(s("8"), s("10"), s("6", "5"), s("12"), s("6", "7.5"), s("9"))
+        assertEquals(listOf(false, true, false, true, true, false), ProgressRules.records(tops))
+        assertEquals(BigDecimal("2.5"), ProgressRules.gain(s("6", "7.5"), tops.take(4)))
+        assertEquals(BigDecimal("2"), ProgressRules.gain(s("12"), tops.take(3)))
+        assertNull(ProgressRules.gain(s("6", "5"), tops.take(2)))
+    }
 }

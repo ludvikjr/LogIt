@@ -44,7 +44,8 @@ R8), the review state of a log (`007` R1, R7) and texts kept out of logs (`006` 
   goal" from the returned sessions. `ProgressRules` on the backend holds the top set (highest
   weight, ties more repetitions; without weight the highest amount), the Epley 1RM
   (weight × (1 + reps / 30), rounded, only for reps ≤ 12 with weight) and the record rule (a top set
-  above every earlier one, the first session not a record), with unit tests.
+  above every earlier one of the same kind, with or without weight; the first session of each kind
+  not a record), with unit tests.
 - **Rationale**: a record depends on the whole history, not only on the period shown; the data per
   exercise is small, so one request serves every period switch.
 - **Alternatives considered**: computing records in the app from a period (wrong records); a

@@ -75,6 +75,9 @@ object ProgressTexts {
 
 private val BLOCK_ICONS = listOf(Res.drawable.ic_trophy_40, Res.drawable.ic_heart_22, Res.drawable.ic_sparkle_22)
 
+/** The icon of the [index]-th finished block, alternating as in Figma (131:9679, 150:11041). */
+fun finishedBlockIcon(index: Int) = BLOCK_ICONS[index % BLOCK_ICONS.size]
+
 private fun today() = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
 /** A tab content column like the Workouts tab (005). */
@@ -281,15 +284,28 @@ private fun WeeklyBars(weeks: List<WeekBar>) {
     Row(Modifier.fillMaxWidth().height(140.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
         weeks.forEach { w ->
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom)) {
-                LogItText("${w.workouts}", LogItTheme.typography.captionStrong, if (w.current) colors.textTertiary else colors.textPrimary)
+                LogItText("${w.workouts}", LogItTheme.typography.micro, if (w.current) colors.accentPrimary else colors.textSecondary)
+                // The week in progress is a light bar with a dashed outline (Figma 202:12288).
                 Box(
                     Modifier.fillMaxWidth().height((80f * w.workouts / max).coerceAtLeast(4f).dp).clip(RoundedCornerShape(8.dp))
-                        .background(if (w.current) colors.accentPrimarySoft else colors.accentPrimary),
+                        .background(if (w.current) colors.accentPrimarySoft else colors.accentPrimary)
+                        .then(if (w.current) Modifier.drawBehind { dashedOutline(colors.accentPrimary) } else Modifier),
                 )
-                LogItText(BlockTexts.shortDate(w.start), LogItTheme.typography.micro, colors.textTertiary)
+                LogItText(BlockTexts.shortDate(w.start), LogItTheme.typography.micro, if (w.current) colors.accentPrimary else colors.textTertiary)
             }
         }
     }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.dashedOutline(color: androidx.compose.ui.graphics.Color) {
+    val stroke = 1.5.dp.toPx()
+    drawRoundRect(
+        color,
+        topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+        size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx() - stroke / 2),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+    )
 }
 
 /** A client of "Completion by client" (Figma 202:12431): bar colors of FR-016. */
@@ -375,11 +391,9 @@ fun RecentActivityCard(viewModel: ActivityFeedViewModel, onOpenAll: () -> Unit, 
         LogItText("Recent activity", LogItTheme.typography.title1, colors.textPrimary, Modifier.weight(1f))
         LogItText("See all", LogItTheme.typography.captionStrong, colors.accentPrimary, Modifier.clickable(role = Role.Button, onClick = onOpenAll))
     }
-    LogItCard {
-        activity.items.forEachIndexed { i, e ->
-            if (i > 0) LogItDivider()
-            ActivityRow(e) { onOpenItem(e) }
-        }
+    // Each recent activity is its own card on the home screen (Figma 148:10660).
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        activity.items.forEach { e -> LogItCard { ActivityRow(e) { onOpenItem(e) } } }
     }
     if (activity.total > activity.items.size) {
         LogItButton("Show all activity (${activity.total})", onOpenAll, style = ButtonStyle.Secondary)

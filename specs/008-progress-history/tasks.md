@@ -39,8 +39,8 @@ tested independently.
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Export `icon/trendingUp` and the icon sizes of the frames missing in code (plan.md, Tokens) into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 278:13038, 131:9679, 202:12288]
-- [ ] T002 [P] Create `schema 008` with the indexes of data-model.md (Indexes) and rollbacks
+- [X] T001 [P] Export `icon/trendingUp` and the icon sizes of the frames missing in code (plan.md, Tokens) into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 278:13038, 131:9679, 202:12288]
+- [X] T002 [P] Create `schema 008` with the indexes of data-model.md (Indexes) and rollbacks
 
 ---
 
@@ -48,8 +48,8 @@ tested independently.
 
 **⚠️ CRITICAL**: No story work can begin until this phase is complete.
 
-- [ ] T003 [P] `ProgressRules` in `be/progress/domain/ProgressRules.kt` (research R3; data-model.md, Derived values): top set (highest weight, ties more reps; without weight the highest amount), Epley 1RM rounded for weight and at most 12 reps, personal records over the whole history (first session not a record); unit tests in `be-test/progress/domain/ProgressRulesTest.kt` with known values (constitution VII)
-- [ ] T004 [P] DTOs in `be/progress/api/ProgressDtos.kt` per contracts/progress-api.yaml; comment texts masked in `toString`
+- [X] T003 [P] `ProgressRules` in `be/progress/domain/ProgressRules.kt` (research R3; data-model.md, Derived values): top set (highest weight, ties more reps; without weight the highest amount), Epley 1RM rounded for weight and at most 12 reps, personal records over the whole history (first session not a record); unit tests in `be-test/progress/domain/ProgressRulesTest.kt` with known values (constitution VII)
+- [X] T004 [P] DTOs in `be/progress/api/ProgressDtos.kt` per contracts/progress-api.yaml; comment texts masked in `toString`
 - [ ] T005 [P] `ProgressApi` in `app/progress/ProgressApi.kt` with the models of contracts/progress-api.yaml and `FakeProgressApi` in `app-test/testing/Fakes.kt`; `ClientDetail.pastBlocks` in `app/block/BlockApi.kt`
 - [ ] T006 Navigation in `app/navigation/Route.kt` and `app/App.kt`: `Route.ExerciseProgress(exerciseId, clientId?, plannedExerciseId?, label, prescription)`, `Route.CoachBlockHistory(blockId)`, `Route.Activity`; the Progress tab enabled for both roles in `app/home/RoleShell.kt`; shared `EmptyState` from the `007` empty inbox and shared `StatTile` from `app/log/WorkoutSummaryScreen.kt`
 
@@ -63,10 +63,10 @@ tested independently.
 
 **Independent Test**: spec US1: totals and list with known numbers; a block with weeks, a week with workouts, a workout's summary; no logging; empty state.
 
-- [ ] T007 [US1] `GET /api/v1/me/progress` with `ClientProgressService` in `be/progress/domain/ClientProgressService.kt` (research R2; FR-001 – FR-004) and finished blocks in `GET /api/v1/me/blocks/{id}` in `be/block/domain/MyPlanService.kt` (every week `PAST`); tests in `be-test/progress/api/ClientProgressApiIntegrationTest.kt` (totals, rounding, 0 %, a block finishing today vs. yesterday, logging into a finished block refused)
+- [X] T007 [US1] `GET /api/v1/me/progress` with `ClientProgressService` in `be/progress/domain/ClientProgressService.kt` (research R2; FR-001 – FR-004) and finished blocks in `GET /api/v1/me/blocks/{id}` in `be/block/domain/MyPlanService.kt` (every week `PAST`); tests in `be-test/progress/api/ClientProgressApiIntegrationTest.kt` (totals, rounding, 0 %, a block finishing today vs. yesterday, logging into a finished block refused)
 - [ ] T008 [US1] `ProgressScreen` in `app/progress/ProgressScreen.kt` with `ProgressTotals` and `FinishedBlockCard`, the empty state and the load error with retry (FR-029) [Figma: 131:9679, 384:15337]
 - [ ] T009 [US1] Finished state of `ClientBlockScreen` in `app/plan/PlanScreens.kt`: "Completed" hero with the ring "{done} / {planned}", "Weeks" newest first with `PastWeekCard` expanding to workouts that open the summary, the note "This block is finished. Workouts can no longer be logged." [Figma: 132:9991, 384:15619]
-- [ ] T010 [P] [US1] Authorization tests for `/me/progress` and a finished `/me/blocks/{id}` in `be-test/progress/api/ProgressAuthorizationTest.kt`
+- [X] T010 [P] [US1] Authorization tests for `/me/progress` and a finished `/me/blocks/{id}` in `be-test/progress/api/ProgressAuthorizationTest.kt`
 - [ ] T011 [US1] Design check [Figma: 131:9679, 384:15337, 132:9991, 384:15619]
 
 **Checkpoint**: the client sees finished blocks
@@ -79,7 +79,7 @@ tested independently.
 
 **Independent Test**: spec US2: periods, tapping a point, 1RM, sessions, "To goal", PR marks, no sessions, without weight; the coach sees the client's progress.
 
-- [ ] T012 [US2] `GET /api/v1/me/exercises/{exerciseId}/progress` and `GET /api/v1/coach/clients/{clientId}/exercises/{exerciseId}/progress` with `ExerciseProgressService` in `be/progress/domain/ExerciseProgressService.kt` (research R3; FR-009 – FR-012): sessions of the performed exercise including swaps, top set, 1RM, PR, block starts, the goal of `plannedExerciseId` or the latest prescription; tests in `be-test/progress/api/ExerciseProgressApiIntegrationTest.kt`; authorization cases in `be-test/progress/api/ProgressAuthorizationTest.kt`
+- [X] T012 [US2] `GET /api/v1/me/exercises/{exerciseId}/progress` and `GET /api/v1/coach/clients/{clientId}/exercises/{exerciseId}/progress` with `ExerciseProgressService` in `be/progress/domain/ExerciseProgressService.kt` (research R3; FR-009 – FR-012): sessions of the performed exercise including swaps, top set, 1RM, PR, block starts, the goal of `plannedExerciseId` or the latest prescription; tests in `be-test/progress/api/ExerciseProgressApiIntegrationTest.kt`; authorization cases in `be-test/progress/api/ProgressAuthorizationTest.kt`
 - [ ] T013 [P] [US2] App rules in `app/progress/ProgressRules.kt`: period filter (1M, 3M, 6M, All from today), the latest top set and the change, "To goal" (not for a cap), texts "77.5 kg" / "10 reps" / "45 s"; tests in `app-test/progress/ProgressRulesTest.kt`
 - [ ] T014 [US2] `ExerciseProgressSheet` and `ExerciseProgressViewModel` in `app/progress/`: exercise card, range control, header with the selected session, `TopSetChart` on a Canvas (top set line, goal or cap line, block start markers, selectable points), stat tiles, "Recent sessions" with `SessionRow` and "PR", footnote; states without sessions and without weight; load error with retry [Figma: 278:13038, 384:15914, 384:16056]
 - [ ] T015 [US2] Client entry points: trend icon in `WorkoutPreviewScreen` (`app/plan/PlanScreens.kt`) and `WorkoutLogScreen` (`app/log/LogScreens.kt`, `app/log/LogComponents.kt`), the top-set rows of `WorkoutSummaryScreen` (`app/log/WorkoutSummaryScreen.kt`) opening `Route.ExerciseProgress` [Figma: 261:12903, 259:12993, 261:13140]
@@ -96,8 +96,8 @@ tested independently.
 
 **Independent Test**: spec US3: totals, six weeks, completion by client, records; client → past block.
 
-- [ ] T018 [US3] `GET /api/v1/coach/progress` with `CoachProgressService` in `be/progress/domain/CoachProgressService.kt` (research R4; FR-013 – FR-020): block weeks starting in the month, six calendar weeks, completion by client from the highest, records of the month with the gain, only active clients; tests in `be-test/progress/api/CoachProgressApiIntegrationTest.kt` (a block week starting on the last day of the month, own training excluded) and authorization cases
-- [ ] T019 [US3] `ClientDetail.pastBlocks` in `be/block/api/BlockDtos.kt` and `be/block/api/BlockControllers.kt`, `GET /api/v1/coach/blocks/{blockId}/history` in `be/progress/api/CoachProgressController.kt` (research R2); tests and authorization cases in `be-test/progress/api/CoachProgressApiIntegrationTest.kt`
+- [X] T018 [US3] `GET /api/v1/coach/progress` with `CoachProgressService` in `be/progress/domain/CoachProgressService.kt` (research R4; FR-013 – FR-020): block weeks starting in the month, six calendar weeks, completion by client from the highest, records of the month with the gain, only active clients; tests in `be-test/progress/api/CoachProgressApiIntegrationTest.kt` (a block week starting on the last day of the month, own training excluded) and authorization cases
+- [X] T019 [US3] `ClientDetail.pastBlocks` in `be/block/api/BlockDtos.kt` and `be/block/api/BlockControllers.kt`, `GET /api/v1/coach/blocks/{blockId}/history` in `be/progress/api/CoachProgressController.kt` (research R2); tests and authorization cases in `be-test/progress/api/CoachProgressApiIntegrationTest.kt`
 - [ ] T020 [US3] `CoachProgressScreen` and its view model in `app/progress/`: `CoachTotals` with the ring, the tiles "Active clients" and "New PRs", `WeeklyBars` with "This week is still in progress.", `ClientCompletionRow` (bar colors of FR-016) opening the client detail, `RecordRow`; the empty state and the load error [Figma: 202:12288, 384:15431]
 - [ ] T021 [US3] "Past blocks" in `app/block/ClientDetailScreen.kt` and the coach's past block through `Route.CoachBlockHistory` reusing the finished state of T009 with "{client} finished this block. Workouts can no longer be logged."; completed workouts open the review or the summary (`007` FR-029) [Figma: 150:11041, 150:11230]
 - [ ] T022 [US3] Design check [Figma: 202:12288, 384:15431, 150:11041, 150:11230]
@@ -112,7 +112,7 @@ tested independently.
 
 **Independent Test**: spec US4: items of a logged workout with a comment, RPE and a swap; overview grouped; an item opens the review or the summary.
 
-- [ ] T023 [US4] `GET /api/v1/coach/activity?limit=N` with `ActivityService` in `be/progress/domain/ActivityService.kt` (research R5; FR-021 – FR-026): LOGGED, COMMENTED, RATED, SWAPPED items of the last 30 days, total count, review state; coach-logged and own training excluded; tests in `be-test/progress/api/ActivityApiIntegrationTest.kt`, authorization cases, and a comment text in `be-test/common/LogSafetyTest.kt`
+- [X] T023 [US4] `GET /api/v1/coach/activity?limit=N` with `ActivityService` in `be/progress/domain/ActivityService.kt` (research R5; FR-021 – FR-026): LOGGED, COMMENTED, RATED, SWAPPED items of the last 30 days, total count, review state; coach-logged and own training excluded; tests in `be-test/progress/api/ActivityApiIntegrationTest.kt`, authorization cases, and a comment text in `be-test/common/LogSafetyTest.kt`
 - [ ] T024 [US4] `RecentActivityCard` on the coach home (`app/App.kt`, `app/progress/`) with four items, "See all" and "Show all activity (N)", hidden without activity; `AllActivityScreen` with "This week", "Last week", "Earlier" (grouping in `app/progress/ProgressRules.kt` with tests); items open `Route.WorkoutReview` or `Route.LogSummary`; load error with retry in the overview (FR-029) [Figma: 148:10660, 148:10875, 384:16366]
 - [ ] T025 [US4] Design check [Figma: 148:10660, 148:10875, 384:16366]
 

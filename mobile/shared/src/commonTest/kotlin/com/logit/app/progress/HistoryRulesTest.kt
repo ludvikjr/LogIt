@@ -35,6 +35,7 @@ class HistoryRulesTest {
     fun valuesUseTheWeightOrTheAmountWithItsUnit() {
         assertEquals("77.5 kg", HistoryRules.value(TopSet(5.0, 77.5), AmountUnit.REPS))
         assertEquals("10 reps", HistoryRules.value(TopSet(10.0), AmountUnit.REPS))
+        assertEquals("1 rep", HistoryRules.value(TopSet(1.0), AmountUnit.REPS))
         assertEquals("45 s", HistoryRules.value(TopSet(45.0), AmountUnit.S))
         assertEquals(10.0, HistoryRules.score(TopSet(10.0)))
     }
@@ -45,6 +46,7 @@ class HistoryRulesTest {
         assertEquals("−5 kg", HistoryRules.change(listOf(session(today, 80.0), session(today, 75.0)), AmountUnit.REPS))
         assertEquals("+2 reps", HistoryRules.change(listOf(session(today, null, 8.0), session(today, null, 10.0)), AmountUnit.REPS))
         assertNull(HistoryRules.change(sessions.take(1), AmountUnit.REPS))
+        assertNull(HistoryRules.change(listOf(session(today, null, 10.0), session(today, 5.0)), AmountUnit.REPS))
     }
 
     @Test

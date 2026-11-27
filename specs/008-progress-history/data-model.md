@@ -23,7 +23,9 @@ No new table (research R1). Schema changelog `sql/008-progress-history.sql` (cha
 - **Estimated 1RM**: `round(weight_kg × (1 + amount / 30))` of the heaviest set with weight and a
   `REPS` amount of at most 12; absent otherwise (FR-010).
 - **Personal record**: a session whose top set weight (without weight: amount) is higher than in
-  every earlier session of the exercise of the client; the first session is not a record (FR-011).
+  every earlier session of the exercise of the client with a top set of the same kind (with or
+  without weight); the first session of each kind is not a record (FR-011, Edge Cases). The gain
+  is the difference to the best earlier top set of the same kind.
 - **Month of the coach's overview**: block weeks whose start date (`start_date + 7 × (n − 1)`)
   falls in the current calendar month in `logit.time-zone` (Clarifications, FR-014).
 - **Activity**: per log saved by the client in the last 30 days: `LOGGED`; per logged exercise

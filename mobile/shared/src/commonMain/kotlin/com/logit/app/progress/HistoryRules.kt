@@ -38,14 +38,24 @@ object HistoryRules {
     fun value(top: TopSet, unit: AmountUnit): String =
         top.weightKg?.let { "${BlockTexts.number(it)} kg" } ?: amount(top.amount, unit)
 
-    fun amount(value: Double, unit: AmountUnit): String =
-        if (unit == AmountUnit.REPS) "${BlockTexts.number(value)} reps" else "${BlockTexts.number(value)} ${BlockTexts.unitShort(unit)}"
+    /** The number and its unit apart, for the chart header ("77.5" and "kg"). */
+    fun valueParts(top: TopSet, unit: AmountUnit): Pair<String, String> = top.weightKg?.let { BlockTexts.number(it) to "kg" }
+        ?: (BlockTexts.number(top.amount) to if (unit == AmountUnit.REPS) reps(top.amount) else BlockTexts.unitShort(unit))
 
-    /** The change from the first to the latest session of the period, e.g. "+17.5 kg"; null with fewer than two. */
+    fun amount(value: Double, unit: AmountUnit): String =
+        if (unit == AmountUnit.REPS) "${BlockTexts.number(value)} ${reps(value)}" else "${BlockTexts.number(value)} ${BlockTexts.unitShort(unit)}"
+
+    private fun reps(value: Double) = if (value == 1.0) "rep" else "reps"
+
+    /**
+     * The change from the first to the latest session of the period, e.g. "+17.5 kg"; null with
+     * fewer than two or when one has weight and the other not (spec, Edge Cases).
+     */
     fun change(sessions: List<Session>, unit: AmountUnit): String? {
         if (sessions.size < 2) return null
         val first = sessions.first().topSet
         val last = sessions.last().topSet
+        if ((first.weightKg == null) != (last.weightKg == null)) return null
         val diff = score(last) - score(first)
         val sign = if (diff >= 0) "+" else "−"
         val withWeight = last.weightKg != null && first.weightKg != null
@@ -107,7 +117,7 @@ object HistoryRules {
         }
         return when (e.type) {
             "SWAPPED" -> "$whenText · did ${e.exerciseName} instead"
-            "LOGGED" -> "$whenText · ${e.exerciseCount ?: 0} exercises"
+            "LOGGED" -> "$whenText · ${(e.exerciseCount ?: 0).let { if (it == 1) "1 exercise" else "$it exercises" }}"
             else -> "${e.workoutName} · $whenText"
         }
     }

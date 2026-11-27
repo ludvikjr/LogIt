@@ -364,7 +364,9 @@ fun PastWeekCard(week: WeekStatus, workouts: List<WorkoutSummary>, expanded: Boo
             SegmentedProgress(List(week.planned) { if (it < week.done) colors.accentPrimary else colors.bgInset })
             if (expanded) {
                 Column {
-                    workouts.forEach { w ->
+                    // Completed workouts by date, then the ones not completed (Figma 384:15619).
+                    val ordered = workouts.sortedWith(compareBy(nullsLast()) { w -> week.logs.firstOrNull { it.workoutId == w.id }?.date })
+                    ordered.forEach { w ->
                         val log = week.logs.firstOrNull { it.workoutId == w.id }
                         if (log != null) {
                             WorkoutRow(w, PlanTexts.dayAndDate(log.date), colors.textSecondary, RowTrailing.Done, feedback = log.hasFeedback) { onOpenLog(log.logId) }

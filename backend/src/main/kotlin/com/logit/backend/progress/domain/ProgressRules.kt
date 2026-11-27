@@ -33,18 +33,23 @@ object ProgressRules {
     /** The value records compare: the weight of the top set, or its amount without weight. */
     fun score(top: SetValue): BigDecimal = top.weightKg ?: top.amount
 
+    /** Top sets with weight are compared only with top sets with weight, and the same without (spec, Edge Cases). */
+    private fun sameKind(a: SetValue, b: SetValue) = (a.weightKg == null) == (b.weightKg == null)
+
     /**
      * For top sets in session order, whether each is a personal record: higher than every earlier
-     * one. The first session is not a record; sessions without sets (null) are skipped.
+     * one of the same kind. The first session of each kind is not a record; sessions without sets
+     * (null) are skipped.
      */
-    fun records(topSets: List<SetValue?>): List<Boolean> {
-        var best: BigDecimal? = null
-        return topSets.map { top ->
-            if (top == null) return@map false
-            val value = score(top)
-            val record = best != null && value > best
-            if (best == null || value > best) best = value
-            record
-        }
+    fun records(topSets: List<SetValue?>): List<Boolean> = topSets.mapIndexed { i, top ->
+        if (top == null) return@mapIndexed false
+        val best = best(top, topSets.take(i))
+        best != null && score(top) > best
     }
+
+    /** The gain of [top] over the best earlier top set of the same kind; null without one. */
+    fun gain(top: SetValue, earlier: List<SetValue?>): BigDecimal? = best(top, earlier)?.let { score(top) - it }
+
+    private fun best(top: SetValue, earlier: List<SetValue?>): BigDecimal? =
+        earlier.filterNotNull().filter { sameKind(it, top) }.maxOfOrNull(::score)
 }
