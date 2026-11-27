@@ -83,7 +83,7 @@ tested independently.
 - [ ] T013 [P] [US2] App rules in `app/progress/ProgressRules.kt`: period filter (1M, 3M, 6M, All from today), the latest top set and the change, "To goal" (not for a cap), texts "77.5 kg" / "10 reps" / "45 s"; tests in `app-test/progress/ProgressRulesTest.kt`
 - [ ] T014 [US2] `ExerciseProgressSheet` and `ExerciseProgressViewModel` in `app/progress/`: exercise card, range control, header with the selected session, `TopSetChart` on a Canvas (top set line, goal or cap line, block start markers, selectable points), stat tiles, "Recent sessions" with `SessionRow` and "PR", footnote; states without sessions and without weight; load error with retry [Figma: 278:13038, 384:15914, 384:16056]
 - [ ] T015 [US2] Client entry points: trend icon in `WorkoutPreviewScreen` (`app/plan/PlanScreens.kt`) and `WorkoutLogScreen` (`app/log/LogScreens.kt`, `app/log/LogComponents.kt`), the top-set rows of `WorkoutSummaryScreen` (`app/log/WorkoutSummaryScreen.kt`) opening `Route.ExerciseProgress` [Figma: 261:12903, 259:12993, 261:13140]
-- [ ] T016 [US2] Coach entry points: trend icon in `WorkoutEditorScreen` (`app/block/WorkoutEditorScreen.kt`), `AdjustCopiedScreen` (`app/block/AdjustCopiedScreen.kt`), the coach's `WorkoutLogScreen`, and the other exercises of `WorkoutReviewScreen` (`app/feedback/FeedbackScreens.kt`) opening the client's progress [Figma: 259:12579, 154:11383, 261:13316, 261:13761]
+- [ ] T016 [US2] Coach entry points: trend icon in `WorkoutEditorScreen` (`app/block/WorkoutEditorScreen.kt`), `AdjustCopiedScreen` (`app/block/AdjustCopiedScreen.kt`), the coach's `WorkoutLogScreen`, and the exercises of `WorkoutReviewScreen` (`app/feedback/FeedbackScreens.kt`), awaiting feedback and other, opening the client's progress [Figma: 259:12579, 154:11383, 261:13316, 261:13761]
 - [ ] T017 [US2] Design check [Figma: 278:13038, 384:15914, 384:16056, 261:12903, 259:12993, 261:13140, 259:12579, 154:11383, 261:13316, 261:13761]
 
 **Checkpoint**: exercise progress from every entry point
@@ -113,7 +113,7 @@ tested independently.
 **Independent Test**: spec US4: items of a logged workout with a comment, RPE and a swap; overview grouped; an item opens the review or the summary.
 
 - [ ] T023 [US4] `GET /api/v1/coach/activity?limit=N` with `ActivityService` in `be/progress/domain/ActivityService.kt` (research R5; FR-021 – FR-026): LOGGED, COMMENTED, RATED, SWAPPED items of the last 30 days, total count, review state; coach-logged and own training excluded; tests in `be-test/progress/api/ActivityApiIntegrationTest.kt`, authorization cases, and a comment text in `be-test/common/LogSafetyTest.kt`
-- [ ] T024 [US4] `RecentActivityCard` on the coach home (`app/App.kt`, `app/progress/`) with four items, "See all" and "Show all activity (N)", hidden without activity; `AllActivityScreen` with "This week", "Last week", "Earlier" (grouping in `app/progress/ProgressRules.kt` with tests); items open `Route.WorkoutReview` or `Route.LogSummary` [Figma: 148:10660, 148:10875, 384:16366]
+- [ ] T024 [US4] `RecentActivityCard` on the coach home (`app/App.kt`, `app/progress/`) with four items, "See all" and "Show all activity (N)", hidden without activity; `AllActivityScreen` with "This week", "Last week", "Earlier" (grouping in `app/progress/ProgressRules.kt` with tests); items open `Route.WorkoutReview` or `Route.LogSummary`; load error with retry in the overview (FR-029) [Figma: 148:10660, 148:10875, 384:16366]
 - [ ] T025 [US4] Design check [Figma: 148:10660, 148:10875, 384:16366]
 
 **Checkpoint**: recent activity
