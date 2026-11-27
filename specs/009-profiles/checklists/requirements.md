@@ -13,13 +13,13 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
@@ -31,6 +31,5 @@
 
 ## Notes
 
-- Three scope questions (editing the profile, the client's Account section and Units, the message
-  button and the exercise library) are open; the scope is bounded once they are answered.
-- The load error of the profile has no Figma frame yet ([MISSING DESIGN]).
+- The three scope questions were answered on 2026-11-27 (spec, Clarifications); the load error of
+  the profile was designed (391:17412, 391:17498).

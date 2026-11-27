@@ -13,6 +13,14 @@ training and UC10 logging out). The coach profile has no Account section (moved 
 
 **Use cases**: UC09 (steps 1–2), UC10 (5a), UC01 (trigger)
 
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: Editing the profile (the pencil button) has no use case – leave it out or extend a use case? → A: Leave it out; the button moved to the TBD page (`deferred.md`).
+- Q: The client's "Account" section (Notifications, Language) and the "Units" row? → A: Leave them out like the coach's Account section; "Training" keeps "Current plan".
+- Q: The message button on the client's coach card and the coach's "Exercise library" row? → A: Leave both out (TBD); the library is browsed while building a block (UC02).
+
 ## Use Case Coverage *(mandatory)*
 
 The profile is the screen where UC09 starts and where UC10 5a logs the user out. Today it shows
@@ -33,16 +41,11 @@ and links to functions delivered by other features. It adds no new function of i
   moved to the TBD page and `docs/use-cases/deferred.md`. Localization of the app is deferred
   (constitution, Technical Constraints).
 - "Export all results" of the coach's profile – delivered with exporting results (UC07, 1a.1).
-- Editing the profile (the pencil button) – [NEEDS CLARIFICATION: Editing the profile has no use
-  case. Leave it out and move the button to TBD, or extend a use case (e.g. UC11) with editing the
-  name?]
-- The client's "Account" section (Notifications, Language) and the "Units" row of "Training" – [NEEDS
-  CLARIFICATION: Treat them like the coach's Account section (leave out, TBD), or keep "Units" as a
-  read-only "kg"?]
-- The message button on the client's coach card and the coach's "Exercise library" row – [NEEDS
-  CLARIFICATION: Both have no use case (there is no messaging; the library is browsed only while
-  building a block, UC02). Leave both out (TBD), or keep "Exercise library" with the number of
-  exercises opening the library for browsing?]
+- Editing the profile (the pencil button) – no use case; moved to TBD (Clarifications).
+- The client's "Account" section (Notifications, Language) and the "Units" row – no use case;
+  moved to TBD (Clarifications).
+- The message button on the client's coach card and the coach's "Exercise library" row – no use
+  case (there is no messaging; the library is browsed while building a block, UC02); moved to TBD.
 - The profile of a coach in own training (client mode) – stays as in `003`: switching back is in the
   training mode bar; the profile there shows "Log out" only.
 
@@ -108,9 +111,8 @@ training, invite a client and log out.
   "Blocks running".
 - A client whose collaboration ended (`004`) is not counted in "Clients" or "Blocks running".
 - A workout reviewed by the coach counts once in "Reviewed", however many comments it has.
-- The profile cannot be loaded (no connection): the header, the name from the login and "Log out"
-  stay available; the other sections show the load error with a retry, so the user can always log
-  out.
+- The profile cannot be loaded (no connection): the card with the name from the login, the error
+  with "Try again" and "Log out" are shown, so the user can always log out (FR-012).
 - A user without a last name shown in the design (the client): the card shows the first name only,
   as in Figma.
 
@@ -142,7 +144,9 @@ training, invite a client and log out.
   invite sheet of `002` (UC01).
 - **FR-011**: The data of the profile MUST be available only to the user themselves; a coach's
   totals cover only their own clients (constitution III).
-- **FR-012**: When the profile cannot be loaded, it MUST show the load error with a retry.
+- **FR-012**: When the profile cannot be loaded, it MUST show the card with the avatar and the name
+  of the logged-in user, "Can't load your profile. Check your connection and try again.", "Try
+  again" and "Log out".
 
 ### Key Entities
 
@@ -157,7 +161,7 @@ training, invite a client and log out.
 |----------------|-------------------------|-------|-----------------------|
 | Client – Profile | 129:9625 | US1 | "Account", "Profile"; card: avatar, "{first name}", "Client since {Month Year}"; "Coach": avatar, "{coach first name}", "Your coach"; "Training": "Current plan" "{block name}"; "Log out" (destructive) |
 | Coach – Profile | 202:12513 | US2 | "Account", "Profile"; card: avatar, "{full name}", "Coach since {Month Year}", tiles "Clients", "Blocks running", "Reviewed"; "Mode": "Switch to My training", "Your own plan · Week {n} of {N}"; "Coaching": "Invite client"; "Log out" (secondary) |
-| Load error of the profile | [MISSING DESIGN: profile load error] | US1, US2 | the load error with a retry as on other tabs (`005`) |
+| Client – Profile – can't load, Coach – Profile – can't load | 391:17412, 391:17498 | US1, US2 | header, the card with the avatar and the name, "Can't load your profile. Check your connection and try again.", "Try again", "Log out" |
 
 **Figma components used**: Screen heading, Card, List section and rows with icon tiles, Mode switch
 row, Avatar, Button (Destructive, Secondary), Tab bar.

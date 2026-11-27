@@ -61,7 +61,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Progress | 131:9679 | UC06 |
 | Client – Progress – empty | 384:15337 | UC06 (2a) |
 | Block detail – past block – week expanded | 384:15619 | UC06 |
-| Profile | 129:9625 | UC09, UC10 |
+| Profile | 129:9625 | UC09, UC10 (009) |
+| Client – Profile – can't load | 391:17412 | 009 |
 | Client – My training (coach) | 184:12152 | UC09 |
 | Client – My training (coach) – no block | 330:13132 | UC09 (4a) |
 | Client – Home – no block | 345:13681 | UC03 (2a) |
@@ -163,7 +164,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Progress – empty | 384:15431 | UC06 (2a) |
 | Coach – All activity – logged workout | 384:16366 | UC06 (1b) |
 | Coach – Export results sheet | 184:11927 | UC07 |
-| Coach – Profile | 202:12513 | UC09, UC10 |
+| Coach – Profile | 202:12513 | UC09, UC10, UC01 (009) |
+| Coach – Profile – can't load | 391:17498 | 009 |
 
 ## TBD – deferred functionality
 
@@ -184,4 +186,5 @@ the frame on **App design v2**; the frames on **App design v2** are binding.
 | Coach – Log workout for client | 261:13316 | exercise alternation in a superset |
 | Coach – Workout review | 261:13761 | exercise alternation in a superset |
 | Exercise – collapsed, Alternate toggle | 263:13383, 264:13341 | exercise alternation in a superset |
-| Coach – Profile | 202:12513 | the Account section (notifications, units, language) |
+| Coach – Profile | 202:12513 | editing the profile, the "Exercise library" row, the Account section (notifications, units, language) |
+| Profile (client) | 129:9625 | editing the profile, the message button on the coach card, the "Units" row, the Account section (notifications, language) |
