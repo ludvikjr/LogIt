@@ -10,6 +10,7 @@ The use cases in this directory describe the scope of the first version.
 | Exercise alternation within a superset (two-level superset) | UC02, UC03, UC04, UC05 | Regular supersets: every exercise of a superset is performed in each round |
 | The client's reply to the coach's feedback | UC05 | The client reads the feedback; the conversation continues with the feedback on the next workout |
 | Prepared quick replies for the overall feedback | UC05 | The coach writes the overall feedback as text |
+| Account settings of the profile: notifications, units, language | – (design only) | Notifications only in the app (`007`), weights in kilograms, the app in English |
 
 The original Figma frames are kept on the page **TBD** of the Figma file, each with a note on what
 was changed in the current design (see `docs/design/figma-screens.md`).
@@ -33,6 +34,12 @@ on the videos, and can reply to it."
 
 Original step 7 of the main success scenario: "The coach writes overall feedback on the workout,
 optionally using prepared quick replies, and sends it."
+
+## Account settings of the profile
+
+The Figma design of the profile includes an "Account" section with notification settings, the
+choice of units (kg) and the app language. No use case covers them. Localization of the app (the
+language setting) is planned for a later version; until then the app is in English.
 
 ## Exercise alternation within a superset
 
