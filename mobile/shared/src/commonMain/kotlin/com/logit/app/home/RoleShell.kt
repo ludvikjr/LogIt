@@ -28,7 +28,6 @@ import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.designsystem.components.LogItTabBar
 import com.logit.app.designsystem.components.ListSection
 import com.logit.app.designsystem.components.LogItText
-import com.logit.app.designsystem.components.ModeSwitchRow
 import com.logit.app.designsystem.components.TrainingModeBar
 import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.components.ScreenHeading
@@ -74,7 +73,7 @@ fun RoleShell(
     planHome: @Composable () -> Unit = {},
     workoutsTab: @Composable () -> Unit = {},
     progressTab: @Composable () -> Unit = {},
-    ownPlanSubtitle: String = "Your own plan",
+    profileTab: @Composable () -> Unit = {},
 ) {
     val coachMode = user.isCoach && mode == AppMode.COACH
     val clientMode = user.isCoach && mode == AppMode.CLIENT
@@ -89,12 +88,8 @@ fun RoleShell(
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
-                Tab.Profile -> ProfileContent(
-                    showModeSwitch = coachMode && user.ownTrainingEnabled,
-                    modeSubtitle = ownPlanSubtitle,
-                    onSwitchToClient = { onSwitchMode(AppMode.CLIENT) },
-                    onLogout = profileViewModel::logout,
-                )
+                // A coach in own training switches back in the mode bar; their profile only logs out (003).
+                Tab.Profile -> if (clientMode) ProfileContent(onLogout = profileViewModel::logout) else profileTab()
                 Tab.Clients -> if (coachMode) clientsTab()
                 Tab.Workouts -> if (!coachMode) workoutsTab()
                 Tab.Progress -> progressTab()
@@ -126,21 +121,14 @@ private fun HomeContent(firstName: String, extra: @Composable () -> Unit) {
     }
 }
 
-/**
- * Profile header (Figma 129:9631), the "Mode" section of a coach with own training (Figma 202:12559,
- * 003 FR-001) with the own block and week ("Your own plan · Week 3 of 6", 004 FR-043) and the
- * "Log out" button (Figma 129:9712, Destructive).
- */
+/** The profile of a coach in own training (003): the heading and "Log out" (Figma 129:9712). */
 @Composable
-private fun ProfileContent(showModeSwitch: Boolean, modeSubtitle: String, onSwitchToClient: () -> Unit, onLogout: () -> Unit) {
+private fun ProfileContent(onLogout: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         ScreenHeading(overline = "Account", title = "Profile", modifier = Modifier.padding(top = 4.dp))
-        if (showModeSwitch) {
-            ListSection("Mode") { ModeSwitchRow("Switch to My training", modeSubtitle, onSwitchToClient) }
-        }
         LogItButton("Log out", onLogout, style = ButtonStyle.Destructive, icon = Res.drawable.ic_logout_18)
     }
 }
