@@ -66,6 +66,8 @@ data class ClientDetail(
     val self: Boolean,
     val plan: PlanStatus,
     val thisWeek: ThisWeek? = null,
+    /** Finished blocks, newest first (008 FR-018). */
+    val pastBlocks: List<com.logit.app.progress.FinishedBlock> = emptyList(),
 )
 
 @Serializable

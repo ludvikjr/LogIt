@@ -40,6 +40,7 @@ import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.plan.CoachNote
 import com.logit.app.plan.PlanTexts
+import com.logit.app.progress.TrendButton
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_check_12
 import com.logit.app.resources.ic_check_16
@@ -228,6 +229,8 @@ class ExerciseActions(
     val onFillRemaining: (String) -> Unit,
     val onSwap: (String) -> Unit,
     val onFeedback: (String) -> Unit,
+    /** Opens the progress of the performed exercise (008 FR-008). */
+    val onProgress: (ActiveExercise, String) -> Unit = { _, _ -> },
 )
 
 /** A collapsed exercise (Figma `Exercise – collapsed` 263:13383): name, prescription, n/N and "Your feedback". */
@@ -310,6 +313,7 @@ fun ExpandedExercise(e: ActiveExercise, label: String, coachInitial: String, act
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 LogItText(PlanTexts.amount(p), LogItTheme.typography.numberM, colors.textPrimary)
                 BlockTexts.weight(p)?.let { StatusChip(it, colors.bgInset, colors.textSecondary, Res.drawable.ic_weight_14) }
+                TrendButton(e.exerciseName) { actions.onProgress(e, label) }
                 BlockTexts.rpe(p)?.let { StatusChip(it, colors.bgInset, colors.textSecondary, Res.drawable.ic_gauge_14) }
             }
             if (p.note.isNotBlank()) CoachNote(coachInitial, p.note)

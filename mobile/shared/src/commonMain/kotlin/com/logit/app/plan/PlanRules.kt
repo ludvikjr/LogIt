@@ -16,7 +16,13 @@ import kotlinx.datetime.plus
 data class WeekDay(val date: LocalDate, val initial: String, val isToday: Boolean)
 
 /** One exercise of the preview with its label ("1a", "2") and prescription (005 FR-018). */
-data class PreviewExercise(val label: String, val name: String, val prescription: Prescription)
+data class PreviewExercise(
+    val label: String,
+    val name: String,
+    val prescription: Prescription,
+    val exerciseId: String = "",
+    val plannedExerciseId: String? = null,
+)
 
 /** A preview card: a single exercise or a superset with its rounds (005 FR-019). */
 data class PreviewGroup(val rounds: Int?, val exercises: List<PreviewExercise>)
@@ -54,7 +60,7 @@ object PlanRules {
         val rounds = workout.supersets.associate { it.id to it.rounds }
         val groups = mutableListOf<PreviewGroup>()
         workout.exercises.forEachIndexed { i, e ->
-            val item = PreviewExercise(labels[i], e.exerciseName, prescription(e))
+            val item = PreviewExercise(labels[i], e.exerciseName, prescription(e), e.exerciseId, e.id)
             val last = groups.lastOrNull()
             val previous = workout.exercises.getOrNull(i - 1)
             if (e.supersetId != null && previous?.supersetId == e.supersetId && last != null) {

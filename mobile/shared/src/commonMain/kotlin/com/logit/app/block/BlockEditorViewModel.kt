@@ -65,7 +65,7 @@ data class BlockEditorState(
 class BlockEditorViewModel(
     private val api: BlockApi,
     private val library: ExerciseLibrary,
-    private val clientId: String,
+    val clientId: String,
     private val blockId: String? = null,
     private val copy: Boolean = false,
     private val today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },

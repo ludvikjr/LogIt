@@ -1,5 +1,9 @@
 package com.logit.app.block
 
+import com.logit.app.resources.ic_chevron_right_18
+import com.logit.app.resources.ic_trophy_40
+import com.logit.app.designsystem.components.LogItDivider
+import com.logit.app.designsystem.components.ContentSectionTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,6 +91,7 @@ fun ClientDetailScreen(
     onLog: (ClientDetail, String) -> Unit = { _, _ -> },
     onOpenLog: (String) -> Unit = {},
     onOpenReview: (String) -> Unit = onOpenLog,
+    onOpenPastBlock: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -124,6 +129,27 @@ fun ClientDetailScreen(
         }
         plan.nextBlock?.let { next ->
             NextBlockCard(next.name, "Starts ${BlockTexts.shortDate(next.startDate)} · ${BlockTexts.weeks(next.weeks)}") { onOpenBlock(next.id) }
+        }
+        // 008 FR-018: finished blocks (Figma 150:11041).
+        if (detail.pastBlocks.isNotEmpty()) {
+            ContentSectionTitle("Past blocks")
+            LogItCard {
+                detail.pastBlocks.forEachIndexed { i, b ->
+                    if (i > 0) LogItDivider()
+                    Row(
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenPastBlock(b.id) }.padding(vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconTile(Res.drawable.ic_trophy_40, colors.accentPrimary, colors.accentPrimarySoft, 40.dp, 20.dp, 12.dp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            LogItText(b.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
+                            LogItText("${BlockTexts.dateRange(b.startDate, b.endDate)} · ${b.done} of ${b.planned} workouts", LogItTheme.typography.caption, colors.textSecondary)
+                        }
+                        LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
+                    }
+                }
+            }
         }
         LogItButton("New block", { onNewBlock(detail) }, icon = Res.drawable.ic_plus_20)
     }
