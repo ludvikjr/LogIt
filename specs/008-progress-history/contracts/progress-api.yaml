@@ -1,0 +1,239 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – history and progress (feature 008-progress-history)
+  version: 1.0.0
+  description: |
+    The client's finished blocks, the progress of an exercise, the coach's overview of the month
+    and the coach's recent activity (UC06). Extends contracts/auth-api.yaml of 001 (base path,
+    problem format, session token), contracts/blocks-api.yaml of 004 (coach scoping),
+    contracts/plan-api.yaml of 005 (ClientBlock), contracts/logging-api.yaml of 006 and
+    contracts/feedback-api.yaml of 007 (review state). Every endpoint only reads. `/me/**` is
+    scoped to the caller; `/coach/**` needs the coach role and is scoped to the caller's active
+    clients. Data of another user gets `404`.
+
+    Changes of earlier contracts:
+    - 005 `GET /me/blocks/{blockId}` also returns finished blocks of the caller (`status`
+      `FINISHED`, every week `PAST`).
+    - 004 `ClientDetail` gets `pastBlocks` (array of PastBlock, newest first).
+servers:
+  - url: /api/v1
+tags:
+  - name: me
+  - name: coach
+
+paths:
+  /me/progress:
+    get:
+      tags: [me]
+      summary: Totals and finished blocks of the caller (FR-001 – FR-004)
+      security: [{ sessionToken: [] }]
+      responses:
+        '200': { description: The overview; `blocks` empty without a finished block (2a)., content: { application/json: { schema: { $ref: '#/components/schemas/ClientProgress' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/exercises/{exerciseId}/progress:
+    get:
+      tags: [me]
+      summary: Progress of an exercise of the caller (FR-008 – FR-012)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/ExerciseId' }
+        - { $ref: '#/components/parameters/PlannedExerciseId' }
+      responses:
+        '200': { description: All sessions of the exercise, oldest first., content: { application/json: { schema: { $ref: '#/components/schemas/ExerciseProgress' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /coach/clients/{clientId}/exercises/{exerciseId}/progress:
+    get:
+      tags: [coach]
+      summary: Progress of an exercise of a client (FR-008 – FR-012, FR-027)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/ExerciseId' }
+        - { $ref: '#/components/parameters/PlannedExerciseId' }
+      responses:
+        '200': { description: All sessions of the exercise, oldest first., content: { application/json: { schema: { $ref: '#/components/schemas/ExerciseProgress' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /coach/blocks/{blockId}/history:
+    get:
+      tags: [coach]
+      summary: A block of a client with its weeks and logs, for a finished block (FR-005 – FR-007, FR-018)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: blockId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: 005 ClientBlock., content: { application/json: { schema: { $ref: './../../005-current-workout/contracts/plan-api.yaml#/components/schemas/ClientBlock' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /coach/progress:
+    get:
+      tags: [coach]
+      summary: Overview of the current month for the coach's active clients (FR-013 – FR-020)
+      security: [{ sessionToken: [] }]
+      responses:
+        '200': { description: The overview; `planned` 0 without planned workouts (2a)., content: { application/json: { schema: { $ref: '#/components/schemas/CoachProgress' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /coach/activity:
+    get:
+      tags: [coach]
+      summary: Activities of the active clients in the last 30 days, newest first (FR-021 – FR-026)
+      security: [{ sessionToken: [] }]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500 } }
+      responses:
+        '200': { description: The activities and their total count., content: { application/json: { schema: { $ref: '#/components/schemas/Activity' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+
+  parameters:
+    ExerciseId: { name: exerciseId, in: path, required: true, schema: { type: string, format: uuid } }
+    PlannedExerciseId: { name: plannedExerciseId, in: query, required: false, schema: { type: string, format: uuid }, description: 'The planned exercise of the context, for the goal.' }
+
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session. Code `UNAUTHENTICATED`.
+    Forbidden:
+      description: The caller is not a coach. Code `FORBIDDEN`.
+    NotFound:
+      description: The client, block or exercise does not exist or is not accessible to the caller. Code `NOT_FOUND`.
+
+  schemas:
+    ClientProgress:
+      type: object
+      required: [workoutsDone, blocksFinished, averageCompletion, blocks]
+      properties:
+        since: { type: [string, 'null'], format: date, description: 'Start of the first finished block.' }
+        workoutsDone: { type: integer }
+        blocksFinished: { type: integer }
+        averageCompletion: { type: integer, description: 'Percent, 0–100.' }
+        blocks: { type: array, items: { $ref: '#/components/schemas/FinishedBlock' } }
+
+    FinishedBlock:
+      type: object
+      required: [id, name, startDate, endDate, weeks, done, planned]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        weeks: { type: integer }
+        done: { type: integer }
+        planned: { type: integer }
+
+    PastBlock:
+      allOf: [{ $ref: '#/components/schemas/FinishedBlock' }]
+      description: 004 ClientDetail.pastBlocks.
+
+    ExerciseProgress:
+      type: object
+      required: [exerciseId, exerciseName, unit, sessions, blockStarts]
+      properties:
+        exerciseId: { type: string, format: uuid }
+        exerciseName: { type: string }
+        unit: { type: string, enum: [REPS, S, MIN, M, KM, KCAL] }
+        goal:
+          oneOf:
+            - type: object
+              required: [kg, mode]
+              properties:
+                kg: { type: number }
+                mode: { type: string, enum: [GOAL, CAP] }
+            - type: 'null'
+        blockStarts: { type: array, items: { type: string, format: date } }
+        sessions: { type: array, items: { $ref: '#/components/schemas/Session' } }
+
+    Session:
+      type: object
+      required: [logId, date, sets, topSet, personalRecord]
+      properties:
+        logId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        sets: { type: array, items: { type: object, required: [number, amount], properties: { number: { type: integer }, amount: { type: number }, weightKg: { type: [number, 'null'] } } } }
+        actualRpe: { type: [integer, 'null'] }
+        topSet: { type: object, required: [amount], properties: { amount: { type: number }, weightKg: { type: [number, 'null'] } } }
+        estimatedOneRepMax: { type: [integer, 'null'] }
+        personalRecord: { type: boolean }
+
+    CoachProgress:
+      type: object
+      required: [month, done, planned, activeClients, newRecords, weeks, clients, records]
+      properties:
+        month: { type: string, description: 'YYYY-MM' }
+        done: { type: integer }
+        planned: { type: integer }
+        activeClients: { type: integer }
+        newRecords: { type: integer }
+        weeks:
+          type: array
+          description: The last six calendar weeks from Monday, oldest first.
+          items: { type: object, required: [start, workouts, current], properties: { start: { type: string, format: date }, workouts: { type: integer }, current: { type: boolean } } }
+        clients:
+          type: array
+          description: Ordered from the highest completion.
+          items: { $ref: '#/components/schemas/ClientCompletion' }
+        records:
+          type: array
+          description: Newest first.
+          items: { $ref: '#/components/schemas/PersonalRecord' }
+
+    ClientCompletion:
+      type: object
+      required: [clientId, firstName, lastName, done, planned, weeks]
+      properties:
+        clientId: { type: string, format: uuid }
+        firstName: { type: string }
+        lastName: { type: string }
+        done: { type: integer }
+        planned: { type: integer }
+        weeks: { type: integer }
+
+    PersonalRecord:
+      type: object
+      required: [clientId, clientFirstName, exerciseId, exerciseName, date, unit, amount]
+      properties:
+        clientId: { type: string, format: uuid }
+        clientFirstName: { type: string }
+        exerciseId: { type: string, format: uuid }
+        exerciseName: { type: string }
+        date: { type: string, format: date }
+        unit: { type: string }
+        amount: { type: number }
+        weightKg: { type: [number, 'null'] }
+        gain: { type: [number, 'null'], description: 'Over the previous record, in kg, or in the unit without weight.' }
+
+    Activity:
+      type: object
+      required: [total, items]
+      properties:
+        total: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/ActivityItem' } }
+
+    ActivityItem:
+      type: object
+      required: [type, logId, clientId, clientFirstName, workoutName, at, reviewState]
+      properties:
+        type: { type: string, enum: [LOGGED, COMMENTED, RATED, SWAPPED] }
+        logId: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        clientFirstName: { type: string }
+        workoutName: { type: string }
+        at: { type: string, format: date-time, description: 'When the workout was saved.' }
+        exerciseName: { type: [string, 'null'] }
+        originalExerciseName: { type: [string, 'null'], description: 'SWAPPED: the planned exercise.' }
+        comment: { type: [string, 'null'], description: 'COMMENTED; never logged.' }
+        actualRpe: { type: [integer, 'null'] }
+        exerciseCount: { type: [integer, 'null'], description: 'LOGGED: performed exercises.' }
+        reviewState: { type: string, enum: [NONE, WAITING, REVIEWED] }
