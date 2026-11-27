@@ -20,7 +20,7 @@ tested independently.
 ## Format: `[ID] [P?] [Story] Description [Figma: node-id]`
 
 - **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
-- **[Story]**: [US1] the client's profile, [US2] the coach's profile
+- **[Story]**: [US1] the client's profile, [US2] the coach's profile, [US3] the attention hero
 - **[Figma: node-id]**: before writing UI code, load the `figma-design-to-code` skill and fetch the
   node; translate it into Compose through `LogItTheme` and the design-system components. "Export
   all results" (UC07) is not implemented.
@@ -84,7 +84,20 @@ tested independently.
 
 ---
 
-## Phase 5: Polish & Cross-Cutting Concerns
+## Phase 5: User Story 3 - The coach sees at a glance what needs attention (Priority: P2)
+
+**Goal**: the "Needs attention" hero on the coach home.
+
+**Independent Test**: spec US3 on the emulator with clients whose blocks ended or end this week and
+an invite request.
+
+- [X] T017 [P] [US3] Export `icon/trophy` 14 and `icon/alert` 26 into `mobile/shared/src/commonMain/composeResources/drawable/` [Figma: 148:10671]
+- [X] T018 [US3] `attentionSummary` in `app/coach/NeedsAttention.kt` (FR-013: clients of `attentionRows` plus invite requests, blocks ended, ending this week, invites expired) with tests in `app-test/coach/NeedsAttentionTest.kt`; `AttentionHero` on the coach home above "Needs attention", hidden without anything to show (FR-014) [Figma: 148:10671]
+- [X] T019 [US3] Design check [Figma: 148:10671]
+
+---
+
+## Phase 6: Polish & Cross-Cutting Concerns
 
 - [X] T014 [P] Documentation: KDoc of `RoleShell` and the profile of `001`/`003` updated; `docs/design/figma-screens.md` updated if frames change during the design checks
 - [X] T015 Security review: both endpoints return the caller's data only, no identifier accepted, no secrets

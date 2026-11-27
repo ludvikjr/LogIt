@@ -11,7 +11,7 @@ Profile 202:12513), the screens not covered by any single use case (they host UC
 training and UC10 logging out). The coach profile has no Account section (moved to TBD,
 `docs/use-cases/deferred.md`); localization is deferred (constitution 1.5.1). Builds on 001–008.
 
-**Use cases**: UC09 (steps 1–2), UC10 (5a), UC01 (trigger)
+**Use cases**: UC09 (steps 1–2), UC10 (5a), UC01 (trigger, 3a.3), UC02 (trigger)
 
 ## Clarifications
 
@@ -34,6 +34,8 @@ and links to functions delivered by other features. It adds no new function of i
 | UC09 | 1–2 – the coach goes to the profile; it shows the switch to own training and the current week of the own plan | US2 | FR-008, FR-009 |
 | UC10 | 5a – logout from the profile | US1, US2 | FR-006 |
 | UC01 | Trigger – the coach chooses to invite a new client (also from the profile) | US2 | FR-010 |
+| UC01 | 3a.3 – requests for a new invite on the coach's home screen (counted in the hero) | US3 | FR-013, FR-014 |
+| UC02 | Trigger – blocks that have ended or are ending (counted in the hero) | US3 | FR-013, FR-014 |
 
 ### Out of Scope
 
@@ -58,7 +60,7 @@ fulfil them.
 | Requirement | Summary | Covered by |
 |-------------|---------|------------|
 | FP02 | Inviting a new client | FR-010 |
-| FP03 | Login, features of the user's role, password reset | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-009, FR-012 |
+| FP03 | Login, features of the user's role, password reset | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-009, FR-012, FR-013 |
 | FP15 | Coach's own training | FR-008 |
 | NP02 | Access only to own data / own clients, checked on the server | FR-011 |
 
@@ -118,6 +120,29 @@ training, invite a client and log out.
    opens (UC01).
 6. **Given** the profile, **When** the coach taps "Log out", **Then** they are logged out (UC10 5a).
 
+---
+
+### User Story 3 - The coach sees at a glance what needs attention (Priority: P2)
+
+On the home screen the coach sees a summary above the clients that need attention: how many clients
+need attention and why.
+
+**Why this priority**: the rows of "Needs attention" (`004` FR-040) and the invite requests (`002`
+FR-020) already exist; the summary adds the overview designed for the home screen.
+
+**Independent Test**: as a coach with clients whose blocks have ended or end this week and with an
+invite request, open the home screen and check the hero.
+
+**Acceptance Scenarios**:
+
+1. **Given** 2 clients whose block has ended, 2 in the last week of their block and 1 invite
+   request, **When** the coach opens the home screen, **Then** the hero shows "Needs attention",
+   "5 clients" and the chips "2 blocks ended", "2 ending this week" and "1 invite expired".
+2. **Given** nothing that needs attention, **When** the home screen is shown, **Then** the hero is not
+   shown.
+3. **Given** only 1 client whose block has ended, **When** the home screen is shown, **Then** the hero
+   shows "1 client" and only the chip "1 block ended".
+
 ### Edge Cases
 
 - The coach's own training is not one of their clients: it counts neither in "Clients" nor in
@@ -126,6 +151,9 @@ training, invite a client and log out.
 - A workout reviewed by the coach counts once in "Reviewed", however many comments it has.
 - The profile cannot be loaded (no connection): the card with the name from the login, the error
   with "Try again" and "Log out" are shown, so the user can always log out (FR-012).
+- A client with 4 or fewer workouts left whose block does not end this week counts in the hero's
+  number but in none of its chips, as the chips of the design cover ended blocks, blocks in their
+  last week and invite requests.
 - The client's card shows the first name only, as in Figma; the coach's card shows the full name.
 - A user without a coach (not expected for an activated client): the "Coach" section is not shown.
 
@@ -161,6 +189,14 @@ training, invite a client and log out.
   of the logged-in user, "Can't load your profile. Check your connection and try again.", "Try
   again" and "Log out".
 
+- **FR-013**: The coach's home screen MUST show the hero "Needs attention" above the clients that
+  need attention, with the number of clients ("{n} client" / "{n} clients") listed under "Needs
+  attention" (`004` FR-040) plus the invite requests (`002` FR-020), and the chips "{n} block(s)
+  ended", "{n} ending this week" (clients in the last week of their block) and "{n} invite(s)
+  expired"; a chip with 0 is not shown.
+- **FR-014**: The hero MUST NOT be shown when nothing needs attention; it is not interactive (the rows
+  below carry the actions).
+
 ### Key Entities
 
 - **Client profile**: first name, activation month, the coach's first name, the current block (id,
@@ -174,6 +210,7 @@ training, invite a client and log out.
 |----------------|-------------------------|-------|-----------------------|
 | Client – Profile | 129:9625 | US1 | "Account", "Profile"; card: avatar, "{first name}", "Client since {Month Year}"; "Coach": avatar, "{coach first name}", "Your coach"; "Training": "Current plan" "{block name}"; "Log out" (destructive) |
 | Coach – Profile | 202:12513 | US2 | "Account", "Profile"; card: avatar, "{full name}", "Coach since {Month Year}", tiles "Clients", "Blocks running", "Reviewed"; "Mode": "Switch to My training", "Your own plan · Week {n} of {N}"; "Coaching": "Invite client"; "Log out" (secondary) |
+| Coach – Home – attention hero | 148:10671 | US3 | "Needs attention", "{n} clients", the alert tile, chips "{n} blocks ended", "{n} ending this week", "{n} invite expired" |
 | Client – Profile – can't load, Coach – Profile – can't load | 391:17412, 391:17498 | US1, US2 | header, the card with the avatar and the name, "Can't load your profile. Check your connection and try again.", "Try again", "Log out" |
 
 **Figma components used**: Screen heading, Card, List section and rows with icon tiles, Mode switch

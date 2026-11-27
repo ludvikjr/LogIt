@@ -38,7 +38,8 @@ the device
 **Constraints**: read only (FR-007); logout independent of the network (FR-006)
 
 **Scope**: 2 new endpoints (`GET /me/profile`, `GET /coach/profile`); changed screens: the Profile
-tab of the client and of the coach
+tab of the client and of the coach, the coach home (the attention hero, computed in the app from the
+client list of `002`/`004`)
 
 ## Constitution Check
 
@@ -71,6 +72,7 @@ results" of 202:12513 belongs to UC07 and is not implemented here.
 | Client – Profile | 129:9625 | `ClientProfileScreen` in the Profile tab | changed (was logout only) |
 | Coach – Profile | 202:12513 | `CoachProfileScreen` in the Profile tab | changed (was mode switch and logout) |
 | Profile – can't load | 391:17412, 391:17498 | the error state of both screens | new |
+| Coach – Home – attention hero | 148:10671 | `AttentionHero` in `coach/NeedsAttention.kt` on the coach home | new |
 
 ### Components
 
