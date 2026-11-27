@@ -1,6 +1,6 @@
 # Feature Specification: Exporting Workout Results
 
-**Feature ID**: `010-results-export`
+**Feature ID**: `011-results-export`
 
 **Created**: 2026-11-27
 
