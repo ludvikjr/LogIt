@@ -19,6 +19,14 @@ gets "Videos reviewed" and recent activity the video items. Figma: Exercise feed
 **Use cases**: UC08; UC05 (video parts of steps 2, 4, 5, 6, 9); UC06 (videos in 1a.2 and 1b.2);
 UC04 (step 6, the video in the exercise feedback)
 
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: What is the limit for one video and per exercise? → A: At most 3 minutes per video, no limit on the number of videos; every video is reduced to a lower quality before it is stored, still clearly recognizable (at most 720p).
+- Q: How long are videos kept? → A: A video is deleted 90 days after it was reviewed (a video never reviewed 90 days after the workout was saved); the comments stay.
+- Q: How is a video linked to a set? → A: The client picks the set when adding the video ("Set 2 video"); the last filled set is preselected.
+
 ## Use Case Coverage *(mandatory)*
 
 | UC | Scenario | Story | Requirements |
@@ -52,11 +60,11 @@ fulfil them.
 
 | Requirement | Summary | Covered by |
 |-------------|---------|------------|
-| FP11 | Comment, video and actual RPE on an exercise | FR-001, FR-002, FR-003, FR-004, FR-005, FR-007, FR-008, SC-001 |
+| FP11 | Comment, video and actual RPE on an exercise | FR-001, FR-002, FR-003, FR-004, FR-005, FR-007, FR-008, FR-020, FR-021, FR-023, SC-001 |
 | FP12 | Overview of workouts awaiting review; feedback | FR-009, FR-010, FR-011, FR-012, FR-013, FR-015, FR-016, SC-003 |
 | FP13 | History, plan completion, exercise progress, recent activity | FR-017, FR-018 |
 | NP09 | Videos only for the client and coach, time-limited links | FR-008, SC-004, implementation plan (`research.md`) |
-| NP11 | Retention periods | FR-019 |
+| NP11 | Retention periods | FR-019, FR-022 |
 | NP12 | No loss of entered values on failure, retry | FR-006, FR-014, SC-002 |
 
 ## User Scenarios & Testing *(mandatory)*
@@ -163,19 +171,17 @@ uploaded videos.
 
 ### Edge Cases
 
-- A video longer or larger than allowed – [NEEDS CLARIFICATION: What is the limit for one video and
-  per exercise? E.g. 60 s and 3 videos per exercise, or 3 minutes without a count limit?]
+- A video longer than 3 minutes: it is not added and the client is told "Videos can be at most 3
+  minutes long." (FR-020).
 - The workout is discarded (`006` 5b): its uploaded videos are deleted.
 - The coach logs a workout for the client (`006` 1a): no videos can be added; the coach does not
   review their own logging.
 - The coach's own training: videos can be added, but they await nobody's review.
 - A client stops being an active client: the coach can no longer play their videos (`004` research
   R9).
-- How long are videos kept – [NEEDS CLARIFICATION: Keep videos as long as the workout log exists,
-  or delete them after a period (e.g. 90 days after the review) while keeping the comments?]
-- Which set a video shows – [NEEDS CLARIFICATION: The client picks the set of the video when adding
-  it ("Set 2 video", default the last filled set), or videos are numbered ("Video 1") without a
-  set?]
+- A video older than the retention period (FR-022): its row says "Video no longer available"; the
+  label, the client's comment and the coach's comment stay.
+- An exercise without filled sets: the set of a video can still be picked from the prescribed sets.
 - Videos show people's bodies: they are personal data available only to the client and their coach,
   never public links, and never written to logs.
 
@@ -218,6 +224,15 @@ uploaded videos.
   with videos (UC06 1b.2).
 - **FR-019**: Discarding a workout MUST delete its uploaded videos. Videos of a workout that is
   never saved MUST be deleted after 24 hours.
+- **FR-020**: A video MUST be at most 3 minutes long; a longer one is refused with "Videos can be at
+  most 3 minutes long." The number of videos per exercise is not limited.
+- **FR-021**: Every video MUST be reduced to a lower quality (at most 720p) before it is stored,
+  keeping the movement clearly recognizable.
+- **FR-022**: A video MUST be deleted 90 days after its review was sent, or 90 days after the workout
+  was saved when it was never reviewed; the comments stay.
+- **FR-023**: When adding a video the client MUST pick the set it shows ("Set {n} video"), with the
+  last filled set preselected; the label of the coach's player adds the set's values ("Set 2 · 80
+  kg × 6").
 
 ### Key Entities
 
@@ -231,6 +246,8 @@ uploaded videos.
 |----------------|-------------------------|-------|-----------------------|
 | Exercise feedback sheet | 147:10461 | US1 | "Videos": the video row with the thumbnail and play icon, "Set 2 video", "0:24 · uploaded", remove; "Add video" |
 | Upload in progress / failed | [MISSING DESIGN: the video row uploading with progress, and failed with "Retry"] | US1 | |
+| Set of a new video | [MISSING DESIGN: picking the set of a video when adding it] | US1 | |
+| Video no longer available | [MISSING DESIGN: a deleted video after the retention period] | US2, US3 | |
 | Workout detail – feedback summary | 269:13789 | US1 | "Your feedback" with the number of videos |
 | Coach – Feedback inbox | 195:12147 | US2 | "{n} videos" on the waiting rows |
 | Coach – Workout review | 261:13761 | US2 | "Set 3 video", "0:18 · uploaded today", "Review video", "Reply" |
