@@ -184,3 +184,4 @@ the frame on **App design v2**; the frames on **App design v2** are binding.
 | Coach – Log workout for client | 261:13316 | exercise alternation in a superset |
 | Coach – Workout review | 261:13761 | exercise alternation in a superset |
 | Exercise – collapsed, Alternate toggle | 263:13383, 264:13341 | exercise alternation in a superset |
+| Coach – Profile | 202:12513 | the Account section (notifications, units, language) |
