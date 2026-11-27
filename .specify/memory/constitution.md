@@ -124,8 +124,10 @@ UC05, UC06).
   before client implementation starts.
 - **Language:** the whole repository is in English: constitution, specs, plans, tasks,
   documentation including use cases, code, identifiers, commit messages and UI texts (as in
-  Figma, prepared for localization; Figma includes a language setting). The thesis text itself is
-  written in Czech outside the repository.
+  Figma). The thesis text itself is written in Czech outside the repository.
+- **Localization:** localization of the app, including the language setting of the Figma design,
+  is deferred to a later version (`docs/use-cases/deferred.md`). Until then the app is in English
+  only; the language setting is not implemented.
 - **Personal data from research:** interviews with respondents MUST NOT be copied into the
   repository.
 
@@ -168,4 +170,4 @@ Rules:
 - Versioning: MAJOR for removing or redefining a principle, MINOR for a new principle or section
   or a materially changed rule, PATCH for wording clarifications.
 
-**Version**: 1.5.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-26
+**Version**: 1.5.1 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-27

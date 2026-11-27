@@ -68,6 +68,16 @@ interface WorkoutFeedbackRepository : JpaRepository<WorkoutFeedback, UUID>, Inse
     )
     fun waitingLogs(coachId: UUID): List<WorkoutLog>
 
+    /** Logs of the coach's active clients (not the own training) with sent feedback (009 research R3). */
+    @Query(
+        """
+        select count(f) from WorkoutFeedback f, WorkoutLog l, UserAccount u
+        where l.id = f.logId and u.id = l.clientId and f.coachId = :coachId and u.coachId = :coachId
+          and u.id <> :coachId and u.status = com.logit.backend.auth.persistence.AccountStatus.ACTIVE
+        """,
+    )
+    fun countReviewed(coachId: UUID): Long
+
     /** The latest feedback on the client's logs, newest first (FR-022). */
     @Query("select f from WorkoutFeedback f, WorkoutLog l where l.id = f.logId and l.clientId = :clientId order by f.sentAt desc")
     fun latestForClient(clientId: UUID, page: org.springframework.data.domain.Pageable): List<WorkoutFeedback>

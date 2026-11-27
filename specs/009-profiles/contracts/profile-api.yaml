@@ -1,0 +1,68 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – profile (feature 009-profiles)
+  version: 1.0.0
+  description: |
+    The profile of the caller: the client's profile and the coach's profile with their totals.
+    Extends contracts/auth-api.yaml of 001 (base path, problem format, session token). Both
+    endpoints only read and return data of the caller; they take no identifier.
+servers:
+  - url: /api/v1
+tags:
+  - name: me
+  - name: coach
+
+paths:
+  /me/profile:
+    get:
+      tags: [me]
+      summary: Profile of the caller (FR-001 – FR-003)
+      security: [{ sessionToken: [] }]
+      responses:
+        '200': { description: The profile., content: { application/json: { schema: { $ref: '#/components/schemas/ClientProfile' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /coach/profile:
+    get:
+      tags: [coach]
+      summary: Profile and totals of the calling coach (FR-004, FR-005)
+      security: [{ sessionToken: [] }]
+      responses:
+        '200': { description: The profile., content: { application/json: { schema: { $ref: '#/components/schemas/CoachProfile' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+  responses:
+    Unauthorized: { description: No valid session (001). }
+    Forbidden: { description: The caller is not a coach. }
+  schemas:
+    ClientProfile:
+      type: object
+      required: [firstName, clientSince]
+      properties:
+        firstName: { type: string }
+        clientSince: { type: string, format: date, description: activation date, else creation date }
+        coach:
+          type: object
+          required: [firstName]
+          properties:
+            firstName: { type: string }
+        currentBlock:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+    CoachProfile:
+      type: object
+      required: [firstName, lastName, coachSince, clients, blocksRunning, reviewed]
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        coachSince: { type: string, format: date }
+        clients: { type: integer, minimum: 0, description: active clients without the coach's own training }
+        blocksRunning: { type: integer, minimum: 0, description: active clients with a current block }
+        reviewed: { type: integer, minimum: 0, description: workouts of active clients with sent feedback }
