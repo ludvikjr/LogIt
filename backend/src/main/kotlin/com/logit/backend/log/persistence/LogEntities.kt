@@ -121,12 +121,20 @@ interface WorkoutLogRepository : JpaRepository<WorkoutLog, UUID>, InsertReposito
     fun findTop5ByClientIdOrderByLogDateDescCreatedAtDesc(clientId: UUID): List<WorkoutLog>
 
     fun existsByWorkoutIdAndWeekNumber(workoutId: UUID, weekNumber: Int): Boolean
+
+    fun findByClientIdIn(clientIds: Collection<UUID>): List<WorkoutLog>
+
+    fun findByClientIdInAndCreatedAtAfterOrderByCreatedAtDesc(clientIds: Collection<UUID>, after: Instant): List<WorkoutLog>
 }
 
 interface WorkoutLogExerciseRepository : JpaRepository<WorkoutLogExercise, UUID>, InsertRepository<WorkoutLogExercise> {
     fun findByLogIdOrderByPosition(logId: UUID): List<WorkoutLogExercise>
 
     fun findByLogIdInOrderByPosition(logIds: Collection<UUID>): List<WorkoutLogExercise>
+
+    /** Logged exercises of a client in which [exerciseId] was performed (008 research R3). */
+    @Query("select e from WorkoutLogExercise e, WorkoutLog l where l.id = e.logId and l.clientId = :clientId and e.exerciseId = :exerciseId")
+    fun findPerformedByClient(clientId: UUID, exerciseId: UUID): List<WorkoutLogExercise>
 
     @Query("select e.logId, count(e) from WorkoutLogExercise e where e.logId in :logIds and size(e.loggedSets) > 0 group by e.logId")
     fun performedCounts(logIds: Collection<UUID>): List<Array<Any>>

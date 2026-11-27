@@ -123,7 +123,7 @@ class MyPlanApiIntegrationTest : BlockApiTestSupport() {
     }
 
     @Test
-    fun `nobody else reads a client's block or workout, and finished blocks are not shown`() {
+    fun `nobody else reads a client's block or workout, and finished blocks are shown read-only`() {
         val coach = createUser()
         val client = activeClient(coach)
         val workout = UUID.randomUUID()
@@ -141,7 +141,8 @@ class MyPlanApiIntegrationTest : BlockApiTestSupport() {
         }
         startedDaysAgo(blockId, 28) // the 4-week block ended yesterday
         val own = createSession(client.id)
-        get("/api/v1/me/blocks/$blockId", own).andExpect { status { isNotFound() } }
+        // 008 FR-005: a finished block is shown in the history; its workouts can no longer be started.
+        get("/api/v1/me/blocks/$blockId", own).andExpect { jsonPath("$.status") { value("FINISHED") } }
         get("/api/v1/me/workouts/$workout", own).andExpect { status { isNotFound() } }
         get("/api/v1/me/plan", own).andExpect { jsonPath("$.currentBlock") { value(null as Any?) } }
     }
