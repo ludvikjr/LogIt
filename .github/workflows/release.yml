@@ -62,14 +62,14 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # Runs on the Raspberry Pi. Settings and secrets come from the GitHub environment "production";
+  # Runs on the Raspberry Pi. Settings and secrets come from the GitHub environment "prod";
   # the stack keeps its database and videos in Docker volumes across releases. A release that does
   # not become healthy is rolled back to the previous version.
   deploy:
     needs: image
     runs-on: [self-hosted, linux, ARM64, logit-rpi]
     environment:
-      name: production
+      name: prod
       url: ${{ vars.PUBLIC_BASE_URL }}
     permissions:
       contents: read
