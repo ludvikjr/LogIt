@@ -1,0 +1,79 @@
+# Production stack of the backend on the Raspberry Pi (deploy/README.md):
+#   Cloudflare Tunnel (cloudflared) -> Caddy (reverse proxy) -> backend -> PostgreSQL.
+# Started by the deploy job of .github/workflows/release.yml with the .env it writes next to this
+# file; nothing is published to the home network except Caddy on 127.0.0.1 for the health check.
+name: logit
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    image: ghcr.io/${GHCR_OWNER}/logit-backend:${LOGIT_VERSION}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Only the backend's own settings; the tunnel token stays with cloudflared.
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # The exercise library is a data changelog; production loads it on purpose (constitution,
+      # Technical Constraints). The dev profile (test client) is never active here.
+      LIQUIBASE_CONTEXTS: default,data
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      LOGIT_TIME_ZONE: ${LOGIT_TIME_ZONE:-Europe/Prague}
+      LEGAL_VERSION: ${LEGAL_VERSION:-2026-11-v1}
+      MAIL_FROM: ${MAIL_FROM}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      APPLE_APP_ID: ${APPLE_APP_ID:-}
+      ANDROID_PACKAGE_NAME: ${ANDROID_PACKAGE_NAME:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+      IOS_DOWNLOAD_URL: ${IOS_DOWNLOAD_URL:-}
+      ANDROID_DOWNLOAD_URL: ${ANDROID_DOWNLOAD_URL:-}
+      LOGIT_VIDEOS_DIR: /app/videos
+      LOGIT_VIDEOS_SECRET: ${LOGIT_VIDEOS_SECRET}
+    volumes:
+      - videos:/app/videos
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:8088:80"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      - caddy
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+
+volumes:
+  postgres-data:
+  videos:
