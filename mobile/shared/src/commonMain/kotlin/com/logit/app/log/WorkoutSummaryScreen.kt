@@ -20,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.block.BlockTexts
@@ -56,6 +56,9 @@ import com.logit.app.resources.ic_timer_16
 import com.logit.app.resources.ic_trophy_40
 import com.logit.app.resources.ic_weight_16
 import com.logit.app.resources.ic_zap_18
+import com.logit.app.video.ListedVideoRow
+import com.logit.app.video.VideoApi
+import com.logit.app.video.VideoRules
 import kotlinx.datetime.DayOfWeek
 
 /** A saved log, read by the client or by the coach (006 FR-021, FR-023, FR-037). */
@@ -75,6 +78,8 @@ fun WorkoutSummaryScreen(
     onDone: () -> Unit,
     onOpenFeedback: ((String) -> Unit)? = null,
     onProgress: ((WorkoutLog, LoggedExercise, String) -> Unit)? = null,
+    videoApi: VideoApi? = null,
+    onWatch: (String, String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -166,6 +171,25 @@ fun WorkoutSummaryScreen(
                     if (open != null) LogItIcon(Res.drawable.ic_chevron_right_16, colors.textTertiary, Modifier.size(16.dp))
                 }
                 if (i < s.topSets.lastIndex) LogItDivider()
+            }
+        }
+        // 010 FR-015: the client plays their videos; "Waiting for review" until the coach reviews one.
+        val videos = log.exercises.flatMap { e -> e.videos.map { e to it } }
+        if (videoApi != null && videos.isNotEmpty()) {
+            ContentSectionTitle("Videos")
+            LogItCard(horizontalPadding = 10.dp, verticalPadding = 10.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    videos.forEach { (e, v) ->
+                        val caption = when {
+                            v.status != "UPLOADED" -> "${VideoRules.duration(v.durationSeconds)} · uploading"
+                            v.review != null -> "${e.exerciseName} · reviewed"
+                            else -> "${e.exerciseName} · Waiting for review"
+                        }
+                        ListedVideoRow(v, VideoRules.label(v.setNumber), caption, videoApi) {
+                            v.streamUrl?.let { onWatch(videoApi.absolute(it), VideoRules.label(v.setNumber)) }
+                        }
+                    }
+                }
             }
         }
     }

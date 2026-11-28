@@ -26,13 +26,16 @@ import com.logit.backend.log.persistence.WorkoutLog
 import com.logit.backend.log.persistence.WorkoutLogExercise
 import com.logit.backend.log.persistence.WorkoutLogExerciseRepository
 import com.logit.backend.log.persistence.WorkoutLogRepository
+import com.logit.backend.video.domain.VideoService
+import com.logit.backend.video.persistence.ExerciseVideoRepository
+import com.logit.backend.video.persistence.VideoStatus
+import java.time.Clock
+import java.time.Duration
+import java.util.UUID
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.time.Clock
-import java.time.Duration
-import java.util.UUID
 
 /** The review state of a log in the coach's lists and the review (007 data-model.md). */
 enum class ReviewState { WAITING, REVIEWED }
@@ -54,6 +57,8 @@ class ReviewService(
     private val exercises: ExerciseRepository,
     private val users: UserAccountRepository,
     private val logService: WorkoutLogService,
+    private val videos: VideoService,
+    private val videoRows: ExerciseVideoRepository,
     private val clock: Clock,
 ) {
 
@@ -76,12 +81,12 @@ class ReviewService(
         val feedback = feedbacks.findByLogId(log.id)
         val items = logExercises.findByLogIdOrderByPosition(log.id)
         return WorkoutReviewDto(
-            log = logService.read(log),
+            log = logService.read(log, coach.id),
             clientFirstName = client.firstName,
             clientLastName = client.lastName,
             savedAt = log.createdAt,
             state = (if (feedback == null) ReviewState.WAITING else ReviewState.REVIEWED).name,
-            exercises = exerciseFeedback(items).map { it.second },
+            exercises = exerciseFeedback(items, coach.id).map { it.second },
             feedback = feedback?.let { overall(it) },
         )
     }
@@ -93,8 +98,8 @@ class ReviewService(
         val feedback = feedbacks.findByLogId(log.id)
         val items = logExercises.findByLogIdOrderByPosition(log.id)
         val labels = ReviewLabels.of(items.map { it.supersetKey })
-        val entries = exerciseFeedback(items)
-        if (feedback == null && entries.none { it.second.coachComment != null }) throw notFound()
+        val entries = exerciseFeedback(items, user.id)
+        if (feedback == null && entries.none { it.second.coachComment != null || it.second.videos.any { v -> v.review != null } }) throw notFound()
         val names = exercises.findAllById(items.map { it.exerciseId }.toSet()).associate { it.id to it.name }
         val coachId = feedback?.coachId ?: blocks.findByIdOrNull(log.blockId)!!.coachId
         return ClientFeedbackDto(
@@ -108,27 +113,30 @@ class ReviewService(
                 ClientExerciseFeedbackDto(
                     logExerciseId = item.id, label = labels[i], exerciseName = names[item.exerciseId].orEmpty(),
                     awaitingFeedback = e.awaitingFeedback, clientComment = e.clientComment, actualRpe = e.actualRpe,
-                    changeRequest = e.changeRequest, coachComment = e.coachComment,
+                    changeRequest = e.changeRequest, coachComment = e.coachComment, videos = e.videos,
                 )
             },
         )
     }
 
-    private fun exerciseFeedback(items: List<WorkoutLogExercise>): List<Pair<WorkoutLogExercise, ExerciseFeedbackDto>> {
+    private fun exerciseFeedback(items: List<WorkoutLogExercise>, viewerId: UUID): List<Pair<WorkoutLogExercise, ExerciseFeedbackDto>> {
         if (items.isEmpty()) return emptyList()
         val ids = items.map { it.id }
+        val videosByExercise = videos.forExercises(ids, viewerId).mapValues { (_, list) -> list.filter { it.status == "UPLOADED" } }
         val byExercise = comments.findByLogId(items.first().logId).associateBy { it.logExerciseId }
         val requestsByExercise = requests.findByLogExerciseIdIn(ids).associateBy { it.logExerciseId }
         val proposedNames = exercises.findAllById(requestsByExercise.values.map { it.proposedExerciseId }.toSet()).associate { it.id to it.name }
         return items.map { e ->
             val request = requestsByExercise[e.id]
+            val exerciseVideos = videosByExercise[e.id].orEmpty()
             e to ExerciseFeedbackDto(
                 logExerciseId = e.id,
-                awaitingFeedback = awaitsFeedback(e, request),
+                awaitingFeedback = awaitsFeedback(e, request) || exerciseVideos.isNotEmpty(),
                 clientComment = e.feedbackComment,
                 actualRpe = e.actualRpe,
                 changeRequest = request?.let { changeRequest(it, proposedNames[it.proposedExerciseId].orEmpty()) },
                 coachComment = byExercise[e.id]?.let { comment(it) },
+                videos = exerciseVideos,
             )
         }
     }
@@ -137,7 +145,11 @@ class ReviewService(
         if (list.isEmpty()) return emptyList()
         val clients = users.findAllById(list.map { it.clientId }.toSet()).associateBy { it.id }
         val names = workouts.findAllById(list.map { it.workoutId }.toSet()).associate { it.id to it.name }
-        val byLog = logExercises.findByLogIdInOrderByPosition(list.map { it.id }).groupBy { it.logId }
+        val exercisesOfLogs = logExercises.findByLogIdInOrderByPosition(list.map { it.id })
+        val byLog = exercisesOfLogs.groupBy { it.logId }
+        val logOfExercise = exercisesOfLogs.associate { it.id to it.logId }
+        val videoCounts = videoRows.findByLogExerciseIdIn(logOfExercise.keys).filter { it.status == VideoStatus.UPLOADED }
+            .groupingBy { logOfExercise.getValue(it.logExerciseId!!) }.eachCount()
         return list.map { log ->
             val commented = byLog[log.id].orEmpty().filter { !it.feedbackComment.isNullOrBlank() }
             val client = clients.getValue(log.clientId)
@@ -152,6 +164,7 @@ class ReviewService(
                 firstComment = commented.firstOrNull()?.feedbackComment,
                 firstCommentRpe = commented.firstOrNull()?.actualRpe,
                 reviewedAt = sent[log.id]?.sentAt,
+                videoCount = videoCounts[log.id] ?: 0,
             )
         }
     }

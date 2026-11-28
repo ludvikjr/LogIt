@@ -43,11 +43,13 @@ import com.logit.app.designsystem.components.TextArea
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.log.CheckInCard
 import com.logit.app.log.WorkoutSummaryRules
-import com.logit.app.log.toPrescription
 import com.logit.app.log.rpeBand
+import com.logit.app.log.toPrescription
 import com.logit.app.plan.LoadError
 import com.logit.app.progress.ProgressTarget
 import com.logit.app.resources.Res
+import com.logit.app.resources.ic_alert_14
+import com.logit.app.resources.ic_alert_18
 import com.logit.app.resources.ic_check_14
 import com.logit.app.resources.ic_check_20
 import com.logit.app.resources.ic_chevron_right_18
@@ -56,17 +58,19 @@ import com.logit.app.resources.ic_flame_14
 import com.logit.app.resources.ic_message_15
 import com.logit.app.resources.ic_message_16
 import com.logit.app.resources.ic_rotate_16
-import com.logit.app.resources.ic_send_18
 import com.logit.app.resources.ic_send_14
+import com.logit.app.resources.ic_send_18
 import com.logit.app.resources.ic_swap_14
 import com.logit.app.resources.ic_trash_14
-import com.logit.app.resources.ic_alert_14
-import com.logit.app.resources.ic_alert_18
+import com.logit.app.resources.ic_video_15
 import com.logit.app.resources.ic_weight_14
 import com.logit.app.resources.ic_x_14
+import com.logit.app.video.ListedVideoRow
+import com.logit.app.video.VideoApi
+import com.logit.app.video.VideoRules
+import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 /** Texts of the feedback screens (Figma 195:12147, 261:13761, 361:*; 007 spec UI Reference). */
 object FeedbackTexts {
@@ -77,7 +81,7 @@ object FeedbackTexts {
     const val FEEDBACK_FAILED = "Can't send the feedback. Check your connection and try again."
     const val ALREADY_REVIEWED = "This workout has already been reviewed."
     const val UNSENT_FIRST = "Send or delete the unsent comment before you send the feedback."
-    const val WAITING_NOTE = "A workout shows up here when the client leaves a comment or asks to change an exercise. Plain finished workouts don't."
+    const val WAITING_NOTE = "A workout shows up here when the client leaves a comment, uploads a video or asks to change an exercise. Plain finished workouts don't."
     const val REVIEWED_NOTE = "Reviewed workouts stay here for 30 days. Older feedback is in each client's past blocks."
 
     fun weekday(date: kotlinx.datetime.LocalDate) = date.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
@@ -159,6 +163,7 @@ private fun ReviewRowCard(item: ReviewListItem, now: kotlin.time.Instant, review
                     item.reviewedAt?.let { StatusChip("Reviewed ${ReviewRules.day(it, now)}", colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_check_14) }
                 } else {
                     StatusChip("Waiting ${ReviewRules.waiting(item.savedAt, now)}", colors.statusWarningSoft, colors.statusWarning, Res.drawable.ic_clock_14)
+                    if (item.videoCount > 0) StatusChip(ReviewRules.videos(item.videoCount), colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_video_15)
                     if (item.commentCount > 0) StatusChip(ReviewRules.comments(item.commentCount), colors.accentSecondarySoft, colors.accentSecondary, Res.drawable.ic_message_15)
                     item.firstCommentRpe?.let { RpeChip(it) }
                 }
@@ -220,6 +225,8 @@ fun WorkoutReviewScreen(
     coachInitial: String,
     onBack: () -> Unit,
     onProgress: (ProgressTarget) -> Unit = {},
+    videoApi: VideoApi? = null,
+    onReviewVideo: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -273,7 +280,7 @@ fun WorkoutReviewScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val title = if (review.reviewed) "Comments on exercises · ${awaiting.size}" else "Waiting for your feedback · ${awaiting.size}"
                 LogItText(title.uppercase(), LogItTheme.typography.overline, if (review.reviewed) colors.textSecondary else colors.accentSecondary, Modifier.padding(horizontal = 4.dp))
-                awaiting.forEach { AwaitingExercise(it, review, state, viewModel, coachInitial) { open(it) } }
+                awaiting.forEach { AwaitingExercise(it, review, state, viewModel, coachInitial, videoApi, onReviewVideo) { open(it) } }
             }
         }
         if (others.isNotEmpty()) {
@@ -308,12 +315,28 @@ fun WorkoutReviewScreen(
 
 /** An exercise awaiting feedback with its comments, change request and the reply (FR-008, FR-011 – FR-014, FR-030). */
 @Composable
-private fun AwaitingExercise(e: ReviewExercise, review: WorkoutReview, state: ReviewState, viewModel: WorkoutReviewViewModel, coachInitial: String, onOpen: () -> Unit) {
+private fun AwaitingExercise(
+    e: ReviewExercise,
+    review: WorkoutReview,
+    state: ReviewState,
+    viewModel: WorkoutReviewViewModel,
+    coachInitial: String,
+    videoApi: VideoApi?,
+    onReviewVideo: (String) -> Unit,
+    onOpen: () -> Unit,
+) {
     val colors = LogItTheme.colors
     val f = e.feedback ?: return
     ReviewExerciseCard(e.label, e.exercise.exerciseName, prescription(e), f.actualRpe, onOpen) {
         f.clientComment?.takeIf { it.isNotBlank() }?.let { CommentBubble(review.clientFirstName.take(1), quoted(it), coach = false) }
         f.changeRequest?.let { ChangeRequestCard(it.proposedExerciseName, it.reason, it.answered) }
+        // 010 FR-011: each video with its upload day; a reviewed one shows the sent comment.
+        if (videoApi != null) f.videos.forEach { v ->
+            val caption = v.review?.let { "Reviewed" } ?: "${VideoRules.duration(v.durationSeconds)} · uploaded ${v.uploadedAt?.let { ReviewRules.day(it, viewModel.time()) }.orEmpty()}"
+            ListedVideoRow(v, VideoRules.label(v.setNumber), caption, videoApi) { onReviewVideo(v.id) }
+            v.review?.let { CommentBubble(coachInitial, it.text, coach = true, meta = "Sent · ${ReviewRules.time(it.sentAt)}") }
+        }
+        val firstUnreviewed = f.videos.firstOrNull { it.available && it.review == null }
         val sent = f.coachComment
         val unsent = state.unsent[e.exercise.id]
         when {
@@ -334,6 +357,10 @@ private fun AwaitingExercise(e: ReviewExercise, review: WorkoutReview, state: Re
                     PillAction("Cancel", Res.drawable.ic_x_14, viewModel::cancelReply, Modifier.weight(1f))
                     PillAction("Send", Res.drawable.ic_send_14, viewModel::sendReply, Modifier.weight(1f), primary = true, enabled = state.replyText.isNotBlank())
                 }
+            }
+            firstUnreviewed != null -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillAction("Review video", Res.drawable.ic_video_15, { onReviewVideo(firstUnreviewed.id) }, Modifier.weight(1f), primary = true)
+                PillAction("Reply", Res.drawable.ic_message_16, { viewModel.openReply(e.exercise.id) }, Modifier.weight(1f))
             }
             else -> PillAction("Reply", Res.drawable.ic_message_16, { viewModel.openReply(e.exercise.id) }, Modifier.fillMaxWidth())
         }
@@ -384,7 +411,13 @@ private fun OtherExerciseRow(e: ReviewExercise, onOpen: () -> Unit) {
 // Client – Coach feedback (Figma 195:12278, 361:16411; FR-023 – FR-025, FR-032)
 
 @Composable
-fun CoachFeedbackScreen(viewModel: CoachFeedbackViewModel, clientInitial: String, onBack: () -> Unit) {
+fun CoachFeedbackScreen(
+    viewModel: CoachFeedbackViewModel,
+    clientInitial: String,
+    onBack: () -> Unit,
+    videoApi: VideoApi? = null,
+    onWatch: (String, String) -> Unit = { _, _ -> },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         viewModel.refresh()
@@ -406,14 +439,23 @@ fun CoachFeedbackScreen(viewModel: CoachFeedbackViewModel, clientInitial: String
         if (data.exercises.isNotEmpty()) {
             SectionHeader("On your exercises")
             data.exercises.forEach { e ->
+                val reviews = e.videos.count { it.review != null } + (if (e.coachComment != null) 1 else 0)
                 val subtitle = listOfNotNull(
-                    e.actualRpe?.let { "RPE $it · ${rpeBand(it)}" },
-                    e.coachComment?.let { "1 comment from ${data.coachFirstName}" },
+                    e.videos.firstOrNull()?.let { VideoRules.label(it.setNumber) },
+                    e.actualRpe?.let { "RPE $it · ${rpeBand(it)}" }.takeIf { e.videos.isEmpty() },
+                    reviews.takeIf { it > 0 }?.let { "$it ${if (it == 1) "comment" else "comments"} from ${data.coachFirstName}" },
                 ).joinToString(" · ")
                 ReviewExerciseCard(e.label, e.exerciseName, subtitle, null) {
                     e.clientComment?.takeIf { it.isNotBlank() }?.let { CommentBubble(clientInitial, quoted(it), coach = false) }
                     e.changeRequest?.let {
                         ChangeRequestCard(it.proposedExerciseName, it.reason, it.answered, subtitle = if (it.answered) "Answered by ${data.coachFirstName}" else null)
+                    }
+                    // 010 FR-015: each video with the coach's review.
+                    if (videoApi != null) e.videos.forEach { v ->
+                        ListedVideoRow(v, "Watch video", VideoRules.duration(v.durationSeconds), videoApi) {
+                            v.streamUrl?.let { onWatch(videoApi.absolute(it), VideoRules.label(v.setNumber)) }
+                        }
+                        v.review?.let { CommentBubble(data.coachFirstName.take(1), it.text, coach = true) }
                     }
                     e.coachComment?.let { CommentBubble(data.coachFirstName.take(1), it.text, coach = true) }
                 }

@@ -29,6 +29,7 @@ class AppContainer(
     sessionStore: SessionStore,
     workoutStore: SecureTextStore = InMemoryTextStore(),
     draftStore: SecureTextStore = InMemoryTextStore(),
+    videoReducer: com.logit.app.video.VideoReducer = com.logit.app.video.UnsupportedVideoReducer,
 ) {
     private val apiClient = ApiClient(apiBaseUrl)
     val authApi: AuthApi = KtorAuthApi(apiClient)
@@ -41,6 +42,10 @@ class AppContainer(
     val feedbackApi: FeedbackApi = KtorFeedbackApi(apiClient, sessions)
     val progressApi: com.logit.app.progress.ProgressApi = com.logit.app.progress.KtorProgressApi(apiClient, sessions)
     val profileApi: com.logit.app.profile.ProfileApi = com.logit.app.profile.KtorProfileApi(apiClient, sessions)
+    val videoApi: com.logit.app.video.VideoApi = com.logit.app.video.KtorVideoApi(apiClient, sessions, apiBaseUrl)
+
+    /** Video uploads of the session; they continue after the workout is saved (010 research R4). */
+    val uploads = com.logit.app.video.UploadQueue(videoApi, videoReducer, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default))
 
     /** The workout in progress, encrypted on the device; deleted on logout (006 research R4). */
     val activeWorkouts = ActiveWorkoutStore(workoutStore).also { store -> sessions.onLogout { store.clear() } }

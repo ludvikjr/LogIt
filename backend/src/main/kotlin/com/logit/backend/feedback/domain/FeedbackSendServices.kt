@@ -15,13 +15,14 @@ import com.logit.backend.feedback.persistence.WorkoutFeedbackRepository
 import com.logit.backend.log.domain.WorkoutLogService
 import com.logit.backend.log.persistence.ChangeRequestRepository
 import com.logit.backend.log.persistence.WorkoutLogExerciseRepository
+import com.logit.backend.video.persistence.ExerciseVideoRepository
+import java.time.Clock
+import java.util.UUID
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.time.Clock
-import java.util.UUID
 
 /** A sent item and whether this request created it (`201`) or found it from an earlier attempt (`200`). */
 data class Sent<T : Any>(val body: T, val created: Boolean)
@@ -93,6 +94,8 @@ class ExerciseCommentService(
 class WorkoutFeedbackService(
     private val access: ReviewAccess,
     private val feedbacks: WorkoutFeedbackRepository,
+    private val logExercises: WorkoutLogExerciseRepository,
+    private val videos: ExerciseVideoRepository,
     private val clock: Clock,
 ) {
     @Transactional
@@ -118,8 +121,12 @@ class WorkoutFeedbackService(
     @Transactional
     fun markSeen(user: UserAccount, logId: UUID) {
         val log = access.clientLog(user, logId)
+        val now = clock.instant()
+        // 010 FR-016: opening the feedback also marks the reviews of its videos as seen.
+        val ids = logExercises.findByLogIdOrderByPosition(log.id).map { it.id }
+        if (ids.isNotEmpty()) videos.findByLogExerciseIdIn(ids).filter { it.reviewedAt != null && it.reviewSeenAt == null }.forEach { it.reviewSeenAt = now }
         val feedback = feedbacks.findByLogId(log.id) ?: return
-        if (feedback.seenAt == null) feedback.seenAt = clock.instant()
+        if (feedback.seenAt == null) feedback.seenAt = now
     }
 
     private fun dto(f: WorkoutFeedback, coach: UserAccount) = OverallFeedbackDto(f.id, f.text, f.sentAt, coach.firstName)

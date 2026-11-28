@@ -34,6 +34,11 @@ spring:
   threads:
     virtual:
       enabled: true
+  servlet:
+    multipart:
+      # Exercise videos are reduced on the device to about 60 MB for 3 minutes (010 research R2).
+      max-file-size: 100MB
+      max-request-size: 101MB
 
 server:
   error:
@@ -57,6 +62,10 @@ logit:
   dev-client:
     email: ${DEV_CLIENT_EMAIL:}
     password: ${DEV_CLIENT_PASSWORD:}
+  # Exercise videos (010 research R1, R5): the folder of the files and the key signing playback URLs.
+  videos:
+    dir: ${LOGIT_VIDEOS_DIR:videos}
+    secret: ${LOGIT_VIDEOS_SECRET:}
 
 ---
 # Local development: also load the data inserts, e.g. the exercise library (004 research R1).

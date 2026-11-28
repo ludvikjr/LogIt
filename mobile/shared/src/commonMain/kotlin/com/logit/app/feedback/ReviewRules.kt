@@ -50,6 +50,9 @@ object ReviewRules {
 
     fun comments(n: Int) = "$n ${if (n == 1) "comment" else "comments"}"
 
+    /** "1 video", "6 videos" (010 FR-010). */
+    fun videos(n: Int) = "$n ${if (n == 1) "video" else "videos"}"
+
     fun rpe(rpe: Int) = "RPE $rpe · ${rpeBand(rpe)}"
 
     /** The day of an instant: the weekday within the last six days, otherwise "Nov 13" (Figma 198:12206). */
@@ -86,7 +89,9 @@ object ReviewRules {
             days in 2..6 -> date.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
             else -> BlockTexts.shortDate(date)
         }
-        return "${comments(waiting.sumOf { it.commentCount })} · oldest since $since"
+        val videos = waiting.sumOf { it.videoCount }
+        val counts = listOfNotNull(videos.takeIf { it > 0 }?.let(::videos), waiting.sumOf { it.commentCount }.takeIf { it > 0 || videos == 0 }?.let(::comments))
+        return "${counts.joinToString(" · ")} · oldest since $since"
     }
 
     const val TEXT_MAX = 1000

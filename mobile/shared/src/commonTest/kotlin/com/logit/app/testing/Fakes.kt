@@ -221,3 +221,31 @@ class FakeProfileApi : com.logit.app.profile.ProfileApi {
     override suspend fun myProfile() = clientResult.also { calls += "me" }
     override suspend fun coachProfile() = coachResult.also { calls += "coach" }
 }
+
+class FakeVideoApi : com.logit.app.video.VideoApi {
+    val calls = mutableListOf<String>()
+    var createResult: ApiResult<com.logit.app.video.Video>? = null
+    var uploadResult: ApiResult<com.logit.app.video.Video>? = null
+
+    private fun video(id: String, status: String) = com.logit.app.video.Video(id, 1, 24, status, status == "UPLOADED")
+
+    override suspend fun create(id: String, setNumber: Int, durationSeconds: Int) =
+        (createResult ?: ApiResult.Success(video(id, "PENDING"))).also { calls += "create:$id:$setNumber" }
+    override suspend fun upload(id: String, video: com.logit.app.video.LocalVideo, onProgress: (Float) -> Unit): ApiResult<com.logit.app.video.Video> {
+        calls += "upload:$id"
+        onProgress(0.5f)
+        return uploadResult ?: ApiResult.Success(video(id, "UPLOADED"))
+    }
+    override suspend fun delete(id: String) = ApiResult.Success(Unit).also { calls += "delete:$id" }
+    override suspend fun review(videoId: String, reviewId: String, text: String) =
+        ApiResult.Success(video(videoId, "UPLOADED")).also { calls += "review:$videoId" }
+    override fun absolute(path: String) = "http://test$path"
+    override suspend fun thumbnail(url: String): ByteArray? = null
+}
+
+class FakeVideoReducer(var fail: Boolean = false) : com.logit.app.video.VideoReducer {
+    override suspend fun reduce(source: String): com.logit.app.video.LocalVideo {
+        if (fail) error("Cannot reduce")
+        return com.logit.app.video.LocalVideo("/tmp/$source.mp4", byteArrayOf(1), 24)
+    }
+}

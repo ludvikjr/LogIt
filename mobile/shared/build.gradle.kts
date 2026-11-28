@@ -95,6 +95,10 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.androidx.activity.compose)
+            // Exercise videos (010 research R2, R5): playback and the reduction to 720p.
+            implementation(libs.androidx.media3.exoplayer)
+            implementation(libs.androidx.media3.ui)
+            implementation(libs.androidx.media3.transformer)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
