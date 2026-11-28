@@ -12,6 +12,7 @@ import com.logit.backend.block.persistence.PlannedExerciseRepository
 import com.logit.backend.block.persistence.TrainingBlock
 import com.logit.backend.block.persistence.TrainingBlockRepository
 import com.logit.backend.block.persistence.WorkoutRepository
+import com.logit.backend.common.config.LogItProperties
 import com.logit.backend.feedback.persistence.WorkoutFeedbackRepository
 import com.logit.backend.log.domain.CompletionService
 import com.logit.backend.log.persistence.WorkoutLog
@@ -31,9 +32,8 @@ import com.logit.backend.progress.api.SessionDto
 import com.logit.backend.progress.api.SessionSetDto
 import com.logit.backend.progress.api.TopSetDto
 import com.logit.backend.progress.api.WeekBarDto
-import org.springframework.data.repository.findByIdOrNull
-import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
+import com.logit.backend.video.persistence.ExerciseVideoRepository
+import com.logit.backend.video.persistence.VideoStatus
 import java.math.RoundingMode
 import java.time.Clock
 import java.time.DayOfWeek
@@ -42,6 +42,9 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.TemporalAdjusters
 import java.util.UUID
+import org.springframework.data.repository.findByIdOrNull
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 /** Percent of [done] of [planned], rounded to whole percent; 0 without planned workouts (008 FR-002). */
 fun percent(done: Int, planned: Int): Int =
@@ -167,6 +170,8 @@ class CoachProgressService(
     private val exercises: ExerciseRepository,
     private val completion: CompletionService,
     private val calendar: BlockCalendar,
+    private val videos: ExerciseVideoRepository,
+    private val properties: LogItProperties,
 ) {
     @Transactional(readOnly = true)
     fun progress(coach: UserAccount): CoachProgressDto {
@@ -203,6 +208,11 @@ class CoachProgressService(
             planned = completions.sumOf { it.planned },
             activeClients = clients.size,
             newRecords = records.size,
+            videosReviewed = videos.countByReviewedByAndReviewedAtBetween(
+                coach.id,
+                month.atDay(1).atStartOfDay(properties.timeZone).toInstant(),
+                month.plusMonths(1).atDay(1).atStartOfDay(properties.timeZone).toInstant(),
+            ).toInt(),
             weeks = weekBars,
             clients = completions,
             records = records,
@@ -244,6 +254,7 @@ class ActivityService(
     private val workouts: WorkoutRepository,
     private val exercises: ExerciseRepository,
     private val feedbacks: WorkoutFeedbackRepository,
+    private val videos: ExerciseVideoRepository,
     private val clock: Clock,
 ) {
     @Transactional(readOnly = true)
@@ -258,20 +269,24 @@ class ActivityService(
         val workoutNames = workouts.findAllById(recent.map { it.workoutId }.toSet()).associate { it.id to it.name }
         val names = exercises.findAllById(items.values.flatten().flatMap { listOf(it.exerciseId, it.originalExerciseId) }.toSet()).associate { it.id to it.name }
         val reviewed = feedbacks.findByLogIdIn(ids).map { it.logId }.toSet()
+        val logOfExercise = items.values.flatten().associate { it.id to it.logId }
+        val videoCounts = videos.findByLogExerciseIdIn(logOfExercise.keys).filter { it.status == VideoStatus.UPLOADED }
+            .groupingBy { logOfExercise.getValue(it.logExerciseId!!) }.eachCount()
         val all = recent.flatMap { log ->
             val state = when {
                 !log.needsReview -> "NONE"
                 log.id in reviewed -> "REVIEWED"
                 else -> "WAITING"
             }
-            fun item(type: String, e: WorkoutLogExercise? = null, comment: String? = null, rpe: Int? = null, count: Int? = null) = ActivityItemDto(
+            fun item(type: String, e: WorkoutLogExercise? = null, comment: String? = null, rpe: Int? = null, count: Int? = null, videoCount: Int? = null) = ActivityItemDto(
                 type = type, logId = log.id, clientId = log.clientId, clientFirstName = clients[log.clientId]?.firstName.orEmpty(),
                 workoutName = workoutNames[log.workoutId].orEmpty(), at = log.createdAt,
                 exerciseName = e?.let { names[it.exerciseId] }, originalExerciseName = e?.takeIf { it.swapped }?.let { names[it.originalExerciseId] },
-                comment = comment, actualRpe = rpe, exerciseCount = count, reviewState = state,
+                comment = comment, actualRpe = rpe, exerciseCount = count, videoCount = videoCount, reviewState = state,
             )
             val exercisesOfLog = items[log.id].orEmpty()
-            listOf(item("LOGGED", count = exercisesOfLog.count { it.loggedSets.isNotEmpty() })) + exercisesOfLog.flatMap { e ->
+            val uploaded = videoCounts[log.id]?.let { listOf(item("UPLOADED", videoCount = it)) }.orEmpty()
+            listOf(item("LOGGED", count = exercisesOfLog.count { it.loggedSets.isNotEmpty() })) + uploaded + exercisesOfLog.flatMap { e ->
                 listOfNotNull(
                     e.feedbackComment?.takeIf { it.isNotBlank() }?.let { item("COMMENTED", e, comment = it) },
                     e.actualRpe?.let { item("RATED", e, rpe = it) },

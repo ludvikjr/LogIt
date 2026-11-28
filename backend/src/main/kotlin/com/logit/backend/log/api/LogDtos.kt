@@ -5,6 +5,8 @@ import com.logit.backend.block.api.RpeDto
 import com.logit.backend.block.api.WeightDto
 import com.logit.backend.block.persistence.AmountUnit
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.logit.backend.video.api.LoggedVideoInput
+import com.logit.backend.video.api.VideoDto
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -36,6 +38,8 @@ data class LoggedExerciseInput(
     val actualRpe: Int? = null,
     /** Sent with the saved log (007 FR-035). */
     val changeRequest: ChangeRequestInput? = null,
+    /** Videos uploaded during the workout, attached by the save (010 research R3). */
+    val videos: List<LoggedVideoInput> = emptyList(),
 ) {
     /** Comments and reasons can describe pain (007 FR-010): never in `toString`. */
     override fun toString() = "LoggedExerciseInput(planned=$plannedExerciseId, exercise=$exerciseId, sets=${sets.size})"
@@ -71,6 +75,8 @@ data class LoggedExerciseDto(
     val sets: List<LoggedSetDto>,
     val feedbackComment: String?,
     val actualRpe: Int?,
+    /** 010: the videos of the exercise with playback URLs for the reader. */
+    val videos: List<VideoDto> = emptyList(),
 )
 
 data class WeekProgressDto(val number: Int, val startDate: LocalDate, val endDate: LocalDate, val done: Int, val planned: Int)

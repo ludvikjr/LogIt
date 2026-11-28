@@ -16,9 +16,9 @@ import com.logit.backend.block.persistence.WorkoutRepository
 import com.logit.backend.common.api.ApiException
 import com.logit.backend.common.api.ProblemCode
 import com.logit.backend.common.api.ValidationException
-import com.logit.backend.log.api.ActivityItemDto
 import com.logit.backend.feedback.persistence.ExerciseCommentRepository
 import com.logit.backend.feedback.persistence.WorkoutFeedbackRepository
+import com.logit.backend.log.api.ActivityItemDto
 import com.logit.backend.log.api.CheckInDto
 import com.logit.backend.log.api.FeedbackSummaryDto
 import com.logit.backend.log.api.LoggedExerciseDto
@@ -34,13 +34,14 @@ import com.logit.backend.log.persistence.WorkoutLog
 import com.logit.backend.log.persistence.WorkoutLogExercise
 import com.logit.backend.log.persistence.WorkoutLogExerciseRepository
 import com.logit.backend.log.persistence.WorkoutLogRepository
+import com.logit.backend.video.domain.VideoService
+import java.time.Clock
+import java.util.UUID
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.time.Clock
-import java.util.UUID
 
 /** A saved log and whether this request created it (`201`) or found it from an earlier attempt (`200`). */
 data class SavedLog(val log: WorkoutLogDto, val created: Boolean)
@@ -66,6 +67,7 @@ class WorkoutLogService(
     private val validator: LogValidator,
     private val access: CoachClientAccess,
     private val calendar: BlockCalendar,
+    private val videos: VideoService,
     private val clock: Clock,
 ) {
 
@@ -89,19 +91,19 @@ class WorkoutLogService(
     @Transactional(readOnly = true)
     fun getForClient(user: UserAccount, logId: UUID): WorkoutLogDto {
         val log = logs.findByIdOrNull(logId)?.takeIf { it.clientId == user.id } ?: throw notFound()
-        return dto(log)
+        return dto(log, user.id)
     }
 
     @Transactional(readOnly = true)
     fun getForCoach(coach: UserAccount, logId: UUID): WorkoutLogDto {
         val log = logs.findByIdOrNull(logId) ?: throw notFound()
         access.client(coach, log.clientId)
-        return dto(log)
+        return dto(log, coach.id)
     }
 
     /** A log read by the review of `007` (research R6); access is checked by the caller. */
     @Transactional(readOnly = true)
-    fun read(log: WorkoutLog): WorkoutLogDto = dto(log)
+    fun read(log: WorkoutLog, viewerId: UUID): WorkoutLogDto = dto(log, viewerId)
 
     /**
      * The caller's latest logged and reviewed workouts, newest first, at most 5 (006 FR-024, research
@@ -111,12 +113,27 @@ class WorkoutLogService(
     fun activity(user: UserAccount): List<ActivityItemDto> {
         val latest = logs.findTop5ByClientIdOrderByLogDateDescCreatedAtDesc(user.id)
         val reviews = feedbacks.latestForClient(user.id, org.springframework.data.domain.PageRequest.of(0, ACTIVITY_SIZE))
-        if (latest.isEmpty() && reviews.isEmpty()) return emptyList()
+        if (latest.isEmpty() && reviews.isEmpty() && videos.latestReviews(user.id).isEmpty()) return emptyList()
         val reviewedLogs = logs.findAllById(reviews.map { it.logId }).associateBy { it.id }
         val names = workouts.findAllById((latest.map { it.workoutId } + reviewedLogs.values.map { it.workoutId }).toSet()).associate { it.id to it.name }
         val performed = logExercises.performedCounts(latest.map { it.id }).associate { (it[0] as UUID) to (it[1] as Number).toInt() }
         val people = users.findAllById((latest.map { it.loggedBy } + reviews.map { it.coachId }).toSet()).associate { it.id to it.firstName }
         val commentCounts = coachComments.findByLogIdIn(reviews.map { it.logId }).groupingBy { it.logId }.eachCount()
+        // 010 FR-016: "{coach} reviewed your video", one item per reviewed video.
+        val videoReviews = videos.latestReviews(user.id)
+        val videoLogs = logs.findAllById(videoReviews.map { it.logId }.toSet()).associateBy { it.id }
+        val videoNames = workouts.findAllById(videoLogs.values.map { it.workoutId }.toSet()).associate { it.id to it.name }
+        val reviewers = users.findAllById(videoReviews.map { it.coachId }.toSet()).associate { it.id to it.firstName }
+        val reviewedVideos = videoReviews.map {
+            it.reviewedAt to ActivityItemDto(
+                type = "VIDEO_REVIEWED",
+                logId = it.logId,
+                date = calendar.dateOf(it.reviewedAt),
+                workoutName = videoLogs[it.logId]?.let { l -> videoNames[l.workoutId] }.orEmpty(),
+                coachName = reviewers[it.coachId].orEmpty(),
+                isNew = !it.seen,
+            )
+        }
         val reviewed = reviews.map {
             it.sentAt to ActivityItemDto(
                 type = "WORKOUT_REVIEWED",
@@ -141,7 +158,7 @@ class WorkoutLogService(
             )
         }
         // Items are ordered by their day (the log date or the review date), then by the time they happened.
-        return (reviewed + logged)
+        return (reviewed + reviewedVideos + logged)
             .sortedWith(compareByDescending<Pair<java.time.Instant, ActivityItemDto>> { it.second.date }.thenByDescending { it.first })
             .take(ACTIVITY_SIZE)
             .map { it.second }
@@ -150,7 +167,7 @@ class WorkoutLogService(
     private fun save(caller: UserAccount, clientId: UUID, block: TrainingBlock, workout: Workout, input: WorkoutLogInput, byCoach: Boolean): SavedLog {
         input.id?.let { id ->
             logs.findByIdOrNull(id)?.let { existing ->
-                if (existing.clientId == clientId && existing.workoutId == workout.id) return SavedLog(dto(existing), created = false)
+                if (existing.clientId == clientId && existing.workoutId == workout.id) return SavedLog(dto(existing, caller.id), created = false)
                 throw ApiException(HttpStatus.CONFLICT, ProblemCode.WORKOUT_ALREADY_LOGGED)
             }
         }
@@ -175,6 +192,7 @@ class WorkoutLogService(
                 ownTraining = block.clientId == block.coachId,
                 comments = input.exercises.map { it.feedbackComment },
                 changeRequests = input.exercises.count { it.changeRequest != null },
+                videos = videos.uploadedCount(clientId, input.exercises.flatMap { e -> e.videos.map { it.id } }),
             ),
         )
         try {
@@ -194,6 +212,8 @@ class WorkoutLogService(
                         loggedSets = e.sets.sortedBy { it.number }.map { LoggedSet(it.number!!, it.amount!!, it.weightKg) }.toMutableList(),
                     ),
                 )
+                // 010 research R3: videos uploaded during the workout belong to the logged exercise now.
+                videos.attach(clientId, byCoach, logExerciseId, e.videos, "exercises[$position].videos")
                 // 007 FR-035: change requests reach the coach only with the saved log.
                 e.changeRequest?.let { r ->
                     changeRequests.insert(
@@ -211,7 +231,7 @@ class WorkoutLogService(
             if (ex.mostSpecificCause.message?.contains("uq_workout_log_week") == true) throw ApiException(HttpStatus.CONFLICT, ProblemCode.WORKOUT_ALREADY_LOGGED)
             throw ex
         }
-        return SavedLog(dto(log), created = true)
+        return SavedLog(dto(log, caller.id), created = true)
     }
 
     private fun workoutOf(workoutId: UUID): Pair<Workout, TrainingBlock> {
@@ -220,9 +240,10 @@ class WorkoutLogService(
         return workout to block
     }
 
-    private fun dto(log: WorkoutLog): WorkoutLogDto {
+    private fun dto(log: WorkoutLog, viewerId: UUID): WorkoutLogDto {
         val block = blocks.findByIdOrNull(log.blockId)!!
         val items = logExercises.findByLogIdOrderByPosition(log.id)
+        val videosByExercise = videos.forExercises(items.map { it.id }, viewerId)
         val names = exercises.findAllById(items.flatMap { listOf(it.exerciseId, it.originalExerciseId) }.toSet()).associate { it.id to it.name }
         val weekStart = block.startDate.plusDays(7L * (log.weekNumber - 1))
         val planned = workouts.findByBlockIdOrderByPosition(block.id).size
@@ -262,6 +283,7 @@ class WorkoutLogService(
                     sets = e.loggedSets.map { LoggedSetDto(it.number, it.amount.stripTrailingZeros(), it.weightKg?.stripTrailingZeros()) },
                     feedbackComment = e.feedbackComment,
                     actualRpe = e.actualRpe,
+                    videos = videosByExercise[e.id].orEmpty(),
                 )
             },
             feedback = feedbackSummary(log),

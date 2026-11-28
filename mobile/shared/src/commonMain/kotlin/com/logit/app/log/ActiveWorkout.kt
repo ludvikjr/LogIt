@@ -13,6 +13,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import com.logit.app.video.LoggedVideoInput
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
 import kotlin.time.Instant
@@ -34,6 +35,18 @@ data class ActiveSet(val amount: String = "", val weight: String = "") {
 @Serializable
 data class AddedRequest(val proposedName: String, val reason: String, val proposedExerciseId: String = "")
 
+/** A video of an exercise of the workout in progress (010 FR-023). */
+@Serializable
+data class ActiveVideo(
+    val id: String,
+    val setNumber: Int,
+    val durationSeconds: Int,
+    /** The picked file, so a failed upload can be retried after the app restarts (research R4). */
+    val source: String = "",
+    val created: Boolean = false,
+    val uploaded: Boolean = false,
+)
+
 /** An exercise of the workout in progress with its prescription snapshot (006 FR-011). */
 @Serializable
 data class ActiveExercise(
@@ -53,11 +66,13 @@ data class ActiveExercise(
     val request: AddedRequest? = null,
     /** The coach's weight target of the planned exercise, kept while it is swapped (006 FR-029). */
     val plannedWeight: Weight? = null,
+    /** Videos added to the feedback (010 FR-001); their uploads run in the `UploadQueue`. */
+    val videos: List<ActiveVideo> = emptyList(),
 ) {
     val swapped: Boolean get() = exerciseId != originalExerciseId
     val filledCount: Int get() = sets.count { it.filled }
     val completed: Boolean get() = sets.isNotEmpty() && sets.all { it.filled }
-    val hasFeedback: Boolean get() = feedbackComment.isNotBlank() || actualRpe != null
+    val hasFeedback: Boolean get() = feedbackComment.isNotBlank() || actualRpe != null || videos.isNotEmpty()
 
     /** "Fill remaining sets" is offered once the first set is filled and another one is empty (006 FR-013). */
     val canFillRemaining: Boolean get() = sets.firstOrNull()?.filled == true && sets.drop(1).any { !it.filled }
@@ -146,7 +161,8 @@ data class ActiveWorkout(
         manualDurationSeconds ?: startedAt?.let { ((now - it).inWholeSeconds).toInt().coerceAtLeast(0) } ?: 0
 
     /** The log with filled sets only; empty sets and exercises are skipped (006 FR-014, FR-018). */
-    fun toInput(now: Instant): WorkoutLogInput {
+    /** [created] tells which videos exist on the server; the others are not listed (010 research R4). */
+    fun toInput(now: Instant, created: (String) -> Boolean = { true }): WorkoutLogInput {
         val start = startedAt ?: now
         val duration = elapsedSeconds(now).coerceIn(MIN_DURATION, MAX_DURATION)
         return WorkoutLogInput(
@@ -170,10 +186,22 @@ data class ActiveWorkout(
                     actualRpe = e.actualRpe,
                     changeRequest = e.request?.takeIf { it.proposedExerciseId.isNotEmpty() && !e.swapped }
                         ?.let { ChangeRequestInput(it.proposedExerciseId, it.reason) },
+                    videos = e.videos.filter { created(it.id) }.map { LoggedVideoInput(it.id, it.setNumber) },
                 )
             },
         )
     }
+
+    fun addVideo(key: String, video: ActiveVideo) = update(key) { it.copy(videos = it.videos + video) }
+
+    fun removeVideo(key: String, id: String) = update(key) { e -> e.copy(videos = e.videos.filterNot { it.id == id }) }
+
+    /** Keeps the upload progress of a video with the workout (research R4). */
+    fun markVideo(id: String, created: Boolean, uploaded: Boolean) = copy(
+        exercises = exercises.map { e ->
+            if (e.videos.none { it.id == id }) e else e.copy(videos = e.videos.map { if (it.id == id) it.copy(created = created, uploaded = uploaded) else it })
+        },
+    )
 
     private fun update(key: String, change: (ActiveExercise) -> ActiveExercise) =
         copy(exercises = exercises.map { if (it.key == key) change(it) else it })

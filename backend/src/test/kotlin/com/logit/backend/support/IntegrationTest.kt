@@ -116,6 +116,11 @@ abstract class IntegrationTest {
             registry.add("spring.datasource.password", postgres::getPassword)
             // Load the data inserts too, so the data changelogs are checked against the schema (004 research R1).
             registry.add("spring.liquibase.contexts") { "default,data" }
+            // Exercise videos are written to a temporary folder (010 research R1).
+            registry.add("logit.videos.dir") { videoDir.toString() }
+            registry.add("logit.videos.secret") { "test-video-secret" }
         }
+
+        val videoDir: java.nio.file.Path = java.nio.file.Files.createTempDirectory("logit-videos")
     }
 }

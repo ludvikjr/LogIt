@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.multipart.MaxUploadSizeExceededException
 import org.springframework.web.servlet.resource.NoResourceFoundException
 
 /** Maps exceptions to RFC 9457 problem responses with a `code` (and `errors` for 422). */
@@ -28,6 +29,11 @@ class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException::class)
     fun handleNotFound(ex: NoResourceFoundException): ResponseEntity<ProblemDetail> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem(HttpStatus.NOT_FOUND, ProblemCode.NOT_FOUND))
+
+    /** A video larger than `spring.servlet.multipart.max-file-size` (010 contracts/videos-api.yaml). */
+    @ExceptionHandler(MaxUploadSizeExceededException::class)
+    fun handleTooLarge(ex: MaxUploadSizeExceededException): ResponseEntity<ProblemDetail> =
+        ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(problem(HttpStatus.CONTENT_TOO_LARGE, ProblemCode.VIDEO_TOO_LARGE))
 
     @ExceptionHandler(Exception::class)
     fun handleUnexpected(ex: Exception): ResponseEntity<ProblemDetail> {

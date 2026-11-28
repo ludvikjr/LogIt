@@ -97,6 +97,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Swap exercise sheet – search results | 147:10852 | UC04 |
 | Swap exercise – filters | 225:12636 | UC04 |
 | Exercise feedback sheet | 147:10461 | UC04, UC08 |
+| Exercise feedback sheet – video uploading, upload failed | 395:15900 | UC08 (4, 4a) |
+| Exercise feedback sheet – set of the video | 395:16026 | UC08 (3) |
 | Exercise feedback sheet – change requested | 147:10576 | UC04 |
 | Request change sheet | 147:10696 | UC04 |
 | Discard workout alert | 146:10576 | UC04 |
@@ -105,6 +107,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Exercise progress sheet – no sessions | 384:15914 | UC06 (1d) |
 | Exercise progress sheet – without weight | 384:16056 | UC06 (1d) |
 | Client – Coach feedback | 195:12278 | UC05 |
+| Client – Coach feedback – video no longer available | 395:16236 | UC05 (9), UC08 |
 | Client – Coach feedback – change request answered | 361:16411 | UC05 (5b) |
 | Workout summary – reviewed | 361:16649 | UC05 (entry to the coach feedback) |
 | Workout summary – commented | 366:15180 | UC05 (entry to the coach feedback before the review) |
@@ -160,6 +163,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Workout review – already reviewed | 361:15951 | UC05 |
 | Coach – Workout review – feedback not sent | 361:16128 | UC05 (6a) |
 | Coach – Video feedback | 190:12239 | UC05, UC08 |
+| Coach – Video feedback – reviewed | 395:16161 | UC05 (6), UC08 |
 | Coach – Progress | 202:12288 | UC06 |
 | Coach – Progress – empty | 384:15431 | UC06 (2a) |
 | Coach – All activity – logged workout | 384:16366 | UC06 (1b) |

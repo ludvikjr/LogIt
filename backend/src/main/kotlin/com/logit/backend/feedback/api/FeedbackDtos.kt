@@ -1,6 +1,7 @@
 package com.logit.backend.feedback.api
 
 import com.logit.backend.log.api.WorkoutLogDto
+import com.logit.backend.video.api.VideoDto
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -24,6 +25,8 @@ data class ReviewListItemDto(
     val firstComment: String?,
     val firstCommentRpe: Int?,
     val reviewedAt: Instant?,
+    /** 010 FR-010: uploaded videos of the log. */
+    val videoCount: Int = 0,
 ) {
     override fun toString() = "ReviewListItemDto(log=$logId)"
 }
@@ -53,6 +56,8 @@ data class ExerciseFeedbackDto(
     val actualRpe: Int?,
     val changeRequest: ChangeRequestDto?,
     val coachComment: CoachCommentDto?,
+    /** 010 FR-011: the uploaded videos of the exercise with their reviews. */
+    val videos: List<VideoDto> = emptyList(),
 ) {
     override fun toString() = "ExerciseFeedbackDto(exercise=$logExerciseId)"
 }
@@ -76,6 +81,8 @@ data class ClientExerciseFeedbackDto(
     val actualRpe: Int?,
     val changeRequest: ChangeRequestDto?,
     val coachComment: CoachCommentDto?,
+    /** 010 FR-015: the videos of the exercise with the coach's reviews. */
+    val videos: List<VideoDto> = emptyList(),
 ) {
     override fun toString() = "ClientExerciseFeedbackDto(exercise=$logExerciseId)"
 }

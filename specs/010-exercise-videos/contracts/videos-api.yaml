@@ -1,0 +1,150 @@
+openapi: 3.1.0
+info:
+  title: LogIt API – exercise videos (feature 010-exercise-videos)
+  version: 1.0.0
+  description: |
+    Uploading, attaching, playing and reviewing exercise videos (UC08, video parts of UC05 and
+    UC06). Extends contracts/auth-api.yaml of 001 (base path, problem format, session token),
+    contracts/logging-api.yaml of 006, contracts/feedback-api.yaml of 007 and
+    contracts/progress-api.yaml of 008. `/me/**` is scoped to the caller; `/coach/**` needs the coach
+    role and is scoped to the caller's active clients; data of another user gets `404`. Review texts
+    are never logged.
+
+    Changes of earlier contracts:
+    - 006 `LoggedExerciseInput` gets `videos` (array of `{ id, setNumber }`); `LoggedExercise` of the
+      saved log and the summary gets `videos` (array of Video).
+    - 007 `ReviewListItem` gets `videos` (count); review exercises get `videos` (array of Video);
+      the client's coach feedback gets `videos` per exercise; an uploaded attached video makes a log
+      await review.
+    - 008 `CoachProgress` gets `videosReviewed`; `ActivityItem.type` gets `UPLOADED` with
+      `videoCount`.
+servers:
+  - url: /api/v1
+tags:
+  - name: me
+  - name: coach
+  - name: videos
+
+paths:
+  /me/videos:
+    post:
+      tags: [me]
+      summary: Create a video before its upload (FR-001, FR-020, FR-023; research R3)
+      security: [{ sessionToken: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VideoInput' } } }
+      responses:
+        '201': { description: Created as `PENDING`; repeating the same id returns the video., content: { application/json: { schema: { $ref: '#/components/schemas/Video' } } } }
+        '422': { description: '`VALIDATION_FAILED` with `VIDEO_TOO_LONG` (over 180 s) or `VALUE_OUT_OF_RANGE`.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/videos/{videoId}/content:
+    put:
+      tags: [me]
+      summary: Upload the file and the thumbnail (FR-003, FR-006, FR-021)
+      security: [{ sessionToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/VideoId' }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [video, thumbnail]
+              properties:
+                video: { type: string, format: binary, description: 'MP4, at most 100 MB' }
+                thumbnail: { type: string, format: binary, description: JPEG }
+      responses:
+        '200': { description: '`UPLOADED`; repeating the upload replaces nothing and returns the video.', content: { application/json: { schema: { $ref: '#/components/schemas/Video' } } } }
+        '404': { description: Not the caller's video. }
+        '413': { description: The file is larger than allowed. }
+
+  /me/videos/{videoId}:
+    delete:
+      tags: [me]
+      summary: Remove a video before the workout is saved or when the workout is discarded (FR-005, FR-019)
+      security: [{ sessionToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/VideoId' }]
+      responses:
+        '204': { description: Removed (also when it did not exist). }
+        '409': { description: The video belongs to a saved workout. }
+
+  /videos/{videoId}/stream:
+    get:
+      tags: [videos]
+      summary: Play a video with a signed token (FR-008; research R5)
+      parameters:
+        - { $ref: '#/components/parameters/VideoId' }
+        - { name: token, in: query, required: true, schema: { type: string } }
+        - { name: Range, in: header, required: false, schema: { type: string } }
+      responses:
+        '200': { description: The whole file (video/mp4). }
+        '206': { description: The requested range. }
+        '403': { description: Invalid or expired token. }
+        '410': { description: The video was deleted after the retention period. }
+
+  /videos/{videoId}/thumbnail:
+    get:
+      tags: [videos]
+      summary: The thumbnail with a signed token
+      parameters:
+        - { $ref: '#/components/parameters/VideoId' }
+        - { name: token, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: image/jpeg }
+        '403': { description: Invalid or expired token. }
+        '410': { description: Deleted. }
+
+  /coach/videos/{videoId}/review:
+    post:
+      tags: [coach]
+      summary: Send the review of a video (FR-013; research R6)
+      security: [{ sessionToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/VideoId' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ReviewInput' } } }
+      responses:
+        '201': { description: Sent; repeating the same review id returns the video., content: { application/json: { schema: { $ref: '#/components/schemas/Video' } } } }
+        '404': { description: Not a video of the caller's active client. }
+        '409': { description: '`ALREADY_REVIEWED`.' }
+
+components:
+  securitySchemes:
+    sessionToken: { type: http, scheme: bearer }
+  responses:
+    Unauthorized: { description: No valid session (001). }
+  parameters:
+    VideoId: { name: videoId, in: path, required: true, schema: { type: string, format: uuid } }
+  schemas:
+    VideoInput:
+      type: object
+      required: [id, setNumber, durationSeconds]
+      properties:
+        id: { type: string, format: uuid }
+        setNumber: { type: integer, minimum: 1 }
+        durationSeconds: { type: integer, minimum: 1, maximum: 180 }
+    ReviewInput:
+      type: object
+      required: [id, text]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string, minLength: 1, maxLength: 1000 }
+    Video:
+      type: object
+      required: [id, setNumber, durationSeconds, status, available]
+      properties:
+        id: { type: string, format: uuid }
+        setNumber: { type: integer }
+        durationSeconds: { type: integer }
+        status: { type: string, enum: [PENDING, UPLOADED] }
+        available: { type: boolean, description: uploaded and not deleted }
+        uploadedAt: { type: [string, 'null'], format: date-time }
+        streamUrl: { type: [string, 'null'], description: signed, valid for one hour }
+        thumbnailUrl: { type: [string, 'null'] }
+        review:
+          type: [object, 'null']
+          properties:
+            text: { type: string }
+            sentAt: { type: string, format: date-time }

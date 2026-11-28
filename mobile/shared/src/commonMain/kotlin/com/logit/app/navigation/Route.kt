@@ -51,6 +51,15 @@ sealed interface Route {
     @Serializable data object WorkoutLog : Route
     @Serializable data object CheckIn : Route
     @Serializable data object LogFeedback : Route
+
+    /** 010: the set of a picked video (Figma 395:16026). */
+    @Serializable data object LogVideoSet : Route
+
+    /** 010: plays a video (the client's own or a reviewed one). */
+    @Serializable data class WatchVideo(val streamUrl: String, val label: String) : Route
+
+    /** 010: the coach's review of one video (Figma 190:12239). */
+    @Serializable data class VideoReview(val logId: String, val videoId: String) : Route
     @Serializable data object LogSwap : Route
     @Serializable data object LogRequest : Route
     @Serializable data object LogFilter : Route
