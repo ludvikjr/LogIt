@@ -1,7 +1,8 @@
 # Production stack of the backend on the Raspberry Pi (deploy/README.md):
 #   Cloudflare Tunnel (cloudflared) -> Caddy (reverse proxy) -> backend -> PostgreSQL.
 # Started by the deploy job of .github/workflows/release.yml with the .env it writes next to this
-# file; nothing is published to the home network except Caddy on 127.0.0.1 for the health check.
+# file; nothing is published to the home network: Caddy (health check) and PostgreSQL (SSH tunnel)
+# listen on 127.0.0.1 of the Raspberry Pi only.
 name: logit
 
 services:
@@ -14,6 +15,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    # Only for the Raspberry Pi itself, e.g. an SSH tunnel from a database client (deploy/README.md);
+    # not reachable from the home network or the internet.
+    ports:
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s

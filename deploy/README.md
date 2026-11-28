@@ -54,9 +54,6 @@ Settings → Environments → New environment `prod`.
 | Variable | `SMTP_HOST`, `SMTP_PORT` | the SMTP server, port 587 with STARTTLS |
 | Variable (optional) | `LEGAL_VERSION`, `APPLE_APP_ID`, `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` | as in `.env.example` |
 
-`POSTGRES_PASSWORD` is used when the database volume is created; changing it later needs the
-password changed in PostgreSQL too.
-
 ## Release
 
 ```bash
@@ -67,6 +64,17 @@ git push origin v1.0.0
 The run is visible in GitHub → Actions → Release backend. The mobile apps reach the backend at
 `PUBLIC_BASE_URL`: `-Plogit.apiBaseUrl=https://logit.<domain>` for Android and `API_BASE_URL` in
 `mobile/iosApp/Configuration/Config.xcconfig` for iOS (README, Physical devices).
+
+## Database access
+
+PostgreSQL listens on `127.0.0.1:5432` of the Raspberry Pi only. A database client connects through
+an SSH tunnel to the Raspberry Pi (in IntelliJ IDEA: Data Source → PostgreSQL → SSH/SSL → Use SSH
+tunnel), then to `localhost:5432`, database `logit`, user `logit`. The database holds personal and
+health data; a read-only connection is recommended.
+
+`POSTGRES_PASSWORD` is set only when the database volume is created. To change it later, set the
+new password in the database first (`docker exec -it logit-postgres-1 psql -U logit -d logit`, then
+`\password logit`), then update the secret and deploy again.
 
 ## Operations
 
