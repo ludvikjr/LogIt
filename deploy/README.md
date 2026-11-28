@@ -6,7 +6,7 @@ then:
 1. runs the backend tests on a GitHub runner,
 2. publishes `ghcr.io/<owner>/logit-backend:<version>` for `linux/amd64` and `linux/arm64`,
 3. deploys it on the Raspberry Pi through a self-hosted runner: it writes `.env` from the GitHub
-   environment `production`, starts [compose.yml](compose.yml) and waits until the backend is
+   environment `prod`, starts [compose.yml](compose.yml) and waits until the backend is
    healthy; a release that does not become healthy is rolled back to the previous version.
 
 ```text
@@ -39,9 +39,9 @@ Cloudflare's free plan accepts request bodies up to 100 MB, which covers the exe
    be in the `docker` group.
 3. Stop any cloudflared started by hand for the tunnel; two connectors would split the traffic.
 
-## GitHub environment `production`
+## GitHub environment `prod`
 
-Settings → Environments → New environment `production`.
+Settings → Environments → New environment `prod`.
 
 | Kind | Name | Value |
 |------|------|-------|
