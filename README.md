@@ -227,6 +227,9 @@ repository root). The debug APK points to `localhost:8080` unless the repository
 Variables) are set, e.g. to the Cloudflare Tunnel host. iOS builds are distributed through
 TestFlight once the Apple Developer team is configured.
 
+Releases of the backend (tags `v*`) are deployed to a Raspberry Pi behind a Cloudflare Tunnel; see
+[deploy/README.md](deploy/README.md).
+
 ## Status
 
 The application is under development.
