@@ -93,6 +93,7 @@ Source: Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2". Fetch each no
 | Format cards (icon tile, radio, title, description; selected outline) | `FormatCard` | no – create in `designsystem/components` |
 | Button (Primary with icon `upload`) | `LogItButton` | yes |
 | Footer message (danger caption) | text with `status/danger` as in `007` "feedback not sent" | yes (pattern) |
+| Video link messages ("This video isn't available.") | `InfoBanner` (`designsystem/components/Fields.kt`) | yes |
 | `icon/table`, `icon/chart` 20 px, `icon/users` on the avatar | Compose vector resources | `ic_table_20` no – convert from Figma 406:17537; `ic_chart_20` no – derive from `ic_chart_22`; `ic_users_22` yes |
 
 ### Tokens
