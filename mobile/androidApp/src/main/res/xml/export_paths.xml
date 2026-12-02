@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exported results (011 research R9): only the cache directory exports/ is shared. -->
+<paths>
+    <cache-path name="exports" path="exports/" />
+</paths>

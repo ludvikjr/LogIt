@@ -1,5 +1,8 @@
 package com.logit.app.block
 
+import com.logit.app.resources.ic_upload_20
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.logit.app.resources.ic_chevron_right_18
 import com.logit.app.resources.ic_trophy_40
 import com.logit.app.designsystem.components.LogItDivider
@@ -81,7 +84,8 @@ class ClientDetailViewModel(private val api: BlockApi, private val clientId: Str
 /**
  * Coach – Client detail (Figma 150:11041, 333:13264, 333:13415): header, the current block card
  * (or "No block planned"), "This week" with logging on behalf of the client (006 FR-037), the next
- * block card, past blocks (008) and "New block". Messages and export are not implemented.
+ * block card, past blocks (008), "New block" and the export button (011 FR-001). Messages are not
+ * implemented.
  */
 @Composable
 fun ClientDetailScreen(
@@ -93,6 +97,7 @@ fun ClientDetailScreen(
     onOpenLog: (String) -> Unit = {},
     onOpenReview: (String) -> Unit = onOpenLog,
     onOpenPastBlock: (String) -> Unit = {},
+    onExport: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -120,6 +125,17 @@ fun ClientDetailScreen(
                     LogItTheme.typography.caption,
                     colors.textSecondary,
                 )
+            }
+            // 011 FR-001: "Export results" for an active client with logged workouts (Figma 150:11041).
+            if (onExport != null && !detail.self) {
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape).background(colors.accentPrimarySoft)
+                        .clickable(role = Role.Button, onClick = onExport)
+                        .semantics { contentDescription = "Export results" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LogItIcon(Res.drawable.ic_upload_20, colors.accentPrimary, Modifier.size(20.dp))
+                }
             }
         }
         if (current != null) {

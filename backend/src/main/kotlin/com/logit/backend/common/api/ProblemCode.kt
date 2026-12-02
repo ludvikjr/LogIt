@@ -69,4 +69,7 @@ object ProblemCode {
     const val VIDEO_UNKNOWN = "VIDEO_UNKNOWN"
     const val VIDEOS_NOT_ALLOWED = "VIDEOS_NOT_ALLOWED"
     const val ALREADY_REVIEWED = "ALREADY_REVIEWED"
+
+    // 011 contracts/export-api.yaml
+    const val NOTHING_TO_EXPORT = "NOTHING_TO_EXPORT"
 }
