@@ -131,9 +131,11 @@ export is enough on its own.
   empty weight.
 - Check-in answers are health data (constitution III): they are exported only with "Comments &
   check-ins" on, the file is created for the coach's device and is not stored on the server.
-- Video links lead into the app and never to the video itself; opening one without the app, without
-  login or as another user does not show the video (`010`: videos are never public links). A video
-  already deleted (`010` FR-022) is exported without a link.
+- Video links lead into the app and never to the video itself; opening one without the app shows a
+  page that offers to open the link in LogIt, without login the link waits for the login, and as
+  another user or for a video deleted since the export the app says "This video isn't available."
+  (`010`: videos are never public links). A video already deleted (`010` FR-022) is exported without
+  a link.
 - Two clients with the same name, or a name too long or with characters a sheet name cannot have:
   the sheet name is shortened and made unique (e.g. "Jana Nováková (2)").
 - A client whose collaboration ended is not offered (`004` research R9).
