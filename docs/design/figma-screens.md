@@ -168,6 +168,10 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Progress – empty | 384:15431 | UC06 (2a) |
 | Coach – All activity – logged workout | 384:16366 | UC06 (1b) |
 | Coach – Export results sheet | 184:11927 | UC07 |
+| Coach – Export results – custom range | 407:15872 | UC07 (3a) |
+| Coach – Export results – all clients | 407:15999 | UC07 (1a) |
+| Coach – Export results – nothing to export | 407:16107 | UC07 (6a) |
+| Coach – Export results – file not created | 407:16247 | UC07 (6a) |
 | Coach – Profile | 202:12513 | UC09, UC10, UC01 (009) |
 | Coach – Profile – can't load | 391:17498 | 009 |
 
@@ -191,4 +195,5 @@ the frame on **App design v2**; the frames on **App design v2** are binding.
 | Coach – Workout review | 261:13761 | exercise alternation in a superset |
 | Exercise – collapsed, Alternate toggle | 263:13383, 264:13341 | exercise alternation in a superset |
 | Coach – Profile | 202:12513 | editing the profile, the "Exercise library" row, the Account section (notifications, units, language) |
+| Coach – Export results sheet | 184:11927 | the "PDF report" format (not implemented; the export offers XLSX and CSV) |
 | Profile (client) | 129:9625 | editing the profile, the message button on the coach card, the "Units" row, the Account section (notifications, language) |

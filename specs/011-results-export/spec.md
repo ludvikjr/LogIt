@@ -125,8 +125,8 @@ export is enough on its own.
 - Two clients with the same name, or a name too long or with characters a sheet name cannot have:
   the sheet name is shortened and made unique (e.g. "Jana Nováková (2)").
 - A client whose collaboration ended is not offered (`004` research R9).
-- Creating the file fails (e.g. no connection): the sheet keeps the settings and offers to try again
-  (6a).
+- Creating the file fails (e.g. no connection): the sheet keeps the settings and the export can be
+  tried again (6a).
 
 ## Requirements *(mandatory)*
 
@@ -166,7 +166,8 @@ export is enough on its own.
   clients one after another in one table, the XLSX one sheet per client in the order of the client
   list.
 - **FR-013**: With no logs in the period the sheet MUST say "No workouts logged in this period." and
-  keep the settings; when the file cannot be created it MUST say so and offer "Try again" (UC07 6a).
+  keep the settings; when the file cannot be created it MUST say "Can't create the file. Check your
+  connection and try again." and keep the settings, and the export button tries again (UC07 6a).
 - **FR-014**: Only the coach of an active client MUST be able to export that client's results
   (constitution III).
 - **FR-015**: With "Video links" on, every set with a video that is not yet deleted MUST carry an
@@ -191,12 +192,14 @@ export is enough on its own.
 | Export entry in the client detail | 150:11041 | US1 | the export (upload) icon in the header |
 | Export all results (profile) | 202:12513 | US2 | "Export all results", "XLSX or CSV for every client" |
 | Export icon (Progress tab) | 202:12288 | US2 | the export icon next to the title |
-| Custom range with dates | [MISSING DESIGN: custom range selected with the start and end date] | US1 | |
-| All clients | [MISSING DESIGN: the sheet for all clients] | US2 | |
-| Nothing to export / failure | [MISSING DESIGN: the 6a states of the sheet] | US1, US2 | |
+| Custom range with dates | 407:15872 | US1 | "Custom range" selected with "{start} – {end}"; date fields "From" and "To" with the calendar icon open the system date picker |
+| All clients | 407:15999 | US2 | users icon, "All clients", "{n} clients · {m} workouts logged"; "Current block": "Each client's current block"; "All blocks": "Since {Month Year} · {n} blocks" |
+| Nothing to export | 407:16107 | US1, US2 | "No workouts logged in this period." above the export button |
+| File not created | 407:16247 | US1, US2 | "Can't create the file. Check your connection and try again." above the export button |
 
 **Figma components used**: Sheet header, Radio list rows, Switch rows, Format cards, Button
-(Primary with icon), Avatar.
+(Primary with icon), Avatar, icons `icon/table` (XLSX card), `icon/chart` (CSV card),
+`icon/calendar`, `icon/users`. The frame on the TBD page keeps the original "PDF report" card.
 
 ## Success Criteria *(mandatory)*
 
