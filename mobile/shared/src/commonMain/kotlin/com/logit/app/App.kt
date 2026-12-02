@@ -192,14 +192,17 @@ fun App(container: AppContainer) {
                     inviteGate.open(link.token, container.sessions.session.value != null)?.let { nav.navigate(Route.Invite(it)) }
                 }
                 // 011 contracts/deep-links.md: a video link waits for the login, then opens the video.
+                // Resolved outside the effect: consuming the link restarts it, which would cancel the call.
                 is PendingLink.Video -> if (container.sessions.session.value != null) {
                     DeepLinks.consume()
-                    when (val outcome = VideoLinks.outcome(link.videoId, container.videoApi.link(link.videoId))) {
-                        is VideoLinks.Outcome.Open -> {
-                            container.sessions.setMode(outcome.mode)
-                            nav.navigate(outcome.route)
+                    scope.launch {
+                        when (val outcome = VideoLinks.outcome(link.videoId, container.videoApi.link(link.videoId))) {
+                            is VideoLinks.Outcome.Open -> {
+                                container.sessions.setMode(outcome.mode)
+                                nav.navigate(outcome.route)
+                            }
+                            is VideoLinks.Outcome.Message -> linkMessage = outcome.text
                         }
-                        is VideoLinks.Outcome.Message -> linkMessage = outcome.text
                     }
                 }
                 null -> Unit
