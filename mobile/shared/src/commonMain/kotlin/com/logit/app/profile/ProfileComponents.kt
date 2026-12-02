@@ -118,7 +118,7 @@ fun ProfileStats(stats: List<Pair<Int, String>>) {
 
 /** A row of a profile section (Figma 129:9680, 202:12586): icon tile, title, value and chevron; tappable when [onClick] is set. */
 @Composable
-fun ProfileRow(icon: DrawableResource, title: String, value: String? = null, onClick: (() -> Unit)? = null) {
+fun ProfileRow(icon: DrawableResource, title: String, value: String? = null, onClick: (() -> Unit)? = null, subtitle: String? = null) {
     val colors = LogItTheme.colors
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(vertical = 12.dp),
@@ -126,7 +126,14 @@ fun ProfileRow(icon: DrawableResource, title: String, value: String? = null, onC
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconTile(icon, colors.accentPrimary, colors.accentPrimarySoft, 40.dp, 20.dp, 12.dp)
-        LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f))
+        if (subtitle == null) {
+            LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f))
+        } else {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary)
+                LogItText(subtitle, LogItTheme.typography.caption, colors.textSecondary)
+            }
+        }
         value?.let { LogItText(it, LogItTheme.typography.caption, colors.textSecondary) }
         if (onClick != null) LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
     }

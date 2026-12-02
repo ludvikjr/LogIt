@@ -35,6 +35,8 @@ dependencies {
     implementation(libs.jackson.module.kotlin)
     implementation(libs.kotlin.reflect)
     implementation(libs.bouncycastle)
+    // Results export (011 research R2).
+    implementation(libs.fastexcel)
     runtimeOnly(libs.postgresql)
 
     testImplementation(platform(libs.spring.boot.dependencies))
@@ -45,6 +47,7 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.fastexcel.reader)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 

@@ -26,6 +26,16 @@ class DeepLinkParserTest {
     }
 
     @Test
+    fun videoLinksFromExportedFiles() {
+        val id = "0b6c2f3e-8a1d-4c7e-9f00-1234567890ab"
+        assertEquals(PendingLink.Video(id), DeepLinkParser.parse("https://logit.ludvikjr.dev/r/video#id=$id"))
+        assertEquals(PendingLink.Video(id), DeepLinkParser.parse("logit://video#id=${id.uppercase()}"))
+        assertNull(DeepLinkParser.parse("https://logit.ludvikjr.dev/r/video#id=not-a-uuid"))
+        assertNull(DeepLinkParser.parse("https://logit.ludvikjr.dev/r/video?id=$id"))
+        assertNull(DeepLinkParser.parse("logit://video#token=$token"))
+    }
+
+    @Test
     fun tokenIsNotPrinted() {
         assertEquals("Invite(token=***)", PendingLink.Invite(token).toString())
     }

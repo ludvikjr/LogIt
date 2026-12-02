@@ -30,6 +30,8 @@ class AppContainer(
     workoutStore: SecureTextStore = InMemoryTextStore(),
     draftStore: SecureTextStore = InMemoryTextStore(),
     videoReducer: com.logit.app.video.VideoReducer = com.logit.app.video.UnsupportedVideoReducer,
+    /** Opens the system share menu for exported files (011 research R9). */
+    val fileSharer: com.logit.app.export.FileSharer = com.logit.app.export.UnsupportedFileSharer,
 ) {
     private val apiClient = ApiClient(apiBaseUrl)
     val authApi: AuthApi = KtorAuthApi(apiClient)
@@ -43,6 +45,7 @@ class AppContainer(
     val progressApi: com.logit.app.progress.ProgressApi = com.logit.app.progress.KtorProgressApi(apiClient, sessions)
     val profileApi: com.logit.app.profile.ProfileApi = com.logit.app.profile.KtorProfileApi(apiClient, sessions)
     val videoApi: com.logit.app.video.VideoApi = com.logit.app.video.KtorVideoApi(apiClient, sessions, apiBaseUrl)
+    val exportApi: com.logit.app.export.ExportApi = com.logit.app.export.KtorExportApi(apiClient, sessions)
 
     /** Video uploads of the session; they continue after the workout is saved (010 research R4). */
     val uploads = com.logit.app.video.UploadQueue(videoApi, videoReducer, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default))

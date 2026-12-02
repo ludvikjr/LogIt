@@ -224,6 +224,8 @@ class FakeProfileApi : com.logit.app.profile.ProfileApi {
 
 class FakeVideoApi : com.logit.app.video.VideoApi {
     val calls = mutableListOf<String>()
+    var linkResult: ApiResult<com.logit.app.video.VideoLinkTarget> = ApiResult.Failure(404, "NOT_FOUND")
+    override suspend fun link(videoId: String) = linkResult.also { calls += "link:$videoId" }
     var createResult: ApiResult<com.logit.app.video.Video>? = null
     var uploadResult: ApiResult<com.logit.app.video.Video>? = null
 
@@ -248,4 +250,21 @@ class FakeVideoReducer(var fail: Boolean = false) : com.logit.app.video.VideoRed
         if (fail) error("Cannot reduce")
         return com.logit.app.video.LocalVideo("/tmp/$source.mp4", byteArrayOf(1), 24)
     }
+}
+
+class FakeExportApi : com.logit.app.export.ExportApi {
+    val calls = mutableListOf<String>()
+    var summaryResult: ApiResult<com.logit.app.export.ExportSummary> =
+        ApiResult.Success(com.logit.app.export.ExportSummary(clientCount = 1, clientName = "Jana Nováková", blockCount = 3, workoutsLogged = 46))
+    var fileResult: ApiResult<com.logit.app.export.ExportedFile> =
+        ApiResult.Success(com.logit.app.export.ExportedFile("logit-jana.xlsx", com.logit.app.export.ExportFormat.XLSX, byteArrayOf(1, 2, 3)))
+    val requests = mutableListOf<com.logit.app.export.ExportRequest>()
+
+    override suspend fun summary(clientId: String?) = summaryResult.also { calls += "summary:$clientId" }
+    override suspend fun file(request: com.logit.app.export.ExportRequest) = fileResult.also { requests += request }
+}
+
+class FakeFileSharer(var result: Boolean = true) : com.logit.app.export.FileSharer {
+    val shared = mutableListOf<Pair<String, String>>()
+    override suspend fun share(fileName: String, mimeType: String, bytes: ByteArray) = result.also { shared += fileName to mimeType }
 }
