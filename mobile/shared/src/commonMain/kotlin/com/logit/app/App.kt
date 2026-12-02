@@ -1,5 +1,19 @@
 package com.logit.app
 
+import com.logit.app.resources.Res
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.logit.app.resources.ic_alert_18
+import com.logit.app.designsystem.components.BannerTone
+import com.logit.app.designsystem.components.InfoBanner
+import androidx.compose.ui.window.Popup
+import com.logit.app.video.VideoLinks
+import com.logit.app.export.ExportViewModel
+import com.logit.app.export.ExportSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -166,7 +180,8 @@ fun App(container: AppContainer) {
             )
         }
         val pendingLink by DeepLinks.pending.collectAsStateWithLifecycle()
-        LaunchedEffect(pendingLink) {
+        var linkMessage by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(pendingLink, session != null) {
             when (val link = pendingLink) {
                 is PendingLink.ResetPassword -> {
                     DeepLinks.consume()
@@ -176,7 +191,28 @@ fun App(container: AppContainer) {
                     DeepLinks.consume()
                     inviteGate.open(link.token, container.sessions.session.value != null)?.let { nav.navigate(Route.Invite(it)) }
                 }
+                // 011 contracts/deep-links.md: a video link waits for the login, then opens the video.
+                is PendingLink.Video -> if (container.sessions.session.value != null) {
+                    DeepLinks.consume()
+                    when (val outcome = VideoLinks.outcome(link.videoId, container.videoApi.link(link.videoId))) {
+                        is VideoLinks.Outcome.Open -> {
+                            container.sessions.setMode(outcome.mode)
+                            nav.navigate(outcome.route)
+                        }
+                        is VideoLinks.Outcome.Message -> linkMessage = outcome.text
+                    }
+                }
                 null -> Unit
+            }
+        }
+        linkMessage?.let { text ->
+            Popup(alignment = Alignment.TopCenter, onDismissRequest = { linkMessage = null }) {
+                InfoBanner(
+                    text,
+                    Res.drawable.ic_alert_18,
+                    Modifier.statusBarsPadding().padding(16.dp).clickable { linkMessage = null },
+                    tone = BannerTone.DANGER,
+                )
             }
         }
 
@@ -304,7 +340,11 @@ fun App(container: AppContainer) {
                         workoutsTab = { WorkoutsTab(plan, clientMode, onOpenBlock = { nav.navigate(Route.ClientBlock(it)) }) },
                         progressTab = {
                             if (current.effectiveMode == AppMode.COACH && user.isCoach) {
-                                CoachProgressScreen(viewModel { CoachProgressViewModel(container.progressApi) }, onOpenClient = { nav.navigate(Route.ClientDetail(it)) })
+                                CoachProgressScreen(
+                                    viewModel { CoachProgressViewModel(container.progressApi) },
+                                    onOpenClient = { nav.navigate(Route.ClientDetail(it)) },
+                                    onExport = { nav.navigate(Route.Export()) },
+                                )
                             } else {
                                 ProgressScreen(viewModel { ClientProgressViewModel(container.progressApi) }, onOpenBlock = { nav.navigate(Route.ClientBlock(it)) })
                             }
@@ -325,6 +365,7 @@ fun App(container: AppContainer) {
                                     onSwitchToClient = { container.sessions.setMode(AppMode.CLIENT) },
                                     onInvite = { nav.navigate(Route.InviteClient) },
                                     onLogout = profileViewModel::logout,
+                                    onExportAll = { nav.navigate(Route.Export()) },
                                 )
                             } else {
                                 ClientProfileScreen(
@@ -353,6 +394,13 @@ fun App(container: AppContainer) {
                     onOpenWorkout = {},
                     onOpenLog = { nav.navigate(Route.LogSummary(it, coach = true)) },
                     clientName = route.clientName,
+                )
+            }
+            sheet<Route.Export> { entry ->
+                val clientId = entry.toRoute<Route.Export>().clientId
+                ExportSheet(
+                    viewModel { ExportViewModel(container.exportApi, container.fileSharer, clientId, ::deviceToday) },
+                    onClose = { nav.popBackStack() },
                 )
             }
             sheet<Route.ExerciseProgress> { entry ->
@@ -534,8 +582,14 @@ fun App(container: AppContainer) {
                 val clientId = entry.toRoute<Route.ClientDetail>().clientId
                 val detail = viewModel { ClientDetailViewModel(container.blockApi, clientId) }
                 LaunchedEffect(Unit) { detail.refresh() }
+                // 011 FR-001: the export is offered once the client has a logged workout.
+                var exportable by remember { mutableStateOf(false) }
+                LaunchedEffect(clientId) {
+                    exportable = ((container.exportApi.summary(clientId) as? ApiResult.Success)?.value?.workoutsLogged ?: 0) > 0
+                }
                 ClientDetailScreen(
                     detail,
+                    onExport = if (exportable) ({ nav.navigate(Route.Export(clientId)) }) else null,
                     onBack = { nav.popBackStack() },
                     onOpenBlock = { nav.navigate(Route.BlockFlow(clientId, blockId = it)) },
                     onNewBlock = { d ->
