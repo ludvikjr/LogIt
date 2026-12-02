@@ -31,7 +31,7 @@
 
 ## Notes
 
-- Two scope questions are open (video links before UC08, one file or a file per client for all
-  clients).
-- Three states have no Figma frame yet ([MISSING DESIGN]): the custom range, the sheet for all
-  clients and the 6a states.
+- Scope questions resolved in the clarifications of 2026-12-02 (formats, video links, export of all
+  clients, planned values).
+- The custom range, the sheet for all clients and the 6a states are designed (407:15872,
+  407:15999, 407:16107, 407:16247).
