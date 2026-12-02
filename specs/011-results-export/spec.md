@@ -160,7 +160,8 @@ export is enough on its own.
 - **FR-006**: The format MUST be "Excel (XLSX)" ("Formatted sheets for Excel or Numbers", default) or
   "CSV data" ("Plain values for any spreadsheet"); the button reads "Export XLSX" or "Export CSV".
 - **FR-007**: The CSV MUST contain one row per performed set with the client, date, block, week,
-  workout, exercise, planned exercise when swapped and set number; with "Sets, reps & weights" the
+  workout, whether the coach logged the workout, exercise, planned exercise when swapped and set
+  number; with "Sets, reps & weights" the
   planned amount and weight, the performed amount, its unit and the performed weight; with "RPE &
   exercise ratings" the planned RPE and the actual RPE; with "Comments & check-ins" the client's
   exercise comment, the coach's comment on the exercise, the coach's feedback on the workout and the
