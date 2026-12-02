@@ -89,6 +89,9 @@ sealed interface Route {
     ) : Route
 
     /** A client's block for the coach, also finished (008 FR-018). */
+    /** The export sheet (011); [clientId] null exports all active clients (UC07 1a). */
+    @Serializable data class Export(val clientId: String? = null) : Route
+
     @Serializable data class CoachBlockHistory(val blockId: String, val clientName: String) : Route
 
     /** All activity of the coach's clients (008 FR-023). */

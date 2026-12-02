@@ -78,6 +78,9 @@ interface VideoApi {
 
     /** The bytes of a signed thumbnail URL; null when it cannot be loaded. */
     suspend fun thumbnail(url: String): ByteArray?
+
+    /** Who opens a video link from an exported file (011 contracts/export-api.yaml); `404` for anyone else. */
+    suspend fun link(videoId: String): ApiResult<VideoLinkTarget>
 }
 
 /** A `401` ends the session on this device, which shows the login screen (001 research R11). */
@@ -116,6 +119,10 @@ class KtorVideoApi(private val client: ApiClient, private val sessions: SessionM
 
     override suspend fun delete(id: String) = authorized<Unit> {
         client.call { method = HttpMethod.Delete; url("me/videos/$id"); bearerAuth(it) }
+    }
+
+    override suspend fun link(videoId: String) = authorized<VideoLinkTarget> {
+        client.call { method = HttpMethod.Get; url("videos/$videoId/link"); bearerAuth(it) }
     }
 
     override suspend fun review(videoId: String, reviewId: String, text: String) = authorized<Video> {

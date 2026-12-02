@@ -13,6 +13,7 @@ class LogItApplication : Application() {
             AndroidSecureTextStore(this, "logit_workout", "logit_workout_key"),
             AndroidSecureTextStore(this, "logit_feedback_drafts", "logit_feedback_drafts_key"),
             com.logit.app.video.AndroidVideoReducer(this),
+            com.logit.app.export.AndroidFileSharer(this),
         )
     }
 }

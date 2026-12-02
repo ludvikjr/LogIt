@@ -1,5 +1,7 @@
 package com.logit.app.progress
 
+import com.logit.app.resources.ic_upload_20
+import com.logit.app.designsystem.components.RoundIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -205,14 +207,18 @@ private fun Bar(fraction: Float, color: Color) {
 // Coach – Progress (Figma 202:12288, 384:15431; FR-013 – FR-020)
 
 @Composable
-fun CoachProgressScreen(viewModel: CoachProgressViewModel, onOpenClient: (String) -> Unit) {
+fun CoachProgressScreen(viewModel: CoachProgressViewModel, onOpenClient: (String) -> Unit, onExport: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val colors = LogItTheme.colors
     val p = state.value
     val monthName = p?.month?.let { m -> MONTHS.getOrNull((m.substringAfter('-').toIntOrNull() ?: 1) - 1) }.orEmpty()
     TabColumn {
-        TabHeading("Your clients · $monthName".trimEnd(' ', '·'), "Progress")
+        // 011 FR-011: the export icon next to the title (Figma 202:12288).
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { TabHeading("Your clients · $monthName".trimEnd(' ', '·'), "Progress") }
+            RoundIconButton(Res.drawable.ic_upload_20, onClick = onExport)
+        }
         if (p == null) {
             if (state.failed) LoadError(ProgressTexts.LOAD_FAILED, viewModel::refresh)
             return@TabColumn
