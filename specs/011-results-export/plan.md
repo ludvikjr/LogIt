@@ -127,9 +127,8 @@ backend/
 ├── src/main/kotlin/com/logit/backend/
 │   ├── export/
 │   │   ├── api/            # ExportController (summary, file), DTOs, request parsing
-│   │   ├── domain/         # ExportService (scoping, periods), ExportRows (planned value formatting),
-│   │   │                   # CsvWriter, XlsxWriter, SheetNames, ExportFileNames
-│   │   └── persistence/    # ExportQueryRepository (read-only projection queries)
+│   │   └── domain/         # ExportService (scoping, periods, reading the logs), ExportRows (planned value
+│   │                       # formatting), CsvWriter, XlsxWriter, SheetNames, ExportFileNames
 │   ├── video/api/          # VideoLinkController (GET /videos/{id}/link)
 │   ├── web/                # LandingController: kind "video"
 │   └── common/api/ProblemCode.kt   # NOTHING_TO_EXPORT
@@ -140,21 +139,20 @@ mobile/
 │   ├── AndroidManifest.xml          # /r/video App Link, logit://video, FileProvider
 │   └── res/xml/export_paths.xml
 ├── shared/src/commonMain/kotlin/com/logit/app/
-│   ├── export/             # ExportApi, ExportRules, ExportViewModel, ExportSheet, expect FileSharer
+│   ├── export/             # ExportApi, ExportRules, ExportViewModel, ExportSheet, FileSharer
 │   ├── designsystem/components/   # FormatCard, DateField
 │   ├── navigation/         # Route.Export, PendingLink.Video, DeepLinkParser kind "video"
-│   ├── video/              # VideoLinkResolver (GET /videos/{id}/link)
+│   ├── video/              # VideoLinks (GET /videos/{id}/link)
 │   ├── block/, profile/, progress/   # entry points
-│   └── composeResources/drawable/    # ic_table_20, ic_chart_20
+│   └── composeResources/drawable/    # ic_table_20, ic_chart_20, ic_upload_20
 ├── shared/src/commonTest/kotlin/com/logit/app/export/   # ExportRules tests; navigation/ deep link tests
-├── shared/src/androidMain/kotlin/com/logit/app/export/  # FileSharer (FileProvider + ACTION_SEND)
-└── shared/src/iosMain/kotlin/com/logit/app/export/      # FileSharer (UIActivityViewController)
+├── shared/src/androidMain/kotlin/com/logit/app/export/  # AndroidFileSharer (FileProvider + ACTION_SEND)
+└── shared/src/iosMain/kotlin/com/logit/app/export/      # IosFileSharer (UIActivityViewController)
 ```
 
-**Structure Decision**: a new `export` module in the backend and the app, following the
-`api/domain/persistence` split of earlier features; `persistence/` holds only a read-only Spring Data
-repository with projection queries over the existing tables (`001` research R18), no entity. The
-video link resolver belongs to the `video` module of `010`.
+**Structure Decision**: a new `export` module in the backend and the app with the `api/domain`
+split of earlier features; the export reads through the existing repositories of `004`–`010`, so it
+needs no `persistence/` package. The video link resolver belongs to the `video` module of `010`.
 
 ## Complexity Tracking
 

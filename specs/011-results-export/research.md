@@ -118,7 +118,8 @@
 
 ## R9. Sharing the file on the device
 
-- **Decision**: `expect class FileSharer` in `commonMain`. Android: the file in `cacheDir/exports`,
+- **Decision**: a `FileSharer` interface in `commonMain`, implemented per platform and passed to
+  `AppContainer` by the platform entry points (as `VideoReducer` of `010`). Android: the file in `cacheDir/exports`,
   a `FileProvider` (authority `${applicationId}.exports`, path `exports/`) and
   `Intent.ACTION_SEND` with the MIME type in a chooser. iOS: the file in `NSCachesDirectory/exports`
   and `UIActivityViewController` presented from the top view controller (on iPad anchored to the
