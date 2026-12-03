@@ -27,6 +27,7 @@ import com.logit.app.designsystem.components.DateField
 import com.logit.app.designsystem.components.DividedItems
 import com.logit.app.designsystem.components.FormatCard
 import com.logit.app.designsystem.components.IconTile
+import com.logit.app.designsystem.components.InfoBanner
 import com.logit.app.designsystem.components.ListSection
 import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.designsystem.components.LogItSheet
@@ -38,6 +39,7 @@ import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_chart_20
+import com.logit.app.resources.ic_check_18
 import com.logit.app.resources.ic_table_20
 import com.logit.app.resources.ic_upload_20
 import com.logit.app.resources.ic_users_22
@@ -51,9 +53,10 @@ private val CONTENT_TITLES = listOf(
 )
 
 /**
- * "Export results" (Figma 184:11927, 407:15872, 407:15999, 407:16107, 407:16247; 011 FR-002 – FR-013):
+ * "Export results" (Figma 184:11927, 407:15872, 407:15999, 407:16107, 407:16247, 415:15884; 011 FR-002 – FR-016):
  * the client or all clients, the period with the custom range, the content switches, the format
- * cards and the export button with the 6a message above it.
+ * cards and the export button with the 6a message above it; after the file was sent or saved, the
+ * confirmation and "Done".
  */
 @Composable
 fun ExportSheet(viewModel: ExportViewModel, onClose: () -> Unit) {
@@ -69,21 +72,27 @@ fun ExportSheet(viewModel: ExportViewModel, onClose: () -> Unit) {
         onClose = onClose,
         footer = if (choices == null) null else {
             {
-                state.message?.let { LogItText(it, LogItTheme.typography.caption, colors.statusDanger, Modifier.fillMaxWidth()) }
-                LogItButton(
-                    ExportRules.buttonLabel(choices.format),
-                    onClick = viewModel::export,
-                    icon = Res.drawable.ic_upload_20,
-                    enabled = ExportRules.canExport(choices),
-                    loading = state.exporting,
-                )
-                LogItText(
-                    ExportRules.SHARE_NOTE,
-                    LogItTheme.typography.caption,
-                    colors.textTertiary,
-                    Modifier.fillMaxWidth(),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                )
+                val exported = state.exported
+                if (exported != null) {
+                    InfoBanner(ExportRules.exported(exported), Res.drawable.ic_check_18)
+                    LogItButton(ExportRules.DONE, onClick = onClose)
+                } else {
+                    state.message?.let { LogItText(it, LogItTheme.typography.caption, colors.statusDanger, Modifier.fillMaxWidth()) }
+                    LogItButton(
+                        ExportRules.buttonLabel(choices.format),
+                        onClick = viewModel::export,
+                        icon = Res.drawable.ic_upload_20,
+                        enabled = ExportRules.canExport(choices),
+                        loading = state.exporting,
+                    )
+                    LogItText(
+                        ExportRules.SHARE_NOTE,
+                        LogItTheme.typography.caption,
+                        colors.textTertiary,
+                        Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
             }
         },
     ) {
