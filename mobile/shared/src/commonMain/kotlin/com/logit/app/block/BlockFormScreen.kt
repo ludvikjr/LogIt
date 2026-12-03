@@ -364,6 +364,6 @@ fun DiscardChangesDialog(onDiscard: () -> Unit, onKeep: () -> Unit, text: String
     )
 }
 
-/** Banner above a superset with a mismatch (Figma 334:13884). */
+/** Banner above a superset with a mismatch (Figma 415:16007). */
 @Composable
 internal fun MismatchBanner() = InfoBanner(BlockTexts.SUPERSET_BANNER, Res.drawable.ic_alert_14, tone = BannerTone.DANGER)
