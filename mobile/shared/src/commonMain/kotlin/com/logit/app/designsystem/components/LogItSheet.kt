@@ -1,7 +1,7 @@
 package com.logit.app.designsystem.components
 
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -42,7 +42,13 @@ import com.logit.app.resources.ic_check_20
 import com.logit.app.resources.ic_x_24
 
 /** Duration of the sheet's backdrop fade and panel slide. */
-const val SHEET_TRANSITION_MS = 300
+const val SHEET_TRANSITION_MS = 340
+
+/**
+ * Easing of screen and sheet transitions, close to the iOS navigation curve: fast at the start,
+ * long soft settle at the end.
+ */
+val LogItEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 
 /**
  * Visibility scope of the navigation destination that shows a sheet; when set, the panel slides up
@@ -69,8 +75,8 @@ fun LogItSheet(
     val transition = LocalSheetTransition.current
     val slide = transition?.run {
         Modifier.animateEnterExit(
-            enter = slideInVertically(tween(SHEET_TRANSITION_MS, easing = FastOutSlowInEasing)) { it },
-            exit = slideOutVertically(tween(SHEET_TRANSITION_MS, easing = FastOutSlowInEasing)) { it },
+            enter = slideInVertically(tween(SHEET_TRANSITION_MS, easing = LogItEasing)) { it },
+            exit = slideOutVertically(tween(SHEET_TRANSITION_MS, easing = LogItEasing)) { it },
         )
     } ?: Modifier
     Box(modifier.fillMaxSize().background(colors.bgCanvas).background(colors.bgHero.copy(alpha = 0.5f))) {

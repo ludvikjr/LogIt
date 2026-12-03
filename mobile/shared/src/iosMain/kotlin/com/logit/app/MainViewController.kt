@@ -1,5 +1,6 @@
 package com.logit.app
 
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import com.logit.app.core.session.KeychainSessionStore
@@ -24,9 +25,16 @@ private val container: AppContainer by lazy {
  * Screens handle the keyboard themselves (`imePadding` in LogItScreen), so the default iOS behavior
  * of shifting the whole view above the keyboard is turned off. With both active, the end of the
  * scrollable content ended up behind the keyboard and could not be reached.
+ *
+ * Parallel rendering encodes the frame on a separate thread, so a frame that is expensive to
+ * compose (a screen entering during a transition) is less likely to be dropped.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 fun MainViewController() = ComposeUIViewController(
-    configure = { onFocusBehavior = OnFocusBehavior.DoNothing },
+    configure = {
+        onFocusBehavior = OnFocusBehavior.DoNothing
+        parallelRendering = true
+    },
 ) { App(container) }
 
 /** Called from SwiftUI `onOpenURL` for Universal Links and the `logit://` scheme (research R8). */

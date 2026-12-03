@@ -3,7 +3,6 @@ package com.logit.app.designsystem.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -46,7 +45,7 @@ val DialogEnter: EnterTransition = fadeIn(tween(180)) + scaleIn(tween(180), init
 val PopoverEnter: EnterTransition = fadeIn(tween(150)) + scaleIn(tween(150), initialScale = 0.9f, transformOrigin = TransformOrigin(1f, 0f))
 
 /** Bottom panels (the date wheel) slide up. */
-val SheetPanelEnter: EnterTransition = slideInVertically(tween(SHEET_TRANSITION_MS, easing = FastOutSlowInEasing)) { it }
+val SheetPanelEnter: EnterTransition = slideInVertically(tween(SHEET_TRANSITION_MS, easing = LogItEasing)) { it }
 
 /**
  * Plays [enter] once when an overlay is first shown. Overlays are removed by their caller, so they
