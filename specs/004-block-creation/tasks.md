@@ -122,8 +122,8 @@ workouts and exercises from the library and saves it.
 
 - [X] T034 [P] [US2] Superset rules in `be/block/domain/BlockValidator.kt` and their tests in `be-test/block/domain/BlockValidatorTest.kt`: `SUPERSET_SETS_MISMATCH` when data-model.md `planned_exercise.sets` differs from `superset.rounds`, `SUPERSET_INVALID` for fewer than two or non-adjacent exercises (data-model.md `planned_exercise.superset_id`, `planned_exercise.position`), rounds range of data-model.md `superset.rounds`; `BlockService` stores supersets; integration test of a block with a superset in `be-test/block/api/BlockApiIntegrationTest.kt` and `BlockUpdateIntegrationTest.kt`
 - [X] T035 [P] [US2] Superset operations in `app/block/BlockDraft.kt` and `app/block/BlockRules.kt` with tests in `app-test/block/BlockDraftTest.kt` and `app-test/block/BlockRulesTest.kt`: link adjacent exercises (rounds = sets of the first), join the next exercise (its sets = rounds), change rounds sets all exercises (clarification), unlink keeps values, numbering 1a/1b/2, 9b detection on manual change of one exercise's sets
-- [X] T036 [US2] `SupersetCard` in the workout editor: "Superset · N rounds" chip with the rounds stepper, "Unlink", rail, members collapsed by default, "Link as superset" between cards, 9b banner and exercise error [Figma: 259:12579, 270:12954, 334:13445, 334:13884]
-- [X] T037 [US2] Design check of the superset states [Figma: 259:12579, 334:13445, 334:13884]
+- [X] T036 [US2] `SupersetCard` in the workout editor: "Superset · N rounds" chip with the rounds stepper, "Unlink", rail, members collapsed by default, "Link as superset" between cards, 9b banner and exercise error [Figma: 259:12579, 270:12954, 334:13445, 415:16007]
+- [X] T037 [US2] Design check of the superset states [Figma: 259:12579, 334:13445, 415:16007]
 
 **Checkpoint**: US1 and US2 work
 
