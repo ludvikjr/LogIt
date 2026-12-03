@@ -1,13 +1,13 @@
 // Apple Developer team and bundle identifier are set when the App ID is registered
 // (research R17). The bundle identifier must be globally unique.
-TEAM_ID=
-BUNDLE_ID=com.logit.app
+TEAM_ID=7Z7X28993R
+BUNDLE_ID=dev.ludvikjr.logit
 APP_NAME=LogIt
 
 // Backend address for debug builds; "/$()/" keeps xcconfig from reading "//" as a comment.
 // The iOS simulator reaches the host as localhost.
-API_BASE_URL=http:/$()/localhost:8080
+API_BASE_URL=https:/$()/logit.ludvikjr.dev
 
 // Host of the HTTPS password reset links (Cloudflare Tunnel hostname, research R16).
-APP_LINK_HOST=logit.example
+APP_LINK_HOST=logit.ludvikjr.dev
 CODE_SIGN_ENTITLEMENTS=iosApp/iosApp.entitlements
