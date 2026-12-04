@@ -184,13 +184,15 @@ Each section records a decision, the rationale and the alternatives considered. 
 - **Alternatives considered**: snackbar/toast (easily missed, inconsistent with inline
   validation); waiting for new Figma frames (blocks the feature for a small visual detail).
 
-## R13. Terms of Use and Privacy Policy (FR-010, FR-012)
+## R13. Privacy Policy (FR-010, FR-012)
 
-- **Decision**: The backend serves the documents as static pages
-  (`/legal/terms`, `/legal/privacy`) and exposes the current version via `GET /legal`. The
+- **Decision**: The backend serves the document as a static page
+  (`/legal/privacy`) and exposes the current version via `GET /legal`. The
   signup request carries the consented version; the backend rejects a version that is not
   current. The version is a configuration value (initially `2026-11-v1`).
 - **Rationale**: one place to update texts; the stored version proves what the user agreed to.
+- **Change (2026-12-04)**: the Terms of Use page was removed, the app has no terms of use yet
+  (constitution 1.5.2). The consent table keeps its name `terms_consent`.
 - **Alternatives considered**: bundling texts in the app (cannot update without a release).
 
 ## R14. Local environment and CI

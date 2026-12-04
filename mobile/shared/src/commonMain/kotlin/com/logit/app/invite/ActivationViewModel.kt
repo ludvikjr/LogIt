@@ -72,7 +72,6 @@ class ActivationViewModel(
 
     private var legal: LegalInfo? = null
 
-    val termsUrl: String? get() = legal?.termsUrl
     val privacyUrl: String? get() = legal?.privacyUrl
 
     init {

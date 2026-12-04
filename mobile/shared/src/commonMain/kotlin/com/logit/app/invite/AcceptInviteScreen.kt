@@ -48,13 +48,13 @@ import org.jetbrains.compose.resources.DrawableResource
  * the derived state of the Clarifications (FR-013): accepting the invite is the consent.
  */
 @Composable
-fun AcceptInviteScreen(coachFirstName: String, onAccept: () -> Unit, onOpenTerms: () -> Unit, onOpenPrivacy: () -> Unit) {
+fun AcceptInviteScreen(coachFirstName: String, onAccept: () -> Unit, onOpenPrivacy: () -> Unit) {
     val colors = LogItTheme.colors
     LogItScreen(
         spacing = 20.dp,
         contentTopPadding = 24.dp,
         footer = {
-            ConsentSentence(onOpenTerms, onOpenPrivacy)
+            ConsentSentence(onOpenPrivacy)
             LogItButton("Accept invite", onAccept)
         },
     ) {
@@ -126,16 +126,14 @@ private fun FeatureCard(icon: DrawableResource, title: String, modifier: Modifie
     }
 }
 
-/** "Accepting the invite, you agree to the Terms of use and Privacy policy" (research R7). */
+/** "By accepting the invite, you agree to the Privacy policy." (research R7). */
 @Composable
-private fun ConsentSentence(onOpenTerms: () -> Unit, onOpenPrivacy: () -> Unit) {
+private fun ConsentSentence(onOpenPrivacy: () -> Unit) {
     val colors = LogItTheme.colors
     val linkStyle = TextLinkStyles(SpanStyle(color = colors.accentPrimary))
     BasicText(
         buildAnnotatedString {
-            append("Accepting the invite, you agree to the ")
-            withLink(LinkAnnotation.Clickable("terms", linkStyle) { onOpenTerms() }) { append("Terms of use") }
-            append(" and ")
+            append("By accepting the invite, you agree to the ")
             withLink(LinkAnnotation.Clickable("privacy", linkStyle) { onOpenPrivacy() }) { append("Privacy policy") }
             append(".")
         },

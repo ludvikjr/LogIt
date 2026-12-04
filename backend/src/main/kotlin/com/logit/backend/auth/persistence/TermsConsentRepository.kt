@@ -9,7 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import java.time.Instant
 import java.util.UUID
 
-/** Append-only consent record (data-model.md `terms_consent`, FR-012). */
+/**
+ * Append-only record of the consent to the Privacy Policy (data-model.md `terms_consent`, FR-012);
+ * the table keeps its name from the time the consent also covered the Terms of Use.
+ */
 @Entity
 @Table(name = "terms_consent")
 class TermsConsent(
