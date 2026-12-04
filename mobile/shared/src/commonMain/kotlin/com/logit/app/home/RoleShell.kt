@@ -1,5 +1,12 @@
 package com.logit.app.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +32,7 @@ import com.logit.app.core.session.AppMode
 import com.logit.app.core.session.SessionManager
 import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.LogItButton
+import com.logit.app.designsystem.components.LogItEasing
 import com.logit.app.designsystem.components.LogItTabBar
 import com.logit.app.designsystem.components.ListSection
 import com.logit.app.designsystem.components.LogItText
@@ -48,6 +56,9 @@ class ProfileViewModel(private val sessions: SessionManager) : ViewModel() {
         viewModelScope.launch { sessions.logout() }
     }
 }
+
+/** Duration of the tab switch. */
+private const val TAB_MS = 220
 
 /**
  * Destination after login for both roles (FR-004): the role's tab bar with the Home header and
@@ -86,15 +97,27 @@ fun RoleShell(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
             )
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (tab) {
-                // A coach in own training switches back in the mode bar; their profile only logs out (003).
-                Tab.Profile -> if (clientMode) ProfileContent(onLogout = profileViewModel::logout) else profileTab()
-                Tab.Clients -> if (coachMode) clientsTab()
-                Tab.Workouts -> if (!coachMode) workoutsTab()
-                Tab.Progress -> progressTab()
-                else -> HomeContent(user.firstName) {
-                    if (coachMode) coachHome() else planHome()
+        // Switching tabs cross-fades the content with a short shift towards the chosen tab.
+        AnimatedContent(
+            tab,
+            Modifier.weight(1f).fillMaxWidth(),
+            transitionSpec = {
+                val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                (fadeIn(tween(TAB_MS, delayMillis = TAB_MS / 4)) + slideInHorizontally(tween(TAB_MS + 60, easing = LogItEasing)) { direction * it / 14 })
+                    .togetherWith(fadeOut(tween(TAB_MS / 2)) + slideOutHorizontally(tween(TAB_MS, easing = LogItEasing)) { -direction * it / 14 })
+            },
+            label = "tab",
+        ) { shown ->
+            Box(Modifier.fillMaxSize()) {
+                when (shown) {
+                    // A coach in own training switches back in the mode bar; their profile only logs out (003).
+                    Tab.Profile -> if (clientMode) ProfileContent(onLogout = profileViewModel::logout) else profileTab()
+                    Tab.Clients -> if (coachMode) clientsTab()
+                    Tab.Workouts -> if (!coachMode) workoutsTab()
+                    Tab.Progress -> progressTab()
+                    else -> HomeContent(user.firstName) {
+                        if (coachMode) coachHome() else planHome()
+                    }
                 }
             }
         }
