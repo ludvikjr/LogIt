@@ -275,6 +275,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Export results – all clients | 407:15999 | UC07 (1a) |
 | Coach – Export results – nothing to export | 407:16107 | UC07 (6a) |
 | Coach – Export results – file not created | 407:16247 | UC07 (6a) |
+| Coach – Export results – creating the file | 418:15993 | UC07 (6) |
 | Coach – Export results – exported | 415:15884 | UC07 (7) |
 
 ### Profile
