@@ -33,7 +33,7 @@ icon). Builds on 001–010.
 
 | UC | Scenario | Story | Requirements |
 |----|----------|-------|--------------|
-| UC07 | Main success scenario 1–7 – export of one client from the client detail | US1 | FR-001 – FR-010, FR-015, FR-016 |
+| UC07 | Main success scenario 1–7 – export of one client from the client detail | US1 | FR-001 – FR-010, FR-015 – FR-017 |
 | UC07 | 1a – export of all clients from the profile or the Progress tab | US2 | FR-011, FR-012 |
 | UC07 | 3a – custom range | US1 | FR-004 |
 | UC07 | 6a – no log entries in the period or the file cannot be created | US1, US2 | FR-013 |
@@ -53,7 +53,7 @@ fulfil them.
 
 | Requirement | Summary | Covered by |
 |-------------|---------|------------|
-| FP14 | Export of results to a file | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-015, FR-016, SC-002, SC-003 |
+| FP14 | Export of results to a file | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-015, FR-016, FR-017, SC-002, SC-003 |
 | NP02 | Access only to own data / own clients, checked on the server | FR-014 |
 | NP09 | Videos only for the client and coach, time-limited links | FR-015, SC-004 |
 
@@ -198,6 +198,9 @@ export is enough on its own.
   button and the button MUST change to "Done", which closes the sheet; changing any
   setting returns the sheet to the export button. Closing the share menu without a choice MUST
   leave the sheet unchanged.
+- **FR-017**: While the file is being created, the sheet MUST be dimmed with the loading indicator
+  in its middle and MUST NOT accept any change; the dimming disappears when the share menu opens or
+  the 6a message is shown.
 
 ### Key Entities
 
@@ -220,6 +223,7 @@ export is enough on its own.
 | All clients | 407:15999 | US2 | users icon, "All clients", "{n} clients · {m} workouts logged"; "Current block": "Each client's current block"; "All blocks": "Since {Month Year} · {n} blocks" |
 | Nothing to export | 407:16107 | US1, US2 | "No workouts logged in this period." above the export button |
 | File not created | 407:16247 | US1, US2 | "Can't create the file. Check your connection and try again." above the export button |
+| Creating the file | 418:15993 | US1, US2 | the sheet dimmed (`bg/hero` at 35 %) with the loading indicator on a `bg/surface` tile in the middle; the button shows "…" (FR-017) |
 | Results exported | 415:15884 | US1, US2 | check icon and "Results exported: {file name}" on the soft accent background above the button; "Done"; the share note is hidden (FR-016) |
 
 **Figma components used**: Sheet header, Radio list rows, Switch rows, Format cards, Button
