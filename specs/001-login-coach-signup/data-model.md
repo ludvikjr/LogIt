@@ -45,7 +45,8 @@ A person with access to the app (spec: "User account").
 
 ### terms_consent
 
-When and to which version of the Terms of Use and Privacy Policy the user consented (FR-012).
+When and to which version of the Privacy Policy the user consented (FR-012). The table keeps its
+original name from the time the consent also covered the Terms of Use.
 Append-only.
 
 | Column | Type | Rules |

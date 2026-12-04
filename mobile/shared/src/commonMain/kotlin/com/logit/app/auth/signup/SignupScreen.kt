@@ -133,7 +133,6 @@ fun SignupScreen(
             ConsentCheckbox(
                 checked = state.consent,
                 onCheckedChange = viewModel::onConsentChange,
-                onOpenTerms = { viewModel.termsUrl?.let(uriHandler::openUri) },
                 onOpenPrivacy = { viewModel.privacyUrl?.let(uriHandler::openUri) },
                 isError = state.consentError != null,
                 required = true,

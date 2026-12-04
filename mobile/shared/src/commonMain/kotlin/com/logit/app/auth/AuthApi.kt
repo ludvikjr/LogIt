@@ -39,7 +39,7 @@ data class SignupRequest(
 }
 
 @Serializable
-data class LegalInfo(val version: String, val termsUrl: String, val privacyUrl: String)
+data class LegalInfo(val version: String, val privacyUrl: String)
 
 @Serializable
 data class EmailResponse(val email: String)

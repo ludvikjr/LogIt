@@ -15,8 +15,8 @@ object AuthMessages {
     const val EMAIL_TAKEN = "An account with this email already exists."
     const val NAME_REQUIRED = "This field is required."
     const val NAME_TOO_LONG = "Use at most 100 characters."
-    const val CONSENT_REQUIRED = "Agree to the Terms of use and Privacy policy to continue."
-    const val CONSENT_OUTDATED = "The terms were updated. Please review them and agree again."
+    const val CONSENT_REQUIRED = "Agree to the Privacy policy to continue."
+    const val CONSENT_OUTDATED = "The Privacy policy was updated. Please review it and agree again."
     const val SOMETHING_WENT_WRONG = "Something went wrong. Please try again."
     const val OWN_TRAINING_FAILED = "Can't turn on your own training. Check your connection and try again."
 

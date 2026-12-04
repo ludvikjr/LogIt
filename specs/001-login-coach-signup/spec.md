@@ -12,6 +12,10 @@
 
 ## Clarifications
 
+### Session 2026-12-04
+
+- Q: Does the coach consent to the Terms of Use? → A: No. The app has no Terms of Use yet, so the consent covers only the Privacy Policy (the processing of personal data); constitution 1.5.2.
+
 ### Session 2026-11-23
 
 - Q: Does logout belong to this feature, given that it is in neither UC10 nor UC11? → A: Yes; UC10 is extended with alternative flow 5a – Logout.
@@ -68,7 +72,7 @@ fulfil them.
 
 ### User Story 1 - Coach Creates an Account (Priority: P1)
 
-A coach who does not use the app yet selects coach account creation on the login screen. They fill in their first name, last name, email and password, consent to the Terms of Use and Privacy Policy and create the account. Optionally, they turn on the option that they also train themselves. After the account is created, they are logged in and see a confirmation offering first steps.
+A coach who does not use the app yet selects coach account creation on the login screen. They fill in their first name, last name, email and password, consent to the Privacy Policy and create the account. Optionally, they turn on the option that they also train themselves. After the account is created, they are logged in and see a confirmation offering first steps.
 
 **Why this priority**: The coach is the only user who can create an account on their own. Without the coach, no client or plan can exist, so all other features depend on this story.
 
@@ -167,7 +171,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
 
 **Coach Account Creation (UC11)**
 
-- **FR-010**: The signup form MUST contain first name, last name, email, password, the own training option and consent to the Terms of Use and Privacy Policy with links to both documents.
+- **FR-010**: The signup form MUST contain first name, last name, email, password, the own training option and consent to the Privacy Policy with a link to it.
 - **FR-011**: While the password is being typed, the system MUST continuously display its strength on four levels and advice on how to make the password stronger:
   - *Weak*: a password shorter than 8 characters or a password from the list of the most common passwords. Such a password MUST NOT be possible to save.
   - *Fair*: 8–11 characters.
@@ -175,7 +179,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
   - *Strong*: 15 or more characters.
 - **FR-011a**: The password rules MUST comply with OWASP ASVS 5.0, level L1: a minimum length of 8 characters, an allowed length of at least 64 characters, a check against a list of at least 3,000 of the most common passwords, no mandatory character types (uppercase letters, digits, symbols) and the ability to paste the password so that a password manager can be used. The rules apply wherever a password is set: during coach signup, client account activation (UC01) and password reset.
 - **FR-011b**: The "Create account" button MUST stay disabled until the first name and last name are filled in, the email has a valid format, the password meets the rules (FR-011a) and the consent is checked (UC11 5b). Required fields (first name, last name, email, password, consent) MUST be marked with an asterisk. An email with an invalid format MUST be pointed out at the email field as soon as the user leaves the field; the error disappears while the user edits the email again. The backend validates the same rules independently.
-- **FR-012**: The system MUST NOT allow an account to be created without the consent being checked and MUST store with the account when and to which version of the terms and policy the user consented.
+- **FR-012**: The system MUST NOT allow an account to be created without the consent being checked and MUST store with the account when and to which version of the Privacy Policy the user consented.
 - **FR-013**: The system MUST verify that the email has a valid format and that no account (coach or client) exists for it. Otherwise, it MUST display an error at the email field and not create the account.
 - **FR-014**: When signup fails, the filled-in first name, last name, email, own training option and consent MUST remain in the form.
 - **FR-015**: Self-service signup MUST create only a coach account. A client account MUST NOT be created this way.
@@ -204,7 +208,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
 ### Key Entities
 
 - **User account**: a person with access to the app. Email (unique), password (only in unreadable form), first name, last name, role (coach or client), coach, creation date. For a client, the coach is the coach they train with; a coach who turned on own training is their own coach.
-- **Consent to terms**: when and to which version of the Terms of Use and Privacy Policy the user consented.
+- **Consent to the Privacy Policy**: when and to which version of the Privacy Policy the user consented.
 - **Email record**: a record of an email sent by the system. Recipient, type, account, time of request and sending, result. Contains no link or message content.
 - **Token**: a secret issued to an account, either a device login or a password reset link. It has a type, a validity period and a state (valid, used, revoked). A device login ends on logout or expiration; a password reset link is single use.
 
@@ -247,5 +251,5 @@ A logged-in coach or client logs out in their profile and the app returns to the
 - The login expires after 30 days of inactivity, after which the user logs in again, which is common practice for mobile apps.
 - The password rules and strength levels are based on OWASP ASVS 5.0 (level L1), against which the security of login will be assessed. Password strength is therefore determined by length, not by mandatory character types. The list of the most common passwords is part of the app and does not require an external service.
 - The password reset link is valid for 1 hour, which is common practice.
-- The texts of the Terms of Use and Privacy Policy will be provided by the author of the thesis. The feature only ensures that they are displayed and that consent is recorded.
+- The text of the Privacy Policy will be provided by the author of the thesis. The feature only ensures that it is displayed and that consent is recorded. The app has no Terms of Use yet.
 - Sending emails will be handled by an email delivery service, which will be determined in the plan.

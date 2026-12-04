@@ -138,7 +138,7 @@ fun OwnTrainingCard(title: String, description: String, checked: Boolean, onChec
 }
 
 /**
- * Consent checkbox with links to the Terms of Use and Privacy Policy (Figma 180:11918, FR-010).
+ * Consent checkbox with the link to the Privacy Policy (Figma 180:11918, FR-010).
  * [isError] marks a missing consent after a submit attempt (UC11 5b); [required] adds the asterisk
  * used for required fields.
  */
@@ -146,7 +146,6 @@ fun OwnTrainingCard(title: String, description: String, checked: Boolean, onChec
 fun ConsentCheckbox(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    onOpenTerms: () -> Unit,
     onOpenPrivacy: () -> Unit,
     isError: Boolean = false,
     required: Boolean = false,
@@ -156,8 +155,6 @@ fun ConsentCheckbox(
     val linkStyle = TextLinkStyles(SpanStyle(color = colors.accentPrimary))
     val text = buildAnnotatedString {
         append("I agree to the ")
-        withLink(LinkAnnotation.Clickable("terms", linkStyle) { onOpenTerms() }) { append("Terms of use") }
-        append(" and ")
         withLink(LinkAnnotation.Clickable("privacy", linkStyle) { onOpenPrivacy() }) { append("Privacy policy") }
         if (required) withStyle(SpanStyle(color = colors.statusDanger)) { append(" *") }
     }

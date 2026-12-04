@@ -33,6 +33,5 @@ data class LogItProperties(
 
     data class DevClient(val email: String = "", val password: String = "")
 
-    val termsUrl: String get() = "${publicBaseUrl.trimEnd('/')}/legal/terms"
     val privacyUrl: String get() = "${publicBaseUrl.trimEnd('/')}/legal/privacy"
 }

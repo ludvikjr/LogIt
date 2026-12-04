@@ -63,7 +63,6 @@ class SignupViewModel(private val api: AuthApi, private val sessions: SessionMan
         viewModelScope.launch { (api.legal() as? ApiResult.Success)?.let { legal = it.value } }
     }
 
-    val termsUrl: String? get() = legal?.termsUrl
     val privacyUrl: String? get() = legal?.privacyUrl
 
     fun onFirstNameChange(value: String) = _state.update { it.copy(firstName = value, firstNameError = null) }

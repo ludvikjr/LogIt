@@ -120,8 +120,10 @@ class SignupIntegrationTest : IntegrationTest() {
         mockMvc.get("/api/v1/legal").andExpect {
             status { isOk() }
             jsonPath("$.version") { value(properties.legal.version) }
-            jsonPath("$.termsUrl") { value(properties.termsUrl) }
+            jsonPath("$.privacyUrl") { value(properties.privacyUrl) }
+            jsonPath("$.termsUrl") { doesNotExist() }
         }
-        mockMvc.get("/legal/terms").andExpect { status { isOk() } }
+        mockMvc.get("/legal/privacy").andExpect { status { isOk() } }
+        mockMvc.get("/legal/terms").andExpect { status { isNotFound() } }
     }
 }

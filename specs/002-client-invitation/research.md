@@ -79,8 +79,8 @@ recorded here.
 
 ## R7. Consent of the client (Clarifications, FR-013)
 
-- **Decision**: The accept screen shows "Accepting the invite, you agree to the Terms of use and
-  Privacy policy" with links from `GET /legal`; the activation request carries the consent version
+- **Decision**: The accept screen shows "By accepting the invite, you agree to the Privacy policy"
+  with the link from `GET /legal` (the Terms of Use were removed on 2026-12-04); the activation request carries the consent version
   and the backend stores it in `terms_consent`, rejecting an outdated version like signup does.
 
 ## R8. Invite email
