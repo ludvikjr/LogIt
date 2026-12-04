@@ -33,7 +33,7 @@ icon). Builds on 001–010.
 
 | UC | Scenario | Story | Requirements |
 |----|----------|-------|--------------|
-| UC07 | Main success scenario 1–6 – export of one client from the client detail | US1 | FR-001 – FR-010, FR-015 |
+| UC07 | Main success scenario 1–7 – export of one client from the client detail | US1 | FR-001 – FR-010, FR-015 – FR-017 |
 | UC07 | 1a – export of all clients from the profile or the Progress tab | US2 | FR-011, FR-012 |
 | UC07 | 3a – custom range | US1 | FR-004 |
 | UC07 | 6a – no log entries in the period or the file cannot be created | US1, US2 | FR-013 |
@@ -80,6 +80,10 @@ as XLSX and all blocks as CSV and open both files in a spreadsheet editor.
 8. **Given** no logged workout in the selected period, **When** the coach exports, **Then** the sheet
    says that there is nothing to export in the period and the coach can change the settings or
    close the sheet (UC07 6a).
+9. **Given** the share menu, **When** the coach sends or saves the file, **Then** the sheet says
+   "Results exported: {file name}" and the button changes to "Done", which closes the sheet;
+   when the coach closes the share menu without choosing anything, the sheet stays as it was
+   (UC07 6).
 
 ---
 
@@ -177,6 +181,14 @@ export is enough on its own.
   HTTPS app link per video; opening it MUST open that video in the app (the coach's video review of
   `010`, or the client's reviewed video) and only after login as the coach or the client of the
   video; the link MUST NOT contain a playback token and MUST NOT play the video outside the app.
+- **FR-016**: When the share menu reports that the coach sent or saved the file (iOS: the activity
+  completed; Android: a target was chosen), the sheet MUST show "Results exported: {file name}" above the
+  button and the button MUST change to "Done", which closes the sheet; changing any
+  setting returns the sheet to the export button. Closing the share menu without a choice MUST
+  leave the sheet unchanged.
+- **FR-017**: While the file is being created, the sheet MUST be dimmed with the loading indicator
+  in its middle and MUST NOT accept any change; the dimming disappears when the share menu opens or
+  the 6a message is shown.
 
 ### Key Entities
 
@@ -199,6 +211,8 @@ export is enough on its own.
 | All clients | 407:15999 | US2 | users icon, "All clients", "{n} clients · {m} workouts logged"; "Current block": "Each client's current block"; "All blocks": "Since {Month Year} · {n} blocks" |
 | Nothing to export | 407:16107 | US1, US2 | "No workouts logged in this period." above the export button |
 | File not created | 407:16247 | US1, US2 | "Can't create the file. Check your connection and try again." above the export button |
+| Creating the file | 418:15993 | US1, US2 | the sheet dimmed (`bg/hero` at 35 %) with the loading indicator on a `bg/surface` tile in the middle; the button shows "…" (FR-017) |
+| Results exported | 415:15884 | US1, US2 | check icon and "Results exported: {file name}" on the soft accent background above the button; "Done"; the share note is hidden (FR-016) |
 
 **Figma components used**: Sheet header, Radio list rows, Switch rows, Format cards, Button
 (Primary with icon), Avatar, icons `icon/table` (XLSX card), `icon/chart` (CSV card),

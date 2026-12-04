@@ -84,7 +84,7 @@ import com.logit.app.resources.ic_trash_24
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * "New workout" / "Edit workout" (Figma 153:11462, 259:12579, 270:12954, 334:13445, 334:13884):
+ * "New workout" / "Edit workout" (Figma 153:11462, 259:12579, 270:12954, 334:13445, 415:16007):
  * the workout name, the exercises with their prescription, supersets with rounds and "Unlink",
  * "Link as superset" between exercises and "Add exercise" (FR-014 – FR-024, FR-033, FR-034).
  */

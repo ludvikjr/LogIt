@@ -1,5 +1,8 @@
 package com.logit.app
 
+import com.logit.app.designsystem.components.LogItSheet
+import com.logit.app.designsystem.components.LoadingGate
+import com.logit.app.designsystem.components.LoadingIndicator
 import com.logit.app.resources.Res
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
@@ -316,18 +319,25 @@ fun App(container: AppContainer) {
                             )
                         },
                         coachHome = {
-                            // 009 FR-013: the hero above the clients that need attention (Figma 148:10671).
-                            AttentionHero(clients)
-                            NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
-                            InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
-                            // 007 FR-027: below "Needs attention" (Figma 148:10660).
-                            ReviewCard(viewModel { ReviewCardViewModel(container.feedbackApi) }, onOpenInbox = { nav.navigate(Route.FeedbackInbox) })
-                            // 008 FR-021: recent activity below the review card (Figma 148:10660).
-                            RecentActivityCard(
-                                viewModel(key = "activity-home") { ActivityFeedViewModel(container.progressApi, HOME_ACTIVITY) },
-                                onOpenAll = { nav.navigate(Route.Activity) },
-                                onOpenItem = { nav.navigate(if (it.hasReview) Route.WorkoutReview(it.logId) else Route.LogSummary(it.logId, coach = true)) },
-                            )
+                            val review = viewModel { ReviewCardViewModel(container.feedbackApi) }
+                            val feed = viewModel(key = "activity-home") { ActivityFeedViewModel(container.progressApi, HOME_ACTIVITY) }
+                            val reviewLoading = review.state.collectAsStateWithLifecycle().value.loading
+                            val feedLoading = feed.state.collectAsStateWithLifecycle().value.loading
+                            // The sections load on their own and appear together once all of them are loaded.
+                            LoadingGate(ready = !clientsState.loading && !reviewLoading && !feedLoading) {
+                                // 009 FR-013: the hero above the clients that need attention (Figma 148:10671).
+                                AttentionHero(clients)
+                                NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
+                                InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
+                                // 007 FR-027: below "Needs attention" (Figma 148:10660).
+                                ReviewCard(review, onOpenInbox = { nav.navigate(Route.FeedbackInbox) })
+                                // 008 FR-021: recent activity below the review card (Figma 148:10660).
+                                RecentActivityCard(
+                                    feed,
+                                    onOpenAll = { nav.navigate(Route.Activity) },
+                                    onOpenItem = { nav.navigate(if (it.hasReview) Route.WorkoutReview(it.logId) else Route.LogSummary(it.logId, coach = true)) },
+                                )
+                            }
                         },
                         planHome = {
                             PlanHome(
@@ -516,7 +526,7 @@ fun App(container: AppContainer) {
                 }
                 LogItScreen {
                     LogItTopBar("", onBack = { nav.popBackStack() })
-                    if (failed) LoadError(LogTexts.LOG_FAILED) { failed = false }
+                    if (failed) LoadError(LogTexts.LOG_FAILED) { failed = false } else LoadingIndicator()
                 }
             }
             composable<Route.LogSummary> { entry ->
@@ -612,6 +622,10 @@ fun App(container: AppContainer) {
                 LaunchedEffect(Unit) { detailVm.refresh() }
                 val detailState by detailVm.state.collectAsStateWithLifecycle()
                 val d = detailState.detail
+                if (d == null || d.plan.latestBlock == null) {
+                    // Until the client is loaded (or while moving on to an empty block) the sheet shows the indicator.
+                    if (!detailState.failed) LogItSheet(title = "New block", onClose = { nav.popBackStack() }) { LoadingIndicator() }
+                }
                 if (d != null && d.plan.latestBlock == null) {
                     LaunchedEffect(Unit) { nav.navigate(Route.BlockFlow(clientId)) { popUpTo<Route.NewBlock> { inclusive = true } } }
                 } else if (d != null) {

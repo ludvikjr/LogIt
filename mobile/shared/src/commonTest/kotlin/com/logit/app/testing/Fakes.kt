@@ -266,5 +266,8 @@ class FakeExportApi : com.logit.app.export.ExportApi {
 
 class FakeFileSharer(var result: Boolean = true) : com.logit.app.export.FileSharer {
     val shared = mutableListOf<Pair<String, String>>()
-    override suspend fun share(fileName: String, mimeType: String, bytes: ByteArray) = result.also { shared += fileName to mimeType }
+    /** The callback of the last share; call it to simulate the coach sending or saving the file. */
+    var onShared: (() -> Unit)? = null
+    override suspend fun share(fileName: String, mimeType: String, bytes: ByteArray, onShared: () -> Unit) =
+        result.also { shared += fileName to mimeType; this.onShared = onShared }
 }

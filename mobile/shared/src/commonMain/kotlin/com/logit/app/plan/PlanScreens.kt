@@ -1,5 +1,7 @@
 package com.logit.app.plan
 
+import com.logit.app.designsystem.components.LoadingGate
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,21 +67,27 @@ fun PlanHome(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
+    val activityLoading = activity?.state?.collectAsStateWithLifecycle()?.value?.loading ?: false
     val plan = state.value
-    if (plan == null) {
-        if (state.failed) LoadError(PlanTexts.PLAN_FAILED, viewModel::refresh)
+    if (plan == null && state.failed) {
+        LoadError(PlanTexts.PLAN_FAILED, viewModel::refresh)
         return
     }
-    if (state.failed) FieldMessage(PlanTexts.PLAN_FAILED, isError = true)
-    val current = plan.currentBlock
-    val next = plan.nextBlock
-    when {
-        current != null -> ThisWeekCard(current, plan.today, onOpenWorkout)
-        next != null -> NextBlockHero(next) { onOpenBlock(next.id) }
-        clientMode -> OwnPlanCard()
-        else -> PlanHeroCard("Your plan", PlanTexts.NO_BLOCK_TITLE, PlanTexts.NO_BLOCK_TEXT)
+    // The plan and the recent activity load together and appear at once.
+    LoadingGate(ready = plan != null && !activityLoading) {
+        if (plan != null) {
+            if (state.failed) FieldMessage(PlanTexts.PLAN_FAILED, isError = true)
+            val current = plan.currentBlock
+            val next = plan.nextBlock
+            when {
+                current != null -> ThisWeekCard(current, plan.today, onOpenWorkout)
+                next != null -> NextBlockHero(next) { onOpenBlock(next.id) }
+                clientMode -> OwnPlanCard()
+                else -> PlanHeroCard("Your plan", PlanTexts.NO_BLOCK_TITLE, PlanTexts.NO_BLOCK_TEXT)
+            }
+        }
+        activity?.let { RecentActivity(it, onOpenLog, onOpenFeedback) }
     }
-    activity?.let { RecentActivity(it, onOpenLog, onOpenFeedback) }
 }
 
 @Composable
@@ -107,7 +115,7 @@ fun WorkoutsTab(viewModel: PlanViewModel, clientMode: Boolean, onOpenBlock: (Str
         }
         val plan = state.value
         if (plan == null) {
-            if (state.failed) LoadError(PlanTexts.PLAN_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(PlanTexts.PLAN_FAILED, viewModel::refresh) else LoadingIndicator()
             return@Column
         }
         if (state.failed) FieldMessage(PlanTexts.PLAN_FAILED, isError = true)
@@ -146,7 +154,7 @@ fun ClientBlockScreen(
     LogItScreen(spacing = 18.dp) {
         LogItTopBar(block?.name.orEmpty(), onBack)
         if (block == null) {
-            if (state.failed) LoadError(PlanTexts.PLAN_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(PlanTexts.PLAN_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItScreen
         }
         if (state.failed) FieldMessage(PlanTexts.PLAN_FAILED, isError = true)
@@ -220,7 +228,7 @@ fun WorkoutPreviewScreen(
     ) {
         LogItTopBar(workout?.name.orEmpty(), onBack)
         if (workout == null) {
-            if (state.failed) LoadError(PlanTexts.WORKOUT_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(PlanTexts.WORKOUT_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItScreen
         }
         PreviewHero(workout)

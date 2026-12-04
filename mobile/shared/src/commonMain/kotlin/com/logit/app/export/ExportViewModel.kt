@@ -18,11 +18,14 @@ data class ExportState(
     val exporting: Boolean = false,
     /** "No workouts logged in this period." or "Can't create the file. …" above the button (FR-013). */
     val message: String? = null,
+    /** Name of the file the coach sent or saved from the share menu (FR-016); null until then. */
+    val exported: String? = null,
 )
 
 /**
  * The export sheet (011 US1, US2): loads the header, keeps the choices, creates the file and hands
- * it to the share menu. A failed export keeps the settings; the button tries again (FR-013).
+ * it to the share menu. A failed export keeps the settings; the button tries again (FR-013). When
+ * the share menu reports the file was sent or saved, the sheet confirms it (FR-016).
  */
 class ExportViewModel(
     private val api: ExportApi,
@@ -71,12 +74,15 @@ class ExportViewModel(
         val current = _state.value
         val choices = current.choices ?: return
         if (current.exporting || !ExportRules.canExport(choices)) return
-        _state.update { it.copy(exporting = true, message = null) }
+        _state.update { it.copy(exporting = true, message = null, exported = null) }
         viewModelScope.launch {
             val message = when (val result = api.file(ExportRules.request(clientId, choices))) {
                 is ApiResult.Success -> {
                     val file = result.value
-                    if (sharer.share(file.fileName, file.format.mimeType, file.bytes)) null else ExportRules.EXPORT_FAILED
+                    val opened = sharer.share(file.fileName, file.format.mimeType, file.bytes) {
+                        _state.update { it.copy(exported = file.fileName) }
+                    }
+                    if (opened) null else ExportRules.EXPORT_FAILED
                 }
                 is ApiResult.Failure -> if (result.code == NOTHING_TO_EXPORT) ExportRules.NOTHING_TO_EXPORT else ExportRules.EXPORT_FAILED
                 ApiResult.NetworkError -> ExportRules.EXPORT_FAILED
@@ -86,7 +92,7 @@ class ExportViewModel(
     }
 
     private fun change(transform: (ExportChoices) -> ExportChoices) {
-        _state.update { s -> s.choices?.let { s.copy(choices = transform(it), message = null) } ?: s }
+        _state.update { s -> s.choices?.let { s.copy(choices = transform(it), message = null, exported = null) } ?: s }
     }
 
     private companion object {

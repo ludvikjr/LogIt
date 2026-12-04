@@ -1,5 +1,6 @@
 package com.logit.app.feedback
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -105,7 +106,7 @@ fun FeedbackInboxScreen(viewModel: FeedbackInboxViewModel, onBack: () -> Unit, o
             viewModel::select,
         )
         if (waiting == null || reviewed == null) {
-            if (state.failed) LoadError(FeedbackTexts.LOAD_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(FeedbackTexts.LOAD_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItScreen
         }
         if (state.tab == 0) {
@@ -245,7 +246,7 @@ fun WorkoutReviewScreen(
     LogItScreen(spacing = 18.dp, footer = footer) {
         LogItTopBar("Workout review", onBack)
         if (review == null) {
-            if (state.loadFailed) LoadError(FeedbackTexts.REVIEW_FAILED, viewModel::refresh)
+            if (state.loadFailed) LoadError(FeedbackTexts.REVIEW_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItScreen
         }
         if (state.alreadyReviewed) InfoNote(FeedbackTexts.ALREADY_REVIEWED, icon = Res.drawable.ic_alert_18)
@@ -428,7 +429,7 @@ fun CoachFeedbackScreen(
         LogItTopBar("Feedback", onBack)
         val data = state.value
         if (data == null) {
-            if (state.failed) LoadError(FeedbackTexts.FEEDBACK_LOAD_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(FeedbackTexts.FEEDBACK_LOAD_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItScreen
         }
         val zone = TimeZone.currentSystemDefault()

@@ -90,7 +90,7 @@ Source: Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2". Fetch each no
 | New block (empty) / Edit block / New block (copied) | 153:11358, 153:11525, 153:11194 | `BlockFormScreen` (modes New, Edit, Copy) / `Route.BlockFlow` graph | new |
 | New block – missing data | 333:13654 | `BlockFormScreen` error state | new |
 | Add workout / Workout builder | 153:11462, 259:12579, 270:12954, 334:13445 | `WorkoutEditorScreen` | new |
-| Workout builder – superset mismatch | 334:13884 | `WorkoutEditorScreen` error state | new |
+| Workout builder – superset mismatch | 415:16007 | `WorkoutEditorScreen` error state | new |
 | Add exercise, search results, no results | 149:11073, 149:11107, 334:14315 | `ExercisePickerSheet` (mode Add) | new |
 | Exercise filters | 225:12527 | `ExerciseFilterSheet` | new |
 | Replace exercise | 255:12569 | `ExercisePickerSheet` (mode Replace) | new |
