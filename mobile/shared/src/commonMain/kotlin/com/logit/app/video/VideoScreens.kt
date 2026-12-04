@@ -1,5 +1,6 @@
 package com.logit.app.video
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -204,7 +205,7 @@ fun VideoReviewScreen(viewModel: VideoReviewViewModel, api: VideoApi, coachIniti
     LogItScreen(spacing = 16.dp, footer = footer) {
         LogItTopBar(exercise?.exerciseName.orEmpty(), onBack)
         if (review == null || exercise == null || video == null) {
-            if (state.failed) LoadError("Can't load the video. Check your connection and try again.", viewModel::refresh)
+            if (state.failed) LoadError("Can't load the video. Check your connection and try again.", viewModel::refresh) else LoadingIndicator()
             return@LogItScreen
         }
         val set = exercise.sets.firstOrNull { it.number == video.setNumber }

@@ -1,5 +1,6 @@
 package com.logit.app.block
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import com.logit.app.resources.ic_upload_20
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -105,7 +106,10 @@ fun ClientDetailScreen(
     LogItScreen(spacing = 16.dp) {
         LogItTopBar("Client", onBack)
         if (state.failed) FieldMessage(BlockTexts.CLIENT_FAILED, isError = true)
-        if (detail == null) return@LogItScreen
+        if (detail == null) {
+            if (!state.failed) LoadingIndicator()
+            return@LogItScreen
+        }
         val plan = detail.plan
         val current = plan.currentBlock
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

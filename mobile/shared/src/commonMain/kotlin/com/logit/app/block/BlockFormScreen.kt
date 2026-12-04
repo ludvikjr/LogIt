@@ -1,5 +1,6 @@
 package com.logit.app.block
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -119,7 +120,10 @@ fun BlockFormScreen(
             FieldMessage(BlockTexts.LOAD_FAILED, isError = true)
             LogItButton("Try again", viewModel::load, style = ButtonStyle.Secondary)
         }
-        if (draft == null) return@LogItScreen
+        if (draft == null) {
+            if (!state.loadFailed) LoadingIndicator()
+            return@LogItScreen
+        }
         val errors = state.errors
 
         draft.copiedFrom?.let { InfoBanner("Copied from $it. Change anything before creating the block.", Res.drawable.ic_copy_18) }

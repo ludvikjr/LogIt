@@ -20,6 +20,7 @@ Figma, update this file and put the frame into the matching nested section.
 | Exercise – collapsed | 263:13383 | To do, In progress, Done |
 | Alternate toggle | 264:13341 | exercise alternation toggle – deferred, not used in the current design (see TBD) |
 | Check-in summary | 324:17227 | answers of the pre-workout check-in on a completed workout (sleep, pain, other factors) |
+| Loading indicator | 417:15993 | `accent/primary` arc on an `accent/primary-soft` track, shown while a screen or section loads |
 
 Design tokens: `accent/primary`, `accent/secondary`, `accent/tertiary` (+ `*-soft`), `status/warning`,
 `status/danger` (+ soft), `text/primary|secondary|tertiary`, `bg/canvas|surface|inset|hero`;

@@ -1,5 +1,6 @@
 package com.logit.app.progress
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import com.logit.app.resources.ic_upload_20
 import com.logit.app.designsystem.components.RoundIconButton
 import androidx.compose.foundation.background
@@ -126,7 +127,7 @@ fun ProgressScreen(viewModel: ClientProgressViewModel, onOpenBlock: (String) -> 
     TabColumn {
         TabHeading(progress?.since?.let { HistoryRules.since(it) } ?: "Your results", "Progress")
         if (progress == null) {
-            if (state.failed) LoadError(ProgressTexts.LOAD_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(ProgressTexts.LOAD_FAILED, viewModel::refresh) else LoadingIndicator()
             return@TabColumn
         }
         if (progress.blocks.isEmpty()) {
@@ -220,7 +221,7 @@ fun CoachProgressScreen(viewModel: CoachProgressViewModel, onOpenClient: (String
             RoundIconButton(Res.drawable.ic_upload_20, onClick = onExport)
         }
         if (p == null) {
-            if (state.failed) LoadError(ProgressTexts.LOAD_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(ProgressTexts.LOAD_FAILED, viewModel::refresh) else LoadingIndicator()
             return@TabColumn
         }
         if (p.planned == 0) {
@@ -418,7 +419,7 @@ fun AllActivityScreen(viewModel: ActivityFeedViewModel, onBack: () -> Unit, onOp
         LogItTopBar("Activity", onBack)
         val activity = state.value
         if (activity == null) {
-            if (state.failed) LoadError(ProgressTexts.LOAD_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(ProgressTexts.LOAD_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItScreen
         }
         val today = today()

@@ -1,5 +1,6 @@
 package com.logit.app.block
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -173,6 +174,8 @@ fun ExercisePickerContent(
             if (ui.libraryFailed) {
                 FieldMessage(BlockTexts.LIBRARY_FAILED, isError = true)
                 LogItButton("Try again", onRetry, style = ButtonStyle.Secondary)
+            } else {
+                LoadingIndicator()
             }
             footer?.invoke()
             return@LogItSheet

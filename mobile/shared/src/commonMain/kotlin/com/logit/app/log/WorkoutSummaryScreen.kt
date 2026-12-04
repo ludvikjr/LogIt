@@ -1,5 +1,6 @@
 package com.logit.app.log
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +88,7 @@ fun WorkoutSummaryScreen(
     val log = state.value
     LogItScreen(spacing = 16.dp, contentTopPadding = 12.dp, footer = { LogItButton("Done", onDone) }) {
         if (log == null) {
-            if (state.failed) LoadError(LogTexts.LOG_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(LogTexts.LOG_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItScreen
         }
         val s = WorkoutSummaryRules.summary(log)
