@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: LogIt – client details (012)
+  version: 1.0.0
+  description: >
+    Changes to existing responses only. `details` is added to the client's profile (009
+    contracts/profile-api.yaml) and to the coach's client detail (004 contracts/blocks-api.yaml).
+paths:
+  /api/v1/me/profile:
+    get:
+      summary: The client's profile with their details (FR-001 – FR-004)
+      responses:
+        '200':
+          description: ClientProfile from 009 with `details`.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    description: ClientProfile of 009
+                  - type: object
+                    properties:
+                      details: { $ref: '#/components/schemas/ClientDetails' }
+  /api/v1/coach/clients/{clientId}:
+    get:
+      summary: The client detail with the client's details (FR-005 – FR-008)
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: ClientDetail from 004 with `details`.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    description: ClientDetail of 004
+                  - type: object
+                    properties:
+                      details: { $ref: '#/components/schemas/ClientDetails' }
+        '404':
+          description: Not a client of the coach's active collaboration (unchanged, 004).
+components:
+  schemas:
+    ClientDetails:
+      type: object
+      nullable: true
+      description: Null for the coach's own training (no activation details).
+      required: [email, dateOfBirth, heightCm, weightKg, enteredAt]
+      properties:
+        email: { type: string, format: email }
+        dateOfBirth: { type: string, format: date, example: '1996-03-04' }
+        heightCm: { type: integer, example: 182 }
+        weightKg: { type: number, example: 80.5 }
+        phone: { type: string, nullable: true, example: '+420777123456' }
+        enteredAt: { type: string, format: date, example: '2026-07-14' }

@@ -124,8 +124,9 @@ the form.
 - A client whose collaboration ended is no longer the coach's client (`004`): the coach cannot see
   their details anymore.
 - Another coach, or another client, asking for the details is denied (constitution III).
-- The details cannot be loaded (no connection): the client's profile and the client detail keep
-  their other content; the details section or row shows the load error with "Try again".
+- The details come with the profile and the client detail: when those cannot be loaded, their
+  existing load error with "Try again" applies (`009` FR-012, `004`); the sheet "Client details"
+  shows the loading indicator and the same error with "Try again".
 - The block form for the coach's own training shows the "Client" row without details and it is not
   tappable.
 
