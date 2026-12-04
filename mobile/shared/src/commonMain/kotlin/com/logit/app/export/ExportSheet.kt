@@ -1,5 +1,6 @@
 package com.logit.app.export
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -97,7 +98,10 @@ fun ExportSheet(viewModel: ExportViewModel, onClose: () -> Unit) {
         },
     ) {
         if (state.loadFailed) LogItText(ExportRules.LOAD_FAILED, LogItTheme.typography.caption, colors.statusDanger)
-        if (summary == null || choices == null) return@LogItSheet
+        if (summary == null || choices == null) {
+            if (!state.loadFailed) LoadingIndicator()
+            return@LogItSheet
+        }
         val allClients = viewModel.allClients
 
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
