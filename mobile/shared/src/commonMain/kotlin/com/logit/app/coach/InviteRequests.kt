@@ -24,7 +24,7 @@ import com.logit.app.resources.ic_send_14
 /**
  * Invite requests on the coach home (FR-020): the request rows of Figma 148:10660 ("Karel
  * Svoboda · Invite expired · asked for a new link · Resend"). The other rows of that card and
- * the attention hero ([AttentionHero], 009) are separate. Nothing is shown without requests.
+ * the attention hero ([CoachHomeHero], 009) are separate. Nothing is shown without requests.
  */
 @Composable
 fun InviteRequests(viewModel: ClientsViewModel, onResend: (InvitedClient) -> Unit) {

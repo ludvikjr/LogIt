@@ -15,6 +15,10 @@ training and UC10 logging out). The coach profile has no Account section (moved 
 
 ## Clarifications
 
+### Session 2026-12-04
+
+- Q: What does the hero show when nothing needs attention? → A: "All on track" with the number of active clients and the running blocks and pending invites; a coach without active clients gets "Invite your first client" with a button to the invite sheet (FR-014, FR-014a; Figma 419:16021, 419:16202).
+
 ### Session 2026-11-27
 
 - Q: Editing the profile (the pencil button) has no use case – leave it out or extend a use case? → A: Leave it out; the button moved to the TBD page (`deferred.md`).
@@ -35,6 +39,7 @@ and links to functions delivered by other features. It adds no new function of i
 | UC10 | 5a – logout from the profile | US1, US2 | FR-006 |
 | UC01 | Trigger – the coach chooses to invite a new client (also from the profile) | US2 | FR-010 |
 | UC01 | 3a.3 – requests for a new invite on the coach's home screen (counted in the hero) | US3 | FR-013, FR-014 |
+| UC01 | Trigger – inviting the first client from the home screen | US3 | FR-014a |
 | UC02 | Trigger – blocks that have ended or are ending (counted in the hero) | US3 | FR-013, FR-014 |
 
 ### Out of Scope
@@ -60,7 +65,7 @@ fulfil them.
 | Requirement | Summary | Covered by |
 |-------------|---------|------------|
 | FP02 | Inviting a new client | FR-010 |
-| FP03 | Login, features of the user's role, password reset | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-009, FR-012, FR-013 |
+| FP03 | Login, features of the user's role, password reset | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-009, FR-012, FR-013, FR-014, FR-014a, FR-014b |
 | FP15 | Coach's own training | FR-008 |
 | NP02 | Access only to own data / own clients, checked on the server | FR-011 |
 
@@ -125,7 +130,8 @@ training, invite a client and log out.
 ### User Story 3 - The coach sees at a glance what needs attention (Priority: P2)
 
 On the home screen the coach sees a summary above the clients that need attention: how many clients
-need attention and why.
+need attention and why. With nothing to attend to, the hero says that all is on track, and a coach
+without clients is invited to add the first one.
 
 **Why this priority**: the rows of "Needs attention" (`004` FR-040) and the invite requests (`002`
 FR-020) already exist; the summary adds the overview designed for the home screen.
@@ -138,10 +144,15 @@ invite request, open the home screen and check the hero.
 1. **Given** 2 clients whose block has ended, 2 in the last week of their block and 1 invite
    request, **When** the coach opens the home screen, **Then** the hero shows "Needs attention",
    "5 clients" and the chips "2 blocks ended", "2 ending this week" and "1 invite expired".
-2. **Given** nothing that needs attention, **When** the home screen is shown, **Then** the hero is not
-   shown.
+2. **Given** 5 active clients, 4 of them with a running block, 1 pending invite and nothing that
+   needs attention, **When** the home screen is shown, **Then** the hero shows "All on track", "5
+   clients", "Nothing needs your attention right now." and the chips "4 blocks running" and "1 invite
+   pending".
 3. **Given** only 1 client whose block has ended, **When** the home screen is shown, **Then** the hero
    shows "1 client" and only the chip "1 block ended".
+4. **Given** a coach without active clients and without invites, **When** the home screen is shown,
+   **Then** the hero shows "Get started", "Invite your first client", the text and the button "Invite
+   client", which opens the invite sheet (UC01 1).
 
 ### Edge Cases
 
@@ -194,8 +205,18 @@ invite request, open the home screen and check the hero.
   attention" (`004` FR-040) plus the invite requests (`002` FR-020), and the chips "{n} block(s)
   ended", "{n} ending this week" (clients in the last week of their block) and "{n} invite(s)
   expired"; a chip with 0 is not shown.
-- **FR-014**: The hero MUST NOT be shown when nothing needs attention; it is not interactive (the rows
-  below carry the actions).
+- **FR-014**: When nothing needs attention and the coach has at least one active client, the hero
+  MUST show "All on track" with the number of active clients ("{n} client" / "{n} clients"), the check
+  tile, "Nothing needs your attention right now." and the chips "{n} block(s) running" (active
+  clients with a current block) and "{n} invite(s) pending" (invites waiting for activation); a chip
+  with 0 is not shown. The heroes of FR-013 and FR-014 are not interactive (the rows below carry the
+  actions).
+- **FR-014a**: When nothing needs attention and the coach has no active client, the hero MUST show
+  "Get started", "Invite your first client", "Send an invite by email. When your client sets up their
+  account, you can plan their first block." and the button "Invite client", which opens the invite
+  sheet (`002`); with pending invites the text is "{n} invite(s) sent. When a client sets up their
+  account, you can plan their first block." The coach's own training is never counted.
+- **FR-014b**: When the client list cannot be loaded, no hero is shown.
 
 ### Key Entities
 
@@ -211,6 +232,8 @@ invite request, open the home screen and check the hero.
 | Client – Profile | 129:9625 | US1 | "Account", "Profile"; card: avatar, "{first name}", "Client since {Month Year}"; "Coach": avatar, "{coach first name}", "Your coach"; "Training": "Current plan" "{block name}"; "Log out" (destructive) |
 | Coach – Profile | 202:12513 | US2 | "Account", "Profile"; card: avatar, "{full name}", "Coach since {Month Year}", tiles "Clients", "Blocks running", "Reviewed"; "Mode": "Switch to My training", "Your own plan · Week {n} of {N}"; "Coaching": "Invite client"; "Log out" (secondary) |
 | Coach – Home – attention hero | 148:10671 | US3 | "Needs attention", "{n} clients", the alert tile, chips "{n} blocks ended", "{n} ending this week", "{n} invite expired" |
+| Coach – Home – all on track | 419:16021 | US3 | "All on track", "{n} clients", the check tile on `accent/primary`, "Nothing needs your attention right now.", chips "{n} blocks running", "{n} invite pending" (FR-014) |
+| Coach – Home – no clients | 419:16202 | US3 | "Get started", "Invite your first client", the users tile, the text, "Invite client" with the plus icon (FR-014a) |
 | Client – Profile – can't load, Coach – Profile – can't load | 391:17412, 391:17498 | US1, US2 | header, the card with the avatar and the name, "Can't load your profile. Check your connection and try again.", "Try again", "Log out" |
 
 **Figma components used**: Screen heading, Card, List section and rows with icon tiles, Mode switch
