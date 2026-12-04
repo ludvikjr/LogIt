@@ -181,6 +181,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 |-----------|---------|----|
 | Coach – Home | 148:10660 | UC05, UC06 |
 | Coach – Home – nothing to review | 376:17090 | UC05 |
+| Coach – Home – all on track | 419:16021 | 009 (FR-014) |
+| Coach – Home – no clients | 419:16202 | 009 (FR-014a), UC01 |
 | Coach – All activity | 148:10875 | UC05 |
 | Coach – All activity – logged workout | 384:16366 | UC06 (1b) |
 
