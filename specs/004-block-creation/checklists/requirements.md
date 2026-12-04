@@ -32,4 +32,4 @@
 ## Notes
 
 - All UC02 scenarios are mapped in the Use Case Coverage table; exercise alternation (deferred), exercise progress (UC06), logging (UC04) and the client's view (UC03) are out of scope.
-- The three clarifications (exercise library content, own client detail, missing designs) are recorded in the spec; the seven missing states were designed in Figma (333:13264, 333:13415, 333:13654, 334:13445, 334:13884, 334:14315, 334:14425).
+- The three clarifications (exercise library content, own client detail, missing designs) are recorded in the spec; the seven missing states were designed in Figma (333:13264, 333:13415, 333:13654, 334:13445, 415:16007, 334:14315, 334:14425).

@@ -1,5 +1,6 @@
 package com.logit.app.profile
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import com.logit.app.resources.ic_upload_20
 import com.logit.app.designsystem.components.LogItDivider
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +66,8 @@ fun ClientProfileScreen(viewModel: ClientProfileViewModel, firstName: String, on
             }
         } else if (state.failed) {
             LoadError(ProfileTexts.LOAD_FAILED, viewModel::refresh)
+        } else {
+            LoadingIndicator()
         }
         LogItButton("Log out", onLogout, style = ButtonStyle.Destructive, icon = Res.drawable.ic_logout_18)
     }
@@ -104,6 +107,8 @@ fun CoachProfileScreen(
             }
         } else if (state.failed) {
             LoadError(ProfileTexts.LOAD_FAILED, viewModel::refresh)
+        } else {
+            LoadingIndicator()
         }
         LogItButton("Log out", onLogout, style = ButtonStyle.Secondary, icon = Res.drawable.ic_logout_18)
     }

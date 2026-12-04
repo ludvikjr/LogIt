@@ -1,5 +1,6 @@
 package com.logit.app.progress
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -84,7 +85,7 @@ fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, p
             }
         }
         if (p == null) {
-            if (state.failed) LoadError(PROGRESS_FAILED, viewModel::refresh)
+            if (state.failed) LoadError(PROGRESS_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItSheet
         }
         if (p.sessions.isEmpty()) {

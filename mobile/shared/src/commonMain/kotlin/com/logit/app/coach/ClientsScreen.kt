@@ -1,5 +1,6 @@
 package com.logit.app.coach
 
+import com.logit.app.designsystem.components.LoadingIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,6 +98,7 @@ fun ClientsScreen(
 
         if (self != null) OwnTrainingSection(self, state.ownTraining?.plan, onOpenOwn)
         if (state.loadFailed) FieldMessage(CoachMessages.LOAD_FAILED, isError = true)
+        if (state.loading) LoadingIndicator()
         if (state.isEmpty) {
             LogItCard(verticalPadding = 16.dp) {
                 LogItText(CoachMessages.NO_CLIENTS, LogItTheme.typography.body, colors.textSecondary)

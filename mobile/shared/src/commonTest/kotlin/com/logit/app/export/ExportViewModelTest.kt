@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Creating and sharing the file, the 6a states (011 FR-009, FR-013). */
+/** Creating and sharing the file, the 6a states and the confirmation (011 FR-009, FR-013, FR-016). */
 class ExportViewModelTest : MainDispatcherTest() {
     private val today = LocalDate(2026, 12, 2)
 
@@ -26,6 +26,18 @@ class ExportViewModelTest : MainDispatcherTest() {
         assertEquals(listOf("logit-jana.xlsx" to ExportFormat.XLSX.mimeType), sharer.shared)
         assertEquals("c1", api.requests.single().clientId)
         assertNull(vm.state.value.message)
+    }
+
+    @Test
+    fun theExportIsConfirmedOnlyAfterTheShareMenuReportsIt() {
+        val sharer = FakeFileSharer()
+        val vm = vm(sharer = sharer)
+        vm.export()
+        assertNull(vm.state.value.exported)
+        sharer.onShared!!.invoke()
+        assertEquals("logit-jana.xlsx", vm.state.value.exported)
+        vm.selectFormat(ExportFormat.CSV)
+        assertNull(vm.state.value.exported)
     }
 
     @Test

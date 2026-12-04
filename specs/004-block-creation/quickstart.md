@@ -31,7 +31,7 @@ dev client).
 | 8 | US1 | Turn off the connection, create another block, confirm | Error, everything stays in the form; with the connection on, retry saves it |
 | 9 | US2 | In a workout "Link as superset" between squat and RDL, rounds 4 | "Superset · 4 rounds", 1a/1b collapsed, both with 4 sets |
 | 10 | US2 | Change rounds to 3 | Both exercises have 3 sets |
-| 11 | US2 | Set 1b to 2 sets, "Create block" | 1b and the superset pointed out (334:13884), nothing saved |
+| 11 | US2 | Set 1b to 2 sets, "Create block" | 1b and the superset pointed out (415:16007), nothing saved |
 | 12 | US2 | "Unlink" | Separate exercises with unchanged values |
 | 13 | US3 | Client detail → the current block | "Edit block" with weeks W1–W6, "0 of N", later weeks "Upcoming" |
 | 14 | US3 | Rename, change one exercise, back | "Discard changes?" dialog (336:13674); "Keep editing" stays, "Discard changes" leaves the block unchanged |

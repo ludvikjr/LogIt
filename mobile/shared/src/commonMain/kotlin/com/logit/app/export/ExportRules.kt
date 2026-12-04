@@ -21,6 +21,10 @@ object ExportRules {
     const val LOAD_FAILED = "Can't load the export. Check your connection and try again."
     const val SHARE_NOTE = "Opens the share sheet: email it, save to Files…"
     const val PICK_RANGE = "Pick a start and end date"
+    const val DONE = "Done"
+
+    /** Shown when the share menu reports the file was sent or saved (FR-016, Figma 415:15884). */
+    fun exported(fileName: String) = "Results exported: $fileName"
 
     private val MONTH_NAMES = listOf(
         "January", "February", "March", "April", "May", "June",
