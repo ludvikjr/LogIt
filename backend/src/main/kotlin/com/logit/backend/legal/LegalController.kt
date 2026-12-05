@@ -17,5 +17,12 @@ class LegalController(private val properties: LogItProperties) {
     fun legal() = LegalDto(properties.legal.version, properties.privacyUrl)
 
     @GetMapping("/legal/privacy")
-    fun privacy(): ResponseEntity<String> = HtmlPages.render("legal/privacy.html", mapOf("version" to properties.legal.version))
+    fun privacy(): ResponseEntity<String> = HtmlPages.render(
+        "legal/privacy.html",
+        mapOf(
+            "version" to properties.legal.version,
+            "controller" to properties.legal.controller,
+            "contactEmail" to properties.legal.contactEmail,
+        ),
+    )
 }

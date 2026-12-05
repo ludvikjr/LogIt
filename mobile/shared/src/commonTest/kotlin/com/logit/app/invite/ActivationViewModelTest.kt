@@ -30,6 +30,7 @@ class ActivationViewModelTest : MainDispatcherTest() {
         vm.onHeightChange("170")
         vm.onWeightChange("64,5")
         vm.onPhoneChange("+420 601 234 567")
+        vm.onHealthDataConsentChange(true)
     }
 
     @Test
@@ -79,6 +80,7 @@ class ActivationViewModelTest : MainDispatcherTest() {
         assertEquals(InviteMessages.HEIGHT_INVALID, s.heightError)
         assertEquals(InviteMessages.WEIGHT_INVALID, s.weightError)
         assertEquals(InviteMessages.PHONE_INVALID, s.phoneError)
+        assertEquals(AuthMessages.HEALTH_DATA_CONSENT_REQUIRED, s.healthDataConsentError)
         assertFalse("activate" in inviteApi.calls)
         assertEquals("601234567", s.phone)
     }
@@ -94,6 +96,7 @@ class ActivationViewModelTest : MainDispatcherTest() {
         assertEquals(64.5, request.weightKg)
         assertEquals("+420601234567", request.phone)
         assertEquals("2026-11-v1", request.consentVersion)
+        assertTrue(request.healthDataConsent)
         assertTrue(vm.state.value.activated)
         assertEquals("token-2", store.stored?.token)
     }

@@ -79,9 +79,12 @@ recorded here.
 
 ## R7. Consent of the client (Clarifications, FR-013)
 
-- **Decision**: The accept screen shows "By accepting the invite, you agree to the Privacy policy"
+- **Decision**: The accept screen shows "By accepting the invite, you confirm that you have read the Privacy policy"
   with the link from `GET /legal` (the Terms of Use were removed on 2026-12-04); the activation request carries the consent version
   and the backend stores it in `terms_consent`, rejecting an outdated version like signup does.
+- **Change (2026-12-05)**: the explicit consent to the processing of health data is a checkbox on
+  "Your details" (FR-013a); the activation request carries `healthDataConsent` and the backend
+  rejects it without the consent (`HEALTH_DATA_CONSENT_REQUIRED`), as signup does (001 R13).
 
 ## R8. Invite email
 

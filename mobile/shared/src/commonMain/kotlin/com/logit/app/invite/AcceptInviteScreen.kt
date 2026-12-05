@@ -44,8 +44,8 @@ import com.logit.app.resources.ic_user_14
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * Accept invite, Figma 144:9803 (UC01 3). The consent sentence with links above the button is
- * the derived state of the Clarifications (FR-013): accepting the invite is the consent.
+ * Accept invite, Figma 144:9803 (UC01 3). The sentence with the link above the button is the
+ * derived state of the Clarifications (FR-013): accepting the invite confirms the Privacy Policy.
  */
 @Composable
 fun AcceptInviteScreen(coachFirstName: String, onAccept: () -> Unit, onOpenPrivacy: () -> Unit) {
@@ -126,14 +126,14 @@ private fun FeatureCard(icon: DrawableResource, title: String, modifier: Modifie
     }
 }
 
-/** "By accepting the invite, you agree to the Privacy policy." (research R7). */
+/** "By accepting the invite, you confirm that you have read the Privacy policy." (research R7). */
 @Composable
 private fun ConsentSentence(onOpenPrivacy: () -> Unit) {
     val colors = LogItTheme.colors
     val linkStyle = TextLinkStyles(SpanStyle(color = colors.accentPrimary))
     BasicText(
         buildAnnotatedString {
-            append("By accepting the invite, you agree to the ")
+            append("By accepting the invite, you confirm that you have read the ")
             withLink(LinkAnnotation.Clickable("privacy", linkStyle) { onOpenPrivacy() }) { append("Privacy policy") }
             append(".")
         },

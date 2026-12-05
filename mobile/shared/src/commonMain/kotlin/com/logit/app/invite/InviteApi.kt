@@ -41,6 +41,7 @@ data class ActivationRequest(
     val weightKg: Double,
     val phone: String?,
     val consentVersion: String,
+    val healthDataConsent: Boolean,
 ) {
     override fun toString() = "ActivationRequest(token=***, password=***, details=***)"
 }

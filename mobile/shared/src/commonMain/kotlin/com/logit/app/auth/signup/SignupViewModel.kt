@@ -24,6 +24,7 @@ data class SignupState(
     val password: String = "",
     val ownTraining: Boolean = false,
     val consent: Boolean = false,
+    val healthDataConsent: Boolean = false,
     val submitting: Boolean = false,
     val firstNameError: String? = null,
     val lastNameError: String? = null,
@@ -32,6 +33,7 @@ data class SignupState(
     val emailTaken: Boolean = false,
     val passwordError: String? = null,
     val consentError: String? = null,
+    val healthDataConsentError: String? = null,
     val networkError: Boolean = false,
     val generalError: String? = null,
     /** First name of the created account; set once signup succeeded. */
@@ -42,7 +44,7 @@ data class SignupState(
     /** "Create account" is enabled only for a form that passes the local rules (FR-011b, UC11 5b). */
     val canSubmit: Boolean
         get() = nameError(firstName) == null && nameError(lastName) == null && EmailValidator.isValid(email) &&
-            passwordAssessment.violation == null && consent
+            passwordAssessment.violation == null && consent && healthDataConsent
 }
 
 /** Local rule for the first and last name (FR-010); the backend checks the same. */
@@ -75,6 +77,7 @@ class SignupViewModel(private val api: AuthApi, private val sessions: SessionMan
     fun onPasswordChange(value: String) = _state.update { it.copy(password = value, passwordError = null) }
     fun onOwnTrainingChange(value: Boolean) = _state.update { it.copy(ownTraining = value) }
     fun onConsentChange(value: Boolean) = _state.update { it.copy(consent = value, consentError = null) }
+    fun onHealthDataConsentChange(value: Boolean) = _state.update { it.copy(healthDataConsent = value, healthDataConsentError = null) }
 
     /**
      * The button is disabled for an invalid form ([SignupState.canSubmit]); the local validation
@@ -89,12 +92,13 @@ class SignupViewModel(private val api: AuthApi, private val sessions: SessionMan
             emailError = if (EmailValidator.isValid(s.email)) null else AuthMessages.EMAIL_INVALID,
             passwordError = s.passwordAssessment.violation?.let(AuthMessages::passwordError),
             consentError = if (s.consent) null else AuthMessages.CONSENT_REQUIRED,
+            healthDataConsentError = if (s.healthDataConsent) null else AuthMessages.HEALTH_DATA_CONSENT_REQUIRED,
             networkError = false,
             generalError = null,
         )
         val hasErrors = listOf(
             validated.firstNameError, validated.lastNameError, validated.emailError,
-            validated.passwordError, validated.consentError,
+            validated.passwordError, validated.consentError, validated.healthDataConsentError,
         ).any { it != null }
         _state.value = validated.copy(submitting = !hasErrors)
         if (hasErrors) return
@@ -114,6 +118,7 @@ class SignupViewModel(private val api: AuthApi, private val sessions: SessionMan
                 password = s.password,
                 ownTrainingEnabled = s.ownTraining,
                 consentVersion = legalInfo.version,
+                healthDataConsent = s.healthDataConsent,
             )
             when (val result = api.signup(request)) {
                 is ApiResult.Success -> {
@@ -145,6 +150,7 @@ class SignupViewModel(private val api: AuthApi, private val sessions: SessionMan
                         consent = false,
                         consentError = if (e.code == "CONSENT_VERSION_OUTDATED") AuthMessages.CONSENT_OUTDATED else AuthMessages.CONSENT_REQUIRED,
                     )
+                    "healthDataConsent" -> next.copy(healthDataConsent = false, healthDataConsentError = AuthMessages.HEALTH_DATA_CONSENT_REQUIRED)
                     else -> next
                 }
             }

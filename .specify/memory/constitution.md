@@ -44,8 +44,9 @@ UC05, UC06).
 - Data from the pre-workout check-in (sleep, pain, stress, illness, alcohol, nutrition) is health
   data (a special category under the GDPR). Only what the use cases require is collected, and
   these values MUST NOT appear in logs.
-- Coach sign-up (UC11) and client activation (UC01) require consent to the Privacy Policy, i.e. to
-  the processing of personal data.
+- Coach sign-up (UC11) and client activation (UC01) require that the user confirms having read the
+  Privacy Policy and, separately, gives explicit consent to the processing of their health data
+  (GDPR Art. 9(2)(a)). Both are stored with the account together with the policy version.
 
 ### IV. Logged Data Is Never Lost
 
@@ -173,4 +174,4 @@ Rules:
 - Versioning: MAJOR for removing or redefining a principle, MINOR for a new principle or section
   or a materially changed rule, PATCH for wording clarifications.
 
-**Version**: 1.5.2 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-12-04
+**Version**: 1.6.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-12-05

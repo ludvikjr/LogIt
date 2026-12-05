@@ -6,13 +6,155 @@
   <title>LogIt – Privacy Policy</title>
   <style>
     body { font-family: -apple-system, system-ui, sans-serif; max-width: 680px; margin: 0 auto; padding: 24px 16px; color: #15161c; background: #f5f3ef; line-height: 1.5; }
+    h2 { font-size: 18px; margin-top: 28px; }
     .meta { color: #6b6a72; font-size: 13px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #dedad3; }
   </style>
 </head>
 <body>
   <h1>Privacy Policy</h1>
   <p class="meta">Version {{version}}</p>
-  <!-- The text of the Privacy Policy is provided by the thesis author (spec, Assumptions). -->
-  <p>The full Privacy Policy of LogIt will be published here.</p>
+
+  <p>LogIt is a mobile app in which personal coaches plan training for their clients and clients log
+    their workouts. This policy explains which personal data LogIt processes, why, who can see it,
+    how long it is kept and what rights you have (Articles 13 and 14 of the General Data Protection
+    Regulation, "GDPR").</p>
+
+  <h2>1. Controller</h2>
+  <p>The controller of your personal data is {{controller}}. For any question or request about
+    your personal data, write to <a href="mailto:{{contactEmail}}">{{contactEmail}}</a>.</p>
+
+  <h2>2. Which data we process and why</h2>
+  <table>
+    <tr><th>Data</th><th>Purpose</th><th>Legal basis</th></tr>
+    <tr>
+      <td>First and last name, email, password (stored only as a hash), role (coach or client), the
+        link between a client and their coach</td>
+      <td>Your account, logging in, connecting a client with their coach</td>
+      <td>Performance of the contract, Art. 6(1)(b) GDPR</td>
+    </tr>
+    <tr>
+      <td>Date of birth, height, weight and an optional phone number entered by a client when
+        activating the account</td>
+      <td>Giving the coach the basic context for planning the training</td>
+      <td>Height and weight are health data: your explicit consent, Art. 9(2)(a); otherwise
+        performance of the contract, Art. 6(1)(b)</td>
+    </tr>
+    <tr>
+      <td>Training plans (blocks, workouts, exercises, prescribed sets) created by the coach</td>
+      <td>Planning the training</td>
+      <td>Performance of the contract, Art. 6(1)(b)</td>
+    </tr>
+    <tr>
+      <td>Logged workouts: date and time, performed sets, repetitions and weights, swapped exercises,
+        the rating of effort (RPE), comments and requests for a change</td>
+      <td>Recording the training and the coach's feedback</td>
+      <td>Performance of the contract, Art. 6(1)(b)</td>
+    </tr>
+    <tr>
+      <td>The check-in before a workout: hours of sleep, pain and other factors you describe</td>
+      <td>Letting the coach adapt the training to how you feel</td>
+      <td>Health data: your explicit consent, Art. 9(2)(a)</td>
+    </tr>
+    <tr>
+      <td>Exercise videos you record and their thumbnails</td>
+      <td>The coach's review of your technique</td>
+      <td>Performance of the contract, Art. 6(1)(b)</td>
+    </tr>
+    <tr>
+      <td>The coach's feedback and comments</td>
+      <td>Feedback on the training</td>
+      <td>Performance of the contract, Art. 6(1)(b)</td>
+    </tr>
+    <tr>
+      <td>When you confirmed this policy and gave the consent, and to which version</td>
+      <td>Proving the consent</td>
+      <td>Legal obligation, Art. 6(1)(c) with Art. 7(1)</td>
+    </tr>
+    <tr>
+      <td>Login sessions, failed login attempts, records of sent emails (recipient, type, time, result;
+        never their content)</td>
+      <td>Security of the accounts and delivery of the emails</td>
+      <td>Legitimate interest in a secure service, Art. 6(1)(f)</td>
+    </tr>
+  </table>
+  <p>Giving the data needed for the account and the training is a condition of using LogIt; without
+    it the app cannot work. LogIt makes no automated decisions about you and does not use profiling.
+    The app contains no advertising and no analytics or tracking tools.</p>
+
+  <h2>3. Health data and your consent</h2>
+  <p>Height, weight and the check-in answers are data about your health (Art. 9 GDPR). LogIt
+    processes them only with your explicit consent, which you give with a separate checkbox when
+    creating or activating your account. You may withdraw the consent at any time by writing to the
+    contact above. Withdrawing does not affect the processing before it. Because the check-in is
+    part of every logged workout, withdrawing the consent means that your account will be closed and
+    your data deleted as described in section 6.</p>
+
+  <h2>4. Who can see your data</h2>
+  <ul>
+    <li><strong>Your coach</strong> sees your details, plans, logged workouts with check-ins,
+      comments and videos while you train with them. When the collaboration ends, the coach loses
+      access. A coach can export the results of their clients into a file on their device (CSV or
+      XLSX); the file is not stored on the server and the coach is responsible for it. The export
+      never contains your date of birth, height, weight or phone number.</li>
+    <li><strong>You</strong> see the name of your coach, your plans, your logs and the coach's
+      feedback. Clients never see each other's data.</li>
+    <li><strong>The controller</strong> accesses the data only to operate the service, resolve a
+      problem or handle your request.</li>
+  </ul>
+  <p>The data is processed by these service providers (processors), only to the extent needed for
+    their service:</p>
+  <ul>
+    <li><strong>Hosting</strong>: the server and the database run on hardware operated by the
+      controller in the Czech Republic.</li>
+    <li><strong>Cloudflare, Inc.</strong> secures the connection between the app and the server
+      (HTTPS); all communication passes through its network.</li>
+    <li><strong>An email delivery provider</strong> sends the emails with invitations and password
+      resets (your name, email and the link in the email).</li>
+  </ul>
+  <p>Your data is not sold or passed to anyone else, unless the law requires it.</p>
+
+  <h2>5. Transfers outside the European Union</h2>
+  <p>Cloudflare and the email delivery provider may process data in the United States. Such
+    transfers rely on the EU–US Data Privacy Framework or on the standard contractual clauses
+    approved by the European Commission (Art. 45 and 46 GDPR).</p>
+
+  <h2>6. How long the data is kept</h2>
+  <ul>
+    <li>Account data, details, plans, logs, check-ins, feedback and the records of consent: as long as
+      the account exists. After you ask for deletion, the account and its data are deleted within 30
+      days.</li>
+    <li>Exercise videos: deleted 90 days after the coach reviewed them, or 90 days after they were
+      saved if the coach never reviewed them; videos of a workout that was never finished are deleted
+      after 24 hours.</li>
+    <li>Records of sent emails: 90 days.</li>
+    <li>Login, invitation and password reset links: 30 days after they expired, were used or were
+      revoked.</li>
+    <li>A workout being logged stays on your device until it is sent to the server; the login is
+      kept in the secure storage of the device until you log out.</li>
+  </ul>
+
+  <h2>7. Your rights</h2>
+  <p>You have the right to access your data, to have it corrected or deleted, to restrict its
+    processing, to receive it in a machine-readable format (portability), to object to processing
+    based on legitimate interest, and to withdraw your consent at any time (Art. 15–21 and 7(3)
+    GDPR). Write to the contact in section 1; we reply within one month.</p>
+  <p>You also have the right to lodge a complaint with the supervisory authority: Úřad pro ochranu
+    osobních údajů, Pplk. Sochora 27, 170 00 Praha 7, Czech Republic,
+    <a href="https://uoou.gov.cz">uoou.gov.cz</a>.</p>
+
+  <h2>8. Age</h2>
+  <p>LogIt is for people aged 15 or older, the age at which a person in the Czech Republic can give
+    consent on their own.</p>
+
+  <h2>9. Security</h2>
+  <p>Communication is encrypted (HTTPS), passwords are stored only as hashes, login and reset links
+    are stored only as hashes, video links are signed and expire, and health data never appears in
+    the server logs.</p>
+
+  <h2>10. Changes to this policy</h2>
+  <p>When this policy changes, its version changes. New accounts confirm the current version; the
+    version you confirmed is stored with your account.</p>
 </body>
 </html>

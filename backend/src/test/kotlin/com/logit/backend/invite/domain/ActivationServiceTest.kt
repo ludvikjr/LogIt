@@ -31,7 +31,8 @@ class ActivationServiceTest : IntegrationTest() {
         password: String = "a brand new passphrase",
         dob: String = "1996-03-04",
         consent: String? = properties.legal.version,
-    ) = ActivationCommand(token, password, "Jana", "Nováková", ClientDetailsInput(dob, 170, BigDecimal("64"), null), consent)
+        healthDataConsent: Boolean = true,
+    ) = ActivationCommand(token, password, "Jana", "Nováková", ClientDetailsInput(dob, 170, BigDecimal("64"), null), consent, healthDataConsent)
 
     private fun count(table: String) = jdbc.sql("SELECT count(*) FROM $table").query(Long::class.javaObjectType).single()
 
@@ -56,9 +57,16 @@ class ActivationServiceTest : IntegrationTest() {
     @Test
     fun `validation errors store nothing and keep the link valid`() {
         val (id, token) = inviteToken()
-        val ex = assertFailsWith<ValidationException> { activation.activate(command(token, password = "password1", dob = "2015-01-01", consent = "old")) }
+        val ex = assertFailsWith<ValidationException> {
+            activation.activate(command(token, password = "password1", dob = "2015-01-01", consent = "old", healthDataConsent = false))
+        }
         assertEquals(
-            setOf("password" to "PASSWORD_TOO_COMMON", "dateOfBirth" to "TOO_YOUNG", "consentVersion" to "CONSENT_VERSION_OUTDATED"),
+            setOf(
+                "password" to "PASSWORD_TOO_COMMON",
+                "dateOfBirth" to "TOO_YOUNG",
+                "consentVersion" to "CONSENT_VERSION_OUTDATED",
+                "healthDataConsent" to "HEALTH_DATA_CONSENT_REQUIRED",
+            ),
             ex.errors.map { it.field to it.code }.toSet(),
         )
         assertEquals(AccountStatus.INVITED, users.findByIdOrNull(id)!!.status)
