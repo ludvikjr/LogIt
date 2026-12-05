@@ -25,6 +25,7 @@ data class SignupCommand(
     val password: String,
     val ownTrainingEnabled: Boolean,
     val consentVersion: String?,
+    val healthDataConsent: Boolean,
 ) {
     override fun toString() = "SignupCommand(email=$email, ownTrainingEnabled=$ownTrainingEnabled, password=***)"
 }
@@ -62,6 +63,7 @@ class SignupService(
                 properties.legal.version -> Unit
                 else -> add(FieldError("consentVersion", ProblemCode.CONSENT_VERSION_OUTDATED))
             }
+            if (!command.healthDataConsent) add(FieldError("healthDataConsent", ProblemCode.HEALTH_DATA_CONSENT_REQUIRED))
         }
         if (errors.isNotEmpty()) throw ValidationException(errors)
         if (users.existsByEmail(email)) throw emailTaken()
@@ -85,7 +87,7 @@ class SignupService(
         } catch (_: DataIntegrityViolationException) {
             throw emailTaken() // concurrent signup with the same email
         }
-        consents.insert(TermsConsent(UUID.randomUUID(), id, properties.legal.version, now))
+        consents.insert(TermsConsent(UUID.randomUUID(), id, properties.legal.version, now, healthDataConsent = true))
         return SignupResult(account, sessions.create(id))
     }
 

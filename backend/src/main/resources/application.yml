@@ -52,8 +52,12 @@ logit:
   mail-from: ${MAIL_FROM:no-reply@logit.local}
   ios-download-url: ${IOS_DOWNLOAD_URL:}
   android-download-url: ${ANDROID_DOWNLOAD_URL:}
+  # The Privacy Policy (001 research R13): its version and the controller with the contact for
+  # privacy requests, both shown in the policy.
   legal:
-    version: ${LEGAL_VERSION:2026-11-v1}
+    version: ${LEGAL_VERSION:2026-12-v1}
+    controller: ${LEGAL_CONTROLLER:the operator of LogIt}
+    contact-email: ${LEGAL_CONTACT_EMAIL:privacy@logit.local}
   android:
     package-name: ${ANDROID_PACKAGE_NAME:}
     cert-sha256: ${ANDROID_CERT_SHA256:}

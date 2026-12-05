@@ -34,6 +34,7 @@ data class SignupRequest(
     val password: String,
     val ownTrainingEnabled: Boolean,
     val consentVersion: String?,
+    val healthDataConsent: Boolean,
 ) {
     override fun toString() = "SignupRequest(email=$email, password=***)"
 }

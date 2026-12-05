@@ -46,7 +46,7 @@ class LogSafetyTest : IntegrationTest() {
         val signupToken = post(
             "/api/v1/auth/signup",
             """{"firstName":"David","lastName":"Cerny","email":"david@example.com","password":"$signupPassword",
-               "ownTrainingEnabled":false,"consentVersion":"${properties.legal.version}"}""",
+               "ownTrainingEnabled":false,"consentVersion":"${properties.legal.version}","healthDataConsent":true}""",
         ).andReturn().response.contentAsString.let { Regex("\"token\":\"([^\"]+)\"").find(it)!!.groupValues[1] }
 
         post("/api/v1/auth/login", """{"email":"david@example.com","password":"$wrongPassword"}""")
@@ -78,7 +78,7 @@ class LogSafetyTest : IntegrationTest() {
             "/api/v1/invites/activate",
             """{"token":"$inviteToken","password":"$password","firstName":"Jana","lastName":"Nova",
                "dateOfBirth":"1987-06-13","heightCm":173,"weightKg":71.3,"phone":"+420777888999",
-               "consentVersion":"${properties.legal.version}"}""",
+               "consentVersion":"${properties.legal.version}","healthDataConsent":true}""",
         ).andReturn().response.contentAsString.let { Regex("\"token\":\"([^\"]+)\"").find(it)!!.groupValues[1] }
 
         val logs = output.all

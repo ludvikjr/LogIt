@@ -12,6 +12,10 @@
 
 ## Clarifications
 
+### Session 2026-12-05
+
+- Q: What does the client agree to? → A: Accepting the invite confirms that the client has read the Privacy Policy ("By accepting the invite, you confirm that you have read the Privacy policy"). The explicit consent to the processing of health data is a separate required checkbox on "Your details", where height and weight are entered: "I consent to the processing of my health data (height, weight and workout check-ins)" (constitution 1.6.0).
+
 ### Session 2026-12-04
 
 - Q: Does the client consent to the Terms of Use? → A: No. The app has no Terms of Use yet; accepting the invite means agreeing to the Privacy Policy only (001, constitution 1.5.2).
@@ -75,7 +79,7 @@ The client opens the link from the email. The app opens on the invite screen sho
 
 **Acceptance Scenarios**:
 
-1. **Given** a valid invite link, **When** the client opens it, **Then** the app shows the invite screen with the coach's name, the option to accept the invite and the statement that accepting means agreeing to the Privacy Policy (UC01 3).
+1. **Given** a valid invite link, **When** the client opens it, **Then** the app shows the invite screen with the coach's name, the option to accept the invite and the statement that accepting confirms having read the Privacy Policy (UC01 3).
 2. **Given** the client accepted the invite, **When** they continue, **Then** they set a password with the same rules and live strength indicator as during coach signup, with the invited email shown read-only (UC01 4).
 3. **Given** the client created a password, **When** they continue, **Then** they see their personal details with the first and last name prefilled from the invite, the email read-only, and fields for date of birth, height, weight and an optional phone number, with the note that only they and their coach can see these details (UC01 5).
 4. **Given** all required details are valid, **When** the client activates the account, **Then** the account is active, the client is logged in and sees a confirmation addressing them by first name, followed by the client home screen (UC01 6).
@@ -136,7 +140,8 @@ A client who did not activate the account within 7 days opens the link and learn
 - **FR-010**: The details step MUST show first name and last name prefilled from the invite and editable, the email read-only, and require date of birth, height (cm) and weight (kg); the phone number MUST be optional.
 - **FR-011**: The system MUST validate the details: names 1–100 characters, date of birth in the past and the client at least 15 years old, height 100–250 cm, weight 30–300 kg, phone number in a valid international format if given.
 - **FR-012**: The details step MUST state that the details are visible only to the client and their coach, and the system MUST make them accessible only to these two (constitution III).
-- **FR-013**: The invite screen MUST state that accepting the invite means agreeing to the Privacy Policy, with a link to it. When the account is activated, the system MUST store when and to which version the client consented (as for coaches, 001 FR-012).
+- **FR-013**: The invite screen MUST state that accepting the invite confirms having read the Privacy Policy, with a link to it. When the account is activated, the system MUST store when and to which version the client confirmed it, together with the consent to the processing of health data (as for coaches, 001 FR-012).
+- **FR-013a**: "Your details" MUST contain the required checkbox "I consent to the processing of my health data (height, weight and workout check-ins)"; the account MUST NOT be activated without it.
 - **FR-014**: Activation MUST create an active client account linked to the inviting coach, mark the invite as used, log the client in and show a confirmation addressing them by first name, followed by the client home screen.
 - **FR-015**: After activation the client MUST be able to log in with the email and the new password (001, UC10), and the coach MUST see the client as active in the client list instead of the invite.
 - **FR-016**: Nothing entered during activation MUST be stored until the activation succeeds (UC01, failure postcondition); a failed activation MUST keep the entered values in the app.
@@ -159,7 +164,7 @@ A client who did not activate the account within 7 days opens the link and learn
 
 - **Invite**: an invitation from a coach to a future client. Client's first name, last name and email, inviting coach, sent and expiry time, state (pending, expired, used, replaced), time of the client's request for a new invite.
 - **Client account**: a user account with the client role, linked to its coach (the coach the client trains with, see 001 data model).
-- **Consent to the Privacy Policy**: when and to which version of the Privacy Policy the client consented (same entity as in 001).
+- **Consent**: when and to which version of the Privacy Policy the client confirmed it, with the consent to the processing of health data (same entity as in 001).
 - **Client details**: personal data of a client – date of birth, height, weight and optional phone number; accessible only to the client and their coach.
 
 ## UI Reference *(mandatory if the feature has UI)*
@@ -171,9 +176,9 @@ A client who did not activate the account within 7 days opens the link and learn
 | Invite client – email error | derived from 149:10835 (as 001 research R12) | US1 | message below the email field |
 | Invite sent | 149:10901 | US1 | "Invite sent", name, email and expiry date, "Done" |
 | Invite email | 144:9756 | US1 | "<coach> invited you to train together", "Accept invite", expiry date, ignore note |
-| Accept invite | 144:9803, consent sentence derived (Clarifications) | US2 | coach avatar and name, three benefits, "Accept invite", sentence "By accepting the invite, you agree to the Privacy policy" with the link |
+| Accept invite | 144:9803, consent sentence derived (Clarifications) | US2 | coach avatar and name, three benefits, "Accept invite", sentence "By accepting the invite, you confirm that you have read the Privacy policy" with the link |
 | Create password | 294:13106 | US2 | read-only email, password with strength indicator, "Continue" |
-| Your details | 144:9862 | US2 | first name, last name, email (locked), date of birth, height, weight, phone (optional), privacy note, "Activate account" |
+| Your details | 144:9862 | US2 | first name, last name, email (locked), date of birth, height, weight, phone (optional), privacy note, "I consent to the processing of my health data (height, weight and workout check-ins)" (required), "Activate account" |
 | Account activated | 144:9973 | US2 | "You're all set, <name>", "Go to home" |
 | Invite expired | 144:10011 | US3 | "This invite has expired", "Request new invite" |
 | New invite requested | 144:10044 | US3 | "Request sent", "Watch your inbox" |

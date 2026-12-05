@@ -10,8 +10,9 @@ import java.time.Instant
 import java.util.UUID
 
 /**
- * Append-only record of the consent to the Privacy Policy (data-model.md `terms_consent`, FR-012);
- * the table keeps its name from the time the consent also covered the Terms of Use.
+ * Append-only record of confirming the Privacy Policy with the explicit consent to the processing
+ * of health data (data-model.md `terms_consent`, FR-012); the table keeps its name from the time
+ * the consent also covered the Terms of Use.
  */
 @Entity
 @Table(name = "terms_consent")
@@ -26,6 +27,9 @@ class TermsConsent(
 
     @Column(name = "consented_at", nullable = false, updatable = false)
     var consentedAt: Instant,
+
+    @Column(name = "health_data_consent", nullable = false, updatable = false)
+    var healthDataConsent: Boolean,
 ) : AssignedIdEntity(id)
 
 interface TermsConsentRepository : JpaRepository<TermsConsent, UUID>, InsertRepository<TermsConsent> {

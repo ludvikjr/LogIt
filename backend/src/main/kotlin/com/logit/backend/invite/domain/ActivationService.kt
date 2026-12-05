@@ -34,6 +34,7 @@ data class ActivationCommand(
     val lastName: String,
     val details: ClientDetailsInput,
     val consentVersion: String?,
+    val healthDataConsent: Boolean,
 ) {
     override fun toString() = "ActivationCommand(token=***, password=***, details=***)"
 }
@@ -81,6 +82,7 @@ class ActivationService(
                 properties.legal.version -> Unit
                 else -> add(FieldError("consentVersion", ProblemCode.CONSENT_VERSION_OUTDATED))
             }
+            if (!command.healthDataConsent) add(FieldError("healthDataConsent", ProblemCode.HEALTH_DATA_CONSENT_REQUIRED))
         }
         if (errors.isNotEmpty() || valid == null) throw ValidationException(errors)
 
@@ -95,7 +97,7 @@ class ActivationService(
             inviteRequestedAt = null
         }
         details.insert(ClientDetails(client.id, valid.dateOfBirth, valid.heightCm, valid.weightKg, valid.phone, now))
-        consents.insert(TermsConsent(UUID.randomUUID(), client.id, properties.legal.version, now))
+        consents.insert(TermsConsent(UUID.randomUUID(), client.id, properties.legal.version, now, healthDataConsent = true))
         return ActivationResult(client, sessions.create(client.id))
     }
 

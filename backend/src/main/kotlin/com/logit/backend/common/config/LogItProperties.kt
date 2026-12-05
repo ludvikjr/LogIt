@@ -25,7 +25,11 @@ data class LogItProperties(
      */
     data class Videos(val dir: String = "videos", val secret: String = "", val maxBytes: Long = 100L * 1024 * 1024)
 
-    data class Legal(val version: String)
+    /**
+     * The current Privacy Policy: its [version] and the controller named in it with the contact for
+     * privacy requests (001 research R13).
+     */
+    data class Legal(val version: String, val controller: String = "", val contactEmail: String = "")
 
     data class Android(val packageName: String = "", val certSha256: String = "")
 

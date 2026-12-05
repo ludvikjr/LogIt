@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.auth.AuthMessages
 import com.logit.app.designsystem.components.ConsentCheckbox
+import com.logit.app.designsystem.components.HealthDataConsentCheckbox
 import com.logit.app.designsystem.components.FieldMessage
 import com.logit.app.designsystem.components.LogItButton
 import com.logit.app.designsystem.components.LogItScreen
@@ -138,6 +139,16 @@ fun SignupScreen(
                 required = true,
             )
             state.consentError?.let { FieldMessage(it, isError = true) }
+        }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            HealthDataConsentCheckbox(
+                checked = state.healthDataConsent,
+                onCheckedChange = viewModel::onHealthDataConsentChange,
+                data = AuthMessages.COACH_HEALTH_DATA,
+                isError = state.healthDataConsentError != null,
+                required = true,
+            )
+            state.healthDataConsentError?.let { FieldMessage(it, isError = true) }
         }
     }
 }

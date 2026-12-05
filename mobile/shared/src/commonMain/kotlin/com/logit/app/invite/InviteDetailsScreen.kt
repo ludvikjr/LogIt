@@ -15,6 +15,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.logit.app.auth.AuthMessages
+import com.logit.app.designsystem.components.HealthDataConsentCheckbox
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import com.logit.app.core.format.Dates
 import com.logit.app.designsystem.components.DetailsPickerRow
 import com.logit.app.designsystem.components.DetailsReadOnlyRow
@@ -43,7 +46,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
-/** Your details, Figma 144:9862 (UC01 5, FR-010 – FR-012); "Activate account" sends everything at once. */
+/**
+ * Your details, Figma 144:9862 (UC01 5, FR-010 – FR-012, FR-013a); "Activate account" sends everything
+ * at once, including the explicit consent to the processing of health data.
+ */
 @Composable
 fun InviteDetailsScreen(viewModel: ActivationViewModel, onBack: () -> Unit, onActivated: () -> Unit, onPasswordRejected: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -102,6 +108,16 @@ fun InviteDetailsScreen(viewModel: ActivationViewModel, onBack: () -> Unit, onAc
             colors.textTertiary,
             Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            HealthDataConsentCheckbox(
+                checked = state.healthDataConsent,
+                onCheckedChange = viewModel::onHealthDataConsentChange,
+                data = InviteMessages.CLIENT_HEALTH_DATA,
+                isError = state.healthDataConsentError != null,
+                required = true,
+            )
+            state.healthDataConsentError?.let { FieldMessage(it, isError = true) }
+        }
     }
 
     if (pickingDate) {

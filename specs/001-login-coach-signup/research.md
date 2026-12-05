@@ -193,6 +193,11 @@ Each section records a decision, the rationale and the alternatives considered. 
 - **Rationale**: one place to update texts; the stored version proves what the user agreed to.
 - **Change (2026-12-04)**: the Terms of Use page was removed, the app has no terms of use yet
   (constitution 1.5.2). The consent table keeps its name `terms_consent`.
+- **Change (2026-12-05)**: the page holds the Privacy Policy (GDPR Art. 13) with the controller and
+  the contact email from configuration (`LEGAL_CONTROLLER`, `LEGAL_CONTACT_EMAIL`); the version
+  is `2026-12-v1`. The request also carries `healthDataConsent`, the explicit consent to the
+  processing of health data (constitution 1.6.0); without it the backend rejects the request with
+  `HEALTH_DATA_CONSENT_REQUIRED` and stores `health_data_consent` in `terms_consent`.
 - **Alternatives considered**: bundling texts in the app (cannot update without a release).
 
 ## R14. Local environment and CI
