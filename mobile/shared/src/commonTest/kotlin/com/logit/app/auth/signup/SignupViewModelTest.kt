@@ -27,6 +27,7 @@ class SignupViewModelTest : MainDispatcherTest() {
         vm.onEmailChange("  David@Example.com ")
         vm.onPasswordChange("correct horse battery")
         vm.onConsentChange(true)
+        vm.onHealthDataConsentChange(true)
     }
 
     @Test
@@ -46,6 +47,9 @@ class SignupViewModelTest : MainDispatcherTest() {
         vm.onConsentChange(false)
         assertFalse(vm.state.value.canSubmit, "consent missing")
         vm.onConsentChange(true)
+        vm.onHealthDataConsentChange(false)
+        assertFalse(vm.state.value.canSubmit, "health data consent missing")
+        vm.onHealthDataConsentChange(true)
         vm.onPasswordChange("password1")
         assertFalse(vm.state.value.canSubmit, "common password")
         vm.onPasswordChange("correct horse battery")
@@ -82,6 +86,7 @@ class SignupViewModelTest : MainDispatcherTest() {
         assertEquals(AuthMessages.EMAIL_INVALID, s.emailError)
         assertEquals(AuthMessages.passwordError("PASSWORD_TOO_COMMON"), s.passwordError)
         assertEquals(AuthMessages.CONSENT_REQUIRED, s.consentError)
+        assertEquals(AuthMessages.HEALTH_DATA_CONSENT_REQUIRED, s.healthDataConsentError)
         assertFalse("signup" in api.calls)
     }
 
@@ -95,6 +100,7 @@ class SignupViewModelTest : MainDispatcherTest() {
         val request = api.lastSignup!!
         assertEquals("david@example.com", request.email)
         assertEquals("2026-11-v1", request.consentVersion)
+        assertTrue(request.healthDataConsent)
         assertTrue(request.ownTrainingEnabled)
     }
 

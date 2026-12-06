@@ -40,6 +40,9 @@ data class ActivationState(
     val heightError: String? = null,
     val weightError: String? = null,
     val phoneError: String? = null,
+    /** The explicit consent to the processing of health data (002 FR-013a). */
+    val healthDataConsent: Boolean = false,
+    val healthDataConsentError: String? = null,
     val submitting: Boolean = false,
     val networkError: Boolean = false,
     val generalError: String? = null,
@@ -72,7 +75,6 @@ class ActivationViewModel(
 
     private var legal: LegalInfo? = null
 
-    val termsUrl: String? get() = legal?.termsUrl
     val privacyUrl: String? get() = legal?.privacyUrl
 
     init {
@@ -113,6 +115,7 @@ class ActivationViewModel(
     fun onWeightChange(value: String) =
         _state.update { it.copy(weightKg = value.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(5), weightError = null) }
     fun onPhoneChange(value: String) = _state.update { it.copy(phone = value.take(20), phoneError = null) }
+    fun onHealthDataConsentChange(value: Boolean) = _state.update { it.copy(healthDataConsent = value, healthDataConsentError = null) }
 
     /** Validates the password locally before the details step (UC01 4); true when the client may continue. */
     fun continueFromPassword(): Boolean {
@@ -137,12 +140,13 @@ class ActivationViewModel(
             heightError = if (height == null) InviteMessages.HEIGHT_INVALID else null,
             weightError = if (weight == null) InviteMessages.WEIGHT_INVALID else null,
             phoneError = if (phone is ClientDetailsRules.PhoneResult.Invalid) InviteMessages.PHONE_INVALID else null,
+            healthDataConsentError = if (s.healthDataConsent) null else AuthMessages.HEALTH_DATA_CONSENT_REQUIRED,
             networkError = false,
             generalError = null,
         )
         val hasErrors = listOf(
             validated.firstNameError, validated.lastNameError, validated.dateOfBirthError,
-            validated.heightError, validated.weightError, validated.phoneError,
+            validated.heightError, validated.weightError, validated.phoneError, validated.healthDataConsentError,
         ).any { it != null }
         _state.value = validated.copy(submitting = !hasErrors)
         if (hasErrors) return
@@ -165,6 +169,7 @@ class ActivationViewModel(
                 weightKg = weight!!,
                 phone = (phone as? ClientDetailsRules.PhoneResult.Valid)?.phone,
                 consentVersion = legalInfo.version,
+                healthDataConsent = s.healthDataConsent,
             )
             when (val result = inviteApi.activate(request)) {
                 is ApiResult.Success -> {
@@ -215,6 +220,7 @@ class ActivationViewModel(
                     "weightKg" -> next.copy(weightError = InviteMessages.WEIGHT_INVALID)
                     "phone" -> next.copy(phoneError = InviteMessages.PHONE_INVALID)
                     "consentVersion" -> next.copy(generalError = AuthMessages.CONSENT_OUTDATED)
+                    "healthDataConsent" -> next.copy(healthDataConsent = false, healthDataConsentError = AuthMessages.HEALTH_DATA_CONSENT_REQUIRED)
                     else -> next
                 }
             }

@@ -1,5 +1,13 @@
 package com.logit.app.coach
 
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.graphics.Color
+import org.jetbrains.compose.resources.DrawableResource
+import com.logit.app.designsystem.components.LogItButton
+import com.logit.app.resources.ic_check_20
+import com.logit.app.resources.ic_dumbbell_16
+import com.logit.app.resources.ic_users_22
+import com.logit.app.resources.ic_plus_18
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -110,7 +118,7 @@ private fun WorkoutsLeftBadge(row: AttentionRow) {
 /** The numbers of the "Needs attention" hero (009 FR-013). */
 data class AttentionSummary(val clients: Int, val blocksEnded: Int, val endingThisWeek: Int, val invitesExpired: Int)
 
-/** Clients listed under "Needs attention" plus the invite requests; null when nothing needs attention (FR-014). */
+/** Clients listed under "Needs attention" plus the invite requests; null when nothing needs attention. */
 fun attentionSummary(rows: List<AttentionRow>, requests: Int): AttentionSummary? =
     AttentionSummary(
         clients = rows.size + requests,
@@ -128,15 +136,100 @@ fun AttentionSummary.chips(): List<Pair<String, AttentionChip>> = listOfNotNull(
 
 enum class AttentionChip { ENDED, THIS_WEEK, INVITES }
 
+/** What the hero on the coach home shows (009 FR-013 – FR-014b); never the coach's own training. */
+sealed interface HomeHero {
+    data class NeedsAttention(val summary: AttentionSummary) : HomeHero
+    data class OnTrack(val clients: Int, val blocksRunning: Int, val invitesPending: Int) : HomeHero
+    data class FirstClient(val invitesPending: Int) : HomeHero
+}
+
+/** The hero for the loaded client list; none while loading or when the list cannot be loaded (FR-014b). */
+fun homeHero(state: ClientsState): HomeHero? {
+    if (state.loading || state.loadFailed) return null
+    attentionSummary(attentionRows(state.active), state.requests.size)?.let { return HomeHero.NeedsAttention(it) }
+    val pending = state.invites.count { it.status == InviteStatus.PENDING }
+    return if (state.active.isEmpty()) {
+        HomeHero.FirstClient(pending)
+    } else {
+        HomeHero.OnTrack(state.active.size, state.active.count { it.plan?.currentBlock != null }, pending)
+    }
+}
+
+private fun count(n: Int, one: String, many: String = "${one}s") = "$n ${if (n == 1) one else many}"
+
+/** The chips of "All on track"; a chip with 0 is not shown (FR-014). */
+fun HomeHero.OnTrack.chips(): List<Pair<String, OnTrackChip>> = listOfNotNull(
+    blocksRunning.takeIf { it > 0 }?.let { count(it, "block") + " running" to OnTrackChip.BLOCKS },
+    invitesPending.takeIf { it > 0 }?.let { count(it, "invite") + " pending" to OnTrackChip.INVITES },
+)
+
+enum class OnTrackChip { BLOCKS, INVITES }
+
+/** The text of "Invite your first client" (FR-014a). */
+fun HomeHero.FirstClient.text(): String =
+    if (invitesPending == 0) {
+        "Send an invite by email. When your client sets up their account, you can plan their first block."
+    } else {
+        count(invitesPending, "invite") + " sent. When a client sets up their account, you can plan their first block."
+    }
+
 /**
- * The "Needs attention" hero on the coach home (Figma 148:10671, 009 US3): the number of clients
- * that need attention and why. Not shown without such clients; not interactive (FR-014).
+ * The hero on the coach home (009 US3): "Needs attention" with the number of clients and why
+ * (Figma 148:10671), "All on track" (419:16021) or "Invite your first client" (419:16202), whose
+ * button is the only interactive part (FR-014a).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AttentionHero(viewModel: ClientsViewModel) {
+fun CoachHomeHero(viewModel: ClientsViewModel, onInvite: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val summary = attentionSummary(attentionRows(state.active), state.requests.size) ?: return
+    val hero = homeHero(state) ?: return
+    val colors = LogItTheme.colors
+    HeroCard {
+        when (hero) {
+            is HomeHero.NeedsAttention -> {
+                val summary = hero.summary
+                HeroHeader("NEEDS ATTENTION", colors.accentSecondary, Res.drawable.ic_alert_26, colors.textOnSecondary, colors.accentSecondary) {
+                    HeroCount(summary.clients)
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    summary.chips().forEach { (text, chip) ->
+                        val icon = when (chip) {
+                            AttentionChip.ENDED -> Res.drawable.ic_trophy_14
+                            AttentionChip.THIS_WEEK -> Res.drawable.ic_clock_14
+                            AttentionChip.INVITES -> Res.drawable.ic_mail_14
+                        }
+                        StatusChip(text, colors.textOnHero.copy(alpha = 0.1f), colors.textOnHero, icon)
+                    }
+                }
+            }
+            is HomeHero.OnTrack -> {
+                HeroHeader("ALL ON TRACK", colors.accentPrimarySoft, Res.drawable.ic_check_20, colors.textOnAccent, colors.accentPrimary) {
+                    HeroCount(hero.clients)
+                }
+                LogItText("Nothing needs your attention right now.", LogItTheme.typography.caption, colors.textOnHeroMuted)
+                val chips = hero.chips()
+                if (chips.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        chips.forEach { (text, chip) ->
+                            val icon = if (chip == OnTrackChip.BLOCKS) Res.drawable.ic_dumbbell_16 else Res.drawable.ic_mail_14
+                            StatusChip(text, colors.textOnHero.copy(alpha = 0.1f), colors.textOnHero, icon)
+                        }
+                    }
+                }
+            }
+            is HomeHero.FirstClient -> {
+                HeroHeader("GET STARTED", colors.accentPrimarySoft, Res.drawable.ic_users_22, colors.textOnAccent, colors.accentPrimary) {
+                    LogItText("Invite your first client", LogItTheme.typography.title1, colors.textOnHero)
+                }
+                LogItText(hero.text(), LogItTheme.typography.body, colors.textOnHeroMuted)
+                LogItButton("Invite client", onInvite, icon = Res.drawable.ic_plus_18)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroCard(content: @Composable ColumnScope.() -> Unit) {
     val colors = LogItTheme.colors
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(colors.bgHero)
@@ -146,26 +239,33 @@ fun AttentionHero(viewModel: ClientsViewModel) {
             }
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                LogItText("NEEDS ATTENTION", LogItTheme.typography.overline, colors.accentSecondary)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    LogItText("${summary.clients}", LogItTheme.typography.displayNumber, colors.textOnHero)
-                    LogItText(if (summary.clients == 1) "client" else "clients", LogItTheme.typography.bodyStrong, colors.textOnHeroMuted, Modifier.padding(bottom = 6.dp))
-                }
-            }
-            IconTile(Res.drawable.ic_alert_26, colors.textOnSecondary, colors.accentSecondary, 52.dp, 26.dp, 16.dp)
+        content = content,
+    )
+}
+
+@Composable
+private fun HeroHeader(
+    overline: String,
+    overlineColor: Color,
+    icon: DrawableResource,
+    iconColor: Color,
+    tileColor: Color,
+    title: @Composable () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            LogItText(overline, LogItTheme.typography.overline, overlineColor)
+            title()
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            summary.chips().forEach { (text, chip) ->
-                val icon = when (chip) {
-                    AttentionChip.ENDED -> Res.drawable.ic_trophy_14
-                    AttentionChip.THIS_WEEK -> Res.drawable.ic_clock_14
-                    AttentionChip.INVITES -> Res.drawable.ic_mail_14
-                }
-                StatusChip(text, colors.textOnHero.copy(alpha = 0.1f), colors.textOnHero, icon)
-            }
-        }
+        IconTile(icon, iconColor, tileColor, 52.dp, 26.dp, 16.dp)
+    }
+}
+
+@Composable
+private fun HeroCount(clients: Int) {
+    val colors = LogItTheme.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+        LogItText("$clients", LogItTheme.typography.displayNumber, colors.textOnHero)
+        LogItText(if (clients == 1) "client" else "clients", LogItTheme.typography.bodyStrong, colors.textOnHeroMuted, Modifier.padding(bottom = 6.dp))
     }
 }

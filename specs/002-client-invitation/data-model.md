@@ -56,7 +56,8 @@ health-related values: never logged, readable only by the client and their coach
 
 ### terms_consent (reused)
 
-A row is inserted at activation with the version the client accepted (FR-013).
+A row is inserted at activation with the version the client confirmed and `health_data_consent`
+(FR-013, FR-013a).
 
 ## Derived invite state
 
@@ -101,3 +102,4 @@ INVITED ──(client activates with valid token)───▶ ACTIVE, token used
 | Password rules of 001 (FR-011, FR-011a) | FR-009 | backend, app |
 | Details ranges (age ≥ 15, height 100–250 cm, weight 30–300 kg, phone E.164) | FR-011 | backend, app, database checks |
 | Consent version equals the current version | FR-013 | backend |
+| Consent to the processing of health data given | FR-013a | backend, mobile |

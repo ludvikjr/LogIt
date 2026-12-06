@@ -144,7 +144,7 @@ paths:
             Validation failed. Codes: `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`,
             `PASSWORD_TOO_COMMON`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `DATE_OF_BIRTH_INVALID`,
             `TOO_YOUNG`, `HEIGHT_OUT_OF_RANGE`, `WEIGHT_OUT_OF_RANGE`, `PHONE_INVALID`,
-            `CONSENT_VERSION_OUTDATED`.
+            `CONSENT_VERSION_OUTDATED`, `HEALTH_DATA_CONSENT_REQUIRED`.
 
   /invites/request-new:
     post:
@@ -208,7 +208,7 @@ components:
 
     ActivationRequest:
       type: object
-      required: [token, password, firstName, lastName, dateOfBirth, heightCm, weightKg, consentVersion]
+      required: [token, password, firstName, lastName, dateOfBirth, heightCm, weightKg, consentVersion, healthDataConsent]
       properties:
         token: { type: string }
         password: { type: string, maxLength: 128 }
@@ -219,6 +219,7 @@ components:
         weightKg: { type: number }
         phone: { type: [string, 'null'], description: 'E.164, e.g. +420601234567' }
         consentVersion: { type: string }
+        healthDataConsent: { type: boolean, description: 'The explicit consent to the processing of health data (FR-013a)' }
 
 security:
   - sessionToken: []

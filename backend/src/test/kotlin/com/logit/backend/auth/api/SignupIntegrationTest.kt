@@ -4,6 +4,7 @@ import com.logit.backend.auth.persistence.Role
 import com.logit.backend.common.config.LogItProperties
 import com.logit.backend.support.IntegrationTest
 import org.hamcrest.Matchers.containsInAnyOrder
+import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.hasSize
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -26,9 +27,11 @@ class SignupIntegrationTest : IntegrationTest() {
         password: String = DEFAULT_PASSWORD,
         ownTraining: Boolean = false,
         consentVersion: String? = properties.legal.version,
+        healthDataConsent: Boolean = true,
     ) = """
         {"firstName":"$firstName","lastName":"$lastName","email":"$email","password":"$password",
-         "ownTrainingEnabled":$ownTraining,"consentVersion":${consentVersion?.let { "\"$it\"" } ?: "null"}}
+         "ownTrainingEnabled":$ownTraining,"consentVersion":${consentVersion?.let { "\"$it\"" } ?: "null"},
+         "healthDataConsent":$healthDataConsent}
     """
 
     private fun signup(json: String) = mockMvc.post("/api/v1/auth/signup") {
@@ -54,9 +57,9 @@ class SignupIntegrationTest : IntegrationTest() {
         assertEquals(Role.COACH, user.role)
         assertNull(user.coachId)
         assertNotEquals(DEFAULT_PASSWORD, user.passwordHash)
-        val consent = jdbc.sql("SELECT terms_version FROM terms_consent WHERE user_id = :id")
-            .param("id", user.id).query(String::class.java).single()
-        assertEquals(properties.legal.version, consent)
+        val consent = jdbc.sql("SELECT terms_version, health_data_consent FROM terms_consent WHERE user_id = :id")
+            .param("id", user.id).query { rs, _ -> rs.getString(1) to rs.getBoolean(2) }.single()
+        assertEquals(properties.legal.version to true, consent)
     }
 
     @Test
@@ -87,13 +90,20 @@ class SignupIntegrationTest : IntegrationTest() {
 
     @Test
     fun `reports every invalid field`() {
-        signup(body(firstName = " ", lastName = "", email = "not-an-email", password = "short", consentVersion = null))
+        signup(
+            body(firstName = " ", lastName = "", email = "not-an-email", password = "short", consentVersion = null, healthDataConsent = false),
+        )
             .andExpect {
                 status { isUnprocessableContent() }
                 jsonPath("$.code") { value("VALIDATION_FAILED") }
-                jsonPath("$.errors", hasSize<Any>(5))
+                jsonPath("$.errors", hasSize<Any>(6))
                 jsonPath("$.errors[*].code") {
-                    value(containsInAnyOrder("NAME_REQUIRED", "NAME_REQUIRED", "EMAIL_INVALID", "PASSWORD_TOO_SHORT", "CONSENT_REQUIRED"))
+                    value(
+                        containsInAnyOrder(
+                            "NAME_REQUIRED", "NAME_REQUIRED", "EMAIL_INVALID", "PASSWORD_TOO_SHORT", "CONSENT_REQUIRED",
+                            "HEALTH_DATA_CONSENT_REQUIRED",
+                        ),
+                    )
                 }
             }
         assertEquals(0L, jdbc.sql("SELECT count(*) FROM user_account").query(Long::class.javaObjectType).single())
@@ -120,8 +130,14 @@ class SignupIntegrationTest : IntegrationTest() {
         mockMvc.get("/api/v1/legal").andExpect {
             status { isOk() }
             jsonPath("$.version") { value(properties.legal.version) }
-            jsonPath("$.termsUrl") { value(properties.termsUrl) }
+            jsonPath("$.privacyUrl") { value(properties.privacyUrl) }
+            jsonPath("$.termsUrl") { doesNotExist() }
         }
-        mockMvc.get("/legal/terms").andExpect { status { isOk() } }
+        mockMvc.get("/legal/privacy").andExpect {
+            status { isOk() }
+            content { string(containsString("Version ${properties.legal.version}")) }
+            content { string(containsString(properties.legal.contactEmail)) }
+        }
+        mockMvc.get("/legal/terms").andExpect { status { isNotFound() } }
     }
 }

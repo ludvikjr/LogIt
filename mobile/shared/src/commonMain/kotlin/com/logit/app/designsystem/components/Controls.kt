@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
@@ -138,29 +139,52 @@ fun OwnTrainingCard(title: String, description: String, checked: Boolean, onChec
 }
 
 /**
- * Consent checkbox with links to the Terms of Use and Privacy Policy (Figma 180:11918, FR-010).
- * [isError] marks a missing consent after a submit attempt (UC11 5b); [required] adds the asterisk
- * used for required fields.
+ * Confirmation that the user has read the Privacy Policy, with the link to it (Figma 180:11918,
+ * 001 FR-010). [isError] marks a missing confirmation after a submit attempt (UC11 5b); [required]
+ * adds the asterisk used for required fields.
  */
 @Composable
 fun ConsentCheckbox(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    onOpenTerms: () -> Unit,
     onOpenPrivacy: () -> Unit,
     isError: Boolean = false,
     required: Boolean = false,
 ) {
     val colors = LogItTheme.colors
-    val box = RoundedCornerShape(8.dp)
     val linkStyle = TextLinkStyles(SpanStyle(color = colors.accentPrimary))
     val text = buildAnnotatedString {
-        append("I agree to the ")
-        withLink(LinkAnnotation.Clickable("terms", linkStyle) { onOpenTerms() }) { append("Terms of use") }
-        append(" and ")
+        append("I have read the ")
         withLink(LinkAnnotation.Clickable("privacy", linkStyle) { onOpenPrivacy() }) { append("Privacy policy") }
         if (required) withStyle(SpanStyle(color = colors.statusDanger)) { append(" *") }
     }
+    CheckboxRow(checked, onCheckedChange, text, isError)
+}
+
+/**
+ * The explicit consent to the processing of health data (Figma 423:16406, 423:16411; constitution
+ * III): "I consent to the processing of my health data ([data])".
+ */
+@Composable
+fun HealthDataConsentCheckbox(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    data: String,
+    isError: Boolean = false,
+    required: Boolean = false,
+) {
+    val colors = LogItTheme.colors
+    val text = buildAnnotatedString {
+        append("I consent to the processing of my health data ($data)")
+        if (required) withStyle(SpanStyle(color = colors.statusDanger)) { append(" *") }
+    }
+    CheckboxRow(checked, onCheckedChange, text, isError)
+}
+
+@Composable
+private fun CheckboxRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit, text: AnnotatedString, isError: Boolean) {
+    val colors = LogItTheme.colors
+    val box = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

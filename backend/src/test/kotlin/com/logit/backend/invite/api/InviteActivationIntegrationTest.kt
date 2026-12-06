@@ -22,7 +22,8 @@ class InviteActivationIntegrationTest : IntegrationTest() {
 
     private fun activation(token: String, password: String = "a brand new passphrase", dob: String = "1996-03-04") = """
         {"token":"$token","password":"$password","firstName":"Jana","lastName":"Nová","dateOfBirth":"$dob",
-         "heightCm":170,"weightKg":64.5,"phone":"+420601234567","consentVersion":"${version()}"}
+         "heightCm":170,"weightKg":64.5,"phone":"+420601234567","consentVersion":"${version()}",
+         "healthDataConsent":true}
     """.trimIndent()
 
     private fun invite(coachToken: String, email: String = "jana@example.com") =
@@ -53,7 +54,7 @@ class InviteActivationIntegrationTest : IntegrationTest() {
 
         mockMvc.get("/api/v1/me") { header("Authorization", "Bearer $session") }.andExpect { status { isOk() } }
         post("/auth/login", """{"email":"jana@example.com","password":"a brand new passphrase"}""").andExpect { status { isOk() } }
-        assertEquals(1L, jdbc.sql("SELECT count(*) FROM terms_consent").query(Long::class.javaObjectType).single())
+        assertEquals(1L, jdbc.sql("SELECT count(*) FROM terms_consent WHERE health_data_consent").query(Long::class.javaObjectType).single())
         assertEquals(1L, jdbc.sql("SELECT count(*) FROM client_details WHERE height_cm = 170").query(Long::class.javaObjectType).single())
 
         mockMvc.get("/api/v1/coach/clients") { header("Authorization", "Bearer $coachToken") }.andExpect {

@@ -45,7 +45,9 @@ A person with access to the app (spec: "User account").
 
 ### terms_consent
 
-When and to which version of the Terms of Use and Privacy Policy the user consented (FR-012).
+When and to which version of the Privacy Policy the user confirmed it, with the explicit consent to
+the processing of health data (FR-012). The table keeps its original name from the time the consent
+also covered the Terms of Use.
 Append-only.
 
 | Column | Type | Rules |
@@ -54,6 +56,7 @@ Append-only.
 | user_id | uuid | NOT NULL, FK → user_account.id, ON DELETE CASCADE |
 | terms_version | varchar(32) | NOT NULL; must equal the current version at signup |
 | consented_at | timestamptz | NOT NULL |
+| health_data_consent | boolean | NOT NULL, default false; true for every row created since 2026-12-05 |
 
 ### auth_token
 
@@ -132,6 +135,7 @@ login_throttle                     (no FK; keyed by normalized email)
 | Password: 8–128 code points, not in the common list | FR-011, FR-011a | backend (authoritative), mobile (indicator) |
 | First and last name: 1–100 characters after trim | FR-010 | backend, mobile |
 | Consent required and version equals current | FR-012 | backend, mobile (button state) |
+| Consent to the processing of health data required | FR-012 | backend, mobile (button state) |
 
 ## State transitions
 

@@ -33,6 +33,7 @@ data class ActivationRequest(
     val weightKg: BigDecimal? = null,
     val phone: String? = null,
     val consentVersion: String? = null,
+    val healthDataConsent: Boolean = false,
 ) {
     override fun toString() = "ActivationRequest(token=***, password=***, details=***)"
 }
@@ -81,6 +82,7 @@ class InviteController(private val invites: InviteService, private val activatio
                 lastName = request.lastName.orEmpty(),
                 details = ClientDetailsInput(request.dateOfBirth, request.heightCm, request.weightKg, request.phone),
                 consentVersion = request.consentVersion,
+                healthDataConsent = request.healthDataConsent,
             ),
         )
         return SessionResponse(result.sessionToken, CurrentUserDto.from(result.user))

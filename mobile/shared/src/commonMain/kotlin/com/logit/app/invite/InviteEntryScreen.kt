@@ -30,14 +30,13 @@ fun InviteEntryScreen(
     viewModel: ActivationViewModel,
     onAccept: () -> Unit,
     onLogIn: () -> Unit,
-    onOpenTerms: () -> Unit,
     onOpenPrivacy: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when {
         state.verifying -> Box(Modifier.fillMaxSize().background(LogItTheme.colors.bgCanvas))
         state.verifyFailed -> InviteCheckFailedScreen(onRetry = viewModel::verify)
-        state.link == LinkState.VALID -> AcceptInviteScreen(state.coachFirstName, onAccept, onOpenTerms, onOpenPrivacy)
+        state.link == LinkState.VALID -> AcceptInviteScreen(state.coachFirstName, onAccept, onOpenPrivacy)
         state.link == LinkState.EXPIRED && state.newInviteRequested -> NewInviteRequestedScreen(state.coachFirstName)
         state.link == LinkState.EXPIRED -> InviteExpiredScreen(
             state.coachFirstName,

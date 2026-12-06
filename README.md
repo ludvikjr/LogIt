@@ -131,7 +131,7 @@ inserts in `db/changelog/data/`, e.g. the exercise library (Liquibase context `d
 `LIQUIBASE_CONTEXTS=default,data` to load it elsewhere on purpose. In IntelliJ IDEA, run
 `LogItApplication` with the active profile `dev` and the working directory `backend/`.
 
-Check: `curl http://localhost:8080/api/v1/legal` returns the current terms version.
+Check: `curl http://localhost:8080/api/v1/legal` returns the current Privacy Policy version.
 
 ### 4. Run the Android app
 

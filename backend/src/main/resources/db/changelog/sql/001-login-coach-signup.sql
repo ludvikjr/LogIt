@@ -109,3 +109,8 @@ CREATE TABLE email_log (
 CREATE INDEX ix_email_log_user_id ON email_log (user_id);
 CREATE INDEX ix_email_log_created_at ON email_log (created_at);
 --rollback DROP TABLE email_log;
+
+--changeset logit:001-login-coach-signup-7
+--comment: The explicit consent to the processing of health data, given together with confirming the Privacy Policy
+ALTER TABLE terms_consent ADD COLUMN health_data_consent boolean NOT NULL DEFAULT false;
+--rollback ALTER TABLE terms_consent DROP COLUMN health_data_consent;

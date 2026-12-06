@@ -21,6 +21,7 @@ data class SignupRequest(
     val password: String? = null,
     val ownTrainingEnabled: Boolean = false,
     val consentVersion: String? = null,
+    val healthDataConsent: Boolean = false,
 ) {
     override fun toString() = "SignupRequest(email=$email, ownTrainingEnabled=$ownTrainingEnabled, password=***)"
 }
@@ -49,6 +50,7 @@ class AuthController(
                 password = request.password.orEmpty(),
                 ownTrainingEnabled = request.ownTrainingEnabled,
                 consentVersion = request.consentVersion,
+                healthDataConsent = request.healthDataConsent,
             ),
         )
         return SessionResponse(result.sessionToken, CurrentUserDto.from(result.user))

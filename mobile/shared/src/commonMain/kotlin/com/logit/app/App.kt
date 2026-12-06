@@ -62,7 +62,7 @@ import com.logit.app.block.ExerciseFilterSheet
 import com.logit.app.block.ExercisePickerSheet
 import com.logit.app.block.NewBlockSheet
 import com.logit.app.block.WorkoutEditorScreen
-import com.logit.app.coach.AttentionHero
+import com.logit.app.coach.CoachHomeHero
 import com.logit.app.coach.ClientsScreen
 import com.logit.app.coach.ClientsViewModel
 import com.logit.app.coach.CoachMessages
@@ -326,8 +326,8 @@ fun App(container: AppContainer) {
                             val feedLoading = feed.state.collectAsStateWithLifecycle().value.loading
                             // The sections load on their own and appear together once all of them are loaded.
                             LoadingGate(ready = !clientsState.loading && !reviewLoading && !feedLoading) {
-                                // 009 FR-013: the hero above the clients that need attention (Figma 148:10671).
-                                AttentionHero(clients)
+                                // 009 FR-013 – FR-014b: the hero above the clients that need attention.
+                                CoachHomeHero(clients, onInvite = { nav.navigate(Route.InviteClient) })
                                 NeedsAttention(clients, onCreatePlan = { nav.navigate(Route.NewBlock(it)) })
                                 InviteRequests(clients, onResend = { nav.navigate(it.toResendRoute()) })
                                 // 007 FR-027: below "Needs attention" (Figma 148:10660).
@@ -714,7 +714,6 @@ fun App(container: AppContainer) {
                     activation,
                     onAccept = { nav.navigate(Route.InvitePassword) },
                     onLogIn = { nav.backToLogin(null) },
-                    onOpenTerms = { activation.termsUrl?.let(uriHandler::openUri) },
                     onOpenPrivacy = { activation.privacyUrl?.let(uriHandler::openUri) },
                 )
             }

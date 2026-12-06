@@ -1,5 +1,7 @@
 package com.logit.app.coach
 
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import com.logit.app.block.Attention
 import com.logit.app.block.BlockSummary
 import com.logit.app.block.PlanStatus
@@ -48,6 +50,24 @@ class NeedsAttentionTest {
         assertEquals(listOf("2 blocks ended", "2 ending this week", "1 invite expired"), summary.chips().map { it.first })
         assertEquals(listOf("1 block ended"), attentionSummary(rows.take(1), requests = 0)!!.chips().map { it.first })
         assertEquals(null, attentionSummary(emptyList(), requests = 0))
+    }
+
+    @Test
+    fun withNothingToAttendToTheHeroIsAllOnTrackOrInvitesTheFirstClient() {
+        val running = client("1", PlanStatus(currentBlock = BlockSummary("b1", "Base", start, LocalDate(2026, 12, 20), 3, 4, currentWeek = 1, workoutsLeft = 9), suggestedStartDate = start))
+        val noBlock = client("2", PlanStatus(suggestedStartDate = start))
+        val pending = InvitedClient("3", "C", "D", "c@x", "2026-12-01T00:00:00Z", "2026-12-08T00:00:00Z", InviteStatus.PENDING)
+        val onTrack = homeHero(ClientsState(loading = false, active = listOf(running, noBlock), invites = listOf(pending)))
+        assertEquals(HomeHero.OnTrack(clients = 2, blocksRunning = 1, invitesPending = 1), onTrack)
+        assertEquals(listOf("1 block running", "1 invite pending"), (onTrack as HomeHero.OnTrack).chips().map { it.first })
+
+        val first = homeHero(ClientsState(loading = false)) as HomeHero.FirstClient
+        assertTrue(first.text().startsWith("Send an invite by email."))
+        val waiting = homeHero(ClientsState(loading = false, invites = listOf(pending, pending.copy(clientId = "4")))) as HomeHero.FirstClient
+        assertTrue(waiting.text().startsWith("2 invites sent."))
+
+        assertNull(homeHero(ClientsState(loading = true)))
+        assertNull(homeHero(ClientsState(loading = false, loadFailed = true)))
     }
 
     @Test
