@@ -4,7 +4,10 @@ import com.logit.backend.feedback.api.FeedbackTestSupport
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
-/** 009 FR-001 – FR-005 (research R1 – R3): the profile of the client and the totals of the coach. */
+/**
+ * 009 FR-001 – FR-005 (research R1 – R3): the profile of the client and the totals of the coach;
+ * 012 FR-001: the client's details.
+ */
 class ProfileApiIntegrationTest : FeedbackTestSupport() {
 
     @Test
@@ -55,6 +58,40 @@ class ProfileApiIntegrationTest : FeedbackTestSupport() {
             jsonPath("$.clients") { value(2) }
             jsonPath("$.blocksRunning") { value(1) }
             jsonPath("$.reviewed") { value(1) }
+        }
+    }
+
+    @Test
+    fun `the client sees the details entered at activation`() {
+        val coach = createUser()
+        val client = activeClient(coach)
+        withDetails(client, weightKg = "80")
+
+        get("/api/v1/me/profile", createSession(client.id)).andExpect {
+            status { isOk() }
+            jsonPath("$.details.email") { value(client.email) }
+            jsonPath("$.details.dateOfBirth") { value("1996-03-04") }
+            jsonPath("$.details.heightCm") { value(182) }
+            jsonPath("$.details.weightKg") { value(80.0) }
+            jsonPath("$.details.phone") { value("+420777123456") }
+            jsonPath("$.details.enteredAt") { value("2026-07-14") }
+        }
+    }
+
+    @Test
+    fun `a client without a phone gets null and the coach's profile has no details`() {
+        val coach = createUser()
+        val client = activeClient(coach)
+        withDetails(client, phone = null)
+
+        get("/api/v1/me/profile", createSession(client.id)).andExpect {
+            status { isOk() }
+            jsonPath("$.details.weightKg") { value(80.5) }
+            jsonPath("$.details.phone") { value(null) }
+        }
+        get("/api/v1/coach/profile", createSession(coach.id)).andExpect {
+            status { isOk() }
+            jsonPath("$.details") { doesNotExist() }
         }
     }
 }

@@ -30,6 +30,7 @@ import com.logit.app.designsystem.components.BannerTone
 import com.logit.app.designsystem.components.ButtonStyle
 import com.logit.app.designsystem.components.DetailsPickerRow
 import com.logit.app.designsystem.components.DetailsRow
+import com.logit.app.profile.ClientDetailsTexts
 import com.logit.app.designsystem.components.EmptyState
 import com.logit.app.designsystem.components.FieldMessage
 import com.logit.app.designsystem.components.IconTile
@@ -81,6 +82,7 @@ fun BlockFormScreen(
     onLeave: () -> Unit,
     onOpenWorkout: () -> Unit,
     onAdjust: () -> Unit,
+    onOpenClientDetails: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -131,7 +133,12 @@ fun BlockFormScreen(
         ListSection("Block") {
             NameRow(draft.name, errors.name, viewModel::onName)
             LogItDivider()
-            DetailsPickerRow("Client", Res.drawable.ic_user_18, state.clientName, onClick = null)
+            val details = state.clientDetails
+            if (details != null && draft.mode != DraftMode.EDIT) {
+                ClientRow(state.clientName, ClientDetailsTexts.summary(details, ClientDetailsTexts.today()), onOpenClientDetails)
+            } else {
+                DetailsPickerRow("Client", Res.drawable.ic_user_18, state.clientName, onClick = null)
+            }
             LogItDivider()
             DetailsPickerRow(
                 "Start date",
@@ -371,3 +378,19 @@ fun DiscardChangesDialog(onDiscard: () -> Unit, onKeep: () -> Unit, text: String
 /** Banner above a superset with a mismatch (Figma 415:16007). */
 @Composable
 internal fun MismatchBanner() = InfoBanner(BlockTexts.SUPERSET_BANNER, Res.drawable.ic_alert_14, tone = BannerTone.DANGER)
+
+/**
+ * The "Client" row of a new or copied block (Figma 421:16679, 012 FR-007): the client's name with
+ * "{n} years · {h} cm · {w} kg" under it and a chevron; opens the sheet "Client details".
+ */
+@Composable
+private fun ClientRow(name: String, summary: String, onClick: () -> Unit) {
+    val colors = LogItTheme.colors
+    DetailsRow("Client", Res.drawable.ic_user_18, onClick = onClick) {
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LogItText(name, LogItTheme.typography.bodyStrong, colors.textPrimary, textAlign = TextAlign.End)
+            LogItText(summary, LogItTheme.typography.caption, colors.textSecondary, textAlign = TextAlign.End)
+        }
+        LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
+    }
+}

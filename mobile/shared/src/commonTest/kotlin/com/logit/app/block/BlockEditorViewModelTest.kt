@@ -12,7 +12,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The block flow view model (004 US1, US3, US4, US5; FR-026, FR-027, FR-032, FR-032a). */
+/** The block flow view model (004 US1, US3, US4, US5; FR-026, FR-027, FR-032, FR-032a; 012 FR-007). */
 class BlockEditorViewModelTest : MainDispatcherTest() {
     private val today = LocalDate(2026, 11, 26)
     private val api = FakeBlockApi().apply { exercisesResult = ApiResult.Success(listOf(squat, rdl, pullUp, chinUp, deadBug)) }
@@ -195,5 +195,18 @@ class BlockEditorViewModelTest : MainDispatcherTest() {
         vm.save()
         assertEquals("create:c1", api.calls.last())
         assertTrue(api.lastInput!!.workouts.single().exercises.none { it.id == "p1" || it.id == "p2" })
+    }
+
+    @Test
+    fun theFormShowsTheClientsDetailsAndNoneForTheOwnTraining() {
+        val details = com.logit.app.profile.ClientDetails("ludvik@example.com", LocalDate(1996, 3, 4), 182, 80.0, null, LocalDate(2026, 7, 14))
+        val detail = (api.detailResult as ApiResult.Success).value
+        api.detailResult = ApiResult.Success(detail.copy(details = details))
+        val vm = vm()
+        assertEquals(details, vm.state.value.clientDetails)
+        assertFalse(vm.hasUnsavedChanges) // opening and closing the sheet changes nothing in the draft
+
+        api.detailResult = ApiResult.Success(detail.copy(self = true, details = null))
+        assertNull(vm().state.value.clientDetails)
     }
 }
