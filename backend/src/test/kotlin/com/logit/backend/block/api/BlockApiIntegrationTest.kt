@@ -168,4 +168,33 @@ class BlockApiIntegrationTest : BlockApiTestSupport() {
         createBlock(coachToken, invited.id, blockJson()).andExpect { status { isNotFound() } }
         mockMvc.get("/api/v1/coach/clients/${coach.id}") { header("Authorization", "Bearer $coachToken") }.andExpect { status { isNotFound() } }
     }
+
+    @Test
+    fun `the client detail carries the client's details only for the active coach`() {
+        val coach = createUser(ownTraining = true)
+        val other = createUser()
+        val client = activeClient(coach)
+        withDetails(client)
+        val token = createSession(coach.id)
+
+        mockMvc.get("/api/v1/coach/clients/${client.id}") { header("Authorization", "Bearer $token") }.andExpect {
+            status { isOk() }
+            jsonPath("$.details.email") { value(client.email) }
+            jsonPath("$.details.dateOfBirth") { value("1996-03-04") }
+            jsonPath("$.details.heightCm") { value(182) }
+            jsonPath("$.details.weightKg") { value(80.5) }
+            jsonPath("$.details.phone") { value("+420777123456") }
+            jsonPath("$.details.enteredAt") { value("2026-07-14") }
+        }
+        mockMvc.get("/api/v1/coach/clients/${coach.id}") { header("Authorization", "Bearer $token") }.andExpect {
+            status { isOk() }
+            jsonPath("$.details") { doesNotExist() }
+        }
+        mockMvc.get("/api/v1/coach/clients/${client.id}") { header("Authorization", "Bearer ${createSession(other.id)}") }
+            .andExpect { status { isNotFound() } }
+
+        jdbc.sql("UPDATE user_account SET coach_id = ? WHERE id = ?").param(other.id).param(client.id).update() // no longer this coach's client
+        mockMvc.get("/api/v1/coach/clients/${client.id}") { header("Authorization", "Bearer $token") }
+            .andExpect { status { isNotFound() } }
+    }
 }

@@ -40,6 +40,7 @@ class ClientDetailController(
     private val plans: PlanStatusService,
     private val myPlans: MyPlanService,
     private val progress: com.logit.backend.progress.domain.ClientProgressService,
+    private val details: com.logit.backend.invite.domain.ClientDetailsReader,
 ) {
 
     @GetMapping("/api/v1/coach/clients/{clientId}")
@@ -48,6 +49,7 @@ class ClientDetailController(
         return ClientDetailDto(
             client.id, client.firstName, client.lastName, client.id == session.user.id, plans.status(client.id), myPlans.thisWeek(client.id),
             pastBlocks = progress.finishedBlocks(client.id),
+            details = details.read(client),
         )
     }
 }

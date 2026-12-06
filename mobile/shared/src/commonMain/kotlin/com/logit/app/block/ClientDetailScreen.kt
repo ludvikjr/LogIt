@@ -63,6 +63,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logit.app.profile.ClientDetailsTexts
+import com.logit.app.profile.ProfileRow
+import com.logit.app.resources.ic_user_20
 
 data class ClientDetailState(val loading: Boolean = true, val failed: Boolean = false, val detail: ClientDetail? = null)
 
@@ -85,7 +88,8 @@ class ClientDetailViewModel(private val api: BlockApi, private val clientId: Str
 /**
  * Coach – Client detail (Figma 150:11041, 333:13264, 333:13415): header, the current block card
  * (or "No block planned"), "This week" with logging on behalf of the client (006 FR-037), the next
- * block card, past blocks (008), "New block" and the export button (011 FR-001). Messages are not
+ * block card, past blocks (008), "New block" and the export button (011 FR-001), and the row
+ * "Details" with the client's age, height and weight (Figma 421:16312, 012 FR-005). Messages are not
  * implemented.
  */
 @Composable
@@ -99,6 +103,7 @@ fun ClientDetailScreen(
     onOpenReview: (String) -> Unit = onOpenLog,
     onOpenPastBlock: (String) -> Unit = {},
     onExport: (() -> Unit)? = null,
+    onOpenDetails: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LogItTheme.colors
@@ -140,6 +145,12 @@ fun ClientDetailScreen(
                 ) {
                     LogItIcon(Res.drawable.ic_upload_20, colors.accentPrimary, Modifier.size(20.dp))
                 }
+            }
+        }
+        // 012 FR-005: not shown for the own training, which has no details.
+        detail.details?.let { details ->
+            LogItCard {
+                ProfileRow(Res.drawable.ic_user_20, "Details", ClientDetailsTexts.summary(details, ClientDetailsTexts.today()), onClick = onOpenDetails)
             }
         }
         if (current != null) {

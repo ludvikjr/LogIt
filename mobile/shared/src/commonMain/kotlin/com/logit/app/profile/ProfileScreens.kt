@@ -36,8 +36,8 @@ class ClientProfileViewModel(api: ProfileApi) : LoadingViewModel<ClientProfile>(
 class CoachProfileViewModel(api: ProfileApi) : LoadingViewModel<CoachProfile>({ api.coachProfile() })
 
 /**
- * Client – Profile (Figma 129:9625, 391:17412; 009 FR-001 – FR-003, FR-006, FR-012): the card with
- * "Client since", the coach and the current plan. The card with the name of the session and
+ * Client – Profile (Figma 129:9625, 391:17412, 421:16140; 009 FR-001 – FR-003, FR-006, FR-012;
+ * 012 FR-001 – FR-003): the card with "Client since", "Your details", the coach and the current plan. The card with the name of the session and
  * "Log out" never depend on the load, so the client can always log out (UC10 5a).
  */
 @Composable
@@ -49,6 +49,11 @@ fun ClientProfileScreen(viewModel: ClientProfileViewModel, firstName: String, on
     ProfileLayout {
         ProfileCard(profile?.firstName ?: firstName, profileInitial(profile?.firstName ?: firstName), profile?.let { ProfileTexts.since("Client", it.clientSince) }, Res.drawable.ic_calendar_14, extraSpace = true)
         if (profile != null) {
+            profile.details?.let { details ->
+                ListSection("Your details", footnote = ClientDetailsTexts.ownNote(details.enteredAt)) {
+                    ClientDetailsRows(details, ClientDetailsTexts.today(), withEmail = true)
+                }
+            }
             profile.coach?.let { coach ->
                 ListSection("Coach") {
                     Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -246,6 +246,9 @@ components:
         lastName: { type: string }
         self: { type: boolean, description: "True for the coach's own training." }
         plan: { $ref: '#/components/schemas/PlanStatus' }
+        details:
+          $ref: '../../012-client-details/contracts/client-details-api.yaml#/components/schemas/ClientDetails'
+          description: The client's details entered at activation (012); null for the own training.
 
     Amount:
       type: object

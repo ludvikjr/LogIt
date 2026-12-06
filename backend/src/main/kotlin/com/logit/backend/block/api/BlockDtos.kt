@@ -140,4 +140,6 @@ data class ClientDetailDto(
     val thisWeek: com.logit.backend.log.api.ThisWeekDto? = null,
     /** Finished blocks, newest first (008 FR-018). */
     val pastBlocks: List<com.logit.backend.progress.api.FinishedBlockDto> = emptyList(),
+    /** The client's details entered at activation; null for the own training (012 FR-005, research R3). */
+    val details: com.logit.backend.invite.domain.ClientDetailsDto? = null,
 )

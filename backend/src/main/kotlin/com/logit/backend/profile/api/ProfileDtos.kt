@@ -1,5 +1,6 @@
 package com.logit.backend.profile.api
 
+import com.logit.backend.invite.domain.ClientDetailsDto
 import java.time.LocalDate
 import java.util.UUID
 
@@ -14,6 +15,8 @@ data class ClientProfileDto(
     val clientSince: LocalDate,
     val coach: ProfileCoachDto?,
     val currentBlock: ProfileBlockDto?,
+    /** The details entered at activation (012 FR-001); null without them. */
+    val details: ClientDetailsDto? = null,
 )
 
 data class CoachProfileDto(

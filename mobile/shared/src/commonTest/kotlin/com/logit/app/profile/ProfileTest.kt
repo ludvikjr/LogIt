@@ -8,7 +8,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The "since" text and loading of both profiles with an error and a retry (009 FR-001, FR-004, FR-012). */
+/**
+ * The "since" text and loading of both profiles with an error and a retry (009 FR-001, FR-004,
+ * FR-012); the client's details in the profile response (012 FR-001).
+ */
 class ProfileTest : MainDispatcherTest() {
 
     @Test
@@ -37,5 +40,17 @@ class ProfileTest : MainDispatcherTest() {
         vm.refresh()
         assertEquals(listOf("coach"), api.calls)
         assertEquals(214, vm.state.value.value?.reviewed)
+    }
+
+    @Test
+    fun theClientProfileReadsTheDetailsAndAProfileWithoutThem() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val withDetails = json.decodeFromString<ClientProfile>(
+            """{"firstName":"Jana","clientSince":"2026-07-14","details":{"email":"jana@example.com","dateOfBirth":"1996-03-04",""" +
+                """"heightCm":182,"weightKg":80.5,"phone":null,"enteredAt":"2026-07-14"}}""",
+        )
+        assertEquals(ClientDetails("jana@example.com", LocalDate(1996, 3, 4), 182, 80.5, null, LocalDate(2026, 7, 14)), withDetails.details)
+        val without = json.decodeFromString<ClientProfile>("""{"firstName":"Jana","clientSince":"2026-07-14"}""")
+        assertEquals(null, without.details)
     }
 }

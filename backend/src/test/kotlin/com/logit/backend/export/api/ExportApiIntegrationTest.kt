@@ -103,6 +103,22 @@ class ExportApiIntegrationTest : VideoTestSupport() {
     }
 
     @Test
+    fun `the export never contains the client's details`() {
+        val d = data()
+        withDetails(d.f.client)
+        val all = "clientId=${d.f.client.id}&period=ALL_BLOCKS&content=SETS,RPE,COMMENTS,VIDEOS"
+        val csv = String(file(d.f.coachToken, "$all&format=CSV").response.contentAsByteArray, Charsets.UTF_8)
+        val xlsx = ReadableWorkbook(file(d.f.coachToken, "$all&format=XLSX").response.contentAsByteArray.inputStream()).use { workbook ->
+            workbook.sheets.toList().flatMap { sheet -> sheet.read().flatMap { row -> row.stream().map { it?.rawValue.orEmpty() }.toList() } }.joinToString("\n")
+        }
+        for (content in listOf(csv, xlsx)) {
+            for (value in listOf("1996-03-04", "182", "80.5", "+420777123456", "777123456")) {
+                assertFalse(value in content, "the export contains $value")
+            }
+        }
+    }
+
+    @Test
     fun `switched off content is not exported`() {
         val d = data()
         val header = csvLines(file(d.f.coachToken, "clientId=${d.f.client.id}&period=ALL_BLOCKS&content=SETS&format=CSV"))[0]

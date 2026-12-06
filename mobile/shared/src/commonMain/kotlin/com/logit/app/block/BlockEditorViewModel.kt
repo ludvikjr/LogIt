@@ -36,6 +36,8 @@ data class BlockEditorState(
     val loading: Boolean = true,
     val loadFailed: Boolean = false,
     val clientName: String = "",
+    /** The client's details for the "Client" row; null for the own training (012 FR-007). */
+    val clientDetails: com.logit.app.profile.ClientDetails? = null,
     val draft: BlockDraft? = null,
     val weekOverview: List<WeekStatus> = emptyList(),
     val errors: DraftErrors = DraftErrors(),
@@ -92,7 +94,7 @@ class BlockEditorViewModel(
             }
             original = draft.first
             _state.update {
-                it.copy(loading = false, clientName = detail.firstName, draft = draft.first, weekOverview = draft.second)
+                it.copy(loading = false, clientName = detail.firstName, clientDetails = detail.details, draft = draft.first, weekOverview = draft.second)
             }
             loadLibrary()
         }
