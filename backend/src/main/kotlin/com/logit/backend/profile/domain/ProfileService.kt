@@ -6,6 +6,7 @@ import com.logit.backend.auth.persistence.UserAccountRepository
 import com.logit.backend.block.domain.PlanStatusService
 import com.logit.backend.common.config.LogItProperties
 import com.logit.backend.feedback.persistence.WorkoutFeedbackRepository
+import com.logit.backend.invite.domain.ClientDetailsReader
 import com.logit.backend.profile.api.ClientProfileDto
 import com.logit.backend.profile.api.CoachProfileDto
 import com.logit.backend.profile.api.ProfileBlockDto
@@ -22,6 +23,7 @@ class ProfileService(
     private val plans: PlanStatusService,
     private val feedback: WorkoutFeedbackRepository,
     private val properties: LogItProperties,
+    private val details: ClientDetailsReader,
 ) {
     @Transactional(readOnly = true)
     fun client(user: UserAccount): ClientProfileDto {
@@ -32,6 +34,7 @@ class ProfileService(
             clientSince = date(user.activatedAt ?: user.createdAt),
             coach = coach?.let { ProfileCoachDto(it.firstName) },
             currentBlock = block?.let { ProfileBlockDto(it.id, it.name) },
+            details = details.read(user),
         )
     }
 

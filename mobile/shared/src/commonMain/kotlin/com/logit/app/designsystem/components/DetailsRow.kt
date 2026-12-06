@@ -162,3 +162,22 @@ fun DetailsReadOnlyRow(label: String, icon: DrawableResource, value: String, mod
         LogItIcon(Res.drawable.ic_lock_16, colors.textTertiary, Modifier.size(16.dp))
     }
 }
+
+/**
+ * Read-only row of personal details (Figma `Detail row` 421:16135, 012): 40 dp
+ * `accent/primary-soft` icon tile, the label in Body Strong and the value on the right in Caption
+ * `text/secondary`. Not interactive (012 FR-003).
+ */
+@Composable
+fun DetailRow(icon: DrawableResource, label: String, value: String, modifier: Modifier = Modifier) {
+    val colors = LogItTheme.colors
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconTile(icon, colors.accentPrimary, colors.accentPrimarySoft, size = 40.dp, iconSize = 20.dp, radius = 12.dp)
+        LogItText(label, LogItTheme.typography.bodyStrong, colors.textPrimary, Modifier.weight(1f))
+        LogItText(value, LogItTheme.typography.caption, colors.textSecondary, textAlign = TextAlign.End)
+    }
+}

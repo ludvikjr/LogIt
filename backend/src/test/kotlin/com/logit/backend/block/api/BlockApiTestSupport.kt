@@ -56,6 +56,13 @@ abstract class BlockApiTestSupport : IntegrationTest() {
         return client
     }
 
+    /** The details of [client] as entered at activation (002), stored on 2026-07-14 (012). */
+    fun withDetails(client: UserAccount, weightKg: String = "80.5", phone: String? = "+420777123456") {
+        jdbc.sql("INSERT INTO client_details (user_id, date_of_birth, height_cm, weight_kg, phone, created_at) VALUES (?, ?, 182, ?, ?, ?)")
+            .param(client.id).param(LocalDate.of(1996, 3, 4)).param(java.math.BigDecimal(weightKg)).param(phone)
+            .param(java.sql.Timestamp.from(java.time.Instant.parse("2026-07-14T10:00:00Z"))).update()
+    }
+
     fun createBlock(token: String, clientId: UUID, json: String): ResultActionsDsl =
         mockMvc.post("/api/v1/coach/clients/$clientId/blocks") {
             header("Authorization", "Bearer $token"); contentType = MediaType.APPLICATION_JSON; content = json

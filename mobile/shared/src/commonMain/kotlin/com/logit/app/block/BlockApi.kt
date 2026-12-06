@@ -68,6 +68,8 @@ data class ClientDetail(
     val thisWeek: ThisWeek? = null,
     /** Finished blocks, newest first (008 FR-018). */
     val pastBlocks: List<com.logit.app.progress.FinishedBlock> = emptyList(),
+    /** The client's details entered at activation; null for the own training (012 FR-005). */
+    val details: com.logit.app.profile.ClientDetails? = null,
 )
 
 @Serializable
