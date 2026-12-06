@@ -73,7 +73,7 @@ values entered at activation (quickstart scenario 1).
 - [X] T006 [US1] `details: ClientDetailsDto?` in `ClientProfileDto` (`be/profile/api/ProfileDtos.kt`) filled through `ClientDetailsReader` in `be/profile/domain/ProfileService.kt` (contracts/client-details-api.yaml `/api/v1/me/profile`)
 - [X] T007 [US1] `details: ClientDetails? = null` in the app's `ClientProfile` model in `app/profile/ProfileApi.kt`; test of the parsed response in `app-test/profile/ProfileTest.kt`
 - [X] T008 [US1] Section "Your details" in `ClientProfileScreen` (`app/profile/ProfileScreens.kt`, components in `app/profile/ProfileComponents.kt`) between the profile card and "Coach": overline title, `DetailRow`s "Email" (mail), "Date of birth" (cake), "Height" (ruler), "Weight" (weight), "Phone" (phone), no row interactive (FR-001, FR-003), the note in `text/tertiary` (FR-002); the section is hidden when `details` is `null` [Figma: 421:16140]
-- [ ] T009 [US1] Design check: compare the client profile with the screenshot of 421:16140 and fix differences
+- [X] T009 [US1] Design check: compare the client profile with the screenshot of 421:16140 and fix differences
 
 **Checkpoint**: User Story 1 is fully functional and independently tested
 
@@ -99,7 +99,7 @@ line and open the details; open the own training and see no row (quickstart scen
 - [X] T014 [US2] Details card under the header of `ClientDetailScreen` (`app/block/ClientDetailScreen.kt`): `ProfileRow` with the user icon tile, "Details", the summary from `ClientDetailsTexts` and a chevron, opening `Route.ClientDetails`; not shown when `details` is `null` (FR-005) [Figma: 421:16312]
 - [X] T015 [US2] `Route.ClientDetails(clientId: String)` in `app/navigation/Route.kt` and its sheet destination in `app/App.kt` with its own `ClientDetailViewModel` (research R4)
 - [X] T016 [US2] `ClientDetailsSheet` in `app/block/ClientDetailsSheet.kt`: `LogItSheet` "Client details", avatar, full name and email, `DetailRow`s "Date of birth", "Height", "Weight", "Phone", the note "Entered when {first name} joined on {Mon d, yyyy}." (FR-006); `LoadingIndicator` while loading and the load error with "Try again" (spec, Edge Cases) [Figma: 421:16524]
-- [ ] T017 [US2] Design check: compare the client detail and the sheet with the screenshots of 421:16312 and 421:16524 and fix differences
+- [X] T017 [US2] Design check: compare the client detail and the sheet with the screenshots of 421:16312 and 421:16524 and fix differences
 
 **Checkpoint**: User Stories 1 and 2 both work independently
 
@@ -120,7 +120,7 @@ the form; closing the sheet keeps the form (quickstart scenario 4).
 
 - [X] T019 [US3] Client details in the state of `BlockEditorViewModel` (`app/block/BlockEditorViewModel.kt`), taken from the client detail it already loads (research R1)
 - [X] T020 [US3] "Client" row of `BlockFormScreen` (`app/block/BlockFormScreen.kt`) for a new and a copied block: the name with the summary caption under it and a chevron, tapping it opens `Route.ClientDetails` (FR-007); for the own training the row stays as it is and is not tappable [Figma: 421:16679]
-- [ ] T021 [US3] Design check: compare the block form with the screenshot of 421:16679 and fix differences
+- [X] T021 [US3] Design check: compare the block form with the screenshot of 421:16679 and fix differences
 
 **Checkpoint**: All user stories are independently functional
 
@@ -131,7 +131,7 @@ the form; closing the sheet keeps the form (quickstart scenario 4).
 - [X] T022 [P] Update the API contracts the feature changes: `specs/009-profiles/contracts/profile-api.yaml` (client profile) and `specs/004-block-creation/contracts/blocks-api.yaml` (client detail) reference `details` from `specs/012-client-details/contracts/client-details-api.yaml`
 - [X] T023 [P] `docs/design/figma-screens.md`: frames 421:16140, 421:16312, 421:16524, 421:16679 and the component 421:16135 are listed with their composables
 - [X] T024 Security review: no detail value in logs or error messages (FR-009), `details` only in the two responses of contracts/client-details-api.yaml
-- [ ] T025 Run the automated checks of quickstart.md (`backend ./gradlew test`, shared tests incl. iOS) and quickstart scenarios 1–6 on the Android emulator
+- [X] T025 Run the automated checks of quickstart.md (`backend ./gradlew test`, shared tests incl. iOS) and quickstart scenarios 1–6 on the Android emulator
 
 ---
 
