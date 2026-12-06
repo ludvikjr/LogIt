@@ -19,6 +19,7 @@ Figma, update this file and put the frame into the matching nested section.
 | Set row | 145:9927 | Logged, Empty |
 | Exercise – collapsed | 263:13383 | To do, In progress, Done |
 | Alternate toggle | 264:13341 | exercise alternation toggle – deferred, not used in the current design (see TBD) |
+| Detail row | 421:16135 | read-only row of personal details: icon tile, label, value (012) |
 | Check-in summary | 324:17227 | answers of the pre-workout check-in on a completed workout (sleep, pain, other factors) |
 | Loading indicator | 417:15993 | `accent/primary` arc on an `accent/primary-soft` track, shown while a screen or section loads |
 
@@ -106,6 +107,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 |-----------|---------|----|
 | Profile | 129:9625 | UC09, UC10 (009) |
 | Client – Profile – can't load | 391:17412 | 009 |
+| Client – Profile – details | 421:16140 | UC01 (012) |
 
 ### My training (coach's own)
 
@@ -201,6 +203,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Screen | node-id | UC |
 |-----------|---------|----|
 | Coach – Client detail | 150:11041 | UC02, UC06 |
+| Coach – Client detail – details | 421:16312 | UC01 (012) |
+| Coach – Client details sheet | 421:16524 | UC01, UC02 (012) |
 | Coach – Client detail – no block | 333:13264 | UC02 |
 | Coach – Client detail – upcoming block | 333:13415 | UC02 |
 | Coach – Past block | 150:11230 | UC06 |
@@ -214,6 +218,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – New block (empty) | 153:11358 | UC02 |
 | Coach – New block – missing data | 333:13654 | UC02 (9a) |
 | Coach – New block (copied) | 153:11194 | UC02 |
+| Coach – New block (copied) – client details | 421:16679 | UC02 (012) |
 | Coach – Adjust copied values | 154:11383 | UC02 |
 | Coach – Block builder (workout rows with duration) | 153:11525 | UC02 |
 | Coach – Add workout (name and duration) | 153:11462 | UC02 |

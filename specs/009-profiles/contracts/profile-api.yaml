@@ -56,6 +56,9 @@ components:
           properties:
             id: { type: string, format: uuid }
             name: { type: string }
+        details:
+          $ref: '../../012-client-details/contracts/client-details-api.yaml#/components/schemas/ClientDetails'
+          description: The details entered at activation (012); absent without them.
     CoachProfile:
       type: object
       required: [firstName, lastName, coachSince, clients, blocksRunning, reviewed]

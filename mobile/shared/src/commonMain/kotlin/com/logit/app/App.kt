@@ -55,6 +55,7 @@ import com.logit.app.block.BlockEditorViewModel
 import com.logit.app.block.BlockFormScreen
 import com.logit.app.block.BlockTexts
 import com.logit.app.block.ClientDetailScreen
+import com.logit.app.block.ClientDetailsSheet
 import com.logit.app.block.ClientDetailViewModel
 import com.logit.app.block.DraftExercise
 import com.logit.app.block.ExerciseFilterSheet
@@ -614,7 +615,12 @@ fun App(container: AppContainer) {
                     onOpenLog = { nav.navigate(Route.LogSummary(it, coach = true)) },
                     onOpenReview = { nav.navigate(Route.WorkoutReview(it)) },
                     onOpenPastBlock = { id -> detail.state.value.detail?.let { nav.navigate(Route.CoachBlockHistory(id, it.firstName)) } },
+                    onOpenDetails = { nav.navigate(Route.ClientDetails(clientId)) },
                 )
+            }
+            sheet<Route.ClientDetails> { entry ->
+                val clientId = entry.toRoute<Route.ClientDetails>().clientId
+                ClientDetailsSheet(viewModel { ClientDetailViewModel(container.blockApi, clientId) }, onClose = { nav.popBackStack() })
             }
             sheet<Route.NewBlock> { entry ->
                 val clientId = entry.toRoute<Route.NewBlock>().clientId
@@ -647,6 +653,7 @@ fun App(container: AppContainer) {
                         onLeave = { nav.popBackStack<Route.BlockFlow>(inclusive = true) },
                         onOpenWorkout = { nav.navigate(Route.WorkoutEditor) },
                         onAdjust = { nav.navigate(Route.AdjustCopied) },
+                        onOpenClientDetails = { nav.navigate(Route.ClientDetails(editor.clientId)) },
                     )
                 }
                 composable<Route.WorkoutEditor> { entry ->

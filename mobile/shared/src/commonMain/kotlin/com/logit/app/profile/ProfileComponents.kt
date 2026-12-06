@@ -25,7 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.logit.app.designsystem.components.DetailRow
 import com.logit.app.designsystem.components.IconTile
+import com.logit.app.designsystem.components.LogItDivider
 import com.logit.app.designsystem.components.LogItIcon
 import com.logit.app.designsystem.components.LogItText
 import com.logit.app.designsystem.components.ScreenHeading
@@ -34,7 +36,12 @@ import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItEffects.cardShadow
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.resources.ic_cake_18
 import com.logit.app.resources.ic_chevron_right_18
+import com.logit.app.resources.ic_mail_18
+import com.logit.app.resources.ic_phone_18
+import com.logit.app.resources.ic_ruler_18
+import com.logit.app.resources.ic_weight_20
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -137,6 +144,25 @@ fun ProfileRow(icon: DrawableResource, title: String, value: String? = null, onC
         value?.let { LogItText(it, LogItTheme.typography.caption, colors.textSecondary) }
         if (onClick != null) LogItIcon(Res.drawable.ic_chevron_right_18, colors.textTertiary, Modifier.size(18.dp))
     }
+}
+
+/**
+ * The rows of the client's details (Figma 421:16207, 421:16627; 012 FR-001, FR-006): optional
+ * "Email", "Date of birth", "Height", "Weight" and "Phone", separated by dividers. Read-only.
+ */
+@Composable
+fun ClientDetailsRows(details: ClientDetails, today: LocalDate, withEmail: Boolean) {
+    if (withEmail) {
+        DetailRow(Res.drawable.ic_mail_18, "Email", details.email)
+        LogItDivider()
+    }
+    DetailRow(Res.drawable.ic_cake_18, "Date of birth", ClientDetailsTexts.dateOfBirth(details.dateOfBirth, today))
+    LogItDivider()
+    DetailRow(Res.drawable.ic_ruler_18, "Height", ClientDetailsTexts.height(details.heightCm))
+    LogItDivider()
+    DetailRow(Res.drawable.ic_weight_20, "Weight", ClientDetailsTexts.weight(details.weightKg))
+    LogItDivider()
+    DetailRow(Res.drawable.ic_phone_18, "Phone", ClientDetailsTexts.phone(details.phone))
 }
 
 /** First initial of a name for the profile avatar. */

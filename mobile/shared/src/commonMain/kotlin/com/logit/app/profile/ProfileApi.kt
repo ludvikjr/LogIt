@@ -23,6 +23,8 @@ data class ClientProfile(
     val clientSince: LocalDate,
     val coach: ProfileCoach? = null,
     val currentBlock: ProfileBlock? = null,
+    /** The details entered at activation (012 FR-001). */
+    val details: ClientDetails? = null,
 )
 
 @Serializable
