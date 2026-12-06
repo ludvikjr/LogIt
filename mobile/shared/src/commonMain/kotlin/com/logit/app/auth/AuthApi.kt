@@ -34,12 +34,13 @@ data class SignupRequest(
     val password: String,
     val ownTrainingEnabled: Boolean,
     val consentVersion: String?,
+    val healthDataConsent: Boolean,
 ) {
     override fun toString() = "SignupRequest(email=$email, password=***)"
 }
 
 @Serializable
-data class LegalInfo(val version: String, val termsUrl: String, val privacyUrl: String)
+data class LegalInfo(val version: String, val privacyUrl: String)
 
 @Serializable
 data class EmailResponse(val email: String)

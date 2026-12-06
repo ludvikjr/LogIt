@@ -102,6 +102,8 @@ jobs:
             echo "LOGIT_VIDEOS_SECRET=$LOGIT_VIDEOS_SECRET"
             echo "PUBLIC_BASE_URL=${{ vars.PUBLIC_BASE_URL }}"
             echo "LEGAL_VERSION=${{ vars.LEGAL_VERSION }}"
+            echo "LEGAL_CONTROLLER=${{ vars.LEGAL_CONTROLLER }}"
+            echo "LEGAL_CONTACT_EMAIL=${{ vars.LEGAL_CONTACT_EMAIL }}"
             echo "MAIL_FROM=${{ vars.MAIL_FROM }}"
             echo "SMTP_HOST=${{ vars.SMTP_HOST }}"
             echo "SMTP_PORT=${{ vars.SMTP_PORT }}"

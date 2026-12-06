@@ -2,6 +2,8 @@ package com.logit.app.invite
 
 /** UI texts of the client onboarding (Figma 144:9803 – 144:10044; derived states per 001 research R12). */
 object InviteMessages {
+    /** The health data a client gives (002 FR-013a). */
+    const val CLIENT_HEALTH_DATA = "height, weight and workout check-ins"
     const val DATE_OF_BIRTH_REQUIRED = "Enter your date of birth."
     const val DATE_OF_BIRTH_INVALID = "Enter a valid date of birth."
     const val TOO_YOUNG = "You must be at least 15 years old to use LogIt."

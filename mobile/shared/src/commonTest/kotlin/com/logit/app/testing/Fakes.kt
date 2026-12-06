@@ -40,7 +40,7 @@ class FakeAuthApi : AuthApi {
     val calls = mutableListOf<String>()
     var lastSignup: SignupRequest? = null
 
-    var legalResult: ApiResult<LegalInfo> = ApiResult.Success(LegalInfo("2026-11-v1", "https://x/terms", "https://x/privacy"))
+    var legalResult: ApiResult<LegalInfo> = ApiResult.Success(LegalInfo("2026-11-v1", "https://x/privacy"))
     var signupResult: ApiResult<SessionResponse> = ApiResult.Success(SessionResponse("token-1", coach))
     var loginResult: ApiResult<SessionResponse> = ApiResult.Success(SessionResponse("token-1", coach))
     var meResult: ApiResult<CurrentUser> = ApiResult.Success(coach)

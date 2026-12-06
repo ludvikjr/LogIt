@@ -39,7 +39,8 @@ paths:
           description: |
             Validation failed (UC11 5a, 5b). `errors` lists every failing field with one of the codes
             `EMAIL_INVALID`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`,
-            `NAME_REQUIRED`, `NAME_TOO_LONG`, `CONSENT_REQUIRED`, `CONSENT_VERSION_OUTDATED`.
+            `NAME_REQUIRED`, `NAME_TOO_LONG`, `CONSENT_REQUIRED`, `CONSENT_VERSION_OUTDATED`,
+            `HEALTH_DATA_CONSENT_REQUIRED`.
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
@@ -203,19 +204,18 @@ paths:
   /legal:
     get:
       tags: [legal]
-      summary: Current version and URLs of the Terms of Use and Privacy Policy (FR-010, FR-012)
+      summary: Current version and URL of the Privacy Policy (FR-010, FR-012)
       security: []
       responses:
         '200':
-          description: Current legal documents.
+          description: Current Privacy Policy.
           content:
             application/json:
               schema:
                 type: object
-                required: [version, termsUrl, privacyUrl]
+                required: [version, privacyUrl]
                 properties:
                   version: { type: string, example: '2026-11-v1' }
-                  termsUrl: { type: string, format: uri }
                   privacyUrl: { type: string, format: uri }
 
 components:
@@ -240,7 +240,7 @@ components:
   schemas:
     SignupRequest:
       type: object
-      required: [firstName, lastName, email, password, ownTrainingEnabled, consentVersion]
+      required: [firstName, lastName, email, password, ownTrainingEnabled, consentVersion, healthDataConsent]
       properties:
         firstName: { type: string, maxLength: 100 }
         lastName: { type: string, maxLength: 100 }
@@ -249,7 +249,10 @@ components:
         ownTrainingEnabled: { type: boolean }
         consentVersion:
           type: [string, 'null']
-          description: Version from `GET /legal` the user consented to; null when not consented.
+          description: Version from `GET /legal` of the Privacy Policy the user confirmed; null when not confirmed.
+        healthDataConsent:
+          type: boolean
+          description: The explicit consent to the processing of health data; false is rejected with HEALTH_DATA_CONSENT_REQUIRED.
 
     LoginRequest:
       type: object
