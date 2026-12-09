@@ -166,6 +166,9 @@ uploaded videos.
   R9).
 - A video older than the retention period (FR-022): its row says "Video no longer available"; the
   label, the client's comment and the coach's comment stay.
+- A video still uploading when the workout is saved: in the workout summary its row shows the
+  dimmed thumbnail and "{duration} · uploading" and cannot be played until the upload finishes;
+  only a deleted video says "Video no longer available".
 - An exercise without filled sets: the set of a video can still be picked from the prescribed sets.
 - Videos show people's bodies: they are personal data available only to the client and their coach,
   never public links, and never written to logs.
@@ -232,6 +235,7 @@ uploaded videos.
 | Upload in progress / failed | 395:15900 | US1 | "{duration} · uploading {n}%" with the progress bar; "Upload failed" with "Retry" and the dimmed thumbnail |
 | Set of a new video | 395:16026 | US1 | sheet "Add video", "Which set is in the video?", "Set {n}" with "{kg} kg × {reps}", "· last filled" or "Not filled yet"; "Add video"; "The video uploads as soon as you add it." |
 | Video no longer available | 395:16236 | US2, US3 | dimmed thumbnail, "Video no longer available", "Videos are kept for 90 days after the review." |
+| Workout summary – videos | 425:16470 | US3 | "Videos": "Set 2 video" with "{exercise} · Waiting for review"; a video still uploading with the dimmed thumbnail and "{duration} · uploading", not playable |
 | Workout detail – feedback summary | 269:13789 | US1 | "Your feedback" with the number of videos |
 | Coach – Feedback inbox | 195:12147 | US2 | "{n} videos" on the waiting rows |
 | Coach – Workout review | 261:13761 | US2 | "Set 3 video", "0:18 · uploaded today", "Review video", "Reply" |
