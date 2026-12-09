@@ -48,7 +48,7 @@ No setup: no new dependency, icon or schema (plan, Tokens: `ic_clipboard_14`, `i
 **⚠️ CRITICAL**: No story work can begin until this phase is complete.
 
 - [ ] T001 [P] `ExerciseResultsRules` in `app/log/ExerciseResultsRules.kt` (research R3; data-model.md "Derived in the app"): the plan line ("3 × 6", "3 × 45 s"), the weight chip ("Goal 85 kg" / "Cap 85 kg") and the RPE chip ("RPE 7–8") of data-model.md `LoggedExercise.prescription`, the set rows of `LoggedExercise.sets` numbered 1…max(planned, highest logged) with "6 × 82.5 kg", "8", "45 s" or "Not logged", the top-set index (the comparison of `WorkoutSummaryRules.topSetValue`, none for non-rep units or without weights), "Sets · {logged} of {planned}", the card caption ("{workout} · {Ddd, Mon d}" or "Swapped from {original}") and the summary row marks (comment, change request); unit tests in `app-test/log/ExerciseResultsRulesTest.kt` (missing set, extra set, ties, timed, bodyweight, swapped)
-- [ ] T002 [P] Extract the exercise header card and the section title with an icon tile from `app/progress/ExerciseProgressSheet.kt` into shared composables `ExerciseHeaderCard(label, name, caption)` and `IconSectionTitle(icon, title)` in `app/progress/ExerciseProgressComponents.kt` (or the existing component file of the sheet); the progress sheet uses them unchanged [Figma: 278:13051, 278:13208]
+- [ ] T002 [P] Extract the exercise header card and the section title with an icon tile from `app/progress/ExerciseProgressSheet.kt` into public composables `ExerciseHeaderCard(label, name, caption)` and `IconSectionTitle(icon, title)` in the same file; the progress sheet uses them unchanged [Figma: 278:13051, 278:13208]
 - [ ] T003 `Route.ExerciseResults(logId, logExerciseId, coach)` in `app/navigation/Route.kt` and its `sheet` destination in `app/App.kt` with its own `LogSummaryViewModel` (research R2); add the route to the routes without the tab bar like `Route.ExerciseProgress`
 
 **Checkpoint**: Foundation ready – user story work can begin
@@ -140,7 +140,7 @@ request" (quickstart scenario 5).
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [ ] T021 [P] Update the contracts the feature changes: `specs/006-workout-logging/contracts/logging-api.yaml` (`WorkoutLog.coachFirstName`, `LoggedExercise.changeRequest`) and `specs/007-coach-feedback/contracts/feedback-api.yaml` (`ReviewListItem.changeRequestCount`) reference `specs/013-workout-detail/contracts/exercise-results-api.yaml`
-- [ ] T022 [P] Update the earlier specs whose behavior changes: `specs/006-workout-logging/spec.md` (FR-021: the summary row opens the exercise results) and `specs/008-progress-history/spec.md` (FR-008: the progress of an exercise is opened from the exercise results)
+- [ ] T022 [P] Update the earlier specs whose behavior changes: `specs/006-workout-logging/spec.md` (FR-021: the summary row opens the exercise results), `specs/007-coach-feedback/spec.md` (FR-008, FR-009: the review's exercises open the exercise results) and `specs/008-progress-history/spec.md` (FR-008: the progress of an exercise is opened from the exercise results)
 - [ ] T023 Security review: no comment or reason in logs or error messages (FR-010), the new fields only in the responses of contracts/exercise-results-api.yaml
 - [ ] T024 Run the automated checks of quickstart.md (`backend ./gradlew test`, shared tests incl. iOS) and the iOS compile
 - [ ] T025 Quickstart scenarios 1–8 on the Android emulator
