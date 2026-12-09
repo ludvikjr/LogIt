@@ -167,13 +167,16 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Client – Coach feedback – change request answered | 361:16411 | UC05 (5b) |
 | Client – Coach feedback – video no longer available | 395:16236 | UC05 (9), UC08 |
 
-### Exercise progress
+### Exercise results & progress
 
 | Screen | node-id | UC |
 |-----------|---------|----|
 | Exercise progress sheet | 278:13038 | UC06 |
 | Exercise progress sheet – no sessions | 384:15914 | UC06 (1d) |
 | Exercise progress sheet – without weight | 384:16056 | UC06 (1d) |
+| Exercise results sheet | 425:17603 | UC04 (8, 6a), UC06 (1c.4) – plan, sets, feedback and the change request of a logged exercise |
+| Exercise results sheet – coach, swapped exercise | 425:17870 | UC04 (5a, 8), UC05 (4) – a set not logged, no change request |
+| Workout summary – exercise feedback | 425:18001 | UC04 (8) – comment and change request icons on the exercise rows |
 
 ## Coach
 
@@ -265,6 +268,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Video feedback – reviewed | 395:16161 | UC05 (6), UC08 |
 | Coach – Workout review – change request pending | 425:16661 | UC05 (5b; overall feedback blocked until the request is answered) |
 | Coach – Workout review – reviewed, change request pending | 425:16873 | UC05 (5b; reply to a request left pending in a reviewed workout) |
+| Coach – Feedback inbox – change request | 425:18201 | UC05 (2), UC04 (6a) – "1 change request" chip |
 
 ### Progress
 

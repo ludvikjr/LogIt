@@ -80,14 +80,16 @@ exercise in the summary and compare the sets with the values entered.
 1. **Given** a saved workout in which the client logged Back squat 6 × 80 kg, 6 × 82.5 kg and
    5 × 82.5 kg against the plan "3 × 6 · RPE 7–8 · Goal 85 kg" with a coach note, **When** the
    client taps the exercise in the summary, **Then** the sheet "Exercise results" shows the plan
-   "3 × 6", "RPE 7–8", "Goal 85 kg", the coach note, and the sets "1 · 6 · 80 kg", "2 · 6 ·
-   82.5 kg" marked "Top set" and "3 · 5 · 82.5 kg".
+   "3 × 6", "RPE 7–8", "Goal 85 kg", the coach note, and the sets "Set 1 · 6 × 80 kg", "Set 2 ·
+   6 × 82.5 kg" marked "Top set" and "Set 3 · 5 × 82.5 kg".
 2. **Given** an exercise with four planned sets of which the client logged two, **When** the client
    opens it, **Then** sets 3 and 4 say "Not logged".
 3. **Given** the sheet "Exercise results", **When** the client taps "Exercise progress", **Then** the
    progress of the exercise opens as from the summary today (UC06 1d).
 4. **Given** a timed exercise (3 × 45 s), **When** the client opens it, **Then** each set shows its
    time ("45 s") and no weight.
+5. **Given** the sheet "Exercise results", **When** the client closes it, **Then** the summary is
+   shown again unchanged.
 
 ---
 
@@ -158,7 +160,7 @@ open the feedback overview and check the row.
 - An exercise without any logged set shows all planned sets as "Not logged"; the summary still says
   "Skipped".
 - More logged sets than planned (a superset with more rounds) are all shown, numbered in order.
-- An exercise logged without a weight shows "—" in place of the weight; no set is marked "Top set".
+- An exercise logged without a weight shows the reps alone; no set is marked "Top set".
 - The top set is the one the summary uses (the highest weight, ties more reps); for timed, distance
   and calorie sets no set is marked.
 - A swapped exercise says "Swapped from {original}" and its plan has no weight, because the weight
@@ -178,12 +180,13 @@ open the feedback overview and check the row.
   sheet "Exercise results" of that logged exercise.
 - **FR-002**: The sheet MUST show the exercise label and name, and "Swapped from {original}" for a
   swapped exercise.
-- **FR-003**: The sheet MUST show the plan of the exercise: "{sets} × {amount}" with the unit for
+- **FR-003**: The sheet MUST show under "Plan" the plan of the exercise: "{sets} × {amount}" with the unit for
   non-rep units ("3 × 45 s"), the planned RPE ("RPE 7–8") and the planned weight ("Goal 85 kg" or
   "Cap 85 kg") when set, and the coach's note when present.
-- **FR-004**: The sheet MUST list the sets from 1 to the larger of the planned and logged number,
-  each with the logged amount (reps without unit, other units with the short unit) and the weight
-  ("82.5 kg", "—" without a weight); a planned set that was not logged MUST say "Not logged". The
+- **FR-004**: The sheet MUST show "Sets · {logged} of {planned}" and list the sets from 1 to the
+  larger of the planned and logged number as "Set {n}" with "{amount} × {weight} kg" for reps with a
+  weight ("6 × 82.5 kg"), the amount alone for reps without a weight ("8"), and the amount with the
+  short unit for other units ("45 s"); a planned set that was not logged MUST say "Not logged". The
   top set, computed as in the summary (`006` FR-021), MUST be marked "Top set".
 - **FR-005**: The sheet MUST show the section "Feedback" with the actual RPE as "RPE {n} · {band}"
   (`006` FR-025), the comment and the change request with the proposed exercise, the reason and
@@ -213,13 +216,17 @@ open the feedback overview and check the row.
 
 | Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
 |----------------|-------------------------|-------|-----------------------|
-| Workout summary – exercise rows with feedback marks | [MISSING DESIGN: summary rows with the comment and change request marks] | US1, US2 | exercise row with a mark for the comment and for the change request (FR-008) |
-| Exercise results sheet | [MISSING DESIGN: sheet "Exercise results"] | US1, US2, US3 | "Exercise results"; label and name; "Swapped from {original}"; plan chips and the coach note; set rows with "Top set" and "Not logged"; "Feedback" with "RPE {n} · {band}", the comment and the change request; "Exercise progress" |
-| Coach – Feedback inbox | 195:12147 | US4 | chip "{n} change requests" next to the comments and videos (FR-011) [MISSING DESIGN: the change request chip] |
+| Workout summary – exercise feedback | 425:18001 | US1, US2 | exercise rows under "Exercises · top set" with the message icon (comment) and the send icon (change request) before the top set (FR-008); tapping a row opens "Exercise results" (FR-001) |
+| Exercise results sheet | 425:17603 | US1, US2, US3 | sheet header "Exercise results"; card with the label, the name and "{workout} · {Ddd, Mon d}"; "Plan": "3 × 6", "Goal 85 kg", "RPE 7–8", the coach note; "Sets · {logged} of {planned}": "Set 1" … "6 × 80 kg", the chip "Top set"; "Feedback": "RPE 8 · Hard", the comment bubble, the change request card "{exercise} instead" with "Pending" or "Answered" and the reason; the row "Exercise progress" / "Top set over time and records" with a chevron (FR-002 – FR-006) |
+| Exercise results sheet – coach, swapped exercise | 425:17870 | US1, US3 | card caption "Swapped from {original}", plan without weight, "Set 4" with "Not logged", feedback without a change request (FR-002 – FR-005, Edge Cases) |
+| Coach – Feedback inbox – change request | 425:18201 | US4 | the chip "1 change request" with the send icon after the comment chip (FR-011) |
 | Coach – Workout review | 261:13761 | US3 | exercise rows open the sheet (FR-001) |
 
-**Figma components used**: Sheet header, Status chip, Exercise label badge, the coach note bubble,
-the comment bubble, the change request card, the RPE chip, Profile row with chevron.
+**Figma components used**: the sheet of the exercise progress (278:13038: sheet header, exercise
+card, section title with an icon tile, list card), the plan chips and the coach note of the workout
+preview (261:12903), the comment bubble and the change request card of the coach feedback
+(361:16411), the RPE chip of the workout review (261:13799), the row card with a chevron of the
+summary (366:15180), the inbox chips (195:12147).
 
 ## Success Criteria *(mandatory)*
 

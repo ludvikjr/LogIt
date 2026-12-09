@@ -31,5 +31,5 @@
 
 ## Notes
 
-- The UI Reference has three [MISSING DESIGN] markers (summary rows, the sheet "Exercise results",
-  the change request chip of the feedback overview); they are designed in Figma before planning.
+- The [MISSING DESIGN] markers were resolved with the Figma frames 425:17603, 425:17870, 425:18001
+  and 425:18201.
