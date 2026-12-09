@@ -183,7 +183,8 @@ open the feedback overview and check the row.
   client, under the same section.
 - The sheet loads the saved workout itself: while loading it shows the loading indicator, and when
   loading fails the error with "Try again".
-- A pending change request of a workout that was reviewed without answering it stays "Pending".
+- A pending change request of a workout that was reviewed before change requests had to be
+  answered stays "Pending".
 
 ## Requirements *(mandatory)*
 
@@ -258,7 +259,8 @@ summary (366:15180), the inbox chips (195:12147).
 ## Assumptions
 
 - The saved log entry already contains the plan, the sets, the comment and the actual RPE of each
-  exercise (`006`); this feature adds the change request to it.
+  exercise (`006`); this feature adds the change request and the first name of the coach (for the
+  avatar of the coach note) to it.
 - Texts are in English like the rest of the app; localization is deferred.
 - The progress of an exercise stays one tap away from the exercise results; UC04 step 8 and UC06 1d
   still hold, with the exercise results between the summary and the progress.
