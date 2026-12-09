@@ -18,6 +18,22 @@ coach answers). The coach's feedback overview shows that a saved workout contain
 
 **Use cases**: UC04, UC05, UC06
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Should the full results of an exercise be shown by expanding its row in the summary, or in a
+  separate sheet? → A: In a separate sheet "Exercise results", opened from the summary and from the
+  coach's workout review. The summary keeps the overview of UC04 step 8 (constitution VI: simple
+  basics, details on demand), and both sides get the same view.
+- Q: How does the summary reach the progress of an exercise when tapping the row opens the results?
+  → A: Through "Exercise progress" at the bottom of the sheet; the progress stays one tap further
+  away. UC04 step 8 was changed: each exercise of the summary opens its results, and the progress is
+  opened from them.
+- Q: How does the summary row show that an exercise has the client's feedback? → A: With small icons
+  before the top set: a message icon for a comment and the change request icon for a change request;
+  the actual RPE alone gets no icon, it is part of the results.
+
 ## Use Case Coverage *(mandatory)*
 
 UC04 step 8 and its postcondition make the saved log entry, "including the actual values, the
@@ -27,7 +43,7 @@ feedback, after the coach replied. This feature makes the rest of the saved entr
 
 | UC | Scenario | Story | Requirements |
 |----|----------|-------|--------------|
-| UC04 | Step 8 – the summary with the best set of each exercise; the progress of an exercise opened from it | US1 | FR-001 – FR-006 |
+| UC04 | Step 8 – the summary with the best set of each exercise; each exercise opens its results and from them its progress (changed by this feature) | US1 | FR-001 – FR-006 |
 | UC04 | Postconditions – the log entry with the actual values, the feedback and the swaps is visible to the client and the coach | US1, US2, US3 | FR-001 – FR-010 |
 | UC04 | 6a.2 – the change request awaits a response | US2 | FR-007, FR-008 |
 | UC05 | Steps 1–2 – the feedback overview with the number of videos and comments | US4 | FR-011 |
@@ -176,8 +192,9 @@ open the feedback overview and check the row.
   the summary did before (`008` FR-008, FR-009).
 - **FR-007**: The client MUST see a change request they sent from the moment the workout is saved,
   with "Pending" until the coach answers it and "Answered" after (`007` FR-031).
-- **FR-008**: An exercise row of the summary MUST mark an exercise with a comment and one with a
-  change request.
+- **FR-008**: An exercise row of the summary MUST show a message icon when the exercise has a
+  comment and the change request icon when it has a change request, before the top set; the actual
+  RPE alone shows no icon.
 - **FR-009**: The sheet MUST be read-only.
 - **FR-010**: The results MUST be readable only by the client and the coach of an active
   collaboration (constitution III); comments and reasons MUST NOT appear in application logs (`007`
