@@ -380,6 +380,7 @@ fun App(container: AppContainer) {
                                     onInvite = { nav.navigate(Route.InviteClient) },
                                     onLogout = profileViewModel::logout,
                                     onExportAll = { nav.navigate(Route.Export()) },
+                                    onOpenPrivacy = { uriHandler.openUri(container.privacyUrl) },
                                 )
                             } else {
                                 ClientProfileScreen(
@@ -387,6 +388,7 @@ fun App(container: AppContainer) {
                                     firstName = user.firstName,
                                     onOpenBlock = { nav.navigate(Route.ClientBlock(it)) },
                                     onLogout = profileViewModel::logout,
+                                    onOpenPrivacy = { uriHandler.openUri(container.privacyUrl) },
                                 )
                             }
                         },

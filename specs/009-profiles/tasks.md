@@ -101,6 +101,8 @@ an invite request.
 
 - [X] T014 [P] Documentation: KDoc of `RoleShell` and the profile of `001`/`003` updated; `docs/design/figma-screens.md` updated if frames change during the design checks
 - [X] T015 Security review: both endpoints return the caller's data only, no identifier accepted, no secrets
+- [X] T020 [P] Section "Privacy" with the row "Privacy policy" (lock icon, "How LogIt processes your data") above "Log out" in `ClientProfileScreen` and `CoachProfileScreen` (`app/profile/ProfileScreens.kt`), also while loading and on the load error; it opens `{API base URL}/legal/privacy` in the browser (FR-006a) [Figma: 425:16408, 425:16429, 425:16456]
+- [X] T021 Design check of the "Privacy" section on both profiles against 421:16140 and 202:12513
 - [ ] T016 Run the quickstart.md scenarios on the Android emulator (stop the emulator afterwards), the shared tests on the iOS simulator and build the iOS app
 
 ---
