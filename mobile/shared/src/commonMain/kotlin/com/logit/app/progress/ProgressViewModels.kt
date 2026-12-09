@@ -21,7 +21,11 @@ class CoachProgressViewModel(api: ProgressApi) : LoadingViewModel<CoachProgress>
 class ActivityFeedViewModel(api: ProgressApi, limit: Int?) : LoadingViewModel<Activity>({ api.activity(limit) })
 
 /** A client's block for the coach, also finished (008 FR-018). */
-class BlockHistoryViewModel(api: ProgressApi, blockId: String) : LoadingViewModel<ClientBlock>({ api.blockHistory(blockId) })
+class BlockHistoryViewModel(api: ProgressApi, blockId: String) : LoadingViewModel<ClientBlock>({ api.blockHistory(blockId) }) {
+    /** A log that awaits or had a review opens the review for the coach (008 FR-006, 007 FR-029). */
+    fun opensReview(logId: String): Boolean =
+        state.value.value?.weekOverview.orEmpty().flatMap { it.logs }.firstOrNull { it.logId == logId }?.hasReview == true
+}
 
 data class ExerciseProgressState(
     val progress: ExerciseProgress? = null,

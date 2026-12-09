@@ -177,19 +177,23 @@ fun UnavailableVideo() {
 }
 
 /**
- * A video of the review or the coach feedback (Figma 261:13761, 195:12278): the thumbnail, a title
- * and a caption; the row opens the player. A deleted video shows "Video no longer available".
+ * A video of the summary, the review or the coach feedback (Figma 261:13761, 195:12278, 425:16470):
+ * the thumbnail, a title and a caption; the row opens the player. A video still uploading has a
+ * dimmed thumbnail and cannot be opened; a deleted video shows "Video no longer available".
  */
 @Composable
 fun ListedVideoRow(video: Video, title: String, caption: String, api: VideoApi, onOpen: () -> Unit) {
-    if (!video.available) return UnavailableVideo()
+    val state = VideoRules.rowState(video)
+    if (state == VideoRowState.UNAVAILABLE) return UnavailableVideo()
+    val playable = state == VideoRowState.PLAYABLE
     val colors = LogItTheme.colors
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.bgInset).clickable(role = Role.Button, onClick = onOpen).padding(8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.bgInset)
+            .then(if (playable) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier).padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        VideoThumbnail(null, video.thumbnailUrl, api)
+        if (playable) VideoThumbnail(null, video.thumbnailUrl, api) else VideoThumbnail(null, null, null, dimmed = true)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary)
             LogItText(caption, LogItTheme.typography.caption, colors.textSecondary)

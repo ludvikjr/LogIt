@@ -37,6 +37,22 @@ object ReviewRules {
         return all.partition { it.awaiting }
     }
 
+    /** The exercise has a change request that no coach comment has answered yet (FR-017, FR-031). */
+    fun pendingRequest(e: ExerciseFeedback): Boolean = e.changeRequest?.answered == false && e.coachComment == null
+
+    /** The overall feedback waits until every change request is answered (FR-017). */
+    fun hasPendingRequest(review: WorkoutReview): Boolean = review.exercises.any { pendingRequest(it) }
+
+    /**
+     * The coach can reply to the exercise: before the overall feedback, or afterwards only to answer
+     * a change request still pending (FR-021).
+     */
+    fun canReply(review: WorkoutReview, logExerciseId: String): Boolean {
+        val e = review.exercises.firstOrNull { it.logExerciseId == logExerciseId } ?: return false
+        if (e.coachComment != null) return false
+        return !review.reviewed || pendingRequest(e)
+    }
+
     /** "25 min", "2 hours", "3 days" since the workout was saved. */
     fun waiting(savedAt: Instant, now: Instant): String = elapsed(now - savedAt)
 

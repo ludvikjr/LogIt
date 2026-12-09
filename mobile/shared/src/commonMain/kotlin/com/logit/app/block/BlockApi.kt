@@ -146,7 +146,18 @@ data class WeekStatus(
 )
 
 @Serializable
-data class LogRef(val workoutId: String, val logId: String, val date: LocalDate, val loggedByCoach: Boolean = false, val hasFeedback: Boolean = false)
+data class LogRef(
+    val workoutId: String,
+    val logId: String,
+    val date: LocalDate,
+    val loggedByCoach: Boolean = false,
+    val hasFeedback: Boolean = false,
+    /** `NONE`, `WAITING` or `REVIEWED` (007 FR-029, 008 FR-006). */
+    val reviewState: String = "NONE",
+) {
+    /** The coach opens the review instead of the summary. */
+    val hasReview: Boolean get() = reviewState != "NONE"
+}
 
 @Serializable
 data class ThisWeekWorkout(

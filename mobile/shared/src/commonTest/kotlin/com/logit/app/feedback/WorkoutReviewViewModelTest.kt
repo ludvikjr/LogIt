@@ -14,7 +14,7 @@ import kotlin.time.Instant
 
 /** The workout review (007 US1, US2; FR-011 – FR-021, research R3 – R5). */
 class WorkoutReviewViewModelTest : MainDispatcherTest() {
-    private val api = FakeFeedbackApi().apply { reviewResult = ApiResult.Success(review()) }
+    private val api = FakeFeedbackApi().apply { reviewResult = ApiResult.Success(review(request = "ANSWERED")) }
     private val text = InMemoryTextStore()
     private val drafts = FeedbackDraftStore(text)
 
@@ -103,5 +103,44 @@ class WorkoutReviewViewModelTest : MainDispatcherTest() {
         vm.refresh()
         assertFalse(vm.state.value.loadFailed)
         assertEquals(Instant.parse("2026-11-16T10:16:00Z"), vm.time())
+    }
+
+    @Test
+    fun aPendingChangeRequestComesBeforeTheOverallFeedback() {
+        api.reviewResult = ApiResult.Success(review())
+        val vm = vm()
+        vm.setFeedback("Great session")
+        assertTrue(vm.state.value.pendingRequest)
+        assertFalse(vm.state.value.canSendFeedback) // FR-017
+        vm.sendFeedback()
+        assertFalse(api.calls.contains("feedback:l1"))
+
+        val answer = CoachComment("c", "x4", "Keep back squats this week", savedAt)
+        api.reviewResult = ApiResult.Success(review(request = "ANSWERED", requestComment = answer))
+        vm.openReply("x4"); vm.setReply("Keep back squats this week"); vm.sendReply()
+        assertFalse(vm.state.value.pendingRequest)
+        assertTrue(vm.state.value.canSendFeedback)
+    }
+
+    @Test
+    fun aRefusedFeedbackBecauseOfAPendingRequestKeepsTheText() {
+        val vm = vm()
+        vm.setFeedback("Great session")
+        api.feedbackResult = ApiResult.Failure(409, "CHANGE_REQUEST_PENDING")
+        api.reviewResult = ApiResult.Success(review())
+        vm.sendFeedback()
+        assertEquals("Great session", vm.state.value.feedbackText)
+        assertFalse(vm.state.value.feedbackFailed)
+        assertTrue(vm.state.value.pendingRequest)
+    }
+
+    @Test
+    fun aRequestLeftPendingInAReviewedWorkoutCanStillBeAnswered() {
+        api.reviewResult = ApiResult.Success(review(state = "REVIEWED", feedback = OverallFeedback("f", "Great", savedAt, "David")))
+        val vm = vm()
+        vm.openReply("x2"); vm.setReply("Late comment"); vm.sendReply()
+        assertFalse(api.calls.contains("comment:x2")) // FR-021: no comments after the review
+        vm.openReply("x4"); vm.setReply("Keep back squats"); vm.sendReply()
+        assertTrue(api.calls.contains("comment:x4"))
     }
 }

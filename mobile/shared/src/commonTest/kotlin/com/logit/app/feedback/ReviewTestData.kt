@@ -19,7 +19,13 @@ fun loggedExercise(id: String, name: String, sets: List<LoggedSet>, superset: St
 )
 
 /** A log with a superset (1a, 1b) and two single exercises (2, 3); 1b and 3 await feedback, 3 was not performed. */
-fun review(state: String = "WAITING", feedback: OverallFeedback? = null, comment: CoachComment? = null) = WorkoutReview(
+fun review(
+    state: String = "WAITING",
+    feedback: OverallFeedback? = null,
+    comment: CoachComment? = null,
+    request: String = "PENDING",
+    requestComment: CoachComment? = null,
+) = WorkoutReview(
     log = WorkoutLog(
         id = "l1", clientId = "c1", workoutId = "w1", workoutName = "Full body strength", blockId = "b1", date = LocalDate(2026, 11, 16),
         startedAt = savedAt, finishedAt = savedAt, durationSeconds = 2820, checkIn = CheckIn(7.5),
@@ -36,7 +42,7 @@ fun review(state: String = "WAITING", feedback: OverallFeedback? = null, comment
         ExerciseFeedback("x1"),
         ExerciseFeedback("x2", awaitingFeedback = true, clientComment = "Grind", actualRpe = 8, coachComment = comment),
         ExerciseFeedback("x3"),
-        ExerciseFeedback("x4", awaitingFeedback = true, changeRequest = ChangeRequest("e9", "Front squat", "Back", "PENDING")),
+        ExerciseFeedback("x4", awaitingFeedback = true, changeRequest = ChangeRequest("e9", "Front squat", "Back", request), coachComment = requestComment),
     ),
     feedback = feedback,
 )
