@@ -66,6 +66,9 @@ object ReviewRules {
 
     fun comments(n: Int) = "$n ${if (n == 1) "comment" else "comments"}"
 
+    /** "1 change request", "2 change requests" (013 FR-011). */
+    fun changeRequests(n: Int) = "$n ${if (n == 1) "change request" else "change requests"}"
+
     /** "1 video", "6 videos" (010 FR-010). */
     fun videos(n: Int) = "$n ${if (n == 1) "video" else "videos"}"
 

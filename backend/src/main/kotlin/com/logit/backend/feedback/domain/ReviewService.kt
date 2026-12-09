@@ -150,6 +150,8 @@ class ReviewService(
         val logOfExercise = exercisesOfLogs.associate { it.id to it.logId }
         val videoCounts = videoRows.findByLogExerciseIdIn(logOfExercise.keys).filter { it.status == VideoStatus.UPLOADED }
             .groupingBy { logOfExercise.getValue(it.logExerciseId!!) }.eachCount()
+        val requestCounts = requests.findByLogExerciseIdIn(logOfExercise.keys)
+            .groupingBy { logOfExercise.getValue(it.logExerciseId) }.eachCount()
         return list.map { log ->
             val commented = byLog[log.id].orEmpty().filter { !it.feedbackComment.isNullOrBlank() }
             val client = clients.getValue(log.clientId)
@@ -165,6 +167,7 @@ class ReviewService(
                 firstCommentRpe = commented.firstOrNull()?.actualRpe,
                 reviewedAt = sent[log.id]?.sentAt,
                 videoCount = videoCounts[log.id] ?: 0,
+                changeRequestCount = requestCounts[log.id] ?: 0,
             )
         }
     }

@@ -30,7 +30,10 @@ class FeedbackLogSafetyTest : FeedbackTestSupport() {
         get("/api/v1/coach/logs/$log/review", f.coachToken)
         get("/api/v1/me/logs/$log/feedback", f.clientToken)
         get("/api/v1/coach/reviews?state=REVIEWED", f.coachToken)
-        listOf(comment, feedback, "Last set was a grind").forEach {
+        // 013 research R5: the change request travels with the saved log.
+        get("/api/v1/me/logs/$log", f.clientToken)
+        get("/api/v1/coach/logs/$log", f.coachToken)
+        listOf(comment, feedback, "Last set was a grind", "Back squats bother my back").forEach {
             assertFalse(output.all.contains(it), "A comment or feedback text appeared in the logs: ${it.take(4)}…")
         }
     }

@@ -61,6 +61,33 @@ import kotlinx.datetime.todayIn
 
 private const val PROGRESS_FAILED = "Can't load the progress. Check your connection and try again."
 
+/** The exercise card of an exercise sheet: the label badge, the name and a caption (Figma 278:13051, 425:17615). */
+@Composable
+fun ExerciseHeaderCard(label: String, name: String, caption: String) {
+    val colors = LogItTheme.colors
+    LogItCard(horizontalPadding = 14.dp, verticalPadding = 14.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(colors.accentPrimary), contentAlignment = Alignment.Center) {
+                LogItText(label, LogItTheme.typography.captionStrong, colors.textOnAccent)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogItText(name, LogItTheme.typography.bodyStrong, colors.textPrimary)
+                LogItText(caption, LogItTheme.typography.caption, colors.textSecondary)
+            }
+        }
+    }
+}
+
+/** A section title of an exercise sheet with an icon tile (Figma 278:13208, 425:17698). */
+@Composable
+fun IconSectionTitle(icon: org.jetbrains.compose.resources.DrawableResource, title: String) {
+    val colors = LogItTheme.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconTile(icon, colors.accentPrimary, colors.accentPrimarySoft, 28.dp, 16.dp, 8.dp)
+        LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary)
+    }
+}
+
 /**
  * "Progress" of an exercise (Figma 278:13038, 384:15914, 384:16056; 008 FR-009 – FR-012): the
  * exercise, the period, the top set of the selected session, the chart with the goal and block
@@ -73,17 +100,7 @@ fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, p
     val colors = LogItTheme.colors
     LogItSheet(title = "Progress", onClose = onClose) {
         val p = state.progress
-        LogItCard(horizontalPadding = 14.dp, verticalPadding = 14.dp) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(colors.accentPrimary), contentAlignment = Alignment.Center) {
-                    LogItText(label, LogItTheme.typography.captionStrong, colors.textOnAccent)
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    LogItText(p?.exerciseName.orEmpty(), LogItTheme.typography.bodyStrong, colors.textPrimary)
-                    LogItText("$label · $prescription", LogItTheme.typography.caption, colors.textSecondary)
-                }
-            }
-        }
+        ExerciseHeaderCard(label, p?.exerciseName.orEmpty(), "$label · $prescription")
         if (p == null) {
             if (state.failed) LoadError(PROGRESS_FAILED, viewModel::refresh) else LoadingIndicator()
             return@LogItSheet
@@ -133,10 +150,7 @@ fun ExerciseProgressSheet(viewModel: ExerciseProgressViewModel, label: String, p
             Stat("${sessions.size}", null, "Sessions", Modifier.weight(1f))
             toGoal?.let { Stat(BlockTexts.number(abs(it)), "kg", if (it < 0) "Over goal" else "To goal", Modifier.weight(1f)) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconTile(Res.drawable.ic_dumbbell_16, colors.accentPrimary, colors.accentPrimarySoft, 28.dp, 16.dp, 8.dp)
-            LogItText("Recent sessions", LogItTheme.typography.bodyStrong, colors.textPrimary)
-        }
+        IconSectionTitle(Res.drawable.ic_dumbbell_16, "Recent sessions")
         LogItCard {
             sessions.reversed().take(RECENT).forEachIndexed { i, s ->
                 if (i > 0) LogItDivider()

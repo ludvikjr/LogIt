@@ -34,6 +34,8 @@ data class ReviewListItem(
     val reviewedAt: Instant? = null,
     /** 010 FR-010. */
     val videoCount: Int = 0,
+    /** 013 FR-011: change requests of the log in any state. */
+    val changeRequestCount: Int = 0,
 ) {
     val clientName: String get() = "$clientFirstName $clientLastName"
 
