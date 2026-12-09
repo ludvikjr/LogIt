@@ -163,6 +163,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Workout summary – logged by coach | 354:14849 | UC04 (1a) |
 | Workout summary – commented | 366:15180 | UC05 (entry to the coach feedback before the review) |
 | Workout summary – reviewed | 361:16649 | UC05 (entry to the coach feedback) |
+| Workout summary – videos (uploading) | 425:16470 | UC08 (a video waiting for review and a video still uploading) |
 | Client – Coach feedback | 195:12278 | UC05 |
 | Client – Coach feedback – change request answered | 361:16411 | UC05 (5b) |
 | Client – Coach feedback – video no longer available | 395:16236 | UC05 (9), UC08 |
@@ -265,6 +266,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – Workout review – feedback not sent | 361:16128 | UC05 (6a) |
 | Coach – Video feedback | 190:12239 | UC05, UC08 |
 | Coach – Video feedback – reviewed | 395:16161 | UC05 (6), UC08 |
+| Coach – Workout review – change request pending | 425:16661 | UC05 (5b; overall feedback blocked until the request is answered) |
+| Coach – Workout review – reviewed, change request pending | 425:16873 | UC05 (5b; reply to a request left pending in a reviewed workout) |
 
 ### Progress
 
