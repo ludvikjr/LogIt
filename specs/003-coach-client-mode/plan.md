@@ -75,7 +75,7 @@ Source: Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2". Fetch each no
 |---------------|-------------|--------------------|---------------|
 | Coach – Profile, "Mode" section | 202:12513 (Mode section only) | `ProfileContent` in `RoleShell` (`Route.Home`) | changed |
 | Client – My training (coach) – no block | 330:13132 (structure from 184:12152) | `RoleShell(mode = CLIENT)` Home tab: `TrainingModeBar`, home header, `OwnPlanCard` | new state |
-| Profile in client mode | 129:9625 (header and "Log out") + training mode bar | `ProfileContent` in client mode | changed |
+| Profile in client mode | 421:16140 (header and "Log out") + training mode bar | `ProfileContent` in client mode | changed |
 | Coach – Clients, "Your own training" | 148:11061 / 330:13247 (section only) | `ClientsScreen` with `OwnTrainingSection` | changed |
 | Coach – Account created | 180:11948 | `AccountCreatedScreen` + `OwnTrainingViewModel` | changed |
 | Coach – Account created – own training failed | 330:13395 | `AccountCreatedScreen` error state | new state |

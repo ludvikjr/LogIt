@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Profile of the client and of the coach as designed in Figma (Profile 129:9625, Coach –
+**Input**: Profile of the client and of the coach as designed in Figma (Profile 421:16140, Coach –
 Profile 202:12513), the screens not covered by any single use case (they host UC09 switching to own
 training and UC10 logging out). The coach profile has no Account section (moved to TBD,
 `docs/use-cases/deferred.md`); localization is deferred (constitution 1.5.1). Builds on 001–008.
@@ -17,7 +17,7 @@ training and UC10 logging out). The coach profile has no Account section (moved 
 
 ### Session 2026-12-09
 
-- Q: After signup or activation the Privacy Policy is no longer reachable in the app, although it tells the user how to withdraw the health data consent and exercise their rights. Where does the user find it? → A: Both profiles get the section "Privacy" with the row "Privacy policy", "How LogIt processes your data", above "Log out"; it opens the policy in the browser (FR-006a; Figma 425:16408, 425:16429, 425:16456).
+- Q: After signup or activation the Privacy Policy is no longer reachable in the app, although it tells the user how to withdraw the health data consent and exercise their rights. Where does the user find it? → A: Both profiles get the section "Privacy" with the row "Privacy policy", "How LogIt processes your data", above "Log out"; it opens the policy in the browser (FR-006a; Figma 425:16408, 425:16429).
 
 ### Session 2026-12-04
 
@@ -225,7 +225,7 @@ invite request, open the home screen and check the hero.
 
 | Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
 |----------------|-------------------------|-------|-----------------------|
-| Client – Profile | 129:9625 | US1 | "Account", "Profile"; card: avatar, "{first name}", "Client since {Month Year}"; "Coach": avatar, "{coach first name}", "Your coach"; "Training": "Current plan" "{block name}"; "Privacy": "Privacy policy", "How LogIt processes your data"; "Log out" (destructive) |
+| Client – Profile | 421:16140 | US1 | "Account", "Profile"; card: avatar, "{first name}", "Client since {Month Year}"; "Coach": avatar, "{coach first name}", "Your coach"; "Training": "Current plan" "{block name}"; "Privacy": "Privacy policy", "How LogIt processes your data"; "Log out" (destructive) |
 | Coach – Profile | 202:12513 | US2 | "Account", "Profile"; card: avatar, "{full name}", "Coach since {Month Year}", tiles "Clients", "Blocks running", "Reviewed"; "Mode": "Switch to My training", "Your own plan · Week {n} of {N}"; "Coaching": "Invite client"; "Privacy": "Privacy policy", "How LogIt processes your data"; "Log out" (secondary) |
 | Coach – Home – attention hero | 148:10671 | US3 | "Needs attention", "{n} clients", the alert tile, chips "{n} blocks ended", "{n} ending this week", "{n} invite expired" |
 | Coach – Home – all on track | 419:16021 | US3 | "All on track", "{n} clients", the check tile on `accent/primary`, "Nothing needs your attention right now.", chips "{n} blocks running", "{n} invite pending" (FR-014) |

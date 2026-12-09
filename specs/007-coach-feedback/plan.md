@@ -90,7 +90,7 @@ of other exercises to UC06; they are not implemented.
 | Coach – Home (review card), nothing to review | 148:10660, 376:17090 | `ReviewCard` below "Needs attention" | new |
 | Client – Block detail (feedback mark) | 376:17275 | `ClientBlockScreen` (`005`): chip "Feedback" in completed rows | changed |
 | Workout detail (timer) | 259:12993, 354:15237 | `WorkoutTimerHero` (`006`): "Enter time manually" / "Change time" | changed |
-| Coach – Client detail "This week" | 150:11041 | `ClientDetailScreen` (`006`): a waiting or reviewed workout opens the review | changed |
+| Coach – Client detail "This week" | 421:16312 | `ClientDetailScreen` (`006`): a waiting or reviewed workout opens the review | changed |
 | Client – Coach feedback | 195:12278, 361:16411 | `CoachFeedbackScreen` / `Route.CoachFeedback(logId)` | new |
 | Client – Home (recent activity) | 128:9299 | `RecentActivity` (`006`): the "reviewed your workout" item | changed |
 | Workout summary – reviewed, commented | 361:16649, 366:15180 | `WorkoutSummaryScreen` (`006`): feedback card under the hero | changed |

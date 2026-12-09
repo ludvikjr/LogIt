@@ -84,7 +84,7 @@ parts (UC08), the export icon (UC07) and the activity filter are not implemented
 | Exercise progress sheet and states | 278:13038, 384:15914, 384:16056 | `ExerciseProgressSheet` / `Route.ExerciseProgress(exerciseId, clientId?, plannedExerciseId?, label, prescription)` | new |
 | Entry points (trend icon, rows) | 261:12903, 259:12993, 261:13140, 259:12579, 154:11383, 261:13316, 261:13761 | `WorkoutPreviewScreen`, `WorkoutLogScreen`, `WorkoutSummaryScreen`, `WorkoutEditorScreen`, `AdjustCopiedScreen`, `WorkoutReviewScreen` | changed |
 | Coach – Progress, empty | 202:12288, 384:15431 | `CoachProgressScreen` in the Progress tab | new |
-| Coach – Client detail (past blocks), past block | 150:11041, 150:11230 | `ClientDetailScreen` (`004`), `ClientBlockScreen` (coach) / `Route.CoachBlockHistory(blockId)` | changed / new route |
+| Coach – Client detail (past blocks), past block | 421:16312, 150:11230 | `ClientDetailScreen` (`004`), `ClientBlockScreen` (coach) / `Route.CoachBlockHistory(blockId)` | changed / new route |
 | Coach – Home (recent activity) | 148:10660 | `RecentActivityCard` in the coach home | new |
 | Coach – All activity | 148:10875, 384:16366 | `AllActivityScreen` / `Route.Activity` | new |
 

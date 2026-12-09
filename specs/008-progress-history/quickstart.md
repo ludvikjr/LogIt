@@ -33,7 +33,7 @@ block with logs in this month only.
 | 7 | US2 | Open the progress of a pull-up without weight and of an exercise never logged | 384:16056, 384:15914 |
 | 8 | US2 | As the coach, review → other exercise row; block editor → trend icon | The client's progress |
 | 9 | US3 | As the coach, Progress tab | Percent, planned and done this month, active clients, new PRs, six weeks, completion by client, records (202:12288) |
-| 10 | US3 | Tap client A → "Past blocks" → a block | Client detail with past blocks; past block detail with "{client} finished this block…" (150:11041, 150:11230) |
+| 10 | US3 | Tap client A → "Past blocks" → a block | Client detail with past blocks; past block detail with "{client} finished this block…" (421:16312, 150:11230) |
 | 11 | US4 | As the coach, Home | "Recent activity" with four items and "Show all activity (N)" (148:10660) |
 | 12 | US4 | "See all" | "Activity" grouped by period with logged, commented, rated, swapped items (148:10875, 384:16366); an item opens the review or the summary |
 | 13 | Edge | Log a workout as the coach for client B and in own training | No activity item; not in the overview |

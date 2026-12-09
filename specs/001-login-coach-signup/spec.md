@@ -211,7 +211,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
 | Coach home screen | 148:10660 | US1, US2 | only the destination after login; content provided by UC05 and UC06 |
 | Client home screen | 128:9299 | US2 | only the destination after login; content provided by UC03 |
 | Coach profile | 202:12513 | US4 | "Log out" button |
-| Client profile | 129:9625 | US4 | "Log out" button |
+| Client profile | 421:16140 | US4 | "Log out" button |
 
 **Figma components used**: Button (Primary variant), Tab bar (Role × Active variants), `icon/*` icons. Text fields, the password strength indicator, the switch and the checkbox are not components in Figma; their appearance is taken from the screens above.
 
