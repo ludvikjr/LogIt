@@ -89,8 +89,7 @@ class ClientDetailViewModel(private val api: BlockApi, private val clientId: Str
  * Coach – Client detail (Figma 421:16312, 333:13264, 333:13415): header, the current block card
  * (or "No block planned"), "This week" with logging on behalf of the client (006 FR-037), the next
  * block card, past blocks (008), "New block" and the export button (011 FR-001), and the row
- * "Details" with the client's age, height and weight (Figma 421:16312, 012 FR-005). Messages are not
- * implemented.
+ * "Details" with the client's age, height and weight (Figma 421:16312, 012 FR-005).
  */
 @Composable
 fun ClientDetailScreen(
