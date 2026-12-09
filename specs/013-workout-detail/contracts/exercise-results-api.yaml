@@ -1,0 +1,68 @@
+openapi: 3.1.0
+info:
+  title: LogIt – exercise results (013)
+  version: 1.0.0
+  description: >
+    Changes of existing responses only. The logged exercise of a saved log (006) carries the change
+    request of the exercise, and a row of the feedback overview (007) carries the number of change
+    requests. Both responses keep their authorization: the client reads their own logs, the coach the
+    logs of their active clients (constitution III).
+servers:
+  - url: /api/v1
+paths:
+  /me/logs/{logId}:
+    get:
+      summary: The client's saved log (006), each exercise with its change request
+      parameters:
+        - { name: logId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The log
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkoutLog' }
+        '404': { description: Not the client's log }
+  /coach/logs/{logId}:
+    get:
+      summary: A client's saved log for the coach (006), each exercise with its change request
+      parameters:
+        - { name: logId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The log
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkoutLog' }
+        '404': { description: Not a log of the coach's active client }
+  /coach/reviews:
+    get:
+      summary: The feedback overview (007) with the number of change requests per row
+      responses:
+        '200': { description: 'Lists of `ReviewListItem` as in 007, each with `changeRequestCount`' }
+components:
+  schemas:
+    WorkoutLog:
+      allOf:
+        - { $ref: '../../006-workout-logging/contracts/logging-api.yaml#/components/schemas/WorkoutLog' }
+        - type: object
+          required: [coachFirstName]
+          properties:
+            coachFirstName: { type: string, description: First name of the coach of the block, for the coach note. }
+            exercises: { type: array, items: { $ref: '#/components/schemas/LoggedExercise' } }
+    LoggedExercise:
+      allOf:
+        - { $ref: '../../006-workout-logging/contracts/logging-api.yaml#/components/schemas/LoggedExercise' }
+        - type: object
+          properties:
+            changeRequest:
+              oneOf:
+                - { $ref: '../../007-coach-feedback/contracts/feedback-api.yaml#/components/schemas/ChangeRequest' }
+                - { type: 'null' }
+              description: The change request the client sent with the exercise, pending or answered.
+    ReviewListItem:
+      allOf:
+        - { $ref: '../../007-coach-feedback/contracts/feedback-api.yaml#/components/schemas/ReviewListItem' }
+        - type: object
+          required: [changeRequestCount]
+          properties:
+            changeRequestCount: { type: integer, minimum: 0, description: Change requests of the log in any state. }
