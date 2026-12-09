@@ -36,12 +36,12 @@ class ClientProfileViewModel(api: ProfileApi) : LoadingViewModel<ClientProfile>(
 class CoachProfileViewModel(api: ProfileApi) : LoadingViewModel<CoachProfile>({ api.coachProfile() })
 
 /**
- * Client – Profile (Figma 129:9625, 391:17412, 421:16140; 009 FR-001 – FR-003, FR-006, FR-012;
- * 012 FR-001 – FR-003): the card with "Client since", "Your details", the coach and the current plan. The card with the name of the session and
- * "Log out" never depend on the load, so the client can always log out (UC10 5a).
+ * Client – Profile (Figma 129:9625, 391:17412, 421:16140; 009 FR-001 – FR-003, FR-006, FR-006a,
+ * FR-012; 012 FR-001 – FR-003): the card with "Client since", "Your details", the coach and the current plan. The card with the name of the session,
+ * "Privacy" and "Log out" never depend on the load, so the client can always log out (UC10 5a).
  */
 @Composable
-fun ClientProfileScreen(viewModel: ClientProfileViewModel, firstName: String, onOpenBlock: (String) -> Unit, onLogout: () -> Unit) {
+fun ClientProfileScreen(viewModel: ClientProfileViewModel, firstName: String, onOpenBlock: (String) -> Unit, onLogout: () -> Unit, onOpenPrivacy: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val colors = LogItTheme.colors
@@ -74,6 +74,7 @@ fun ClientProfileScreen(viewModel: ClientProfileViewModel, firstName: String, on
         } else {
             LoadingIndicator()
         }
+        PrivacySection(onOpenPrivacy)
         LogItButton("Log out", onLogout, style = ButtonStyle.Destructive, icon = Res.drawable.ic_logout_18)
     }
 }
@@ -81,7 +82,8 @@ fun ClientProfileScreen(viewModel: ClientProfileViewModel, firstName: String, on
 /**
  * Coach – Profile (Figma 202:12513, 391:17498; 009 FR-004 – FR-010, FR-012): the card with "Coach
  * since" and the totals, "Mode" with the own training (UC09, only with own training), "Coaching"
- * with "Invite client" (UC01), "Export all results" (UC07 1a, 011 FR-011) and "Log out".
+ * with "Invite client" (UC01), "Export all results" (UC07 1a, 011 FR-011), "Privacy" (FR-006a) and
+ * "Log out".
  */
 @Composable
 fun CoachProfileScreen(
@@ -93,6 +95,7 @@ fun CoachProfileScreen(
     onInvite: () -> Unit,
     onLogout: () -> Unit,
     onExportAll: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -115,6 +118,7 @@ fun CoachProfileScreen(
         } else {
             LoadingIndicator()
         }
+        PrivacySection(onOpenPrivacy)
         LogItButton("Log out", onLogout, style = ButtonStyle.Secondary, icon = Res.drawable.ic_logout_18)
     }
 }

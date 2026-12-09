@@ -105,9 +105,9 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 
 | Screen | node-id | UC |
 |-----------|---------|----|
-| Profile | 129:9625 | UC09, UC10 (009) |
+| Profile (with "Privacy" 425:16456) | 129:9625 | UC09, UC10, UC11 (009) |
 | Client – Profile – can't load | 391:17412 | 009 |
-| Client – Profile – details | 421:16140 | UC01 (012) |
+| Client – Profile – details (with "Privacy" 425:16408) | 421:16140 | UC01 (012), UC11 (009) |
 
 ### My training (coach's own)
 
@@ -289,7 +289,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 
 | Screen | node-id | UC |
 |-----------|---------|----|
-| Coach – Profile | 202:12513 | UC09, UC10, UC01 (009) |
+| Coach – Profile (with "Privacy" 425:16429) | 202:12513 | UC09, UC10, UC01, UC11 (009) |
 | Coach – Profile – can't load | 391:17498 | 009 |
 
 ## TBD – deferred functionality

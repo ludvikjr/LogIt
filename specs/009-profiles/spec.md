@@ -15,6 +15,10 @@ training and UC10 logging out). The coach profile has no Account section (moved 
 
 ## Clarifications
 
+### Session 2026-12-09
+
+- Q: After signup or activation the Privacy Policy is no longer reachable in the app, although it tells the user how to withdraw the health data consent and exercise their rights. Where does the user find it? → A: Both profiles get the section "Privacy" with the row "Privacy policy", "How LogIt processes your data", above "Log out"; it opens the policy in the browser (FR-006a; Figma 425:16408, 425:16429, 425:16456).
+
 ### Session 2026-12-04
 
 - Q: What does the hero show when nothing needs attention? → A: "All on track" with the number of active clients and the running blocks and pending invites; a coach without active clients gets "Invite your first client" with a button to the invite sheet (FR-014, FR-014a; Figma 419:16021, 419:16202).
@@ -41,6 +45,7 @@ and links to functions delivered by other features. It adds no new function of i
 | UC01 | 3a.3 – requests for a new invite on the coach's home screen (counted in the hero) | US3 | FR-013, FR-014 |
 | UC01 | Trigger – inviting the first client from the home screen | US3 | FR-014a |
 | UC02 | Trigger – blocks that have ended or are ending (counted in the hero) | US3 | FR-013, FR-014 |
+| UC11, UC01 | 4, 3 – the Privacy Policy the user confirmed stays reachable after signup or activation | US1, US2 | FR-006a |
 
 ### Out of Scope
 
@@ -68,6 +73,7 @@ fulfil them.
 | FP03 | Login, features of the user's role, password reset | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-009, FR-012, FR-013, FR-014, FR-014a, FR-014b |
 | FP15 | Coach's own training | FR-008 |
 | NP02 | Access only to own data / own clients, checked on the server | FR-011 |
+| NP10 | Health data, explicit consent, no health data in logs | FR-006a |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -187,6 +193,10 @@ invite request, open the home screen and check the hero.
   ended.
 - **FR-006**: Both profiles MUST end with "Log out", which logs the user out (UC10 5a); "Log out" MUST
   stay available when the rest of the profile fails to load.
+- **FR-006a**: Both profiles MUST show the section "Privacy" with the row "Privacy policy" and
+  "How LogIt processes your data" above "Log out"; the row opens the current Privacy Policy
+  (UC11 step 4, UC01 step 3) in the browser. The row needs no profile data, so it is shown also
+  while the profile loads or cannot be loaded.
 - **FR-007**: Both profiles MUST be read-only: the data shown is changed only by the features that
   own it.
 - **FR-008**: The coach's profile MUST show the "Mode" section with "Switch to My training" and the
@@ -229,8 +239,8 @@ invite request, open the home screen and check the hero.
 
 | Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
 |----------------|-------------------------|-------|-----------------------|
-| Client – Profile | 129:9625 | US1 | "Account", "Profile"; card: avatar, "{first name}", "Client since {Month Year}"; "Coach": avatar, "{coach first name}", "Your coach"; "Training": "Current plan" "{block name}"; "Log out" (destructive) |
-| Coach – Profile | 202:12513 | US2 | "Account", "Profile"; card: avatar, "{full name}", "Coach since {Month Year}", tiles "Clients", "Blocks running", "Reviewed"; "Mode": "Switch to My training", "Your own plan · Week {n} of {N}"; "Coaching": "Invite client"; "Log out" (secondary) |
+| Client – Profile | 129:9625 | US1 | "Account", "Profile"; card: avatar, "{first name}", "Client since {Month Year}"; "Coach": avatar, "{coach first name}", "Your coach"; "Training": "Current plan" "{block name}"; "Privacy": "Privacy policy", "How LogIt processes your data"; "Log out" (destructive) |
+| Coach – Profile | 202:12513 | US2 | "Account", "Profile"; card: avatar, "{full name}", "Coach since {Month Year}", tiles "Clients", "Blocks running", "Reviewed"; "Mode": "Switch to My training", "Your own plan · Week {n} of {N}"; "Coaching": "Invite client"; "Privacy": "Privacy policy", "How LogIt processes your data"; "Log out" (secondary) |
 | Coach – Home – attention hero | 148:10671 | US3 | "Needs attention", "{n} clients", the alert tile, chips "{n} blocks ended", "{n} ending this week", "{n} invite expired" |
 | Coach – Home – all on track | 419:16021 | US3 | "All on track", "{n} clients", the check tile on `accent/primary`, "Nothing needs your attention right now.", chips "{n} blocks running", "{n} invite pending" (FR-014) |
 | Coach – Home – no clients | 419:16202 | US3 | "Get started", "Invite your first client", the users tile, the text, "Invite client" with the plus icon (FR-014a) |
