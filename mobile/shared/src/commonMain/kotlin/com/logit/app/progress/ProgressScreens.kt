@@ -79,7 +79,7 @@ object ProgressTexts {
 
 private val BLOCK_ICONS = listOf(Res.drawable.ic_trophy_40, Res.drawable.ic_heart_22, Res.drawable.ic_sparkle_22)
 
-/** The icon of the [index]-th finished block, alternating as in Figma (131:9679, 150:11041). */
+/** The icon of the [index]-th finished block, alternating as in Figma (131:9679, 421:16312). */
 fun finishedBlockIcon(index: Int) = BLOCK_ICONS[index % BLOCK_ICONS.size]
 
 private fun today() = Clock.System.todayIn(TimeZone.currentSystemDefault())

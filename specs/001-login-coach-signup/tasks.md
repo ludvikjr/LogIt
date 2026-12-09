@@ -213,8 +213,8 @@ still shown (quickstart scenario 14).
 ### Implementation for User Story 4
 
 - [X] T071 [US4] `POST /api/v1/auth/logout` in `be/auth/api/AuthController.kt` revoking the current session per contracts/auth-api.yaml
-- [X] T072 [US4] Extend `app/auth/AuthApi.kt` with `logout()`; `app/home/ProfileViewModel.kt` and `app/home/ProfileScreen.kt` (header and "Log out" only) added as the Profile tab of both shells [Figma: 202:12513, 129:9625]
-- [X] T073 [US4] Design check: both profile screens (the implemented part) against their frames [Figma: 202:12513, 129:9625]
+- [X] T072 [US4] Extend `app/auth/AuthApi.kt` with `logout()`; `app/home/ProfileViewModel.kt` and `app/home/ProfileScreen.kt` (header and "Log out" only) added as the Profile tab of both shells [Figma: 202:12513, 421:16140]
+- [X] T073 [US4] Design check: both profile screens (the implemented part) against their frames [Figma: 202:12513, 421:16140]
 
 **Checkpoint**: all four stories work independently
 

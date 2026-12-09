@@ -37,7 +37,7 @@ tested independently.
 
 ## Phase 1: Setup
 
-- [X] T001 [P] Export the icons of the profile rows and chips missing in code (plan.md, Tokens) into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 129:9625, 202:12513]
+- [X] T001 [P] Export the icons of the profile rows and chips missing in code (plan.md, Tokens) into `mobile/shared/src/commonMain/composeResources/drawable/` with the converter used in 001 [Figma: 421:16140, 202:12513]
 
 ---
 
@@ -47,7 +47,7 @@ tested independently.
 
 - [X] T002 [P] DTOs `ClientProfileDto` and `CoachProfileDto` in `be/profile/api/ProfileDtos.kt` per contracts/profile-api.yaml (data-model.md, Client profile, Coach profile)
 - [X] T003 [P] `ProfileApi` (`myProfile()`, `coachProfile()`) with the models of contracts/profile-api.yaml in `app/profile/ProfileApi.kt`, `KtorProfileApi`, `AppContainer.profileApi`, `FakeProfileApi` in `app-test/testing/Fakes.kt`
-- [X] T004 Shared profile components in `app/profile/ProfileComponents.kt`: `ProfileCard` (avatar with ring, name, "since" chip, optional content), `ProfileRow` (icon tile, title, optional subtitle and value, chevron), `ProfileStat`, the load error with "Try again", and the "Month Year" text (`ProfileTexts.since`) with tests in `app-test/profile/ProfileTextsTest.kt` [Figma: 129:9625, 202:12513, 391:17412]
+- [X] T004 Shared profile components in `app/profile/ProfileComponents.kt`: `ProfileCard` (avatar with ring, name, "since" chip, optional content), `ProfileRow` (icon tile, title, optional subtitle and value, chevron), `ProfileStat`, the load error with "Try again", and the "Month Year" text (`ProfileTexts.since`) with tests in `app-test/profile/ProfileTextsTest.kt` [Figma: 421:16140, 202:12513, 391:17412]
 - [X] T005 `RoleShell` in `app/home/RoleShell.kt`: the Profile tab renders a `profileTab` slot for the client and coach mode (`App.kt`); the client mode of a coach keeps "Log out" only (`003`); logout stays `ProfileViewModel.logout` (research R4)
 
 **Checkpoint**: API models, components and the tab slot ready
@@ -61,9 +61,9 @@ tested independently.
 **Independent Test**: quickstart scenarios 1–3, 7 and 8 as a client.
 
 - [X] T006 [US1] `GET /api/v1/me/profile` with `ProfileService.client` in `be/profile/domain/ProfileService.kt` and `ProfileController` in `be/profile/api/ProfileControllers.kt` (research R1, R2; data-model.md, Client profile): first name, `activated_at` else `created_at`, the coach's first name, the current block from `PlanStatusService`; tests in `be-test/profile/api/ProfileApiIntegrationTest.kt` (with and without a current block, the date fallback) and the no-session case in `be-test/profile/api/ProfileAuthorizationTest.kt`
-- [X] T007 [US1] `ClientProfileViewModel` (`LoadingViewModel`) and `ClientProfileScreen` in `app/profile/ClientProfileScreen.kt`: header, `ProfileCard` with "Client since {Month Year}", "Coach" with the coach's avatar, name and "Your coach", "Training" with "Current plan" opening `Route.ClientBlock` or "No plan", "Log out" (Destructive) always available, the load error (FR-012); view model tests in `app-test/profile/ProfileViewModelsTest.kt` [Figma: 129:9625, 391:17412]
+- [X] T007 [US1] `ClientProfileViewModel` (`LoadingViewModel`) and `ClientProfileScreen` in `app/profile/ClientProfileScreen.kt`: header, `ProfileCard` with "Client since {Month Year}", "Coach" with the coach's avatar, name and "Your coach", "Training" with "Current plan" opening `Route.ClientBlock` or "No plan", "Log out" (Destructive) always available, the load error (FR-012); view model tests in `app-test/profile/ProfileViewModelsTest.kt` [Figma: 421:16140, 391:17412]
 - [X] T008 [US1] Wiring in `app/App.kt`: the client's profile in the Profile tab, navigation to the block detail
-- [X] T009 [US1] Design check [Figma: 129:9625, 391:17412]
+- [X] T009 [US1] Design check [Figma: 421:16140, 391:17412]
 
 **Checkpoint**: the client's profile works on its own
 
@@ -101,7 +101,7 @@ an invite request.
 
 - [X] T014 [P] Documentation: KDoc of `RoleShell` and the profile of `001`/`003` updated; `docs/design/figma-screens.md` updated if frames change during the design checks
 - [X] T015 Security review: both endpoints return the caller's data only, no identifier accepted, no secrets
-- [X] T020 [P] Section "Privacy" with the row "Privacy policy" (lock icon, "How LogIt processes your data") above "Log out" in `ClientProfileScreen` and `CoachProfileScreen` (`app/profile/ProfileScreens.kt`), also while loading and on the load error; it opens `{API base URL}/legal/privacy` in the browser (FR-006a) [Figma: 425:16408, 425:16429, 425:16456]
+- [X] T020 [P] Section "Privacy" with the row "Privacy policy" (lock icon, "How LogIt processes your data") above "Log out" in `ClientProfileScreen` and `CoachProfileScreen` (`app/profile/ProfileScreens.kt`), also while loading and on the load error; it opens `{API base URL}/legal/privacy` in the browser (FR-006a) [Figma: 425:16408, 425:16429]
 - [X] T021 Design check of the "Privacy" section on both profiles against 421:16140 and 202:12513
 - [ ] T016 Run the quickstart.md scenarios on the Android emulator (stop the emulator afterwards), the shared tests on the iOS simulator and build the iOS app
 

@@ -142,7 +142,7 @@ a waiting or reviewed workout.
 opens its review; after reviewing, the count drops; the card is hidden with none waiting.
 
 - [X] T032 [US4] `ReviewCard` complete in the coach home (FR-027, FR-028): the three workouts waiting longest with client, workout and waiting time opening their review, the link to the overview, hidden with no workout awaiting review; refreshed when returning from a review [Figma: 148:10660]
-- [X] T033 [US4] Client detail opens the review (FR-029; research R7): `ThisWeekWorkout.reviewState` in `be/log/domain/CompletionService.kt` and `be/log/api/LogDtos.kt` with a test in `be-test/block/api/BlockApiIntegrationTest.kt`; `app/block/ClientDetailScreen.kt` opens `Route.WorkoutReview` for `WAITING` and `REVIEWED`, the summary otherwise [Figma: 150:11041]
+- [X] T033 [US4] Client detail opens the review (FR-029; research R7): `ThisWeekWorkout.reviewState` in `be/log/domain/CompletionService.kt` and `be/log/api/LogDtos.kt` with a test in `be-test/block/api/BlockApiIntegrationTest.kt`; `app/block/ClientDetailScreen.kt` opens `Route.WorkoutReview` for `WAITING` and `REVIEWED`, the summary otherwise [Figma: 421:16312]
 - [X] T034 [US4] Design check of the home card [Figma: 148:10660]
 
 **Checkpoint**: the coach finds the workouts to review from the home screen and the client detail

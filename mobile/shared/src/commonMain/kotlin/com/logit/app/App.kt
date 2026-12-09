@@ -364,7 +364,7 @@ fun App(container: AppContainer) {
                             }
                         },
                         profileTab = {
-                            // 009: the profile of the coach and of the client (Figma 202:12513, 129:9625).
+                            // 009: the profile of the coach and of the client (Figma 202:12513, 421:16140).
                             if (current.effectiveMode == AppMode.COACH && user.isCoach) {
                                 CoachProfileScreen(
                                     viewModel { CoachProfileViewModel(container.profileApi) },

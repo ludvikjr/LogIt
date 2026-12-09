@@ -150,7 +150,7 @@ On the screen shown after the account is created, the coach chooses "Plan your o
 | Coach – Clients – own training without a block | 330:13247 | US2 | "Your own training" section with "{first name} {last name} (you)", subtitle "No block scheduled", "Self" label and a chevron. |
 | Coach – Account created | 180:11948 | US3 | "Plan your own training", "Coach yourself. Switch modes in Profile". |
 | Coach – Account created – own training failed | 330:13395 | US3 | Below the card in `status/danger`: "Can't turn on your own training. Check your connection and try again."; choosing "Plan your own training" again retries. |
-| Profile (client mode) | 129:9625 | US1 | Header "Account" / "Profile" and "Log out" as for a client in `001`; the other sections belong to other use cases. |
+| Profile (client mode) | 421:16140 | US1 | Header "Account" / "Profile" and "Log out" as for a client in `001`; the other sections belong to other use cases. |
 
 **Figma components used**: Tab bar (Coach, Client), Button (Destructive), Avatar, Chip ("Self"), list section and list rows from `002`.
 

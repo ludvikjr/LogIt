@@ -216,7 +216,7 @@ export is enough on its own.
 | Screen / state | Figma frame (`node-id`) | Story | UI elements and texts |
 |----------------|-------------------------|-------|-----------------------|
 | Export results sheet | 184:11927 | US1 | "Export results"; avatar, "{name}", "{n} blocks · {m} workouts logged"; "Period": "Current block", "All blocks", "Custom range"; "Include": "Sets, reps & weights", "RPE & exercise ratings", "Comments & check-ins", "Video links"; "Format": "Excel (XLSX)", "CSV data"; "Export XLSX"; "Opens the share sheet: email it, save to Files…" |
-| Export entry in the client detail | 150:11041 | US1 | the export (upload) icon in the header |
+| Export entry in the client detail | 421:16312 | US1 | the export (upload) icon in the header |
 | Export all results (profile) | 202:12513 | US2 | "Export all results", "XLSX or CSV for every client" |
 | Export icon (Progress tab) | 202:12288 | US2 | the export icon next to the title |
 | Custom range with dates | 407:15872 | US1 | "Custom range" selected with "{start} – {end}"; date fields "From" and "To" with the calendar icon open the system date picker |

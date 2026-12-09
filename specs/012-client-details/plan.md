@@ -77,7 +77,7 @@ Post-design re-check: unchanged, all gates pass.
 |---------------------------|-------------------|---------|
 | Detail row (421:16135) | `DetailRow(icon, label, value)` | no – create in `designsystem/components/` |
 | Profile row with chevron (129:9680) | `ProfileRow` (`009`) | yes – reused for "Details" |
-| Block form row (153:11194) | the form row of `BlockFormScreen` | yes – gets an optional caption and chevron |
+| Block form row (421:16679) | the form row of `BlockFormScreen` | yes – gets an optional caption and chevron |
 | Sheet header, Avatar | `LogItSheet`, `Avatar` | yes |
 | Loading indicator (417:15993) | `LoadingIndicator` | yes |
 
