@@ -185,6 +185,7 @@ components:
         firstComment: { type: [string, 'null'], description: 'The client comment of the first exercise with one, in workout order (FR-002).' }
         firstCommentRpe: { type: [integer, 'null'], minimum: 1, maximum: 10, description: 'The actual RPE of that exercise.' }
         reviewedAt: { type: [string, 'null'], format: date-time, description: 'Set in the REVIEWED list.' }
+        changeRequestCount: { type: integer, minimum: 0, description: '013 FR-011 – change requests of the log in any state (specs/013-workout-detail/contracts/exercise-results-api.yaml).' }
 
     WorkoutReview:
       type: object

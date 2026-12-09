@@ -47,9 +47,9 @@ No setup: no new dependency, icon or schema (plan, Tokens: `ic_clipboard_14`, `i
 
 **⚠️ CRITICAL**: No story work can begin until this phase is complete.
 
-- [ ] T001 [P] `ExerciseResultsRules` in `app/log/ExerciseResultsRules.kt` (research R3; data-model.md "Derived in the app"): the plan line ("3 × 6", "3 × 45 s"), the weight chip ("Goal 85 kg" / "Cap 85 kg") and the RPE chip ("RPE 7–8") of data-model.md `LoggedExercise.prescription`, the set rows of `LoggedExercise.sets` numbered 1…max(planned, highest logged) with "6 × 82.5 kg", "8", "45 s" or "Not logged", the top-set index (the comparison of `WorkoutSummaryRules.topSetValue`, none for non-rep units or without weights), "Sets · {logged} of {planned}", the card caption ("{workout} · {Ddd, Mon d}" or "Swapped from {original}") and the summary row marks (comment, change request); unit tests in `app-test/log/ExerciseResultsRulesTest.kt` (missing set, extra set, ties, timed, bodyweight, swapped)
-- [ ] T002 [P] Extract the exercise header card and the section title with an icon tile from `app/progress/ExerciseProgressSheet.kt` into public composables `ExerciseHeaderCard(label, name, caption)` and `IconSectionTitle(icon, title)` in the same file; the progress sheet uses them unchanged [Figma: 278:13051, 278:13208]
-- [ ] T003 `Route.ExerciseResults(logId, logExerciseId, coach)` in `app/navigation/Route.kt` and its `sheet` destination in `app/App.kt` with its own `LogSummaryViewModel` (research R2); add the route to the routes without the tab bar like `Route.ExerciseProgress`
+- [X] T001 [P] `ExerciseResultsRules` in `app/log/ExerciseResultsRules.kt` (research R3; data-model.md "Derived in the app"): the plan line ("3 × 6", "3 × 45 s"), the weight chip ("Goal 85 kg" / "Cap 85 kg") and the RPE chip ("RPE 7–8") of data-model.md `LoggedExercise.prescription`, the set rows of `LoggedExercise.sets` numbered 1…max(planned, highest logged) with "6 × 82.5 kg", "8", "45 s" or "Not logged", the top-set index (the comparison of `WorkoutSummaryRules.topSetValue`, none for non-rep units or without weights), "Sets · {logged} of {planned}", the card caption ("{workout} · {Ddd, Mon d}" or "Swapped from {original}") and the summary row marks (comment, change request); unit tests in `app-test/log/ExerciseResultsRulesTest.kt` (missing set, extra set, ties, timed, bodyweight, swapped)
+- [X] T002 [P] Extract the exercise header card and the section title with an icon tile from `app/progress/ExerciseProgressSheet.kt` into public composables `ExerciseHeaderCard(label, name, caption)` and `IconSectionTitle(icon, title)` in the same file; the progress sheet uses them unchanged [Figma: 278:13051, 278:13208]
+- [X] T003 `Route.ExerciseResults(logId, logExerciseId, coach)` in `app/navigation/Route.kt` and its `sheet` destination in `app/App.kt` with its own `LogSummaryViewModel` (research R2); add the route to the routes without the tab bar like `Route.ExerciseProgress`
 
 **Checkpoint**: Foundation ready – user story work can begin
 
@@ -65,10 +65,10 @@ summary and compare the sets (quickstart scenarios 1, 3, 6).
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] `ExerciseResultsSheet` in `app/log/ExerciseResultsSheet.kt`: `LogItSheet` "Exercise results", `ExerciseHeaderCard` with the label from `exerciseLabels` and the caption, "Plan" with the amount, the weight and RPE chips and `CoachNote` with the initial of data-model.md `WorkoutLog.coachFirstName`, "Sets · n of m" with the set rows and the "Top set" chip, the row "Exercise progress" / "Top set over time and records"; `LoadingIndicator` while loading and the load error with "Try again" (spec FR-001 – FR-004, FR-006, FR-009, Edge Cases) [Figma: 425:17603]
-- [ ] T005 [US1] `coachFirstName` in the saved log: `WorkoutLogDto` in `be/log/api/LogDtos.kt` filled in `WorkoutLogService.dto` (`be/log/domain/WorkoutLogService.kt`) from the block's coach, and `WorkoutLog.coachFirstName` (default "") in `app/log/LogApi.kt` (data-model.md `WorkoutLog.coachFirstName`, contracts/exercise-results-api.yaml `WorkoutLog`); assertion in `be-test/log/api/LogApiIntegrationTest.kt`
-- [ ] T006 [US1] Summary rows in `app/log/WorkoutSummaryScreen.kt` open `Route.ExerciseResults` through a new `onOpenExercise` callback instead of the progress; `App.kt` wires it for the client and the coach; "Exercise progress" in the sheet pops the sheet and opens `Route.ExerciseProgress` with the same `ProgressTarget` as before (`008` FR-008, FR-009) [Figma: 425:18001]
-- [ ] T007 [US1] Design check: compare the sheet with the screenshots of 425:17603 and 425:17870 and fix differences
+- [X] T004 [US1] `ExerciseResultsSheet` in `app/log/ExerciseResultsSheet.kt`: `LogItSheet` "Exercise results", `ExerciseHeaderCard` with the label from `exerciseLabels` and the caption, "Plan" with the amount, the weight and RPE chips and `CoachNote` with the initial of data-model.md `WorkoutLog.coachFirstName`, "Sets · n of m" with the set rows and the "Top set" chip, the row "Exercise progress" / "Top set over time and records"; `LoadingIndicator` while loading and the load error with "Try again" (spec FR-001 – FR-004, FR-006, FR-009, Edge Cases) [Figma: 425:17603]
+- [X] T005 [US1] `coachFirstName` in the saved log: `WorkoutLogDto` in `be/log/api/LogDtos.kt` filled in `WorkoutLogService.dto` (`be/log/domain/WorkoutLogService.kt`) from the block's coach, and `WorkoutLog.coachFirstName` (default "") in `app/log/LogApi.kt` (data-model.md `WorkoutLog.coachFirstName`, contracts/exercise-results-api.yaml `WorkoutLog`); assertion in `be-test/log/api/LogApiIntegrationTest.kt`
+- [X] T006 [US1] Summary rows in `app/log/WorkoutSummaryScreen.kt` open `Route.ExerciseResults` through a new `onOpenExercise` callback instead of the progress; `App.kt` wires it for the client and the coach; "Exercise progress" in the sheet pops the sheet and opens `Route.ExerciseProgress` with the same `ProgressTarget` as before (`008` FR-008, FR-009) [Figma: 425:18001]
+- [X] T007 [US1] Design check: compare the sheet with the screenshots of 425:17603 and 425:17870 and fix differences
 
 **Checkpoint**: User Story 1 is fully functional and independently tested
 
@@ -84,16 +84,16 @@ marks and the sheet; answer as the coach and check "Answered" (quickstart scenar
 
 ### Tests for User Story 2 (required by principle VII)
 
-- [ ] T008 [P] [US2] In `be-test/log/api/LogApiIntegrationTest.kt`: `GET /api/v1/me/logs/{id}` of a log saved with a change request contains `changeRequest` with the proposed exercise, the reason and `PENDING`; after the coach's comment on the exercise it is `ANSWERED` with `answeredAt`; an exercise without a request has `changeRequest: null`; `GET /api/v1/coach/logs/{id}` of the active coach contains the same, another coach gets 404
-- [ ] T009 [P] [US2] In `be-test/feedback/api/FeedbackLogSafetyTest.kt` (or `be-test/log/api/CheckInLogSafetyTest.kt`): reading a log with a change request writes neither the reason nor the comment into the log output (research R5)
+- [X] T008 [P] [US2] In `be-test/log/api/LogApiIntegrationTest.kt`: `GET /api/v1/me/logs/{id}` of a log saved with a change request contains `changeRequest` with the proposed exercise, the reason and `PENDING`; after the coach's comment on the exercise it is `ANSWERED` with `answeredAt`; an exercise without a request has `changeRequest: null`; `GET /api/v1/coach/logs/{id}` of the active coach contains the same, another coach gets 404
+- [X] T009 [P] [US2] In `be-test/feedback/api/FeedbackLogSafetyTest.kt` (or `be-test/log/api/CheckInLogSafetyTest.kt`): reading a log with a change request writes neither the reason nor the comment into the log output (research R5)
 
 ### Implementation for User Story 2
 
-- [ ] T010 [US2] `changeRequest: ChangeRequestDto?` in `LoggedExerciseDto` (`be/log/api/LogDtos.kt`) filled in `WorkoutLogService.dto` through `ChangeRequestRepository.findByLogExerciseIdIn` with the proposed exercise's name (data-model.md `LoggedExercise.changeRequest`, `ChangeRequest.status`; contracts/exercise-results-api.yaml `LoggedExercise`)
-- [ ] T011 [US2] `changeRequest: ChangeRequest? = null` in the app's `LoggedExercise` (`app/log/LogApi.kt`, the model of `app/feedback/FeedbackApi.kt`); parsing test in `app-test/log/` next to the existing log parsing tests
-- [ ] T012 [US2] Section "Feedback" of `ExerciseResultsSheet`: `RpeChip`, `CommentBubble` with the initial of `loggedByName`, `ChangeRequestCard` with "Pending" or "Answered"; no section without data (FR-005, FR-007) [Figma: 425:17603]
-- [ ] T013 [US2] Row marks of the summary in `app/log/WorkoutSummaryScreen.kt`: the message icon and the send icon in `accent/secondary` before the top set (FR-008) [Figma: 425:18001]
-- [ ] T014 [US2] Design check: compare the summary with the screenshot of 425:18001 and fix differences
+- [X] T010 [US2] `changeRequest: ChangeRequestDto?` in `LoggedExerciseDto` (`be/log/api/LogDtos.kt`) filled in `WorkoutLogService.dto` through `ChangeRequestRepository.findByLogExerciseIdIn` with the proposed exercise's name (data-model.md `LoggedExercise.changeRequest`, `ChangeRequest.status`; contracts/exercise-results-api.yaml `LoggedExercise`)
+- [X] T011 [US2] `changeRequest: ChangeRequest? = null` in the app's `LoggedExercise` (`app/log/LogApi.kt`, the model of `app/feedback/FeedbackApi.kt`); parsing test in `app-test/log/` next to the existing log parsing tests
+- [X] T012 [US2] Section "Feedback" of `ExerciseResultsSheet`: `RpeChip`, `CommentBubble` with the initial of `loggedByName`, `ChangeRequestCard` with "Pending" or "Answered"; no section without data (FR-005, FR-007) [Figma: 425:17603]
+- [X] T013 [US2] Row marks of the summary in `app/log/WorkoutSummaryScreen.kt`: the message icon and the send icon in `accent/secondary` before the top set (FR-008) [Figma: 425:18001]
+- [X] T014 [US2] Design check: compare the summary with the screenshot of 425:18001 and fix differences
 
 **Checkpoint**: User Stories 1 and 2 both work independently
 
@@ -109,8 +109,8 @@ the awaiting and the other exercises (quickstart scenario 4).
 
 ### Implementation for User Story 3
 
-- [ ] T015 [US3] `WorkoutReviewScreen` in `app/feedback/FeedbackScreens.kt`: the exercise card header of an awaiting exercise and the rows of "Other exercises" open `Route.ExerciseResults(logId, exercise.id, coach = true)` through a new `onOpenExercise` callback wired in `app/App.kt`; the review keeps its state on the back stack (FR-001, research R2)
-- [ ] T016 [US3] Design check: compare the coach variant of the sheet with 425:17870 (swapped exercise, a set not logged) and fix differences
+- [X] T015 [US3] `WorkoutReviewScreen` in `app/feedback/FeedbackScreens.kt`: the exercise card header of an awaiting exercise and the rows of "Other exercises" open `Route.ExerciseResults(logId, exercise.id, coach = true)` through a new `onOpenExercise` callback wired in `app/App.kt`; the review keeps its state on the back stack (FR-001, research R2)
+- [X] T016 [US3] Design check: compare the coach variant of the sheet with 425:17870 (swapped exercise, a set not logged) and fix differences
 
 **Checkpoint**: User Stories 1–3 work independently
 
@@ -125,13 +125,13 @@ request" (quickstart scenario 5).
 
 ### Tests for User Story 4 (required by principle VII)
 
-- [ ] T017 [P] [US4] In `be-test/feedback/api/ReviewApiIntegrationTest.kt`: a waiting log with one change request has `changeRequestCount: 1`, a log without any has 0
-- [ ] T018 [P] [US4] `ReviewRules.changeRequests(n)` ("1 change request", "2 change requests") with a test in `app-test/feedback/ReviewRulesTest.kt`
+- [X] T017 [P] [US4] In `be-test/feedback/api/ReviewApiIntegrationTest.kt`: a waiting log with one change request has `changeRequestCount: 1`, a log without any has 0
+- [X] T018 [P] [US4] `ReviewRules.changeRequests(n)` ("1 change request", "2 change requests") with a test in `app-test/feedback/ReviewRulesTest.kt`
 
 ### Implementation for User Story 4
 
-- [ ] T019 [US4] `changeRequestCount` in `ReviewListItemDto` (`be/feedback/api/FeedbackDtos.kt`) filled in `ReviewService.items` (`be/feedback/domain/ReviewService.kt`) through `ChangeRequestRepository.findByLogExerciseIdIn` (data-model.md `ReviewListItem.changeRequestCount`, research R4)
-- [ ] T020 [US4] `changeRequestCount: Int = 0` in the app's `ReviewListItem` (`app/feedback/FeedbackApi.kt`) and the chip with `ic_send_14` in `accent/secondary-soft` / `accent/secondary` after the comment chip of `ReviewRowCard` in the waiting list (FR-011) [Figma: 425:18201]
+- [X] T019 [US4] `changeRequestCount` in `ReviewListItemDto` (`be/feedback/api/FeedbackDtos.kt`) filled in `ReviewService.items` (`be/feedback/domain/ReviewService.kt`) through `ChangeRequestRepository.findByLogExerciseIdIn` (data-model.md `ReviewListItem.changeRequestCount`, research R4)
+- [X] T020 [US4] `changeRequestCount: Int = 0` in the app's `ReviewListItem` (`app/feedback/FeedbackApi.kt`) and the chip with `ic_send_14` in `accent/secondary-soft` / `accent/secondary` after the comment chip of `ReviewRowCard` in the waiting list (FR-011) [Figma: 425:18201]
 
 **Checkpoint**: All user stories are independently functional
 
@@ -139,10 +139,10 @@ request" (quickstart scenario 5).
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T021 [P] Update the contracts the feature changes: `specs/006-workout-logging/contracts/logging-api.yaml` (`WorkoutLog.coachFirstName`, `LoggedExercise.changeRequest`) and `specs/007-coach-feedback/contracts/feedback-api.yaml` (`ReviewListItem.changeRequestCount`) reference `specs/013-workout-detail/contracts/exercise-results-api.yaml`
-- [ ] T022 [P] Update the earlier specs whose behavior changes: `specs/006-workout-logging/spec.md` (FR-021: the summary row opens the exercise results), `specs/007-coach-feedback/spec.md` (FR-008, FR-009: the review's exercises open the exercise results) and `specs/008-progress-history/spec.md` (FR-008: the progress of an exercise is opened from the exercise results)
-- [ ] T023 Security review: no comment or reason in logs or error messages (FR-010), the new fields only in the responses of contracts/exercise-results-api.yaml
-- [ ] T024 Run the automated checks of quickstart.md (`backend ./gradlew test`, shared tests incl. iOS) and the iOS compile
+- [X] T021 [P] Update the contracts the feature changes: `specs/006-workout-logging/contracts/logging-api.yaml` (`WorkoutLog.coachFirstName`, `LoggedExercise.changeRequest`) and `specs/007-coach-feedback/contracts/feedback-api.yaml` (`ReviewListItem.changeRequestCount`) reference `specs/013-workout-detail/contracts/exercise-results-api.yaml`
+- [X] T022 [P] Update the earlier specs whose behavior changes: `specs/006-workout-logging/spec.md` (FR-021: the summary row opens the exercise results), `specs/007-coach-feedback/spec.md` (FR-008, FR-009: the review's exercises open the exercise results) and `specs/008-progress-history/spec.md` (FR-008: the progress of an exercise is opened from the exercise results)
+- [X] T023 Security review: no comment or reason in logs or error messages (FR-010), the new fields only in the responses of contracts/exercise-results-api.yaml
+- [X] T024 Run the automated checks of quickstart.md (`backend ./gradlew test`, shared tests incl. iOS) and the iOS compile (Kotlin/Native compile and test link; the Xcode app build was not run)
 - [ ] T025 Quickstart scenarios 1–8 on the Android emulator
 
 ---
