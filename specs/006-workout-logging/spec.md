@@ -20,7 +20,8 @@
 - Q: Which date can a log entry have? → A: Today by default, or any day of the current week of the block that is not in the future.
 - Q: When is a change request sent? → A: Immediately after "Send request", together with the workout it was made in, so that the coach knows where to change it; it stays sent when the workout is discarded. *Changed by `007` (FR-034, FR-035): a change request is sent with the saved workout, and a discarded workout sends none.*
 - Q: What can the coach do when logging a workout for the client? → A: The same as the client (check-in, sets, swap, feedback), and the log entry is marked as filled in by the coach.
-- Q: Which set is the "top set" in the summary? → A: The set with the highest weight (ties: more reps); "0 kg" without weight, "Done" for timed and distance sets.
+- Q: Which set is the "top set" in the summary? → A: The set with the highest weight (ties: more reps); "0 kg" without weight, "Done" for timed and distance sets. Tapping an exercise opens its results with every set, the plan
+  and the feedback (changed by `013` FR-001).
 - Q: Can the client skip the pre-workout check-in? → A: Yes. Every check-in answer is optional and "Start workout" is always possible; the summary shows only the answers given.
 - Q: What happens in the request sheet after the client chooses the proposed exercise? → A: The search and its results close and the chosen exercise is shown under "Suggest instead", so that the reason follows right below it; the client can choose another exercise.
 - Q: What does tapping the coach's own "(you)" item in the client list do? → A: It opens the coach's own client detail like any other client, so the item no longer needs the "Plan" action; switching to client mode stays in the profile. This replaces `003` FR-004 and `004` FR-042 for the item.
