@@ -46,6 +46,8 @@ class ReviewRulesTest {
     @Test
     fun textsOfTheLists() {
         assertEquals("1 comment", ReviewRules.comments(1))
+        assertEquals("1 change request", ReviewRules.changeRequests(1))
+        assertEquals("2 change requests", ReviewRules.changeRequests(2))
         assertEquals("RPE 9 · Very hard", ReviewRules.rpe(9))
         assertEquals("6:52 PM", ReviewRules.time(kotlin.time.Instant.parse("2026-11-16T18:52:00Z"), TimeZone.UTC))
         assertEquals("Nov 2", ReviewRules.day(kotlin.time.Instant.parse("2026-11-02T10:00:00Z"), savedAt, TimeZone.UTC))

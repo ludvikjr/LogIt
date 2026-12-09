@@ -16,6 +16,7 @@ import com.logit.backend.block.persistence.WorkoutRepository
 import com.logit.backend.common.api.ApiException
 import com.logit.backend.common.api.ProblemCode
 import com.logit.backend.common.api.ValidationException
+import com.logit.backend.feedback.domain.ReviewService
 import com.logit.backend.feedback.persistence.ExerciseCommentRepository
 import com.logit.backend.feedback.persistence.WorkoutFeedbackRepository
 import com.logit.backend.log.api.ActivityItemDto
@@ -244,7 +245,10 @@ class WorkoutLogService(
         val block = blocks.findByIdOrNull(log.blockId)!!
         val items = logExercises.findByLogIdOrderByPosition(log.id)
         val videosByExercise = videos.forExercises(items.map { it.id }, viewerId)
-        val names = exercises.findAllById(items.flatMap { listOf(it.exerciseId, it.originalExerciseId) }.toSet()).associate { it.id to it.name }
+        val requests = changeRequests.findByLogExerciseIdIn(items.map { it.id }).associateBy { it.logExerciseId }
+        val names = exercises.findAllById(
+            (items.flatMap { listOf(it.exerciseId, it.originalExerciseId) } + requests.values.map { it.proposedExerciseId }).toSet(),
+        ).associate { it.id to it.name }
         val weekStart = block.startDate.plusDays(7L * (log.weekNumber - 1))
         val planned = workouts.findByBlockIdOrderByPosition(block.id).size
         return WorkoutLogDto(
@@ -284,8 +288,10 @@ class WorkoutLogService(
                     feedbackComment = e.feedbackComment,
                     actualRpe = e.actualRpe,
                     videos = videosByExercise[e.id].orEmpty(),
+                    changeRequest = requests[e.id]?.let { ReviewService.changeRequest(it, names[it.proposedExerciseId].orEmpty()) },
                 )
             },
+            coachFirstName = users.findByIdOrNull(block.coachId)?.firstName.orEmpty(),
             feedback = feedbackSummary(log, block.coachId, videosByExercise.values.flatten().count { it.review != null }),
             week = WeekProgressDto(
                 number = log.weekNumber,

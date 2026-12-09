@@ -91,6 +91,9 @@ sealed interface Route {
         val plannedExerciseId: String? = null,
     ) : Route
 
+    /** The results of a logged exercise (013 FR-001); [coach] reads a client's log. */
+    @Serializable data class ExerciseResults(val logId: String, val logExerciseId: String, val coach: Boolean = false) : Route
+
     /** A client's block for the coach, also finished (008 FR-018). */
     /** The export sheet (011); [clientId] null exports all active clients (UC07 1a). */
     @Serializable data class Export(val clientId: String? = null) : Route

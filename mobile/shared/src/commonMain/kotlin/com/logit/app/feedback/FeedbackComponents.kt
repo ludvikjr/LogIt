@@ -184,11 +184,17 @@ fun CoachMessageCard(coachName: String, subtitle: String, text: String) {
 
 /** The feedback entry of the workout summary and recent activity (Figma 361:16649, 366:15180). */
 @Composable
-fun FeedbackEntryCard(title: String, subtitle: String, onClick: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+fun FeedbackEntryCard(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
+    icon: org.jetbrains.compose.resources.DrawableResource = Res.drawable.ic_message_20,
+) {
     val colors = LogItTheme.colors
     LogItCard(verticalPadding = 14.dp, modifier = Modifier.clickable(role = Role.Button, onClick = onClick)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconTile(Res.drawable.ic_message_20, colors.accentPrimary, colors.accentPrimarySoft, 44.dp, 22.dp, 14.dp)
+            IconTile(icon, colors.accentPrimary, colors.accentPrimarySoft, 44.dp, 22.dp, 14.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 LogItText(title, LogItTheme.typography.bodyStrong, colors.textPrimary)
                 LogItText(subtitle, LogItTheme.typography.caption, colors.textSecondary)

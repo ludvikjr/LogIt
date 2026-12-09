@@ -27,6 +27,8 @@ data class ReviewListItemDto(
     val reviewedAt: Instant?,
     /** 010 FR-010: uploaded videos of the log. */
     val videoCount: Int = 0,
+    /** 013 FR-011: change requests of the log in any state. */
+    val changeRequestCount: Int = 0,
 ) {
     override fun toString() = "ReviewListItemDto(log=$logId)"
 }

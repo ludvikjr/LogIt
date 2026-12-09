@@ -4,6 +4,7 @@ import com.logit.backend.block.api.AmountDto
 import com.logit.backend.block.api.RpeDto
 import com.logit.backend.block.api.WeightDto
 import com.logit.backend.block.persistence.AmountUnit
+import com.logit.backend.feedback.api.ChangeRequestDto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.logit.backend.video.api.LoggedVideoInput
 import com.logit.backend.video.api.VideoDto
@@ -77,6 +78,8 @@ data class LoggedExerciseDto(
     val actualRpe: Int?,
     /** 010: the videos of the exercise with playback URLs for the reader. */
     val videos: List<VideoDto> = emptyList(),
+    /** 013 FR-007: the change request the client sent with the exercise, pending or answered. */
+    val changeRequest: ChangeRequestDto? = null,
 )
 
 data class WeekProgressDto(val number: Int, val startDate: LocalDate, val endDate: LocalDate, val done: Int, val planned: Int)
@@ -99,6 +102,8 @@ data class WorkoutLogDto(
     val week: WeekProgressDto,
     /** The coach's feedback on the log for the summary (007 FR-024, research R8); null without any. */
     val feedback: FeedbackSummaryDto? = null,
+    /** 013 research R1: the first name of the block's coach, for the avatar of the coach note. */
+    val coachFirstName: String = "",
 )
 
 /** 007 `FeedbackSummary`: `COMMENTED` with coach comments only, `REVIEWED` with the overall feedback. */
