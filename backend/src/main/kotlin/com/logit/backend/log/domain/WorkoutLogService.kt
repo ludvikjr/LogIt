@@ -286,7 +286,7 @@ class WorkoutLogService(
                     videos = videosByExercise[e.id].orEmpty(),
                 )
             },
-            feedback = feedbackSummary(log),
+            feedback = feedbackSummary(log, block.coachId, videosByExercise.values.flatten().count { it.review != null }),
             week = WeekProgressDto(
                 number = log.weekNumber,
                 startDate = weekStart,
@@ -297,15 +297,16 @@ class WorkoutLogService(
         )
     }
 
-    private fun feedbackSummary(log: WorkoutLog): FeedbackSummaryDto? {
+    /** The entry to the coach feedback (007 FR-024); a video review counts as a comment (010). */
+    private fun feedbackSummary(log: WorkoutLog, blockCoachId: UUID, videoReviews: Int): FeedbackSummaryDto? {
         val feedback = feedbacks.findByLogId(log.id)
         val comments = coachComments.findByLogId(log.id)
-        if (feedback == null && comments.isEmpty()) return null
-        val coachId = feedback?.coachId ?: comments.first().coachId
+        if (feedback == null && comments.isEmpty() && videoReviews == 0) return null
+        val coachId = feedback?.coachId ?: comments.firstOrNull()?.coachId ?: blockCoachId
         return FeedbackSummaryDto(
             state = if (feedback == null) "COMMENTED" else "REVIEWED",
             coachFirstName = users.findByIdOrNull(coachId)?.firstName.orEmpty(),
-            commentCount = comments.size,
+            commentCount = comments.size + videoReviews,
         )
     }
 

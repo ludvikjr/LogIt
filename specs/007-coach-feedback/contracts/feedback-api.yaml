@@ -25,7 +25,9 @@ info:
       `isNew`; the list holds both types, newest first, at most 5.
     - 006 `ThisWeekWorkout` gets `reviewState`.
     - 005 `WorkoutSummary` and 006 `LogRef` get `hasFeedback` (boolean): the log has a sent exercise
-      comment or the overall feedback (FR-037).
+      comment, a video review (010) or the overall feedback (FR-037).
+    - 006 `LogRef` gets `reviewState` (`NONE`, `WAITING`, `REVIEWED`) like `ThisWeekWorkout`, so that
+      the coach opens the review of a log in a past week or block (008 FR-006).
 servers:
   - url: /api/v1
 tags:
@@ -83,7 +85,7 @@ paths:
           description: |
             - `COMMENT_EXISTS` – the exercise already has another comment (FR-012)
             - `EXERCISE_NOT_AWAITING_FEEDBACK` – the exercise has no client comment and no change request
-            - `WORKOUT_ALREADY_REVIEWED` – the overall feedback was already sent (FR-021)
+            - `WORKOUT_ALREADY_REVIEWED` – the overall feedback was already sent and the exercise has no pending change request (FR-021)
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /coach/logs/{logId}/feedback:
@@ -104,7 +106,10 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: 'The log already has other feedback. Code `WORKOUT_ALREADY_REVIEWED` (FR-020).' }
+        '409':
+          description: |
+            - `WORKOUT_ALREADY_REVIEWED` – the log already has other feedback (FR-020)
+            - `CHANGE_REQUEST_PENDING` – a change request of the log is not answered yet (FR-017)
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /me/logs/{logId}/feedback:
@@ -263,7 +268,7 @@ components:
       properties:
         state: { type: string, enum: [COMMENTED, REVIEWED] }
         coachFirstName: { type: string }
-        commentCount: { type: integer, description: 'Sent coach comments on exercises.' }
+        commentCount: { type: integer, description: 'Sent coach comments on exercises and video reviews (010).' }
 
     ReviewedActivityItem:
       type: object

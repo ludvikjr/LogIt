@@ -82,6 +82,7 @@ object FeedbackTexts {
     const val FEEDBACK_FAILED = "Can't send the feedback. Check your connection and try again."
     const val ALREADY_REVIEWED = "This workout has already been reviewed."
     const val UNSENT_FIRST = "Send or delete the unsent comment before you send the feedback."
+    const val REQUEST_FIRST = "Answer the change request before you send the feedback."
     const val WAITING_NOTE = "A workout shows up here when the client leaves a comment, uploads a video or asks to change an exercise. Plain finished workouts don't."
     const val REVIEWED_NOTE = "Reviewed workouts stay here for 30 days. Older feedback is in each client's past blocks."
 
@@ -236,6 +237,7 @@ fun WorkoutReviewScreen(
     val footer: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? =
         if (review == null || review.reviewed) null else ({
             if (state.unsent.isNotEmpty()) FieldMessage(FeedbackTexts.UNSENT_FIRST, isError = true)
+            else if (state.pendingRequest) FieldMessage(FeedbackTexts.REQUEST_FIRST, isError = true)
             else if (state.feedbackFailed) FieldMessage(FeedbackTexts.FEEDBACK_FAILED, isError = true)
             LogItButton("Send feedback", viewModel::sendFeedback, enabled = state.canSendFeedback, loading = state.sendingFeedback, icon = Res.drawable.ic_send_18)
             LogItText(
@@ -351,7 +353,7 @@ private fun AwaitingExercise(
                 }
             }
             state.sendingComment == e.exercise.id -> LogItText("Sending…", LogItTheme.typography.caption, colors.textSecondary)
-            review.reviewed -> Unit
+            !ReviewRules.canReply(review, e.exercise.id) -> Unit
             state.replyTo == e.exercise.id -> {
                 TextArea(state.replyText, viewModel::setReply, "Write a comment", "Comment for ${review.clientFirstName}", maxLength = ReviewRules.TEXT_MAX)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -359,7 +361,7 @@ private fun AwaitingExercise(
                     PillAction("Send", Res.drawable.ic_send_14, viewModel::sendReply, Modifier.weight(1f), primary = true, enabled = state.replyText.isNotBlank())
                 }
             }
-            firstUnreviewed != null -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            firstUnreviewed != null && !review.reviewed -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PillAction("Review video", Res.drawable.ic_video_15, { onReviewVideo(firstUnreviewed.id) }, Modifier.weight(1f), primary = true)
                 PillAction("Reply", Res.drawable.ic_message_16, { viewModel.openReply(e.exercise.id) }, Modifier.weight(1f))
             }

@@ -402,11 +402,12 @@ fun App(container: AppContainer) {
             }
             composable<Route.CoachBlockHistory> { entry ->
                 val route = entry.toRoute<Route.CoachBlockHistory>()
+                val history = viewModel { BlockHistoryViewModel(container.progressApi, route.blockId) }
                 ClientBlockScreen(
-                    viewModel { BlockHistoryViewModel(container.progressApi, route.blockId) },
+                    history,
                     onBack = { nav.popBackStack() },
                     onOpenWorkout = {},
-                    onOpenLog = { nav.navigate(Route.LogSummary(it, coach = true)) },
+                    onOpenLog = { nav.navigate(if (history.opensReview(it)) Route.WorkoutReview(it) else Route.LogSummary(it, coach = true)) },
                     clientName = route.clientName,
                 )
             }

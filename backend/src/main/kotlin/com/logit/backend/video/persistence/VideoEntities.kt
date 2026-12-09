@@ -78,6 +78,15 @@ interface ExerciseVideoRepository : JpaRepository<ExerciseVideo, UUID>, InsertRe
     )
     fun dueForDeletion(before: Instant): List<ExerciseVideo>
 
+    /** Logs among [logIds] with at least one reviewed video: the review counts as coach feedback (007 FR-024, FR-037). */
+    @Query(
+        """
+        select distinct e.logId from ExerciseVideo v, WorkoutLogExercise e
+        where e.id = v.logExerciseId and v.reviewedAt is not null and e.logId in :logIds
+        """,
+    )
+    fun logIdsWithReview(logIds: Collection<UUID>): List<UUID>
+
     /** The latest reviewed videos of a client (the client's recent activity, 010 FR-016). */
     fun findTop5ByClientIdAndReviewedAtIsNotNullOrderByReviewedAtDesc(clientId: UUID): List<ExerciseVideo>
 
