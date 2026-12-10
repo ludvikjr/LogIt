@@ -86,11 +86,10 @@ class ClientDetailViewModel(private val api: BlockApi, private val clientId: Str
 }
 
 /**
- * Coach – Client detail (Figma 150:11041, 333:13264, 333:13415): header, the current block card
+ * Coach – Client detail (Figma 421:16312, 333:13264, 333:13415): header, the current block card
  * (or "No block planned"), "This week" with logging on behalf of the client (006 FR-037), the next
  * block card, past blocks (008), "New block" and the export button (011 FR-001), and the row
- * "Details" with the client's age, height and weight (Figma 421:16312, 012 FR-005). Messages are not
- * implemented.
+ * "Details" with the client's age, height and weight (Figma 421:16312, 012 FR-005).
  */
 @Composable
 fun ClientDetailScreen(
@@ -135,7 +134,7 @@ fun ClientDetailScreen(
                     colors.textSecondary,
                 )
             }
-            // 011 FR-001: "Export results" for an active client with logged workouts (Figma 150:11041).
+            // 011 FR-001: "Export results" for an active client with logged workouts (Figma 421:16312).
             if (onExport != null && !detail.self) {
                 Box(
                     Modifier.size(44.dp).clip(CircleShape).background(colors.accentPrimarySoft)
@@ -162,7 +161,7 @@ fun ClientDetailScreen(
         plan.nextBlock?.let { next ->
             NextBlockCard(next.name, "Starts ${BlockTexts.shortDate(next.startDate)} · ${BlockTexts.weeks(next.weeks)}") { onOpenBlock(next.id) }
         }
-        // 008 FR-018: finished blocks (Figma 150:11041).
+        // 008 FR-018: finished blocks (Figma 421:16312).
         if (detail.pastBlocks.isNotEmpty()) {
             ContentSectionTitle("Past blocks")
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -221,7 +220,7 @@ private fun CurrentBlockCard(block: BlockSummary, onClick: () -> Unit) {
 }
 
 /**
- * Weeks of a block as segments (Figma 150:11041): past weeks in `accent/secondary`, the current week
+ * Weeks of a block as segments (Figma 421:16312): past weeks in `accent/secondary`, the current week
  * at 45 %, later weeks faint. The segments show the elapsed weeks; the current week's completed
  * workouts are shown in "This week", not in the segments.
  */
@@ -269,7 +268,7 @@ private fun NoBlockCard(firstName: String) {
 }
 
 /**
- * "This week" of the client detail (Figma 150:11041; 006 FR-037): the week's workouts with "Completed
+ * "This week" of the client detail (Figma 421:16312; 006 FR-037): the week's workouts with "Completed
  * {date}" or "Not done yet" and "Log" to log a workout on the client's behalf (UC04 1a).
  */
 @Composable

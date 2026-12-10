@@ -21,7 +21,7 @@ sent feedback on some logs. One client without a current block.
 
 | # | Story | Steps | Expected result |
 |---|-------|-------|-----------------|
-| 1 | US1 | As a client with a current block, Profile tab | Card with the initial, the first name and "Client since {Month Year}"; "Coach" with the coach; "Current plan" with the block name (129:9625) |
+| 1 | US1 | As a client with a current block, Profile tab | Card with the initial, the first name and "Client since {Month Year}"; "Coach" with the coach; "Current plan" with the block name (421:16140) |
 | 2 | US1 | Tap "Current plan" | The block detail (`005`) |
 | 3 | US1 | As a client without a current block, Profile tab | "Current plan" shows "No plan" and does not open anything |
 | 4 | US2 | As the coach, Profile tab | Full name, "Coach since {Month Year}", "Clients" 3, "Blocks running" 2, "Reviewed" equal to the sent feedback; "Mode" with the own plan; "Coaching" with "Invite client" (202:12513) |

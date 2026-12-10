@@ -99,8 +99,8 @@ tested independently.
 - [X] T018 [US3] `GET /api/v1/coach/progress` with `CoachProgressService` in `be/progress/domain/CoachProgressService.kt` (research R4; FR-013 – FR-020): block weeks starting in the month, six calendar weeks, completion by client from the highest, records of the month with the gain, only active clients; tests in `be-test/progress/api/CoachProgressApiIntegrationTest.kt` (a block week starting on the last day of the month, own training excluded) and authorization cases
 - [X] T019 [US3] `ClientDetail.pastBlocks` in `be/block/api/BlockDtos.kt` and `be/block/api/BlockControllers.kt`, `GET /api/v1/coach/blocks/{blockId}/history` in `be/progress/api/CoachProgressController.kt` (research R2); tests and authorization cases in `be-test/progress/api/CoachProgressApiIntegrationTest.kt`
 - [X] T020 [US3] `CoachProgressScreen` and its view model in `app/progress/`: `CoachTotals` with the ring, the tiles "Active clients" and "New PRs", `WeeklyBars` with "This week is still in progress.", `ClientCompletionRow` (bar colors of FR-016) opening the client detail, `RecordRow`; the empty state and the load error [Figma: 202:12288, 384:15431]
-- [X] T021 [US3] "Past blocks" in `app/block/ClientDetailScreen.kt` and the coach's past block through `Route.CoachBlockHistory` reusing the finished state of T009 with "{client} finished this block. Workouts can no longer be logged."; completed workouts open the review or the summary (`007` FR-029) [Figma: 150:11041, 150:11230]
-- [ ] T022 [US3] Design check [Figma: 202:12288, 384:15431, 150:11041, 150:11230]
+- [X] T021 [US3] "Past blocks" in `app/block/ClientDetailScreen.kt` and the coach's past block through `Route.CoachBlockHistory` reusing the finished state of T009 with "{client} finished this block. Workouts can no longer be logged."; completed workouts open the review or the summary (`007` FR-029) [Figma: 421:16312, 150:11230]
+- [ ] T022 [US3] Design check [Figma: 202:12288, 384:15431, 421:16312, 150:11230]
 
 **Checkpoint**: the coach's overview and past blocks
 

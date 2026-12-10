@@ -49,8 +49,7 @@ import com.logit.app.resources.ic_send_14
 /**
  * Clients tab of the coach, Figma 148:11061: header with the "+" button, "Your own training"
  * (003, Figma 330:13247, 334:14425), "Invites" and "Active" sections. Active clients show their
- * current block and open the client detail (004 FR-001, FR-002). The search field, the weeks
- * progress under a row and the "Needs attention" section of this frame are not implemented.
+ * current block and open the client detail (004 FR-001, FR-002).
  *
  * [self] is the logged-in coach when they have own training; tapping the item opens their own
  * client detail like any other client ([onOpenOwn], 006 FR-040a). The coach is never counted

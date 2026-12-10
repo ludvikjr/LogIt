@@ -98,7 +98,7 @@ screen, fetch its node with the `figma-design-to-code` workflow and compare the 
 | Coach home (destination only) | 148:10660 | `CoachShell` with Tab bar, Home tab header only | new (shell) |
 | Client home (destination only) | 128:9299 | `ClientShell` with Tab bar, Home tab header only | new (shell) |
 | Coach profile – log out | 202:12513 | `ProfileScreen(role = Coach)`: header and "Log out" only | new (partial) |
-| Client profile – log out | 129:9625 | `ProfileScreen(role = Client)`: header and "Log out" only | new (partial) |
+| Client profile – log out | 421:16140 | `ProfileScreen(role = Client)`: header and "Log out" only | new (partial) |
 
 Home and profile screens get only what this feature needs: the role-specific Tab bar, screen
 headers and the "Log out" button. Other tabs are added by the features that own them.

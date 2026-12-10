@@ -69,7 +69,7 @@ results" of 202:12513 belongs to UC07 and is not implemented here.
 
 | Screen (spec) | Figma frame | Composable / route | New / changed |
 |---------------|-------------|--------------------|---------------|
-| Client – Profile | 129:9625 | `ClientProfileScreen` in the Profile tab | changed (was logout only) |
+| Client – Profile | 421:16140 | `ClientProfileScreen` in the Profile tab | changed (was logout only) |
 | Coach – Profile | 202:12513 | `CoachProfileScreen` in the Profile tab | changed (was mode switch and logout) |
 | Profile – can't load | 391:17412, 391:17498 | the error state of both screens | new |
 | Coach – Home – attention hero | 148:10671 | `AttentionHero` in `coach/NeedsAttention.kt` on the coach home | new |

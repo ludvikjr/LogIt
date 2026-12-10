@@ -94,7 +94,7 @@ Source: Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2". Fetch each no
 | Workout preview "Start workout" | 261:12903 | `WorkoutPreviewScreen` (`005`) | changed |
 | Home: completion, all done, recent activity | 128:9299, 354:14989 | `ThisWeekCard`, `RecentActivity` | changed / new |
 | Block detail: completed rows, past weeks | 132:9538, 132:9719 | `ClientBlockScreen` (`005`) | changed |
-| Coach – Client detail "This week" | 150:11041 | `ClientDetailScreen` (`004`) | changed |
+| Coach – Client detail "This week" | 421:16312 | `ClientDetailScreen` (`004`) | changed |
 
 ### Components
 
