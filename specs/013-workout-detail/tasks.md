@@ -142,8 +142,8 @@ request" (quickstart scenario 5).
 - [X] T021 [P] Update the contracts the feature changes: `specs/006-workout-logging/contracts/logging-api.yaml` (`WorkoutLog.coachFirstName`, `LoggedExercise.changeRequest`) and `specs/007-coach-feedback/contracts/feedback-api.yaml` (`ReviewListItem.changeRequestCount`) reference `specs/013-workout-detail/contracts/exercise-results-api.yaml`
 - [X] T022 [P] Update the earlier specs whose behavior changes: `specs/006-workout-logging/spec.md` (FR-021: the summary row opens the exercise results), `specs/007-coach-feedback/spec.md` (FR-008, FR-009: the review's exercises open the exercise results) and `specs/008-progress-history/spec.md` (FR-008: the progress of an exercise is opened from the exercise results)
 - [X] T023 Security review: no comment or reason in logs or error messages (FR-010), the new fields only in the responses of contracts/exercise-results-api.yaml
-- [X] T024 Run the automated checks of quickstart.md (`backend ./gradlew test`, shared tests incl. iOS) and the iOS compile (Kotlin/Native compile and test link; the Xcode app build was not run)
-- [ ] T025 Quickstart scenarios 1–8 on the Android emulator
+- [X] T024 Run the automated checks of quickstart.md (`backend ./gradlew test`, shared tests incl. iOS) and the iOS compile (Kotlin/Native compile and test link) and the Xcode app build for the simulator
+- [X] T025 Quickstart scenarios 1–8 on the Android emulator (scenario 7 through `ExerciseResultsApiIntegrationTest`)
 
 ---
 
