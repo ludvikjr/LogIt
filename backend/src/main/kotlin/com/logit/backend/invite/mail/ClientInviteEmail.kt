@@ -29,6 +29,7 @@ class ClientInviteEmail(private val properties: LogItProperties) {
             "link" to link(token),
             "expiresOn" to dateFormat.format(expiresAt),
             "iconUrl" to "${baseUrl()}/email/logit-icon.png",
+            "privacyUrl" to properties.privacyUrl,
         )
         return OutgoingEmail(
             userId = client.id,

@@ -12,6 +12,11 @@
 
 ## Clarifications
 
+### Session 2026-12-10
+
+- Q: What happens to an invite the client never accepts? → A: When the newest invite link expired more than 30 days ago and the coach did not send a new one, the system deletes the invited account with the first name, last name and email the coach entered (GDPR Art. 5(1)(e)). The expired link itself is deleted at the same time (001 data-model `auth_token`), so the invite also leaves the coach's client list then. UC01 gets alternative flow 3b.
+- Q: How does the invited person learn how their data is processed? → A: The invite email links the Privacy Policy, because the coach, not the client, entered their name and email (GDPR Art. 14(3)(b)).
+
 ### Session 2026-12-05
 
 - Q: What does the client agree to? → A: Accepting the invite confirms that the client has read the Privacy Policy ("By accepting the invite, you confirm that you have read the Privacy policy"). The explicit consent to the processing of health data is a separate required checkbox on "Your details", where height and weight are entered: "I consent to the processing of my health data (height, weight and workout check-ins)" (constitution 1.6.0).
@@ -35,6 +40,7 @@
 | UC01 | 3a.2 – the client requests a new invite | US3 | FR-018, FR-019 |
 | UC01 | 3a.3 – the request is shown on the coach's home screen and in the client list | US3 | FR-020 |
 | UC01 | 3a.4 – 3a.5 – the coach checks the prefilled data and sends a new invite | US3 | FR-021, FR-022 |
+| UC01 | 3b – the coach does not send a new invite and the expired invite is deleted | US3 | FR-025 |
 | UC01 | Precondition – the invite validity period is set | US1 | FR-004 |
 | UC01 | Postcondition (success) – the client has an active account and can use the app | US2 | FR-014, FR-015 |
 | UC01 | Postcondition (failure) – the system is in the same state as before | US1, US2 | FR-007, FR-016 |
@@ -129,7 +135,7 @@ A client who did not activate the account within 7 days opens the link and learn
 - **FR-002**: The invite form MUST contain first name, last name and email, with the same validation as coach signup (names 1–100 characters, valid email format).
 - **FR-003**: The system MUST reject an invite whose email belongs to an active account or has a pending invite, showing an error at the email field. An expired invite does not block the email: a new invite replaces it, the new coach becomes the inviting coach, the old link stops working and an open request for a new invite is cleared.
 - **FR-004**: Every invite MUST be valid for 7 days from sending and MUST be usable for one activation only.
-- **FR-005**: After sending, the system MUST send the client an email with the coach's first name, the client's first name, an activation link and the expiry date, and MUST record it in the email log (001, FR-021a).
+- **FR-005**: After sending, the system MUST send the client an email with the coach's first name, the client's first name, an activation link, the expiry date and a link to the Privacy Policy, and MUST record it in the email log (001, FR-021a).
 - **FR-006**: After sending, the coach MUST see a confirmation with the client's name, email and expiry date, and the invite MUST be listed in the coach's client list with the sent date, expiry date and status (pending, expired, new invite requested).
 - **FR-007**: A failed attempt to send an invite MUST NOT create an invite, and the form MUST keep all values (constitution IV).
 
@@ -154,6 +160,7 @@ A client who did not activate the account within 7 days opens the link and learn
 - **FR-020**: The coach MUST see new invite requests on the home screen and in the client list, each with the client's name and the option to resend.
 - **FR-021**: Resending MUST open the invite form prefilled with the original first name, last name and email, editable, with an explanation that the invite expired and the client asked for a new link; it MUST be available for every expired invite, with or without a request.
 - **FR-022**: Sending the new invite MUST create a new invite valid for 7 days, invalidate the previous link, remove the request from the home screen and client list, and confirm this to the coach.
+- **FR-025**: An invite whose newest link expired more than 30 days ago without a new invite MUST be deleted together with the invited account, including the first name, last name and email the coach entered; a later invite of the same email starts anew.
 
 **Common**
 

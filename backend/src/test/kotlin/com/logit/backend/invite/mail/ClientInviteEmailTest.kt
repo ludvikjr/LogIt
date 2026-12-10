@@ -37,6 +37,8 @@ class ClientInviteEmailTest {
         assertTrue(message.body.contains("Hi Jana,"))
         assertTrue(message.body.contains("https://logit.example/r/invite#token=TOKEN123"))
         assertTrue(message.body.contains("This link expires on Dec 1, 2026."))
+        assertTrue(message.body.contains("David entered your name and email to invite you."))
+        assertTrue(message.body.contains("https://logit.example/legal/privacy"))
     }
 
     @Test
@@ -47,6 +49,7 @@ class ClientInviteEmailTest {
         assertTrue(html.contains("""href="https://logit.example/r/invite#token=TOKEN123""""))
         assertTrue(html.contains("Accept invite"))
         assertTrue(html.contains("https://logit.example/email/logit-icon.png"))
+        assertTrue(html.contains("""href="https://logit.example/legal/privacy""""))
         assertTrue(html.contains("Hi &lt;b&gt;Jana&lt;/b&gt;,"))
         assertFalse(html.contains("<b>Jana</b>"))
     }
