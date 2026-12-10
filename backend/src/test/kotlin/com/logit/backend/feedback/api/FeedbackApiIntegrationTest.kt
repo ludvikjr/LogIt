@@ -136,4 +136,61 @@ class FeedbackApiIntegrationTest : FeedbackTestSupport() {
             jsonPath("$.weekOverview[0].logs[0].hasFeedback") { value(true) }
         }
     }
+
+    @Test
+    fun `the overall feedback waits until every change request is answered`() {
+        val f = fixture()
+        val log = commentedLog(f, request = true)
+        sendFeedback(f.coachToken, log).andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("CHANGE_REQUEST_PENDING") }
+        }
+        assertEquals(0, jdbc.sql("SELECT count(*) FROM workout_feedback").query(Int::class.java).single())
+        sendComment(f.coachToken, log, firstExercise(log)).andExpect { status { isCreated() } }
+        sendFeedback(f.coachToken, log).andExpect { status { isCreated() } }
+    }
+
+    @Test
+    fun `a change request left pending in a reviewed workout can still be answered`() {
+        val f = fixture()
+        val log = commentedLog(f, request = true)
+        // A workout reviewed before the overall feedback required answered requests.
+        jdbc.sql("INSERT INTO workout_feedback (id, log_id, coach_id, text, sent_at) VALUES (?, ?, ?, 'Great session', now())")
+            .params(UUID.randomUUID(), log, f.coach.id).update()
+        sendComment(f.coachToken, log, firstExercise(log)).andExpect { status { isCreated() } }
+        assertEquals("ANSWERED", jdbc.sql("SELECT status FROM change_request").query(String::class.java).single())
+        sendComment(f.coachToken, log, firstExercise(log)).andExpect { jsonPath("$.code") { value("COMMENT_EXISTS") } }
+    }
+
+    @Test
+    fun `a video review counts as coach feedback in the summary and the block detail`() {
+        val f = fixture()
+        val log = commentedLog(f)
+        jdbc.sql(
+            """
+            INSERT INTO exercise_video (id, client_id, log_exercise_id, set_number, duration_seconds, status, storage_key, created_at,
+                uploaded_at, review_id, review_text, reviewed_by, reviewed_at)
+            VALUES (?, ?, ?, 1, 30, 'UPLOADED', 'videos/test', now(), now(), ?, 'Knees out', ?, now())
+            """,
+        ).params(UUID.randomUUID(), f.client.id, firstExercise(log), UUID.randomUUID(), f.coach.id).update()
+        get("/api/v1/me/logs/$log", f.clientToken).andExpect {
+            jsonPath("$.feedback.state") { value("COMMENTED") }
+            jsonPath("$.feedback.coachFirstName") { value(f.coach.firstName) }
+            jsonPath("$.feedback.commentCount") { value(1) }
+        }
+        get("/api/v1/me/blocks/${f.blockId}", f.clientToken).andExpect {
+            jsonPath("$.workouts[0].hasFeedback") { value(true) }
+            jsonPath("$.weekOverview[0].logs[0].hasFeedback") { value(true) }
+        }
+    }
+
+    @Test
+    fun `the logs of a block tell the coach which ones open the review`() {
+        val f = fixture()
+        val log = commentedLog(f)
+        val path = "/api/v1/coach/blocks/${f.blockId}/history"
+        get(path, f.coachToken).andExpect { jsonPath("$.weekOverview[0].logs[0].reviewState") { value("WAITING") } }
+        sendFeedback(f.coachToken, log).andExpect { status { isCreated() } }
+        get(path, f.coachToken).andExpect { jsonPath("$.weekOverview[0].logs[0].reviewState") { value("REVIEWED") } }
+    }
 }
