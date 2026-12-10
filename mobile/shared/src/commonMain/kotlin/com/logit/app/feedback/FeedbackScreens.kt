@@ -47,7 +47,6 @@ import com.logit.app.log.WorkoutSummaryRules
 import com.logit.app.log.rpeBand
 import com.logit.app.log.toPrescription
 import com.logit.app.plan.LoadError
-import com.logit.app.progress.ProgressTarget
 import com.logit.app.resources.Res
 import com.logit.app.resources.ic_alert_14
 import com.logit.app.resources.ic_alert_18
@@ -167,6 +166,8 @@ private fun ReviewRowCard(item: ReviewListItem, now: kotlin.time.Instant, review
                     StatusChip("Waiting ${ReviewRules.waiting(item.savedAt, now)}", colors.statusWarningSoft, colors.statusWarning, Res.drawable.ic_clock_14)
                     if (item.videoCount > 0) StatusChip(ReviewRules.videos(item.videoCount), colors.accentPrimarySoft, colors.accentPrimary, Res.drawable.ic_video_15)
                     if (item.commentCount > 0) StatusChip(ReviewRules.comments(item.commentCount), colors.accentSecondarySoft, colors.accentSecondary, Res.drawable.ic_message_15)
+                    // 013 FR-011 (Figma 425:18201).
+                    if (item.changeRequestCount > 0) StatusChip(ReviewRules.changeRequests(item.changeRequestCount), colors.accentSecondarySoft, colors.accentSecondary, Res.drawable.ic_send_14)
                     item.firstCommentRpe?.let { RpeChip(it) }
                 }
             }
@@ -226,9 +227,9 @@ fun WorkoutReviewScreen(
     viewModel: WorkoutReviewViewModel,
     coachInitial: String,
     onBack: () -> Unit,
-    onProgress: (ProgressTarget) -> Unit = {},
     videoApi: VideoApi? = null,
     onReviewVideo: (String) -> Unit = {},
+    onOpenExercise: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -278,7 +279,8 @@ fun WorkoutReviewScreen(
             }
         }
         val (awaiting, others) = ReviewRules.exercises(review)
-        val open = { e: ReviewExercise -> onProgress(progressTarget(e, log.clientId)) }
+        // 013 FR-001: an exercise opens its results; the review stays on the back stack (research R2).
+        val open = { e: ReviewExercise -> onOpenExercise(e.exercise.id) }
         if (awaiting.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val title = if (review.reviewed) "Comments on exercises · ${awaiting.size}" else "Waiting for your feedback · ${awaiting.size}"
@@ -370,15 +372,6 @@ private fun AwaitingExercise(
     }
 }
 
-/** The progress of the performed exercise; a swapped exercise has no goal of the plan (008 FR-008, FR-009). */
-private fun progressTarget(e: ReviewExercise, clientId: String) = ProgressTarget(
-    e.exercise.exerciseId,
-    e.label,
-    BlockTexts.summary(e.exercise.prescription.toPrescription()),
-    e.exercise.plannedExerciseId.takeUnless { e.exercise.swapped },
-    clientId,
-)
-
 private fun prescription(e: ReviewExercise): String {
     val p = e.exercise.prescription
     val base = WorkoutSummaryRules.prescription(e.exercise)
@@ -390,7 +383,7 @@ private fun prescription(e: ReviewExercise): String {
 
 /**
  * A row of the other exercises (Figma 261:13940): label, name, prescription and the top set (FR-009);
- * it opens the progress of the exercise (008 FR-008).
+ * it opens the exercise results (013 FR-001).
  */
 @Composable
 private fun OtherExerciseRow(e: ReviewExercise, onOpen: () -> Unit) {

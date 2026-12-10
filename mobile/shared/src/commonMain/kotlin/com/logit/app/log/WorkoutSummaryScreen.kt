@@ -50,7 +50,9 @@ import com.logit.app.resources.ic_chevron_right_16
 import com.logit.app.resources.ic_dumbbell_16
 import com.logit.app.resources.ic_edit_15
 import com.logit.app.resources.ic_message_18
+import com.logit.app.resources.ic_message_16
 import com.logit.app.resources.ic_moon_18
+import com.logit.app.resources.ic_send_14
 import com.logit.app.resources.ic_sparkle_18
 import com.logit.app.resources.ic_sparkle_22
 import com.logit.app.resources.ic_timer_16
@@ -70,15 +72,15 @@ private fun weekday(day: DayOfWeek) = day.name.lowercase().replaceFirstChar { it
 
 /**
  * "Workout complete" (Figma 261:13140, 354:14849; 006 FR-021): duration, volume, sets and exercises,
- * the week, the check-in and the top set of each exercise; a top-set row opens the progress of the
- * exercise (008 FR-008).
+ * the week, the check-in and the top set of each exercise; a top-set row opens the exercise results
+ * (013 FR-001), marked when it has a comment or a change request (013 FR-008).
  */
 @Composable
 fun WorkoutSummaryScreen(
     viewModel: LogSummaryViewModel,
     onDone: () -> Unit,
     onOpenFeedback: ((String) -> Unit)? = null,
-    onProgress: ((WorkoutLog, LoggedExercise, String) -> Unit)? = null,
+    onOpenExercise: ((String) -> Unit)? = null,
     videoApi: VideoApi? = null,
     onWatch: (String, String) -> Unit = { _, _ -> },
 ) {
@@ -155,7 +157,8 @@ fun WorkoutSummaryScreen(
         LogItCard {
             s.topSets.forEachIndexed { i, t ->
                 val exercise = log.exercises[i]
-                val open = onProgress?.let { { it(log, exercise, t.label) } }
+                // 013 FR-001: a row opens the exercise results.
+                val open = onOpenExercise?.let { { it(exercise.id) } }
                 Row(
                     Modifier.fillMaxWidth().then(if (open != null) Modifier.clickable(role = Role.Button, onClick = open) else Modifier)
                         .padding(vertical = 10.dp),
@@ -167,6 +170,9 @@ fun WorkoutSummaryScreen(
                         LogItText(t.name, LogItTheme.typography.bodyStrong, colors.textPrimary)
                         LogItText(listOfNotNull(t.prescription, t.swappedFrom?.let { "swapped from $it" }).joinToString(" · "), LogItTheme.typography.caption, colors.textSecondary)
                     }
+                    // 013 FR-008: the client's comment and change request.
+                    if (ExerciseResultsRules.hasComment(exercise)) LogItIcon(Res.drawable.ic_message_16, colors.accentSecondary, Modifier.size(16.dp))
+                    if (ExerciseResultsRules.hasChangeRequest(exercise)) LogItIcon(Res.drawable.ic_send_14, colors.accentSecondary, Modifier.size(16.dp))
                     val muted = t.value == "Done" || t.value == "Skipped"
                     LogItText(t.value, LogItTheme.typography.bodyStrong, if (muted) colors.textSecondary else colors.textPrimary)
                     if (open != null) LogItIcon(Res.drawable.ic_chevron_right_16, colors.textTertiary, Modifier.size(16.dp))

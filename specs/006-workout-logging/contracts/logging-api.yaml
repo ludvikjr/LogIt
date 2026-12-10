@@ -206,6 +206,11 @@ components:
             exerciseName: { type: string }
             originalExerciseName: { type: string }
             swapped: { type: boolean }
+            changeRequest:
+              description: 013 – the change request sent with the exercise, pending or answered.
+              oneOf:
+                - { $ref: '../../007-coach-feedback/contracts/feedback-api.yaml#/components/schemas/ChangeRequest' }
+                - { type: 'null' }
 
     WeekProgress:
       type: object
@@ -236,6 +241,7 @@ components:
         checkIn: { $ref: '#/components/schemas/CheckIn' }
         exercises: { type: array, items: { $ref: '#/components/schemas/LoggedExercise' } }
         week: { $ref: '#/components/schemas/WeekProgress' }
+        coachFirstName: { type: string, description: '013 – first name of the coach of the block, for the coach note (specs/013-workout-detail/contracts/exercise-results-api.yaml).' }
 
     LogRef:
       type: object
