@@ -198,6 +198,8 @@ Each section records a decision, the rationale and the alternatives considered. 
   is `2026-12-v1`. The request also carries `healthDataConsent`, the explicit consent to the
   processing of health data (constitution 1.6.0); without it the backend rejects the request with
   `HEALTH_DATA_CONSENT_REQUIRED` and stores `health_data_consent` in `terms_consent`.
+- **Change (2026-12-09)**: the policy names Resend, Inc. as the email delivery provider; the
+  version is `2026-12-v2`.
 - **Alternatives considered**: bundling texts in the app (cannot update without a release).
 
 ## R14. Local environment and CI

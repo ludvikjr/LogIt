@@ -51,7 +51,7 @@ Settings → Environments → New environment `prod`.
 | Secret | `SMTP_USERNAME`, `SMTP_PASSWORD` | the SMTP login |
 | Variable | `PUBLIC_BASE_URL` | `https://logit.<domain>` |
 | Variable | `MAIL_FROM` | e.g. `no-reply@<domain>` (a sender verified by the SMTP provider) |
-| Variable | `SMTP_HOST`, `SMTP_PORT` | the SMTP server, port 587 with STARTTLS |
+| Variable | `SMTP_HOST`, `SMTP_PORT` | the SMTP server of Resend (`smtp.resend.com`), port 587 with STARTTLS; the Privacy Policy names Resend as the email provider |
 | Variable | `LEGAL_CONTROLLER`, `LEGAL_CONTACT_EMAIL` | the controller named in the Privacy Policy and the email for privacy requests |
 | Variable (optional) | `LEGAL_VERSION`, `APPLE_APP_ID`, `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` | as in `.env.example` |
 
