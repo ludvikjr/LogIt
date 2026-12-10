@@ -27,6 +27,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.Clock
+import androidx.media3.container.Mp4OrientationData
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.effect.Presentation
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -39,6 +40,7 @@ import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.InAppMp4Muxer
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
 import androidx.media3.ui.PlayerView
@@ -89,6 +91,8 @@ private fun durationSeconds(context: Context, uri: Uri): Int? = runCatching {
 /**
  * Media3 Transformer to H.264/AAC MP4 with the short side at 720 px and about 2.5 Mbit/s, and a JPEG
  * thumbnail of the first frame (010 research R2). The result is kept in the app cache until upload.
+ * The muxer keeps only the orientation of the input's metadata, so the recording's location never
+ * leaves the device (FR-024).
  */
 class AndroidVideoReducer(private val context: Context) : VideoReducer {
     override suspend fun reduce(source: String): LocalVideo {
@@ -117,6 +121,8 @@ class AndroidVideoReducer(private val context: Context) : VideoReducer {
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .setEncoderFactory(encoder)
+            // Transformer passes the input's metadata (location, mdta keys, dates, XMP) to the muxer.
+            .setMuxerFactory(InAppMp4Muxer.Factory { entries -> entries.retainAll { it is Mp4OrientationData } })
             .apply { if (preferSoftware) setAssetLoaderFactory(DefaultAssetLoaderFactory(context, softwareFirstDecoders(), Clock.DEFAULT, null)) }
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) = cont.resume(Unit)
