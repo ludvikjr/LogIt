@@ -31,7 +31,7 @@ UC04 (step 6, the video in the exercise feedback)
 
 | UC | Scenario | Story | Requirements |
 |----|----------|-------|--------------|
-| UC08 | Main success scenario 1–6 – a video in the exercise feedback | US1 | FR-001 – FR-008 |
+| UC08 | Main success scenario 1–6 – a video in the exercise feedback | US1 | FR-001 – FR-008, FR-024 |
 | UC08 | 3a – another video | US1 | FR-002 |
 | UC08 | 5a – removing a video | US1 | FR-005 |
 | UC08 | 4a – the upload fails | US1 | FR-006 |
@@ -172,6 +172,8 @@ uploaded videos.
 - An exercise without filled sets: the set of a video can still be picked from the prescribed sets.
 - Videos show people's bodies: they are personal data available only to the client and their coach,
   never public links, and never written to logs.
+- A video recorded with location enabled (the phone camera stores GPS coordinates in the file): the
+  location is removed before the upload (FR-024).
 
 ## Requirements *(mandatory)*
 
@@ -220,6 +222,9 @@ uploaded videos.
 - **FR-023**: When adding a video the client MUST pick the set it shows ("Set {n} video"), with the
   last filled set preselected; the label of the coach's player adds the set's values ("Set 2 · 80
   kg × 6").
+- **FR-024**: An uploaded video and its thumbnail MUST NOT contain the location where the video was
+  recorded or other metadata about the recording (device, recording date); only what playback needs,
+  such as the orientation, is kept. The Privacy Policy (`009`) does not cover location data.
 
 ### Key Entities
 
@@ -258,6 +263,8 @@ Button (Primary), Activity item, Stat tile.
   failures), and a retry succeeds once the connection is back.
 - **SC-003**: The coach sends a review of a video within 1 minute of opening the workout review.
 - **SC-004**: No video is ever playable by a user other than the client and their active coach.
+- **SC-005**: A test video carrying a GPS location yields an uploaded video and thumbnail without any
+  location metadata on both platforms.
 
 ## Assumptions
 

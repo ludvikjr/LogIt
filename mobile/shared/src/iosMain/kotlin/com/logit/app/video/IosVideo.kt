@@ -23,11 +23,16 @@ import platform.AVFoundation.AVAssetExportSession
 import platform.AVFoundation.AVAssetExportSessionStatusCompleted
 import platform.AVFoundation.AVAssetImageGenerator
 import platform.AVFoundation.AVFileTypeMPEG4
+import platform.AVFoundation.AVMetadataCommonIdentifierSoftware
+import platform.AVFoundation.AVMetadataItemFilter
+import platform.AVFoundation.AVMutableMetadataItem
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVURLAsset
 import platform.AVFoundation.currentItem
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
+import platform.AVFoundation.metadata
+import platform.AVFoundation.metadataItemFilter
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
 import platform.AVFoundation.rate
@@ -38,9 +43,11 @@ import platform.CoreMedia.CMTimeMake
 import platform.CoreMedia.CMTimeMakeWithSeconds
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSUUID
+import platform.Foundation.create
 import platform.PhotosUI.PHPickerConfiguration
 import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
@@ -134,7 +141,10 @@ private fun copyToTemp(url: NSURL): NSURL? {
     return if (NSFileManager.defaultManager.copyItemAtURL(url, target, null)) target else null
 }
 
-/** AVAssetExportSession with the 1280×720 preset to MP4 and a JPEG of the first frame (research R2). */
+/**
+ * AVAssetExportSession with the 1280×720 preset to MP4 and a JPEG of the first frame (research R2).
+ * The export copies no metadata of the recording, above all not its location (FR-024).
+ */
 class IosVideoReducer : VideoReducer {
     override suspend fun reduce(source: String): LocalVideo {
         val input = NSURL.URLWithString(source) ?: error("Invalid video")
@@ -151,6 +161,9 @@ class IosVideoReducer : VideoReducer {
         session.outputURL = output
         session.outputFileType = AVFileTypeMPEG4
         session.shouldOptimizeForNetworkUse = true
+        // Without these the export writes the recording's location as `loci` boxes into the MP4.
+        session.metadataItemFilter = AVMetadataItemFilter.metadataItemFilterForSharing()
+        session.metadata = listOf(AVMutableMetadataItem().apply { setIdentifier(AVMetadataCommonIdentifierSoftware); setValue(NSString.create(string = "LogIt")) })
         session.exportAsynchronouslyWithCompletionHandler {
             if (session.status == AVAssetExportSessionStatusCompleted) cont.resume(Unit)
             else cont.resumeWithException(IllegalStateException("Export failed"))

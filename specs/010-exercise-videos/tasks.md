@@ -128,6 +128,7 @@ tested independently.
 - [X] T032 [P] Documentation: KDoc of `006`–`008` code no longer describing videos as "UC08 later"; README (the video folder and secret); `docs/design/figma-screens.md` updated if frames change during the design checks
 - [X] T033 Security review: every new endpoint scoped, tokens per viewer and expiring, no video path or review text in logs, the video folder outside the repository
 - [ ] T034 Run the quickstart.md scenarios on the Android emulator (stop the emulator afterwards) and on the iOS simulator (picker, export, playback), the shared tests on the iOS simulator and build the iOS app
+- [X] T035 Strip the location and other recording metadata from the reduced video (FR-024, research R2): the sharing metadata filter and replaced metadata in `ios/video/IosVideo.kt`, `InAppMp4Muxer` keeping only the orientation in `android/video/AndroidVideo.kt`; `IosVideoReducerTest` in `mobile/shared/src/iosTest/`; an upload of a movie with a location checked on the Android emulator
 
 ---
 
