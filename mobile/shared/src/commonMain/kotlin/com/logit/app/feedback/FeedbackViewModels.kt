@@ -62,9 +62,12 @@ data class ReviewState(
 ) {
     val reviewed: Boolean get() = review?.reviewed == true
 
-    /** Overall feedback needs text and no unsent comment (FR-017). */
+    /** A change request of the workout is not answered yet (FR-017). */
+    val pendingRequest: Boolean get() = review?.let { ReviewRules.hasPendingRequest(it) } == true
+
+    /** Overall feedback needs text, no unsent comment and no pending change request (FR-017). */
     val canSendFeedback: Boolean
-        get() = !reviewed && feedbackText.isNotBlank() && unsent.isEmpty() && !sendingFeedback && sendingComment == null
+        get() = !reviewed && feedbackText.isNotBlank() && unsent.isEmpty() && !pendingRequest && !sendingFeedback && sendingComment == null
 }
 
 /**
@@ -117,7 +120,8 @@ class WorkoutReviewViewModel(
         val s = _state.value
         val exercise = s.replyTo ?: return
         val text = s.replyText.trim()
-        if (text.isEmpty() || s.sendingComment != null || s.reviewed) return
+        val review = s.review ?: return
+        if (text.isEmpty() || s.sendingComment != null || !ReviewRules.canReply(review, exercise)) return
         val draft = CommentDraft(exercise, Uuid.random().toString(), text)
         drafts.saveComment(userId, logId, draft)
         _state.update { it.copy(replyTo = null, replyText = "") }
@@ -181,6 +185,11 @@ class WorkoutReviewViewModel(
                     _state.update { it.copy(sendingFeedback = false, alreadyReviewed = true, feedbackText = "") }
                     refreshQuietly()
                 }
+                result is ApiResult.Failure && result.code == CHANGE_REQUEST_PENDING -> {
+                    // The text stays; the refreshed review shows the request to answer first (FR-017).
+                    _state.update { it.copy(sendingFeedback = false) }
+                    refreshQuietly()
+                }
                 else -> _state.update { it.copy(sendingFeedback = false, feedbackFailed = true) }
             }
         }
@@ -196,6 +205,7 @@ class WorkoutReviewViewModel(
 
     companion object {
         const val WORKOUT_ALREADY_REVIEWED = "WORKOUT_ALREADY_REVIEWED"
+        const val CHANGE_REQUEST_PENDING = "CHANGE_REQUEST_PENDING"
     }
 }
 

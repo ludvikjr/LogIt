@@ -45,7 +45,7 @@ private fun conflict(code: String) = ApiException(HttpStatus.CONFLICT, code)
 /**
  * The coach's comment on a logged exercise (007 FR-011 – FR-015, FR-021, FR-031; research R3):
  * idempotent by the app's id, one per exercise, only for an exercise awaiting feedback and only
- * before the overall feedback. It answers the exercise's pending change request.
+ * before the overall feedback, unless it answers a change request that is still pending.
  */
 @Service
 class ExerciseCommentService(
@@ -66,8 +66,9 @@ class ExerciseCommentService(
             if (it.id == id) return Sent(ReviewService.comment(it), created = false)
             throw conflict(ProblemCode.COMMENT_EXISTS)
         }
-        if (feedbacks.findByLogId(log.id) != null) throw conflict(ProblemCode.WORKOUT_ALREADY_REVIEWED)
         val request = requests.findByLogExerciseId(exercise.id)
+        val answersPendingRequest = request != null && request.status == WorkoutLogService.PENDING
+        if (feedbacks.findByLogId(log.id) != null && !answersPendingRequest) throw conflict(ProblemCode.WORKOUT_ALREADY_REVIEWED)
         if (!ReviewService.awaitsFeedback(exercise, request)) throw conflict(ProblemCode.EXERCISE_NOT_AWAITING_FEEDBACK)
         if (comments.existsById(id)) throw conflict(ProblemCode.COMMENT_EXISTS)
 
@@ -88,7 +89,8 @@ class ExerciseCommentService(
 
 /**
  * The coach's overall feedback (007 FR-016 – FR-020; research R4): idempotent by the app's id;
- * a second feedback for a reviewed log is refused. The client sees it as new until opened (FR-022).
+ * a second feedback for a reviewed log is refused, and so is feedback while a change request of
+ * the log is pending (FR-017). The client sees it as new until opened (FR-022).
  */
 @Service
 class WorkoutFeedbackService(
@@ -96,6 +98,7 @@ class WorkoutFeedbackService(
     private val feedbacks: WorkoutFeedbackRepository,
     private val logExercises: WorkoutLogExerciseRepository,
     private val videos: ExerciseVideoRepository,
+    private val requests: ChangeRequestRepository,
     private val clock: Clock,
 ) {
     @Transactional
@@ -107,6 +110,10 @@ class WorkoutFeedbackService(
             throw conflict(ProblemCode.WORKOUT_ALREADY_REVIEWED)
         }
         if (feedbacks.existsById(id)) throw conflict(ProblemCode.WORKOUT_ALREADY_REVIEWED)
+        val exerciseIds = logExercises.findByLogIdOrderByPosition(log.id).map { it.id }
+        if (exerciseIds.isNotEmpty() && requests.findByLogExerciseIdIn(exerciseIds).any { it.status == WorkoutLogService.PENDING }) {
+            throw conflict(ProblemCode.CHANGE_REQUEST_PENDING)
+        }
         val feedback = WorkoutFeedback(id, log.id, coach.id, text, clock.instant())
         try {
             feedbacks.insert(feedback)

@@ -3,6 +3,7 @@ package com.logit.app.feedback
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -49,5 +50,24 @@ class ReviewRulesTest {
         assertEquals("6:52 PM", ReviewRules.time(kotlin.time.Instant.parse("2026-11-16T18:52:00Z"), TimeZone.UTC))
         assertEquals("Nov 2", ReviewRules.day(kotlin.time.Instant.parse("2026-11-02T10:00:00Z"), savedAt, TimeZone.UTC))
         assertEquals("yesterday", ReviewRules.day(savedAt - 1.days, savedAt, TimeZone.UTC))
+    }
+
+    @Test
+    fun aChangeRequestIsPendingUntilTheCoachAnswersIt() {
+        assertTrue(ReviewRules.hasPendingRequest(review()))
+        assertFalse(ReviewRules.hasPendingRequest(review(request = "ANSWERED")))
+        // A comment just sent answers the request before the refreshed review says so.
+        assertFalse(ReviewRules.hasPendingRequest(review(requestComment = CoachComment("c", "x4", "Ok", savedAt))))
+    }
+
+    @Test
+    fun afterTheReviewOnlyAPendingRequestCanBeAnswered() {
+        val waiting = review()
+        assertTrue(ReviewRules.canReply(waiting, "x2"))
+        val reviewed = review(state = "REVIEWED")
+        assertFalse(ReviewRules.canReply(reviewed, "x2"))
+        assertTrue(ReviewRules.canReply(reviewed, "x4"))
+        assertFalse(ReviewRules.canReply(review(state = "REVIEWED", request = "ANSWERED"), "x4"))
+        assertFalse(ReviewRules.canReply(waiting, "unknown"))
     }
 }
