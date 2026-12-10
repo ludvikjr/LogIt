@@ -12,6 +12,11 @@
 
 ## Clarifications
 
+### Session 2026-12-10
+
+- Q: How long are the records of failed login attempts kept? → A: One day after their 15-minute window started; the daily cleanup job deletes older records. The email in a record may belong to someone without an account, so it is kept only as long as the protection needs it (GDPR Art. 5(1)(e)).
+- Q: What does the Privacy Policy version `2026-12-v3` add? → A: The source of the data a coach enters when inviting a client (GDPR Art. 14), how to obtain a copy of the safeguards for transfers outside the EU, how a coach loses access when the client stops training with them, the client's own details among what the client sees, the TestFlight distribution of the iOS test version by Apple, and the retention of failed login attempts and of invites that were not accepted.
+
 ### Session 2026-12-05
 
 - Q: What does the coach agree to at signup? → A: The Privacy Policy is information, so the coach confirms having read it ("I have read the Privacy policy"). Separately, the coach gives explicit consent to the processing of their health data ("I consent to the processing of my health data (workout check-ins)"), which their own training collects; both checkboxes are required (constitution 1.6.0).
@@ -70,7 +75,7 @@ fulfil them.
 | NP07 | HTTPS, no caching, secure storage on the device | implementation plan (`research.md`) |
 | NP08 | Limit of failed login attempts | FR-007 |
 | NP10 | Health data, explicit consent, no health data in logs | FR-010, FR-012 |
-| NP11 | Retention periods | FR-021a |
+| NP11 | Retention periods | FR-007a, FR-021a |
 | NP14 | Automated tests of domain rules and authorization | SC-005, SC-007 |
 
 ## User Scenarios & Testing *(mandatory)*
@@ -171,6 +176,7 @@ A logged-in coach or client logs out in their profile and the app returns to the
 - **FR-005**: The login MUST persist across closing and restarting the app until the user logs out or until the login expires after 30 days of inactivity.
 - **FR-006**: The login screen MUST offer coach account creation and, for clients, information that they activate their account via the link in the invite from their coach.
 - **FR-007**: After 5 failed login attempts with the same email within 15 minutes, the system MUST reject further attempts with that email for 15 minutes, even with the correct password, and clearly inform the user about it.
+- **FR-007a**: Records of failed login attempts MUST be deleted one day after their 15-minute window started.
 - **FR-008**: The email MUST be compared regardless of letter case and surrounding spaces, both during login and signup.
 - **FR-009**: The data a user can access after login MUST correspond to their role: a client only their own data, a coach only the data of their clients (constitution, Principle III).
 

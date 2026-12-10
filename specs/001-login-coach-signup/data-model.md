@@ -115,6 +115,8 @@ research R5).
 | window_started_at | timestamptz | NOT NULL |
 | locked_until | timestamptz | NULL |
 
+- Rows whose window started more than 1 day ago are deleted by the daily cleanup job (FR-007a).
+
 ## Relationships
 
 ```text

@@ -56,6 +56,11 @@ interface LoginThrottleRepository : JpaRepository<LoginThrottleEntry, String> {
     @Modifying(flushAutomatically = true)
     @Query("delete from LoginThrottleEntry t where t.email = :email")
     fun deleteByEmail(email: String): Int
+
+    /** Deletes records whose window started before the cutoff (001 FR-007a). */
+    @Modifying(flushAutomatically = true)
+    @Query("delete from LoginThrottleEntry t where t.windowStartedAt < :cutoff")
+    fun deleteWindowsStartedBefore(cutoff: Instant): Int
 }
 
 fun LoginThrottleRepository.findState(email: String): ThrottleState? = findByIdOrNull(email)?.toState()

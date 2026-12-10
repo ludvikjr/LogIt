@@ -27,6 +27,8 @@ The app calls `POST /invites/verify` and shows: `VALID` → Accept invite (144:9
   train together", greeting "Hi <client first name>,", text "<coach> wants to coach you in LogIt.
   Accept the invite to activate your account, see your training plan, log workouts and share
   feedback with <coach>.", button "Accept invite" (the link), footer "This link expires on
-  <date>. If you weren't expecting this email, you can ignore it."
+  <date>. If you weren't expecting this email, you can ignore it." and "<coach> entered your name
+  and email to invite you. How LogIt processes your data: Privacy policy" (link to
+  `/legal/privacy`, FR-005).
 - Plain-text alternative with the same text and the link.
 - Recorded in `email_log` with type `CLIENT_INVITE` (no link, no body).

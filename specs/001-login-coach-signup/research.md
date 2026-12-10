@@ -71,6 +71,9 @@ Each section records a decision, the rationale and the alternatives considered. 
 - **Alternatives considered**: per-account counters on `user_account` (reveals account
   existence through the lock message); per-IP limits (mobile networks share IPs; can be added
   later as defense in depth).
+- **Change (2026-12-10)**: the daily cleanup job deletes rows whose window started more than one
+  day ago (FR-007a); a lock lasts at most 30 minutes after the window started, so no running
+  protection is lost.
 
 ## R6. Email normalization (FR-008)
 
@@ -200,6 +203,10 @@ Each section records a decision, the rationale and the alternatives considered. 
   `HEALTH_DATA_CONSENT_REQUIRED` and stores `health_data_consent` in `terms_consent`.
 - **Change (2026-12-09)**: the policy names Resend, Inc. as the email delivery provider; the
   version is `2026-12-v2`.
+- **Change (2026-12-10)**: the policy states the source of the data entered by the coach (GDPR
+  Art. 14), how to obtain a copy of the transfer safeguards, the TestFlight distribution by Apple,
+  and the retention of failed login attempts (001 FR-007a) and of invites that were not accepted
+  (002 FR-025); the version is `2026-12-v3`. The invite email links the policy (002 FR-005).
 - **Alternatives considered**: bundling texts in the app (cannot update without a release).
 
 ## R14. Local environment and CI
