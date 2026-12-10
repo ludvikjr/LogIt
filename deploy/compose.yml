@@ -41,7 +41,7 @@ services:
       LIQUIBASE_CONTEXTS: default,data
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
       LOGIT_TIME_ZONE: ${LOGIT_TIME_ZONE:-Europe/Prague}
-      LEGAL_VERSION: ${LEGAL_VERSION:-2026-12-v2}
+      LEGAL_VERSION: ${LEGAL_VERSION:-2026-12-v3}
       LEGAL_CONTROLLER: ${LEGAL_CONTROLLER:-the operator of LogIt}
       LEGAL_CONTACT_EMAIL: ${LEGAL_CONTACT_EMAIL:-privacy@logit.local}
       MAIL_FROM: ${MAIL_FROM}
