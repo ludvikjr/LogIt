@@ -219,7 +219,7 @@ The coach's home shows the latest activities of the clients – logged workouts,
 | Entry points (trend icon, exercise rows) | 261:12903, 259:12993, 261:13140, 259:12579, 154:11383, 261:13316, 261:13761 | US2 | The trend icon of an exercise; the chevrons of the summary's top sets and the review's other exercises. |
 | Coach – Progress | 202:12288 | US3 | "Your clients · {month}" / "Progress"; hero "Workouts done" "82%" "46 of 56 planned workouts this month" with the ring; tiles "Active clients", "New PRs" ("Videos reviewed" belongs to UC08); "Workouts per week" bars with the dates and "This week is still in progress."; "Completion by client"; "Personal records this month". The export icon belongs to UC07. |
 | Coach – Progress – empty | 384:15431 | US3 | "No results yet" / "Results show up here once your clients have workouts planned this month." |
-| Coach – Client detail – past blocks | 150:11041 | US3 | "Past blocks" with the name and "{dates} · N of M workouts". |
+| Coach – Client detail – past blocks | 421:16312 | US3 | "Past blocks" with the name and "{dates} · N of M workouts". |
 | Coach – Past block | 150:11230 | US3 | As 132:9991 with "{client} finished this block. Workouts can no longer be logged." and "{dates} · N of M workouts". |
 | Coach – Home (recent activity) | 148:10660 | US4 | "Recent activity", "See all", four items, "Show all activity (N)". |
 | Coach – All activity | 148:10875 | US4 | "Activity"; "This week" with items: icon tile, "{client} commented on {exercise}" with the quoted comment, "{client} rated {exercise} RPE {n}", "{client} swapped {exercise}" / "did {exercise} instead". The video items and the filter belong to UC08 and Out of Scope. |

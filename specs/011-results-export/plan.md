@@ -76,7 +76,7 @@ Source: Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2". Fetch each no
 | Custom range with dates | 407:15872 | `ExportSheet` (period `RANGE`, `PlatformDatePicker`) | new |
 | All clients | 407:15999 | `ExportSheet` (`clientId = null`) | new |
 | Nothing to export, file not created | 407:16107, 407:16247 | `ExportSheet` footer message | new |
-| Client detail – export icon | 150:11041 | `ClientDetailScreen` (`004`) header action | changed |
+| Client detail – export icon | 421:16312 | `ClientDetailScreen` (`004`) header action | changed |
 | Coach profile – "Export all results" | 202:12513 | `CoachProfileScreen` (`009`) `ProfileRow` | changed |
 | Coach Progress – export icon | 202:12288 | `CoachProgressScreen` (`008`) title action | changed |
 | Video link target | 190:12239, 195:12278, 261:13140 | `Route.VideoReview`, `Route.CoachFeedback`, `Route.LogSummary` (existing) | changed (deep link) |

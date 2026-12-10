@@ -34,6 +34,8 @@ class AppContainer(
     val fileSharer: com.logit.app.export.FileSharer = com.logit.app.export.UnsupportedFileSharer,
 ) {
     private val apiClient = ApiClient(apiBaseUrl)
+    /** The Privacy Policy page of the backend (009 FR-006a, 001 research R13). */
+    val privacyUrl: String = apiBaseUrl.trimEnd('/') + "/legal/privacy"
     val authApi: AuthApi = KtorAuthApi(apiClient)
     val sessions = SessionManager(sessionStore, authApi)
     val coachApi: CoachApi = KtorCoachApi(apiClient, sessions)

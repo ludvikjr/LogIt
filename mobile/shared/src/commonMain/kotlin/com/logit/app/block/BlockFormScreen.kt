@@ -68,12 +68,12 @@ import com.logit.app.resources.ic_zap_20
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.plus
 
-/** Icons of the workout rows, by position, as in the Figma frames (153:11194). */
+/** Icons of the workout rows, by position, as in the Figma frames (421:16679). */
 internal val WORKOUT_ICONS = listOf(Res.drawable.ic_dumbbell_20, Res.drawable.ic_weight_20, Res.drawable.ic_zap_20, Res.drawable.ic_heart_20)
 
 /**
  * The block form in its three modes (FR-007 – FR-009, FR-026, FR-028, FR-038): "New block"
- * (Figma 153:11358, 333:13654), the copied block (153:11194) and "Edit block" with the weeks
+ * (Figma 153:11358, 333:13654), the copied block (421:16679) and "Edit block" with the weeks
  * (153:11525). Leaving with changes asks first (FR-032a, 336:13674).
  */
 @Composable
@@ -283,7 +283,7 @@ internal fun WorkoutRow(workout: DraftWorkout, index: Int, error: String? = null
     }
 }
 
-/** "Add workout" / "Add exercise" row in accent text (Figma 153:11194). */
+/** "Add workout" / "Add exercise" row in accent text (Figma 421:16679). */
 @Composable
 internal fun AddRow(text: String, onClick: () -> Unit) {
     val colors = LogItTheme.colors

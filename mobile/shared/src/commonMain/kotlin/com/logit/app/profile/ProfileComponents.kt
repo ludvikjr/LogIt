@@ -36,8 +36,10 @@ import com.logit.app.designsystem.components.initialsOf
 import com.logit.app.designsystem.theme.LogItEffects.cardShadow
 import com.logit.app.designsystem.theme.LogItTheme
 import com.logit.app.resources.Res
+import com.logit.app.designsystem.components.ListSection
 import com.logit.app.resources.ic_cake_18
 import com.logit.app.resources.ic_chevron_right_18
+import com.logit.app.resources.ic_lock_18
 import com.logit.app.resources.ic_mail_18
 import com.logit.app.resources.ic_phone_18
 import com.logit.app.resources.ic_ruler_18
@@ -120,6 +122,17 @@ fun ProfileStats(stats: List<Pair<Int, String>>) {
                 LogItText(label, LogItTheme.typography.caption, colors.textSecondary, textAlign = TextAlign.Center)
             }
         }
+    }
+}
+
+/**
+ * The section "Privacy" of both profiles (Figma 425:16408, 425:16429; 009 FR-006a): the row
+ * "Privacy policy" opening the policy the user confirmed at signup or activation.
+ */
+@Composable
+fun PrivacySection(onOpenPrivacy: () -> Unit) {
+    ListSection("Privacy") {
+        ProfileRow(Res.drawable.ic_lock_18, "Privacy policy", onClick = onOpenPrivacy, subtitle = "How LogIt processes your data")
     }
 }
 

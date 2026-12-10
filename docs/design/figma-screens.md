@@ -105,9 +105,8 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 
 | Screen | node-id | UC |
 |-----------|---------|----|
-| Profile | 129:9625 | UC09, UC10 (009) |
 | Client – Profile – can't load | 391:17412 | 009 |
-| Client – Profile – details | 421:16140 | UC01 (012) |
+| Client – Profile (with "Your details" and "Privacy" 425:16408) | 421:16140 | UC09, UC10 (009), UC01 (012), UC11 (009) |
 
 ### My training (coach's own)
 
@@ -204,8 +203,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 
 | Screen | node-id | UC |
 |-----------|---------|----|
-| Coach – Client detail | 150:11041 | UC02, UC06 |
-| Coach – Client detail – details | 421:16312 | UC01 (012) |
+| Coach – Client detail (with "Details") | 421:16312 | UC02, UC06, UC01 (012) |
 | Coach – Client details sheet | 421:16524 | UC01, UC02 (012) |
 | Coach – Client detail – no block | 333:13264 | UC02 |
 | Coach – Client detail – upcoming block | 333:13415 | UC02 |
@@ -219,8 +217,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 | Coach – New block sheet | 150:11426 | UC02 |
 | Coach – New block (empty) | 153:11358 | UC02 |
 | Coach – New block – missing data | 333:13654 | UC02 (9a) |
-| Coach – New block (copied) | 153:11194 | UC02 |
-| Coach – New block (copied) – client details | 421:16679 | UC02 (012) |
+| Coach – New block (copied) (with the client summary) | 421:16679 | UC02 (004, 012) |
 | Coach – Adjust copied values | 154:11383 | UC02 |
 | Coach – Block builder (workout rows with duration) | 153:11525 | UC02 |
 | Coach – Add workout (name and duration) | 153:11462 | UC02 |
@@ -289,7 +286,7 @@ Caption Strong, Micro, Overline); shadows `Redesign/Card`, `Redesign/Float`.
 
 | Screen | node-id | UC |
 |-----------|---------|----|
-| Coach – Profile | 202:12513 | UC09, UC10, UC01 (009) |
+| Coach – Profile (with "Privacy" 425:16429) | 202:12513 | UC09, UC10, UC01, UC11 (009) |
 | Coach – Profile – can't load | 391:17498 | 009 |
 
 ## TBD – deferred functionality
@@ -313,4 +310,4 @@ the frame on **App design v2**; the frames on **App design v2** are binding.
 | Exercise – collapsed, Alternate toggle | 263:13383, 264:13341 | exercise alternation in a superset |
 | Coach – Profile | 202:12513 | editing the profile, the "Exercise library" row, the Account section (notifications, units, language) |
 | Coach – Export results sheet | 184:11927 | the "PDF report" format (not implemented; the export offers XLSX and CSV) |
-| Profile (client) | 129:9625 | editing the profile, the message button on the coach card, the "Units" row, the Account section (notifications, language) |
+| Profile (client) | 421:16140 | editing the profile, the message button on the coach card, the "Units" row, the Account section (notifications, language) |

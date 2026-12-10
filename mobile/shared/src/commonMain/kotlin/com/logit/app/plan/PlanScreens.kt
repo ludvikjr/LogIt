@@ -52,8 +52,7 @@ import kotlinx.datetime.todayIn
 /**
  * Plan content of the home screen for a client and for a coach in client mode (Figma 128:9299,
  * 184:12152, 345:13681, 345:13725, 345:13764; FR-003 – FR-008, FR-022, FR-023, FR-025). The plan is
- * reloaded every time the home screen is shown (FR-007). "Recent activity" and the bell belong to
- * other use cases.
+ * reloaded every time the home screen is shown (FR-007).
  */
 @Composable
 fun PlanHome(
@@ -97,8 +96,7 @@ private fun NextBlockHero(block: ClientBlock, onClick: () -> Unit) {
 
 /**
  * The Workouts tab (Figma 131:9538, 345:13809, 345:13917, 345:14027; FR-009, FR-022, FR-023): the
- * current block and a planned next block. The calendar button and "Past blocks" belong to other
- * use cases.
+ * current block and a planned next block; finished blocks are on the Progress tab (008).
  */
 @Composable
 fun WorkoutsTab(viewModel: PlanViewModel, clientMode: Boolean, onOpenBlock: (String) -> Unit) {
@@ -204,7 +202,7 @@ fun ClientBlockScreen(
 
 /**
  * Workout preview (Figma 261:12903, 345:14855, 345:15102; FR-014 – FR-021, FR-023b, FR-024) with the
- * trend icon opening the progress of an exercise (008 FR-008). The "more" button is not implemented.
+ * trend icon opening the progress of an exercise (008 FR-008).
  */
 @Composable
 fun WorkoutPreviewScreen(

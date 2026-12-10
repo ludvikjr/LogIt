@@ -79,7 +79,7 @@ Source: Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2". Fetch each no
 
 | Screen (spec) | Figma frame | Composable / route | New / changed |
 |---------------|-------------|--------------------|---------------|
-| Client detail (current block) | 150:11041 (header, current block card, "New block" only) | `ClientDetailScreen` / `Route.ClientDetail(clientId)` | new |
+| Client detail (current block) | 421:16312 (header, current block card, "New block" only) | `ClientDetailScreen` / `Route.ClientDetail(clientId)` | new |
 | Client detail – no block | 333:13264 | `ClientDetailScreen` state | new |
 | Client detail – upcoming block | 333:13415 | `ClientDetailScreen` state | new |
 | Clients – active rows | 148:11061 (row subtitle and chevron) | `ClientsScreen` | changed |
@@ -87,7 +87,7 @@ Source: Figma file `R2OHWABmO6U76IdqiberzM`, page "App design v2". Fetch each no
 | Coach home – "Needs attention" | 148:10660 (rows with "Create plan" and footnote) | `NeedsAttention` in the coach home | new |
 | Profile "Mode" subtitle | 202:12513 | `ProfileContent` | changed |
 | New block sheet | 150:11426 | `NewBlockSheet` / `Route.NewBlock(clientId)` | new |
-| New block (empty) / Edit block / New block (copied) | 153:11358, 153:11525, 153:11194 | `BlockFormScreen` (modes New, Edit, Copy) / `Route.BlockFlow` graph | new |
+| New block (empty) / Edit block / New block (copied) | 153:11358, 153:11525, 421:16679 | `BlockFormScreen` (modes New, Edit, Copy) / `Route.BlockFlow` graph | new |
 | New block – missing data | 333:13654 | `BlockFormScreen` error state | new |
 | Add workout / Workout builder | 153:11462, 259:12579, 270:12954, 334:13445 | `WorkoutEditorScreen` | new |
 | Workout builder – superset mismatch | 415:16007 | `WorkoutEditorScreen` error state | new |
