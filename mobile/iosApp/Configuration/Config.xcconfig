@@ -11,3 +11,8 @@ API_BASE_URL=https:/$()/logit.ludvikjr.dev
 // Host of the HTTPS password reset links (Cloudflare Tunnel hostname, research R16).
 APP_LINK_HOST=logit.ludvikjr.dev
 CODE_SIGN_ENTITLEMENTS=iosApp/iosApp.entitlements
+
+// Version shown in TestFlight and the build number of an upload. App Store Connect accepts every
+// build number of a version only once, so CURRENT_PROJECT_VERSION is raised before each upload.
+MARKETING_VERSION=0.1.0
+CURRENT_PROJECT_VERSION=1
