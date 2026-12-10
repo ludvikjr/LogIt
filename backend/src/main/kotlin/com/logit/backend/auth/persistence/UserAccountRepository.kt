@@ -11,6 +11,8 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
+import org.springframework.data.jpa.repository.Query
 import java.time.Instant
 import java.util.UUID
 
@@ -83,4 +85,24 @@ interface UserAccountRepository : JpaRepository<UserAccount, UUID>, InsertReposi
     fun findByCoachIdAndStatus(coachId: UUID, status: AccountStatus): List<UserAccount>
 
     fun findByIdAndCoachId(id: UUID, coachId: UUID): UserAccount?
+
+    /**
+     * Deletes invited accounts whose newest invite link expired before the cutoff, or that have no
+     * link left (002 FR-025); their tokens and email log rows go with them (ON DELETE CASCADE).
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(
+        """
+        delete from UserAccount u
+        where u.status = com.logit.backend.auth.persistence.AccountStatus.INVITED
+          and u.createdAt < :cutoff
+          and not exists (
+            select t.id from AuthToken t
+            where t.userId = u.id
+              and t.type = com.logit.backend.auth.persistence.TokenType.INVITE
+              and t.expiresAt >= :cutoff
+          )
+        """,
+    )
+    fun deleteInvitesExpiredBefore(cutoff: Instant): Int
 }

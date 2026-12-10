@@ -90,6 +90,7 @@ INVITED ──(coach resends)─────────────────
 INVITED, token expired ──(any coach invites the email)──▶ coach_id = new coach, names updated, old token
                                                          revoked, new token, invite_requested_at cleared
 INVITED ──(client activates with valid token)───▶ ACTIVE, token used, client_details + terms_consent created
+INVITED, newest token expired > 30 days ago ──(daily cleanup)──▶ account deleted with its tokens and email log rows (FR-025)
 ```
 
 ## Validation rules
