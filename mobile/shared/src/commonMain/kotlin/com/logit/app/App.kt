@@ -101,6 +101,7 @@ import com.logit.app.log.ActiveWorkout
 import com.logit.app.log.CheckInSheet
 import com.logit.app.log.FeedbackSheet
 import com.logit.app.log.LogFilterSheet
+import com.logit.app.log.ExerciseResultsSheet
 import com.logit.app.log.LogSummaryViewModel
 import com.logit.app.log.LogTexts
 import com.logit.app.log.LoggingFor
@@ -420,6 +421,17 @@ fun App(container: AppContainer) {
                     onClose = { nav.popBackStack() },
                 )
             }
+            // 013 research R2: the results of a logged exercise; the progress replaces the sheet.
+            sheet<Route.ExerciseResults> { entry ->
+                val route = entry.toRoute<Route.ExerciseResults>()
+                ExerciseResultsSheet(
+                    viewModel { LogSummaryViewModel(container.logApi, route.logId, route.coach) },
+                    logExerciseId = route.logExerciseId,
+                    coach = route.coach,
+                    onClose = { nav.popBackStack() },
+                    onProgress = { target -> nav.navigate(target.route()) { popUpTo<Route.ExerciseResults> { inclusive = true } } },
+                )
+            }
             sheet<Route.ExerciseProgress> { entry ->
                 val route = entry.toRoute<Route.ExerciseProgress>()
                 ExerciseProgressSheet(
@@ -539,14 +551,7 @@ fun App(container: AppContainer) {
                     viewModel { LogSummaryViewModel(container.logApi, route.logId, route.coach) },
                     onDone = { nav.popBackStack() },
                     onOpenFeedback = if (route.coach) null else ({ nav.navigate(Route.CoachFeedback(it)) }),
-                    onProgress = { log, e, label ->
-                        // The goal belongs to the planned exercise, so a swapped exercise shows none (008 FR-009).
-                        val target = ProgressTarget(
-                            e.exerciseId, label, BlockTexts.summary(e.prescription.toPrescription()), e.plannedExerciseId.takeUnless { e.swapped },
-                            log.clientId.takeIf { route.coach },
-                        )
-                        nav.navigate(target.route())
-                    },
+                    onOpenExercise = { nav.navigate(Route.ExerciseResults(route.logId, it, route.coach)) },
                     videoApi = container.videoApi,
                     onWatch = { url, label -> nav.navigate(Route.WatchVideo(url, label)) },
                 )
@@ -568,7 +573,7 @@ fun App(container: AppContainer) {
                         onBack = { nav.popBackStack() },
                         videoApi = container.videoApi,
                         onReviewVideo = { nav.navigate(Route.VideoReview(logId, it)) },
-                        onProgress = { nav.navigate(it.route()) },
+                        onOpenExercise = { nav.navigate(Route.ExerciseResults(logId, it, coach = true)) },
                     )
                 }
             }
@@ -809,7 +814,7 @@ private fun NavDestination.requiresSession(): Boolean =
         hasRoute<Route.WorkoutLog>() || hasRoute<Route.CheckIn>() || hasRoute<Route.LogFeedback>() || hasRoute<Route.LogSwap>() ||
         hasRoute<Route.LogRequest>() || hasRoute<Route.LogFilter>() || hasRoute<Route.CoachLogStart>() || hasRoute<Route.LogSummary>() ||
         hasRoute<Route.FeedbackInbox>() || hasRoute<Route.WorkoutReview>() || hasRoute<Route.CoachFeedback>() ||
-        hasRoute<Route.ExerciseProgress>() || hasRoute<Route.CoachBlockHistory>() || hasRoute<Route.Activity>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
+        hasRoute<Route.ExerciseProgress>() || hasRoute<Route.ExerciseResults>() || hasRoute<Route.CoachBlockHistory>() || hasRoute<Route.Activity>() || hasRoute<Route.NewBlock>() || hasRoute<Route.BlockForm>() ||
         hasRoute<Route.WorkoutEditor>() || hasRoute<Route.ExercisePicker>() || hasRoute<Route.ExerciseFilter>() || hasRoute<Route.AdjustCopied>() ||
         hasRoute<Route.LogVideoSet>() || hasRoute<Route.VideoReview>() || hasRoute<Route.WatchVideo>()
 

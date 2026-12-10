@@ -84,6 +84,8 @@ data class LoggedExercise(
     val actualRpe: Int? = null,
     /** 010: videos with signed playback URLs. */
     val videos: List<com.logit.app.video.Video> = emptyList(),
+    /** 013 FR-007: the change request sent with the exercise, pending or answered. */
+    val changeRequest: com.logit.app.feedback.ChangeRequest? = null,
 )
 
 @Serializable
@@ -108,6 +110,8 @@ data class WorkoutLog(
     val week: WeekProgress,
     /** The coach's feedback for the summary entry (007 FR-024); null without any. */
     val feedback: FeedbackSummary? = null,
+    /** 013 research R1: the first name of the block's coach, for the coach note. */
+    val coachFirstName: String = "",
 )
 
 /** 007 `FeedbackSummary`: `COMMENTED` before the overall feedback, `REVIEWED` with it. */
