@@ -25,11 +25,28 @@ the review state of a log and idempotent comments (`007` R1, R3, R7) and the act
   `MediaMetadataRetriever`; iOS uses `AVAssetExportSession` with the 1280×720 preset and
   `AVAssetImageGenerator`. The camera is limited to 180 s (`EXTRA_DURATION_LIMIT`,
   `videoMaximumDuration`).
+- **Metadata (FR-024)**: phone cameras store the recording location in the file (iOS the QuickTime
+  key `com.apple.quicktime.location.ISO6709`, Android the `©xyz` user data box), together with the
+  device and the recording date. Both exports copy this metadata by default: `AVAssetExportSession`
+  writes the location into the MP4 as `loci` boxes, and Media3 Transformer passes every metadata
+  entry of the input format (`Mp4LocationData`, `MdtaMetadataEntry`, `Mp4TimestampData`, `XmpData`)
+  to the muxer, which writes them. The export therefore sets the metadata explicitly. iOS sets
+  `metadataItemFilter` to `AVMetadataItemFilter.metadataItemFilterForSharing()` (the system filter
+  that removes location and other user-identifying items) and replaces the asset's metadata with a
+  single software item ("LogIt"), so that nothing from the source is copied. Android uses the
+  in-app MP4 muxer (`InAppMp4Muxer.Factory`) with a `MetadataProvider` that keeps only
+  `Mp4OrientationData`. The JPEG thumbnails are encoded from decoded frames (`UIImageJPEGRepresentation`,
+  `Bitmap.compress`) and carry no GPS data. Android's media provider already blanks the `©xyz` box
+  for apps without `ACCESS_MEDIA_LOCATION`, but not the QuickTime key, so an iPhone recording picked
+  from an Android gallery kept its location before this change. Checked with a test movie carrying
+  both forms of the location (SC-005): `IosVideoReducerTest` on the iOS simulator and an upload from
+  the Android emulator.
 - **Rationale**: a 3-minute 1080p/4K phone video is 200–600 MB; the reduced one is about 60 MB, which
   uploads over mobile data and keeps the movement recognizable. Reducing on the device saves the
   upload, and the server needs no transcoder.
 - **Alternatives considered**: transcoding on the server with FFmpeg (the full file is uploaded
-  first and the container needs FFmpeg); uploading the original (too large).
+  first and the container needs FFmpeg); uploading the original (too large); stripping the metadata
+  on the server (the location would still leave the device).
 
 ## R3. A video is uploaded before the log exists and attached when the workout is saved (FR-004)
 
