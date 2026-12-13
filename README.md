@@ -214,6 +214,7 @@ on pull requests and on `main`; artifacts are published only from `main`.
 |----------|-------|-------------|
 | Backend Docker image | GitHub Container Registry, `ghcr.io/<owner>/logit-backend` | `latest` and `sha-<commit>` |
 | Android debug APK | Actions → workflow run on `main` → Artifacts (kept for 14 days) | `logit-android-debug-main-<commit>` |
+| Android release APK | GitHub release of a tag `v*` (`.github/workflows/release.yml`) | `LogIt-v<version>.apk` |
 
 The image is built only after the backend tests pass. It contains no configuration; run it with
 the environment variables from `.env.example`:
@@ -230,7 +231,8 @@ repository root). The debug APK points to `localhost:8080` unless the repository
 Variables) are set, e.g. to the Cloudflare Tunnel host. iOS builds are distributed through
 TestFlight once the Apple Developer team is configured.
 
-Releases of the backend (tags `v*`) are deployed to a Raspberry Pi behind a Cloudflare Tunnel; see
+Releases (tags `v*`) deploy the backend to a Raspberry Pi behind a Cloudflare Tunnel and attach
+the signed Android APK for the production backend to the GitHub release; see
 [deploy/README.md](deploy/README.md).
 
 ## Status
