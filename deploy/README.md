@@ -53,7 +53,28 @@ Settings → Environments → New environment `prod`.
 | Variable | `MAIL_FROM` | e.g. `no-reply@<domain>` (a sender verified by the SMTP provider) |
 | Variable | `SMTP_HOST`, `SMTP_PORT` | the SMTP server of Resend (`smtp.resend.com`), port 587 with STARTTLS; the Privacy Policy names Resend as the email provider |
 | Variable | `LEGAL_CONTROLLER`, `LEGAL_CONTACT_EMAIL` | the controller named in the Privacy Policy and the email for privacy requests |
-| Variable (optional) | `LEGAL_VERSION`, `APPLE_APP_ID`, `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` | as in `.env.example` |
+| Secret | `ANDROID_KEYSTORE_BASE64` | the signing key of the Android app, Base64-encoded (see Android app) |
+| Secret | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | the passwords and the alias of that key |
+| Variable | `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` | `com.logit.app` and the SHA-256 fingerprint of the signing key, so that links from emails open the app (`/.well-known/assetlinks.json`) |
+| Variable (optional) | `LEGAL_VERSION`, `APPLE_APP_ID` | as in `.env.example` |
+
+## Android app
+
+The release builds the Android APK for `PUBLIC_BASE_URL` and signs it with one permanent key, so
+that a new version installs over the previous one. Create the key once and keep a backup of
+`logit-release.jks` and its passwords outside GitHub; without the key, a new version cannot be
+installed over an installed one.
+
+```bash
+keytool -genkeypair -keystore logit-release.jks -alias logit -keyalg RSA -keysize 4096 \
+  -validity 10000 -dname "CN=LogIt"
+base64 -i logit-release.jks | pbcopy        # value of ANDROID_KEYSTORE_BASE64
+keytool -list -v -keystore logit-release.jks -alias logit | grep SHA256   # ANDROID_CERT_SHA256
+```
+
+The APK is attached to the GitHub release of the tag as `LogIt-v<version>.apk`; its version name
+is the tag without `v`. Install it on a phone by opening the file and allowing installation from
+that source, or over USB with `adb install -r LogIt-v<version>.apk`.
 
 ## Release
 
@@ -62,9 +83,10 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The run is visible in GitHub → Actions → Release backend. The mobile apps reach the backend at
-`PUBLIC_BASE_URL`: `-Plogit.apiBaseUrl=https://logit.<domain>` for Android and `API_BASE_URL` in
-`mobile/iosApp/Configuration/Config.xcconfig` for iOS (README, Physical devices).
+The run is visible in GitHub → Actions → Release. It deploys the backend and attaches the Android
+APK to the release (Android app). For other builds, the mobile apps reach the backend at
+`PUBLIC_BASE_URL` through `-Plogit.apiBaseUrl=https://logit.<domain>` for Android and
+`API_BASE_URL` in `mobile/iosApp/Configuration/Config.xcconfig` for iOS (README, Physical devices).
 
 ## Database access
 
